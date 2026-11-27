@@ -66,6 +66,7 @@ test('startup catalog imports and image worker are guarded; badge/feed and readi
     './seeds/importSkyboxWizardChromium1996',
     './seeds/importToppsVaultMarvel2026',
     './seeds/importFleerXMenWalmart1996',
+    './seeds/repairMasterpiecesWhatIf2016',
     './seeds/mergeDuplicateLegacySets',
     './seeds/restoreTwinMergeImages',
     './seeds/fixTcms2025Checklist',

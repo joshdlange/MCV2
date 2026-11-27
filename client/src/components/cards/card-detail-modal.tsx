@@ -658,23 +658,31 @@ export function CardDetailModal({
 
             {/* Compact identity above the card; wrap long names rather than hiding them. */}
             {!isEditing && (
-              <div className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2" data-testid="card-detail-set-identity">
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs leading-4 break-words">
+              <div
+                className="relative overflow-hidden rounded-lg border border-red-500/40 bg-gradient-to-b from-red-950/60 to-gray-950 px-3 py-2 text-center"
+                data-testid="card-detail-set-identity"
+              >
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-marvel-red" />
+                <dl className="flex flex-col items-center gap-1 break-words">
                   {setIdentity.masterName && (
-                    <>
-                      <dt className="text-gray-400">Master Set</dt>
-                      <dd className="text-gray-200 font-medium">{setIdentity.masterName}</dd>
-                    </>
+                    <div className="min-w-0">
+                      <dt className="sr-only">Master Set</dt>
+                      <dd className="font-bebas text-base leading-5 tracking-wide text-white">{setIdentity.masterName}</dd>
+                    </div>
                   )}
-                  <dt className="text-gray-400">Subset</dt>
-                  <dd className="text-white font-medium">{setIdentity.subsetName}</dd>
-                </dl>
-                {(distinctVariation || card.isInsert) && (
-                  <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
-                    {distinctVariation && <Badge variant="outline" className="text-[11px] leading-4 border-gray-500 text-gray-300 bg-gray-800 whitespace-normal break-words">{distinctVariation}</Badge>}
-                    {card.isInsert && <Badge className="bg-yellow-500 text-black text-[11px] leading-4">Insert Card</Badge>}
+                  <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
+                    <dt className="sr-only">Subset</dt>
+                    <dd className="rounded-full bg-marvel-red px-2.5 py-0.5 text-[11px] font-semibold uppercase leading-4 tracking-wide text-white whitespace-normal">
+                      {setIdentity.subsetName}
+                    </dd>
+                    {distinctVariation && (
+                      <dd className="rounded-full border border-gray-500 bg-gray-800 px-2 py-0.5 text-[11px] leading-4 text-gray-200 whitespace-normal">{distinctVariation}</dd>
+                    )}
+                    {card.isInsert && (
+                      <dd className="rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-semibold uppercase leading-4 tracking-wide text-black">Insert</dd>
+                    )}
                   </div>
-                )}
+                </dl>
               </div>
             )}
 
@@ -788,7 +796,7 @@ export function CardDetailModal({
                             await queryClient.refetchQueries({ queryKey: ["/api/card-pricing", card.id] });
                             
                             if (result?.provider === "legacy") {
-                              toast({ title: result.avgPrice == null ? "No value available" : "Pricing updated", description: result.avgPrice == null ? "We couldn't find enough data for this card yet." : `Estimated value: $${result.avgPrice.toFixed(2)}` });
+                              toast({ title: result.avgPrice == null ? "No value available" : "Pricing updated", description: result.avgPrice == null ? "We couldn't find enough data for this card yet." : `$${result.avgPrice.toFixed(2)}` });
                             } else if (result?.provider === "soldgraph") {
                               toast({ title: result.confidence === "unavailable" ? "Insufficient sold data" : "Pricing updated",
                                 description: result.avgPrice == null ? "No usable sold comps available." :
@@ -829,9 +837,11 @@ export function CardDetailModal({
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-2xl font-bold text-green-400">${pricing.avgPrice.toFixed(2)}</span>
-                            <span className="text-xs text-gray-400 bg-gray-800 px-2 py-1 rounded-full">
-                              {pricing.provider === "legacy" ? "Legacy active-listing estimate" : `${pricing.salesCount} ${pricing.provider === "soldgraph" ? "sold comps" : "sales"}`}
-                            </span>
+                            {pricing.provider !== "legacy" && (
+                              <span className="text-xs text-gray-400 bg-gray-800 px-2 py-1 rounded-full">
+                                {`${pricing.salesCount} ${pricing.provider === "soldgraph" ? "sold comps" : "sales"}`}
+                              </span>
+                            )}
                           </div>
                           {pricing.confidence === "limited" && <p className="text-xs text-amber-400">Limited data — based on only {pricing.salesCount} usable sold comps.</p>}
                           {pricing.provider === "soldgraph" && pricing.stale && <p className="text-xs text-gray-400">Cached value — refresh needed.</p>}

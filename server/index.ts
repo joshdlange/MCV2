@@ -714,6 +714,9 @@ server.listen({
       await addNeonSnapVariants2026();
       const { addNeonMagenta2026 } = await import('./seeds/addNeonMagenta2026');
       await addNeonMagenta2026();
+      // Folds duplicate 2016 What If... Autograph/Printing Plate buckets; awaited inside the write gate.
+      const { repairMasterpiecesWhatIf2016 } = await import('./seeds/repairMasterpiecesWhatIf2016');
+      await repairMasterpiecesWhatIf2016();
 
       // Idempotent duplicate/relocation repair: consolidate legacy set twins and
       // repoint every live card reference before archived source cards disappear

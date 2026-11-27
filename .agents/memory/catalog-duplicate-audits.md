@@ -24,3 +24,8 @@ For empty legacy sets, the owner wants a numbered review list and will supply sp
 For 2025 Topps Chrome Marvel, the user confirmed reusing and renaming the shortened Base-parallel subset names, including Clawed Chrome as Base Clawed Chrome Stainless Steel /20. The supplied 200-card checklist governs Base and all 22 specified parallels; odds and serial limits belong in subset notes.
 
 **Why:** The user explicitly approved these mappings and requires collector holdings to survive the correction. Similar names alone are insufficient: generic Refractor-labelled buckets can contain unrelated inserts.
+Exact-match duplicate audits miss legacy twins whose slugs carry a doubled year prefix (`2016-2016-...` vs `2016-...`), whose names differ only by " - " punctuation, or whose card names carry import junk suffixes (e.g. "AU,"). Compare by normalized parent + subset label + checklist, not raw slug or name. Owner-supplied plate photos may be mislabeled; compare each photo with the regular card art before assigning, and ask when they conflict.
+
+**Why:** 2016 What If... had five duplicate parallel buckets missed this way, and two of three supplied Black plate photos matched different card numbers than stated (owner then confirmed the art-based mapping).
+
+**How to apply:** Before any duplicate audit, normalize slugs and names; before attaching owner images, do a visual comparison.
