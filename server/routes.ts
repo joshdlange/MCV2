@@ -7281,11 +7281,25 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(403).json({ message: 'Admin access required' });
       }
       
-      await marketTrendsService.runDailyUpdate();
-      res.json({ message: "Market trends updated successfully" });
+      // Records today's (Central) snapshot if it isn't stored yet; never overwrites an existing day.
+      const { runMarketTrendsSnapshot } = await import('./market-trends-snapshot');
+      const result = await runMarketTrendsSnapshot({ trigger: 'manual', recentSample: marketTrendsService.recentSample });
+      res.json({ message: result.status === 'recorded' ? 'Market trends snapshot recorded' : `Snapshot ${result.status}${'reason' in result ? `: ${result.reason}` : ''}`, result });
     } catch (error) {
       console.error('Update market trends error:', error);
       res.status(500).json({ message: "Failed to update market trends" });
+    }
+  });
+
+  // Market Trends snapshot status for admins (last attempt/success, next run, API calls, exclusions).
+  app.get("/api/admin/market-trends/status", authenticateUser, async (req: any, res) => {
+    if (!req.user?.isAdmin) return res.status(403).json({ message: 'Admin access required' });
+    try {
+      const { marketTrendsSnapshotStatus } = await import('./market-trends-snapshot');
+      res.json(await marketTrendsSnapshotStatus());
+    } catch (error) {
+      console.error('Market trends status error:', error);
+      res.status(500).json({ message: 'Failed to load market trends status' });
     }
   });
 

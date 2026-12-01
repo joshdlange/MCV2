@@ -1031,6 +1031,15 @@ server.listen({
       console.error('Failed to start nightly pricing backfill cron:', error);
     });
 
+    // Daily Market Trends snapshot: 6 AM CT, exclusive across instances, one
+    // eBay call at most (see market-trends-snapshot.ts).
+    Promise.all([import('./market-trends-snapshot'), import('./market-trends-service')])
+      .then(([{ startMarketTrendsSnapshotCron }, { marketTrendsService }]) => {
+        startMarketTrendsSnapshotCron(marketTrendsService.recentSample);
+      }).catch((error) => {
+        console.error('Failed to start Market Trends snapshot scheduler:', error);
+      });
+
     // Development-only experiment data must never ship. Report it on every
     // production boot so the first publish confirms the deploy payload.
     if (process.env.NODE_ENV === 'production') {

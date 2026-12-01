@@ -69,3 +69,4 @@
 - [PC Binder subset additions](pc-binder-subset-add.md) — binder membership ≠ ownership; lock binder row for cap; preview route must precede /:id.
 - [eBay asking-price method](ebay-asking-price-method.md) — median asking price, legacy marker, never overwrite with $0/-1, ≤2 calls; offline cohort replay.
 - [Nightly pricing priority](nightly-pricing-priority.md) — owned-first tiers; invalidation owner-only with audit/restore; prod executeSql hides query errors.
+- [Market Trends snapshot](market-trends-snapshot.md) — asking-price sample only; no sentiment, no back-fill; compare same methodology; itemAffiliateWebUrl with real campaign.

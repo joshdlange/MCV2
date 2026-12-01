@@ -1,6 +1,7 @@
 import fetch from 'node-fetch';
 import { reserveBrowseRequest } from './pricing/ebay-budget';
 import { ebayOAuthService } from './ebay-oauth';
+import { affiliateContextHeader, affiliateListingUrl } from './ebay-affiliate';
 
 interface eBaySearchResponse {
   href: string;
@@ -21,6 +22,7 @@ interface eBayItemSummary {
   condition: string;
   conditionId: string;
   itemWebUrl: string;
+  itemAffiliateWebUrl?: string;
   image?: {
     imageUrl: string;
   };
@@ -45,19 +47,55 @@ interface eBayItemSummary {
   }>;
 }
 
-interface MarvelTrendData {
+export interface MarvelTrendData {
   averagePrice: number;
+  /** Number of listings sampled (legacy name; these are active listings, not sales). */
   totalSold: number;
   highestSale: number;
   lowestSale: number;
+  medianPrice: number;
+  p25Price: number;
+  p75Price: number;
   items: Array<{
+    itemId?: string;
     title: string;
     price: number;
     currency: string;
     imageUrl?: string;
+    /** Affiliate-attributed listing link (falls back to the plain eBay link). */
     itemWebUrl: string;
     category: string;
   }>;
+}
+
+const EMPTY_TRENDS: MarvelTrendData = {
+  averagePrice: 0, totalSold: 0, highestSale: 0, lowestSale: 0,
+  medianPrice: 0, p25Price: 0, p75Price: 0, items: [],
+};
+
+/** Market Trends sample query. Changing it breaks comparability with stored snapshots. */
+export const MARKET_SAMPLE_METHODOLOGY = "browse:q=Marvel trading card;cat=183050;USD;sort=newlyListed;limit=200";
+
+function quantile(sorted: number[], q: number) {
+  if (!sorted.length) return 0;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+export function summarizeListingPrices(prices: number[]) {
+  const sorted = prices.filter(p => p > 0).sort((a, b) => a - b);
+  if (!sorted.length) return { averagePrice: 0, medianPrice: 0, p25Price: 0, p75Price: 0, highestSale: 0, lowestSale: 0, count: 0 };
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return {
+    averagePrice: sorted.reduce((a, b) => a + b, 0) / sorted.length,
+    medianPrice: round(quantile(sorted, 0.5)),
+    p25Price: round(quantile(sorted, 0.25)),
+    p75Price: round(quantile(sorted, 0.75)),
+    highestSale: sorted[sorted.length - 1],
+    lowestSale: sorted[0],
+    count: sorted.length,
+  };
 }
 
 export class eBayBrowseApi {
@@ -68,100 +106,60 @@ export class eBayBrowseApi {
   }
 
   /**
-   * Get Marvel card market trends from eBay Browse API
-   * Searches for premium/collectible Marvel cards to show realistic market prices
+   * One Browse request: the newest 200 USD Marvel trading card listings.
+   * Throws on quota refusal or eBay errors so callers can tell "no data"
+   * from "could not ask". Listing links carry eBay Partner Network attribution.
    */
+  async fetchMarvelListingSample(): Promise<MarvelTrendData> {
+    const accessToken = await ebayOAuthService.getAccessToken();
+    const searchParams = new URLSearchParams({
+      category_ids: '183050',
+      q: 'Marvel trading card',
+      filter: 'priceCurrency:USD',
+      limit: '200',
+      sort: 'newlyListed',
+    });
+    const headers: Record<string, string> = {
+      'Authorization': `Bearer ${accessToken}`,
+      'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US',
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    };
+    const ctx = affiliateContextHeader('market-trends');
+    if (ctx) headers['X-EBAY-C-ENDUSERCTX'] = ctx;
+
+    await reserveBrowseRequest();
+    const response = await fetch(`${this.baseUrl}/item_summary/search?${searchParams}`, { headers });
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`eBay Browse API request failed: ${response.status} ${errorText.slice(0, 200)}`);
+    }
+    const data = await response.json() as eBaySearchResponse;
+    const items = (data.itemSummaries ?? [])
+      .map(item => ({
+        itemId: item.itemId,
+        title: item.title,
+        price: parseFloat(item.price?.value),
+        currency: item.price?.currency,
+        imageUrl: item.image?.imageUrl,
+        itemWebUrl: affiliateListingUrl(item, 'market-trends') ?? '',
+        category: item.categories?.[0]?.categoryName || 'Non-Sport Trading Card Singles',
+      }))
+      .filter(item => item.price > 0 && item.currency === 'USD' && item.itemWebUrl);
+    const s = summarizeListingPrices(items.map(i => i.price));
+    return {
+      averagePrice: s.averagePrice, totalSold: s.count, highestSale: s.highestSale, lowestSale: s.lowestSale,
+      medianPrice: s.medianPrice, p25Price: s.p25Price, p75Price: s.p75Price, items,
+    };
+  }
+
+  /** Same as fetchMarvelListingSample but never throws (empty sample on failure). */
   async getMarvelCardTrends(): Promise<MarvelTrendData> {
     try {
-      const accessToken = await ebayOAuthService.getAccessToken();
-      
-      // Search for ALL Marvel cards - no price filtering, show full market range
-      const searchParams = new URLSearchParams({
-        category_ids: '183050',
-        q: 'Marvel trading card',
-        filter: 'priceCurrency:USD',
-        limit: '200', // Max allowed per request
-        sort: 'newlyListed', // Sort by newest for fresh market data
-      });
-
-      await reserveBrowseRequest();
-      const response = await fetch(`${this.baseUrl}/item_summary/search?${searchParams}`, {
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US',
-          'X-EBAY-C-ENDUSERCTX': 'affiliateCampaignId=<ePNCampaignId>,affiliateReferenceId=<referenceId>',
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('eBay Browse API error:', response.status, errorText);
-        throw new Error(`eBay Browse API request failed: ${response.status} ${errorText}`);
-      }
-
-      const data: eBaySearchResponse = await response.json();
-      console.log(`📊 Retrieved ${data.itemSummaries?.length || 0} Marvel card sales from eBay`);
-
-      if (!data.itemSummaries || data.itemSummaries.length === 0) {
-        return {
-          averagePrice: 0,
-          totalSold: 0,
-          highestSale: 0,
-          lowestSale: 0,
-          items: []
-        };
-      }
-
-      // Process the items to extract pricing data
-      const items = data.itemSummaries.map(item => ({
-        title: item.title,
-        price: parseFloat(item.price.value),
-        currency: item.price.currency,
-        imageUrl: item.image?.imageUrl,
-        itemWebUrl: item.itemWebUrl,
-        category: item.categories?.[0]?.categoryName || 'Non-Sport Trading Card Singles'
-      })).filter(item => item.price > 0); // Filter out items with no price
-
-      if (items.length === 0) {
-        return {
-          averagePrice: 0,
-          totalSold: 0,
-          highestSale: 0,
-          lowestSale: 0,
-          items: []
-        };
-      }
-
-      // Calculate statistics
-      const prices = items.map(item => item.price);
-      const totalSold = items.length;
-      const averagePrice = prices.reduce((sum, price) => sum + price, 0) / prices.length;
-      const highestSale = Math.max(...prices);
-      const lowestSale = Math.min(...prices);
-
-      console.log(`📈 Marvel card trends: Avg $${averagePrice.toFixed(2)}, Range $${lowestSale.toFixed(2)}-$${highestSale.toFixed(2)}, ${totalSold} sales`);
-
-      return {
-        averagePrice,
-        totalSold,
-        highestSale,
-        lowestSale,
-        items
-      };
-
+      return await this.fetchMarvelListingSample();
     } catch (error) {
-      console.error('❌ Error fetching Marvel card trends:', error);
-      
-      // Return empty data rather than throwing, so the service can handle gracefully
-      return {
-        averagePrice: 0,
-        totalSold: 0,
-        highestSale: 0,
-        lowestSale: 0,
-        items: []
-      };
+      console.error('❌ Error fetching Marvel card listings:', error instanceof Error ? error.message : error);
+      return { ...EMPTY_TRENDS, items: [] };
     }
   }
 

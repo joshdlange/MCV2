@@ -889,6 +889,25 @@ export const marketTrends = pgTable("market_trends", {
   lowestSale: decimal("lowest_sale", { precision: 10, scale: 2 }).notNull(),
   percentChange: decimal("percent_change", { precision: 5, scale: 2 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Sampled ACTIVE-listing asking prices (legacy column names above say "sale"; they are not sales).
+  medianPrice: decimal("median_price", { precision: 10, scale: 2 }),
+  p25Price: decimal("p25_price", { precision: 10, scale: 2 }),
+  p75Price: decimal("p75_price", { precision: 10, scale: 2 }),
+  methodology: text("methodology"),
+  observedAt: timestamp("observed_at", { withTimezone: true }),
+});
+
+// One row per Market Trends snapshot attempt (scheduled, catch-up or manual).
+export const marketTrendSnapshotRuns = pgTable("market_trend_snapshot_runs", {
+  id: serial("id").primaryKey(),
+  snapshotDate: text("snapshot_date").notNull(),
+  trigger: text("trigger").notNull(),
+  status: text("status").notNull(),
+  reason: text("reason"),
+  apiCalls: integer("api_calls").notNull().default(0),
+  observations: integer("observations").notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
 
 export const marketTrendItems = pgTable("market_trend_items", {
