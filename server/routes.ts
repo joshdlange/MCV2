@@ -4793,6 +4793,59 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
+  // Nightly eBay pricing: admin-only status (run history, coverage, backlog,
+  // quota). Never exposed to collectors.
+  app.get("/api/admin/pricing/nightly-status", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: "Admin access required" });
+      const { pricingAdminStatus } = await import('./pricing/pricing-state');
+      const { getNightlyBackfillStatus } = await import('./ebay-pricing');
+      const status = await pricingAdminStatus(pool);
+      res.json({ ...status, running: getNightlyBackfillStatus().running });
+    } catch (error) {
+      console.error('Nightly pricing status error:', error);
+      res.status(500).json({ message: "Failed to load nightly pricing status" });
+    }
+  });
+
+  // Owner-approved invalidation of a demonstrably wrong eBay value. The
+  // original value is preserved in card_price_invalidations for auditing.
+  app.post("/api/admin/pricing/invalidations", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: "Admin access required" });
+      const cardId = Number(req.body?.cardId);
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 500) : '';
+      const evidence = typeof req.body?.evidence === 'string' ? req.body.evidence.trim().slice(0, 2000) : null;
+      if (!Number.isSafeInteger(cardId) || cardId < 1 || reason.length < 10) {
+        return res.status(400).json({ message: "cardId and a specific reason (10+ characters) are required" });
+      }
+      const { invalidateCardPrice } = await import('./pricing/pricing-state');
+      const result = await invalidateCardPrice(pool, cardId, reason, evidence, `admin:${req.user.id}`);
+      res.json(result);
+    } catch (error) {
+      console.error('Price invalidation error:', error);
+      res.status(500).json({ message: "Failed to invalidate price" });
+    }
+  });
+
+  // Flag a value as suspect: queued first for a fresh check, display unchanged.
+  app.post("/api/admin/pricing/review-flags", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: "Admin access required" });
+      const cardId = Number(req.body?.cardId);
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 500) : '';
+      if (!Number.isSafeInteger(cardId) || cardId < 1 || reason.length < 5) {
+        return res.status(400).json({ message: "cardId and a reason are required" });
+      }
+      const { flagForReview } = await import('./pricing/pricing-state');
+      await flagForReview(pool, cardId, reason);
+      res.json({ flagged: true });
+    } catch (error) {
+      console.error('Price review flag error:', error);
+      res.status(500).json({ message: "Failed to flag price" });
+    }
+  });
+
   // PriceCharting import endpoint
   app.post("/api/admin/import-pricecharting", authenticateUser, async (req: any, res) => {
     try {

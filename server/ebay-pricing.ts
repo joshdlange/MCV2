@@ -2,6 +2,10 @@ import { db, pool } from "./db";
 import { randomUUID } from "node:crypto";
 import { ebayRequestContext, reserveBrowseRequest } from "./pricing/ebay-budget";
 import { describeDbError, runExclusiveJob } from "./jobs/exclusiveJob";
+import {
+  emptyCounters, ensurePricingStateSchema, finishRunRecord, markInvalidationRestored, missingPricingIdentity, nightlyConfig,
+  recordAttempt, selectNightlyCandidates, startRunRecord, type PricingOutcome, type RunCounters,
+} from "./pricing/pricing-state";
 import { cards, cardPriceCache, cardSets } from "../shared/schema";
 import { eq, and, lt, or, isNull, isNotNull, asc, sql } from "drizzle-orm";
 import { ebayOAuthService } from './ebay-oauth';
@@ -289,7 +293,7 @@ export class EbayPricingService {
   /**
    * Fetch fresh pricing data and update cache (asking-price median, v2)
    */
-  async fetchAndCacheCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date; confidence?: string; method?: string; preserved?: boolean } | null> {
+  async fetchAndCacheCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date; confidence?: string; method?: string; preserved?: boolean; outcome?: PricingOutcome } | null> {
     if (ebayRequestContext.getStore()?.cardId !== cardId) {
       return ebayRequestContext.run({ ...ebayRequestContext.getStore(), cardId },
         () => this.fetchAndCacheCardPricing(cardId));
@@ -302,6 +306,12 @@ export class EbayPricingService {
     try {
       const card = await this.loadPricingCard(cardId);
       if (!card) return null;
+      const missing = missingPricingIdentity(card);
+      if (missing) {
+        // Never search on partial identity (results would be other cards); nothing is cached.
+        console.log(`[eBayPricing] card ${cardId}: skipped, missing ${missing}`);
+        return { avgPrice: -1, salesCount: 0, lastFetched: new Date(), outcome: 'insufficient_metadata' };
+      }
 
       const [existing] = await db.select().from(cardPriceCache)
         .where(eq(cardPriceCache.cardId, cardId)).limit(1);
@@ -320,7 +330,10 @@ export class EbayPricingService {
         this.failedRequests.add(cardId);
         // A failed search never overwrites a cached value (no -1/0 writes).
         // Retry indicator only; nothing is cached.
-        return preserve() ?? { avgPrice: -1, salesCount: 0, lastFetched: new Date() };
+        const outcome: PricingOutcome = ebayRequestContext.getStore()?.stop?.exhausted || /budget exhausted|quota|429/i.test(message)
+          ? 'quota_exhausted' : 'provider_error';
+        const kept = preserve();
+        return kept ? { ...kept, outcome } : { avgPrice: -1, salesCount: 0, lastFetched: new Date(), outcome };
       }
 
       const { analysis, queries } = result;
@@ -330,16 +343,20 @@ export class EbayPricingService {
       if (analysis.median != null && analysis.median > 0) {
         const urls = analysis.decisions.filter(d => d.usable).map(d => d.url).filter(Boolean).slice(0, 10);
         await this.updatePriceCache(cardId, analysis.median, urls, analysis.usableCount, analysis.confidence);
+        // A legitimate replacement closes any owner-approved invalidation automatically.
+        await markInvalidationRestored(pool, cardId, analysis.median);
         return { avgPrice: analysis.median, salesCount: analysis.usableCount, lastFetched: new Date(),
-          confidence: analysis.confidence, method: EBAY_ACTIVE_METHOD };
+          confidence: analysis.confidence, method: EBAY_ACTIVE_METHOD,
+          outcome: analysis.confidence === 'limited' ? 'limited' : 'estimate' };
       }
 
       // No comparable listings: keep a valid cached value, timestamp and source untouched.
       const kept = preserve();
-      if (kept) return kept;
-      // Nothing valid to preserve: record that this card was searched (0 = no data).
-      await this.updatePriceCache(cardId, 0, [], 0, 'none');
-      return { avgPrice: 0, salesCount: 0, lastFetched: new Date(), confidence: 'none', method: EBAY_ACTIVE_METHOD };
+      if (kept) return { ...kept, outcome: 'no_match_preserved' };
+      // An invalidated row stays marked (its audit copy is separate); otherwise
+      // record that this card was searched (0 = no data).
+      if (existing?.confidence !== 'invalidated') await this.updatePriceCache(cardId, 0, [], 0, 'none');
+      return { avgPrice: 0, salesCount: 0, lastFetched: new Date(), confidence: 'none', method: EBAY_ACTIVE_METHOD, outcome: 'no_match' };
     } catch (error) {
       console.error(`Error fetching pricing for card ${cardId}:`, error);
       return null;
@@ -496,31 +513,36 @@ export function startBackgroundPricingFetch() {
 }
 
 /**
- * Nightly pricing backfill: every card that has an image but has NEVER been
- * run through the eBay pricing API gets fetched once, up to 1,000 cards per
- * night, paced ~10s apart (≈3 hours total). Cards that error out get a -1
- * cache row, so they count as "seen" and won't be retried nightly forever.
+ * Nightly owned-card-first eBay pricing (3 AM CT, after eBay's 2 AM CT daily
+ * quota reset). Candidate selection, priority tiers, refresh intervals and
+ * retry backoff live in server/pricing/pricing-state.ts and are configurable
+ * with PRICING_* environment variables.
  *
- * Quota safety (eBay allows ~5,000 calls/day):
- * - Hard budget of 3,500 actual API CALLS per run (each card can trigger
- *   several query variations). Baseline traffic stays capped at 70/hour
- *   (~1,470/day worst case), so total stays under 5,000.
- * - Postgres advisory lock ensures only ONE instance runs the backfill even
- *   when autoscale boots several instances.
+ * Quota safety:
+ * - Every Browse call goes through reserveBrowseRequest, which enforces the
+ *   per-run call budget (PRICING_NIGHTLY_CALL_BUDGET, default 3,000), the
+ *   rolling 24h app budget (EBAY_BROWSE_DAILY_BUDGET, 4,000) and keeps
+ *   EBAY_BROWSE_SAFETY_RESERVE (1,000) of the live eBay allowance for
+ *   interactive Check Value, Market Trends and admin use. Fallback searches
+ *   are reserved individually, so they count.
+ * - The first quota exhaustion stops the run; the card is not penalized.
+ * - Background runs never touch Side Kick allowances or SoldGraph.
+ * - runExclusiveJob holds a cross-instance advisory lock on a dedicated
+ *   connection and aborts the run if that connection is lost.
  */
-const NIGHTLY_BACKFILL_LIMIT = 1000;
-const NIGHTLY_BACKFILL_DELAY_MS = 10_000;
-const NIGHTLY_BACKFILL_CALL_BUDGET = 3500; // hard cap on outbound eBay API calls per run
+const NIGHTLY_BACKFILL_DEFAULT_LIMIT = nightlyConfig().cardLimit;
 const BACKFILL_LOCK_KEY = 'nightly-pricing-backfill'; // keep stable: older instances use the same lock
-// A run normally takes ~3-4 hours (1,000 cards × 10s pacing). A local run
-// marker older than this no longer blocks; the database lock then decides.
+// A full run is ~2,500 cards × (5s pacing + ~1-2s of eBay time) ≈ 4.5-6 hours.
+// A local marker older than this no longer blocks; the database lock decides.
 const NIGHTLY_BACKFILL_STALE_MS = 12 * 60 * 60 * 1000;
 let nightlyBackfillActiveSince: Date | null = null;
-let nightlyBackfillLastRun: { at: Date; status: string; attempted: number; succeeded: number; failed: number; apiCalls: number; stopReason?: string } | null = null;
+let nightlyBackfillLastRun: { at: Date; status: string; attempted: number; succeeded: number; failed: number; apiCalls: number; stopReason?: string; counters?: RunCounters } | null = null;
 
 export function getNightlyBackfillStatus() {
   return { running: nightlyBackfillActiveSince !== null, activeSince: nightlyBackfillActiveSince, lastRun: nightlyBackfillLastRun };
 }
+
+type FetchFn = (cardId: number) => ReturnType<EbayPricingService['fetchAndCacheCardPricing']>;
 
 /**
  * Previously the in-process "running" flag was set before the database
@@ -529,69 +551,90 @@ export function getNightlyBackfillStatus() {
  * later night logged "Previous run still in progress — skipping" until the
  * instance restarted. runExclusiveJob now owns the flag, the connection and
  * the cross-instance lock, and always clears/releases them.
+ *
+ * `options` exist for tests and simulations: a mocked fetch, a pacing
+ * override and an explicit card subset. Production uses the defaults.
  */
-export async function runNightlyPricingBackfill(maxCards: number = NIGHTLY_BACKFILL_LIMIT): Promise<void> {
+export async function runNightlyPricingBackfill(
+  maxCards: number = NIGHTLY_BACKFILL_DEFAULT_LIMIT,
+  options: { fetch?: FetchFn; delayMs?: number; onlyCardIds?: number[]; callBudget?: number } = {},
+): Promise<void> {
+  const config = { ...nightlyConfig(), cardLimit: maxCards };
+  const callBudget = options.callBudget ?? config.callBudget;
   if (!ebayRequestContext.getStore()?.runId) {
-    return ebayRequestContext.run({runId:randomUUID(),limit:NIGHTLY_BACKFILL_CALL_BUDGET,stop:{exhausted:false}},
-      () => runNightlyPricingBackfill(maxCards));
+    return ebayRequestContext.run({ runId: randomUUID(), limit: callBudget, stop: { exhausted: false } },
+      () => runNightlyPricingBackfill(maxCards, options));
   }
-  let succeeded = 0;
-  let failed = 0;
-  let attempted = 0;
-  let callsUsed = 0;
+  const runId = ebayRequestContext.getStore()!.runId!;
+  const fetchPrice: FetchFn = options.fetch ?? (id => ebayPricingService.fetchAndCacheCardPricing(id));
+  const delayMs = options.delayMs ?? config.delayMs;
+  const counters = emptyCounters();
   let stopReason: string | undefined;
+  let runRecordId: number | null = null;
 
   const outcome = await runExclusiveJob('pricing-backfill', async (lockConnection, ctx) => {
     nightlyBackfillActiveSince = new Date();
+    const callsAtStart = ebayPricingService.getTotalRequestCount();
+    // Reservations are the authoritative call count (they include fallback
+    // searches and work even when another code path makes the request).
+    const reservedCalls = async () => Number((await pool.query(
+      `SELECT count(*)::int AS n FROM ebay_browse_reservations WHERE run_id=$1`, [runId]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n);
     try {
-      const targets = (await lockConnection.query(`SELECT c.id AS "cardId" FROM cards c
-        JOIN card_sets s ON s.id=c.set_id JOIN main_sets m ON m.id=s.main_set_id
-        WHERE c.archived_at IS NULL AND s.archived_at IS NULL AND s.is_active
-        AND m.archived_at IS NULL AND m.is_active AND c.front_image_url ~ '^https?://'
-        AND NOT EXISTS(SELECT 1 FROM card_price_cache p WHERE p.card_id=c.id)
-        ORDER BY CASE WHEN EXISTS(SELECT 1 FROM user_collections u WHERE u.card_id=c.id AND u.quantity>0) THEN 1
-          WHEN EXISTS(SELECT 1 FROM pc_binder_cards b WHERE b.card_id=c.id) THEN 2
-          WHEN c.created_at>now()-interval '7 days' THEN 3 ELSE 5 END,c.created_at DESC,c.id
-        LIMIT $1`,[maxCards])).rows;
-
+      await ensurePricingStateSchema(pool);
+      runRecordId = await startRunRecord(pool, runId);
+      const targets = await selectNightlyCandidates(lockConnection, config, { onlyCardIds: options.onlyCardIds });
       if (targets.length === 0) {
-        console.log('[PricingBackfill] No unpriced cards with images remain — nothing to do');
+        console.log('[PricingBackfill] No cards are due for pricing — nothing to do');
         return;
       }
+      const planned: Record<string, number> = {};
+      for (const t of targets) planned[t.tier] = (planned[t.tier] ?? 0) + 1;
+      console.log(`[PricingBackfill] Starting nightly run: ${targets.length} cards ${JSON.stringify(planned)}, budget ${callBudget} API calls`);
+      // The run paces itself; the per-run reservation budget is the real quota guard.
+      ebayPricingService.setHourlyLimitOverride(1200);
 
-      console.log(`[PricingBackfill] Starting nightly run: ${targets.length} cards, budget ${NIGHTLY_BACKFILL_CALL_BUDGET} API calls`);
-      // The backfill paces itself (~360 cards/hour); raise the shared hourly
-      // ceiling moderately for the run. The per-run call budget below is the
-      // real quota guard.
-      ebayPricingService.setHourlyLimitOverride(600);
-      const callsAtStart = ebayPricingService.getTotalRequestCount();
-
-      for (const { cardId } of targets) {
+      for (const { cardId, tier } of targets) {
         if (ctx.signal.aborted) { stopReason = 'lock_lost'; break; }
         if (ebayRequestContext.getStore()?.stop?.exhausted) { stopReason = 'ebay_quota_exhausted'; break; }
-        callsUsed = ebayPricingService.getTotalRequestCount() - callsAtStart;
-        if (callsUsed >= NIGHTLY_BACKFILL_CALL_BUDGET) {
-          stopReason = 'call_budget';
-          console.log(`[PricingBackfill] Call budget reached (${callsUsed} calls after ${attempted} cards) — stopping for tonight`);
-          break;
-        }
-        attempted++;
-        try {
-          const result = await ebayPricingService.fetchAndCacheCardPricing(cardId);
-          if (result && result.avgPrice >= 0) succeeded++;
-          else failed++;
-        } catch (error) {
-          failed++;
-          console.error(`[PricingBackfill] Card ${cardId} failed:`, describeDbError(error));
-        }
-        if (attempted % 100 === 0) {
-          console.log(`[PricingBackfill] Progress: ${attempted}/${targets.length} cards, ${succeeded} priced, ${failed} failed, ${ebayPricingService.getTotalRequestCount() - callsAtStart} API calls`);
-        }
-        await new Promise(resolve => setTimeout(resolve, NIGHTLY_BACKFILL_DELAY_MS));
-      }
+        if (counters.providerErrors >= 10 && counters.providerErrors > counters.attempted / 4) { stopReason = 'provider_errors'; break; }
+        const used = Math.max(await reservedCalls(), ebayPricingService.getTotalRequestCount() - callsAtStart);
+        if (used + 2 > callBudget) { stopReason = 'call_budget'; break; } // a card may need 2 searches
 
-      callsUsed = ebayPricingService.getTotalRequestCount() - callsAtStart;
-      console.log(`[PricingBackfill] Done: ${succeeded} priced, ${failed} failed of ${attempted} cards (${callsUsed} API calls)${stopReason ? `, stopped: ${stopReason}` : ''}`);
+        let result: Awaited<ReturnType<FetchFn>> = null;
+        try {
+          result = await fetchPrice(cardId);
+        } catch (error) {
+          console.error(`[PricingBackfill] Card ${cardId} failed:`, describeDbError(error));
+          result = { avgPrice: -1, salesCount: 0, lastFetched: new Date(), outcome: 'provider_error' };
+        }
+        const cardOutcome: PricingOutcome = result?.outcome ?? (result == null ? 'ineligible' : 'provider_error');
+        if (cardOutcome === 'quota_exhausted') { stopReason = 'ebay_quota_exhausted'; break; }
+        if (cardOutcome === 'insufficient_metadata') counters.skippedMetadata++;
+        else if (cardOutcome !== 'ineligible') {
+          counters.attempted++;
+          counters.tiers[tier] = (counters.tiers[tier] ?? 0) + 1;
+        }
+        if (cardOutcome === 'estimate') counters.estimates++;
+        if (cardOutcome === 'limited') counters.limited++;
+        if (cardOutcome === 'no_match') counters.noMatch++;
+        if (cardOutcome === 'no_match_preserved') { counters.noMatch++; counters.preserved++; }
+        if (cardOutcome === 'provider_error') counters.providerErrors++;
+        try {
+          if ((cardOutcome === 'estimate' || cardOutcome === 'limited') && tier === 'P1') {
+            const r = await pool.query(`SELECT 1 FROM card_price_invalidations WHERE card_id=$1 AND restored_at > now() - interval '1 minute'`, [cardId]);
+            if (r.rowCount) counters.restored++;
+          }
+          await recordAttempt(pool, cardId, cardOutcome, config);
+        } catch (error) {
+          console.error(`[PricingBackfill] Could not record outcome for card ${cardId}:`, describeDbError(error));
+        }
+        if ((counters.attempted + counters.skippedMetadata) % 100 === 0) {
+          console.log(`[PricingBackfill] Progress: ${counters.attempted}/${targets.length} cards, ${counters.estimates + counters.limited} priced, ${counters.noMatch} no match, ${counters.providerErrors} errors`);
+        }
+        if (delayMs > 0 && cardOutcome !== 'insufficient_metadata') await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+      counters.apiCalls = Math.max(await reservedCalls(), ebayPricingService.getTotalRequestCount() - callsAtStart);
+      console.log(`[PricingBackfill] Done: ${JSON.stringify(counters)}${stopReason ? `, stopped: ${stopReason}` : ''}`);
     } finally {
       ebayPricingService.setHourlyLimitOverride(null);
       nightlyBackfillActiveSince = null;
@@ -599,12 +642,18 @@ export async function runNightlyPricingBackfill(maxCards: number = NIGHTLY_BACKF
   }, { pool, lockKey: BACKFILL_LOCK_KEY, staleAfterMs: NIGHTLY_BACKFILL_STALE_MS });
 
   if (outcome.status === 'skipped') return;
+  const status = outcome.status === 'ran' ? 'completed' : `failed_${outcome.stage}`;
+  if (runRecordId != null) {
+    await finishRunRecord(pool, runRecordId, status, stopReason ?? null, counters)
+      .catch(error => console.error('[PricingBackfill] Could not save run summary:', describeDbError(error)));
+  }
   nightlyBackfillLastRun = {
-    at: new Date(), status: outcome.status === 'ran' ? 'completed' : `failed_${outcome.stage}`,
-    attempted, succeeded, failed, apiCalls: callsUsed, stopReason,
+    at: new Date(), status, attempted: counters.attempted,
+    succeeded: counters.estimates + counters.limited, failed: counters.providerErrors,
+    apiCalls: counters.apiCalls, stopReason, counters,
   };
   if (outcome.status === 'failed') {
-    console.error(`[PricingBackfill] Run aborted at ${outcome.stage} after ${attempted} cards; the next scheduled run will retry`);
+    console.error(`[PricingBackfill] Run aborted at ${outcome.stage} after ${counters.attempted} cards; the next scheduled run will retry`);
   }
 }
 
@@ -628,5 +677,5 @@ export function startNightlyPricingBackfillCron(): void {
     'America/Chicago'
   );
   job.start();
-  console.log(`[PricingBackfill] Cron started: daily 3 AM CT, up to ${NIGHTLY_BACKFILL_LIMIT} unpriced cards/night`);
+  console.log(`[PricingBackfill] Cron started: daily 3 AM CT, owned cards first, up to ${NIGHTLY_BACKFILL_DEFAULT_LIMIT} cards/night`);
 }

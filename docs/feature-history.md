@@ -133,3 +133,12 @@ One cover per Collector Level, earned only through XP levels (never subscription
 - `card_price_cache.method`/`confidence` columns mark new rows (`ebay_active_median_v2`); NULL method = legacy value, labelled "Older asking-price estimate".
 - UI wording via `client/src/lib/pricingLabels.ts`: listings are never called sales; USD shown.
 - Logic: `server/pricing/ebay-active-matching.ts`; tests `server/tests/ebay-active-*.test.ts` (in `test:reliability`); cohort replay `scripts/ebay-pricing-cohort.mts`.
+
+## Owned-card-first nightly pricing — Dec 2026 (dev only, not yet published)
+- Nightly 3 AM CT run (same cron, same exclusive-job lock) now picks cards by priority tier: P1 owner-invalidated or review-flagged values; P2 owned with no usable value; P3 owned with legacy-method value; P4 owned current-method value older than 30 days; P5 wishlist/recently requested; P6 catalog. Each tier has a guaranteed share, unused share flows down; within a tier, popularity (capped) and round-robin per collector so one big collection can't fill the night.
+- Images are no longer required. Cards missing name, a 1960–2100 year or a set are skipped and recorded (retry after 90 days).
+- Retry state per card (`card_pricing_state`): no-match backoff 7/30/90 days; provider errors retry after 24h without counting as no-match; quota exhaustion stops the run and leaves the card untouched.
+- Invalidation (`card_price_invalidations`): owner-approved only, via admin POST. Copies the full old row, sets value 0 / confidence `invalidated` (shown as unavailable, excluded from totals), queues the card P1; a later valid estimate restores it and stamps `restored_at`. Never automatic.
+- Run history in `pricing_nightly_runs`; admin status card on Legacy Tools (`GET /api/admin/pricing/nightly-status`).
+- Tunable with `PRICING_*` env vars (card limit 2,500, call budget 3,000, delay 5s, refresh 30/60/90 days, backoff, tier shares). Budget counts reservations, including fallback searches.
+- Tests: `server/tests/nightly-pricing-priority.test.ts` (in `test:reliability`).

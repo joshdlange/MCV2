@@ -28,7 +28,7 @@ Preferred communication style: Simple, everyday language.
 ### Feature Map (details in docs/feature-history.md)
 - **Card database & admin**: Add Cards/CSV bulk import, Main Sets, Migration Console (audit-logged), Canonical Taxonomy & Legacy Archive, Base Set Population, Upcoming Sets Tracker (RSS auto-sync).
 - **Images**: user-submitted image approvals (+ trusted uploaders auto-approve), nightly COMC → Cloudinary migration cron, Google Drive image sync (dry-run + gated import), eBay image lookup.
-- **Pricing**: eBay Browse API pricing with nightly backfill cron (3 AM CT, quota-budgeted, advisory-locked).
+- **Pricing**: eBay Browse API pricing with nightly backfill cron (3 AM CT, owned-cards-first priority tiers, quota-budgeted, advisory-locked; owner-approved price invalidation with audit copy).
 - **Email**: Resend for ALL sends (`server/services/emailService.ts`); Brevo for contact-list sync only. Monthly nudges/digest crons.
 - **Subscriptions**: Stripe (web/Android) + RevenueCat (iOS, entitlement `super_hero`); daily RC reconciliation cron; upgrade funnel analytics at `/admin/analytics`.
 - **Social & collections**: Vault Covers (level-earned profile banners; see feature-history), collections/wishlists, PC Binders (SUPER_HERO-only), friends/messaging, user blocking, XP/badges, trending cards, Scan-to-Add (GPT-4o-mini vision).

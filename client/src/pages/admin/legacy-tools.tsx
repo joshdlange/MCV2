@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { Archive, AlertTriangle, CreditCard, ExternalLink } from "lucide-react";
 import SchedulerManager from "@/components/admin/scheduler-manager";
 import { PriceChartingImporter } from "@/components/admin/pricecharting-importer";
+import NightlyPricingStatus from "@/components/admin/nightly-pricing-status";
 
 export default function AdminLegacyTools() {
   return (
@@ -34,6 +35,17 @@ export default function AdminLegacyTools() {
           </p>
         </CardContent>
       </Card>
+
+      {/* Current nightly pricing job (read-only status) */}
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Nightly Pricing Status</h2>
+        <p className="text-xs text-gray-500 mb-3">
+          Read-only status of the current owned-cards-first nightly eBay pricing job. Admins only.
+        </p>
+        <NightlyPricingStatus />
+      </div>
+
+      <Separator />
 
       {/* Marketplace payouts (feature-flagged) */}
       <div>

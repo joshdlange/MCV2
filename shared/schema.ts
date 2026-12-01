@@ -83,6 +83,63 @@ export const soldgraphQuotaSnapshot = pgTable("soldgraph_quota_snapshot", {
   singletonCheck: check("soldgraph_quota_snapshot_id_check", sql`id = 1`),
 }));
 
+// Nightly eBay pricing state, owner-approved invalidations and run history.
+// Match the runtime SQL in server/pricing/pricing-state.ts exactly.
+export const cardPricingState = pgTable("card_pricing_state", {
+  cardId: integer("card_id").primaryKey(),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  lastOutcome: text("last_outcome"),
+  lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
+  consecutiveNoMatch: integer("consecutive_no_match").notNull().default(0),
+  nextEligibleAt: timestamp("next_eligible_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  reviewFlag: text("review_flag"),
+  reviewFlaggedAt: timestamp("review_flagged_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  cardFk: foreignKey({ name: "card_pricing_state_card_id_fkey", columns: [table.cardId], foreignColumns: [cards.id] }).onDelete("cascade"),
+  nextEligibleIndex: index("card_pricing_state_next_idx").on(table.nextEligibleAt),
+}));
+
+export const cardPriceInvalidations = pgTable("card_price_invalidations", {
+  id: serial("id").primaryKey(),
+  cardId: integer("card_id").notNull(),
+  originalPrice: decimal("original_price", { precision: 12, scale: 2 }).notNull(),
+  originalSalesCount: integer("original_sales_count"),
+  originalLastFetched: timestamp("original_last_fetched", { withTimezone: true }),
+  originalMethod: text("original_method"),
+  originalConfidence: text("original_confidence"),
+  originalRecentSales: text("original_recent_sales").array(),
+  reason: text("reason").notNull(),
+  evidence: text("evidence"),
+  invalidatedBy: text("invalidated_by").notNull(),
+  invalidatedAt: timestamp("invalidated_at", { withTimezone: true }).notNull().defaultNow(),
+  restoredAt: timestamp("restored_at", { withTimezone: true }),
+  restoredPrice: decimal("restored_price", { precision: 12, scale: 2 }),
+}, (table) => ({
+  cardFk: foreignKey({ name: "card_price_invalidations_card_id_fkey", columns: [table.cardId], foreignColumns: [cards.id] }).onDelete("cascade"),
+  cardIndex: index("card_price_invalidations_card_idx").on(table.cardId),
+}));
+
+export const pricingNightlyRuns = pgTable("pricing_nightly_runs", {
+  id: serial("id").primaryKey(),
+  runId: text("run_id").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  status: text("status").notNull(),
+  stopReason: text("stop_reason"),
+  attempted: integer("attempted").notNull().default(0),
+  estimates: integer("estimates").notNull().default(0),
+  limited: integer("limited").notNull().default(0),
+  noMatch: integer("no_match").notNull().default(0),
+  preserved: integer("preserved").notNull().default(0),
+  skippedMetadata: integer("skipped_metadata").notNull().default(0),
+  providerErrors: integer("provider_errors").notNull().default(0),
+  restored: integer("restored").notNull().default(0),
+  apiCalls: integer("api_calls").notNull().default(0),
+  tiers: jsonb("tiers"),
+});
+
 export const soldgraphBulkJobs = pgTable("soldgraph_bulk_jobs", {
   id: uuid("id").primaryKey(),
   reserve: integer("reserve").notNull(),
