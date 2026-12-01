@@ -15,7 +15,8 @@ import {
 import {
   MarketTrendsData,
   Mover,
-  RecentSale,
+  ActiveListing,
+  RawMarketData,
   TimeRange,
   calculateMarketSentiment,
   calculateDailyKPIs,
@@ -26,40 +27,6 @@ import {
 } from "@/lib/marketSentiment";
 import { EpnDisclosure } from "@/components/EpnDisclosure";
 import { CollectionValueList } from "@/components/collection/collection-value-list";
-
-
-interface RawMarketData {
-  marketMovement: {
-    averagePrice: number;
-    percentChange: number;
-    totalSold: number;
-    highestSale: number;
-    lowestSale: number;
-  };
-  trendData: { date: string; averagePrice: number; totalSold: number }[];
-  topGainers: Array<{
-    name: string;
-    priceChange: number;
-    currentPrice: number;
-    imageUrl?: string;
-    itemUrl: string;
-  }>;
-  topLosers: Array<{
-    name: string;
-    priceChange: number;
-    currentPrice: number;
-    imageUrl?: string;
-    itemUrl: string;
-  }>;
-  recentSales: Array<{
-    title: string;
-    price: number;
-    imageUrl?: string;
-    itemWebUrl?: string;
-    category?: string;
-    soldDate: string;
-  }>;
-}
 
 function StatTile({ 
   label, 
@@ -90,9 +57,7 @@ function StatTile({
 
 function MoverRow({ mover, isGainer }: { mover: Mover; isGainer: boolean }) {
   const formatPrice = (price: number) => `$${price.toFixed(2)}`;
-  const percentFormatted = isGainer 
-    ? `+${mover.percentChange.toFixed(1)}%` 
-    : `${mover.percentChange.toFixed(1)}%`;
+  const percentFormatted = `${mover.pctVsMedian > 0 ? '+' : ''}${mover.pctVsMedian.toFixed(1)}%`;
 
   const handleClick = () => {
     if (mover.itemUrl) {
@@ -125,7 +90,7 @@ function MoverRow({ mover, isGainer }: { mover: Mover; isGainer: boolean }) {
             {mover.cardName}
           </p>
           <p className="text-xs text-gray-400">
-            {formatPrice(mover.previousPrice)} → {formatPrice(mover.currentPrice)}
+            Asking {formatPrice(mover.askingPrice)} · median {formatPrice(mover.medianAskingPrice)}
           </p>
           {mover.itemUrl && (
             <p className="text-xs text-blue-500 flex items-center gap-1">
@@ -141,7 +106,7 @@ function MoverRow({ mover, isGainer }: { mover: Mover; isGainer: boolean }) {
   );
 }
 
-function RecentSaleCard({ sale }: { sale: RecentSale }) {
+function ActiveListingCard({ sale }: { sale: ActiveListing }) {
   const handleClick = () => {
     if (sale.itemWebUrl) {
       window.open(sale.itemWebUrl, '_blank', 'noopener');
@@ -169,10 +134,8 @@ function RecentSaleCard({ sale }: { sale: RecentSale }) {
       )}
       <div className="flex-1 min-w-0">
         <p className="font-medium text-gray-900 text-sm truncate">{sale.title}</p>
-        <p className="text-lg font-bold text-green-600">${sale.price.toFixed(2)}</p>
-        <p className="text-xs text-gray-400">
-          Sold {new Date(sale.soldDate).toLocaleDateString()}
-        </p>
+        <p className="text-lg font-bold text-green-600">${sale.askingPrice.toFixed(2)}</p>
+        <p className="text-xs text-gray-400">Asking price · active listing</p>
       </div>
       {sale.itemWebUrl && (
         <ExternalLink className="w-4 h-4 text-gray-400" />
@@ -184,7 +147,7 @@ function RecentSaleCard({ sale }: { sale: RecentSale }) {
 function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
   const [moverType, setMoverType] = useState<'gainers' | 'losers'>('gainers');
 
-  const movers = moverType === 'gainers' ? marketData.gainers : marketData.losers;
+  const movers = moverType === 'gainers' ? marketData.aboveMedian : marketData.belowMedian;
   const displayMovers = movers.slice(0, 5);
   const hasMovers = displayMovers.length > 0;
 
@@ -198,9 +161,10 @@ function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
             ) : (
               <TrendingDown className="h-4 w-4 text-red-600" />
             )}
-            Price Movers
+            Listings vs. Median
           </h3>
         </div>
+        <p className="text-xs text-gray-500 -mt-2 mb-3">Current asking prices compared with today's median asking price. Not price changes over time.</p>
 
         <div className="flex gap-2 mb-4">
           <button
@@ -212,7 +176,7 @@ function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
             }`}
             data-testid="toggle-gainers"
           >
-            Gainers
+            Above median
           </button>
           <button
             onClick={() => setMoverType('losers')}
@@ -223,7 +187,7 @@ function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
             }`}
             data-testid="toggle-losers"
           >
-            Losers
+            Below median
           </button>
         </div>
 
@@ -238,8 +202,8 @@ function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
           ) : (
             <div className="text-center py-8">
               <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-              <p className="text-gray-500 text-sm">No price movement data yet</p>
-              <p className="text-gray-400 text-xs mt-1">Data will appear as we track more sales</p>
+              <p className="text-gray-500 text-sm">No listing comparison available</p>
+              <p className="text-gray-400 text-xs mt-1">Not enough active listings were found right now</p>
             </div>
           )}
         </div>
@@ -248,8 +212,8 @@ function TopMoversModule({ marketData }: { marketData: MarketTrendsData }) {
   );
 }
 
-function RecentSalesModule({ marketData }: { marketData: MarketTrendsData }) {
-  const sales = marketData.recentSales.slice(0, 6);
+function ActiveListingsModule({ marketData }: { marketData: MarketTrendsData }) {
+  const sales = marketData.activeListings.slice(0, 6);
   const hasSales = sales.length > 0;
 
   return (
@@ -257,14 +221,14 @@ function RecentSalesModule({ marketData }: { marketData: MarketTrendsData }) {
       <CardContent className="p-4">
         <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">
           <ShoppingCart className="h-4 w-4 text-gray-600" />
-          Recent Notable Sales
+          Notable Active Listings
         </h3>
 
         {hasSales ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {sales.map((sale, idx) => (
-                <RecentSaleCard key={idx} sale={sale} />
+                <ActiveListingCard key={idx} sale={sale} />
               ))}
             </div>
             <EpnDisclosure className="mt-3" />
@@ -272,8 +236,8 @@ function RecentSalesModule({ marketData }: { marketData: MarketTrendsData }) {
         ) : (
           <div className="text-center py-8">
             <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-gray-500 text-sm">No recent sales data yet</p>
-            <p className="text-gray-400 text-xs mt-1">Sales data will appear as we collect more market info</p>
+            <p className="text-gray-500 text-sm">No active listings available right now</p>
+            <p className="text-gray-400 text-xs mt-1">Please check back later</p>
           </div>
         )}
       </CardContent>
@@ -286,13 +250,10 @@ function NotEnoughDataCard() {
     <Card className="bg-amber-50 border-amber-200">
       <CardContent className="p-6 text-center">
         <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-        <h3 className="font-semibold text-gray-900 mb-2">Building Your Market Data</h3>
+        <h3 className="font-semibold text-gray-900 mb-2">Price History Not Available</h3>
         <p className="text-gray-600 text-sm max-w-md mx-auto">
-          We're collecting real eBay sales data daily. As more data accumulates, you'll see detailed 
-          price trends, market sentiment, and top movers. Check back soon!
-        </p>
-        <p className="text-gray-400 text-xs mt-4">
-          Currently collecting data since July 2025
+          There aren't enough recent daily price snapshots for this period to show a trend.
+          Current active-listing prices are shown below.
         </p>
       </CardContent>
     </Card>
@@ -346,20 +307,21 @@ export default function MarketTrends() {
     ? mapRawMarketDataToMarketTrendsData(rawData)
     : {
         trendData: [],
-        gainers: [],
-        losers: [],
-        recentSales: [],
-        highestSale: 0,
-        lowestSale: 0,
-        currentAvgPrice: 0,
-        percentChange: 0,
-        totalSold: 0,
+        aboveMedian: [],
+        belowMedian: [],
+        activeListings: [],
+        highestAskingPrice: 0,
+        lowestAskingPrice: 0,
+        currentAvgAskingPrice: 0,
+        listingsSampled: 0,
+        observedAt: null,
       };
 
   const filteredTrendData = filterTrendDataByRange(marketData.trendData, timeRange);
   const hasData = hasEnoughData(filteredTrendData);
-  const sentiment = calculateMarketSentiment(filteredTrendData, timeRange);
-  const kpis = calculateDailyKPIs(filteredTrendData, timeRange);
+  const sentiment = calculateMarketSentiment(filteredTrendData);
+  const kpis = calculateDailyKPIs(filteredTrendData);
+  const hasListings = marketData.listingsSampled > 0;
 
   const chartLabels = formatChartLabels(filteredTrendData);
   const rechartsData = filteredTrendData.map((d, i) => ({
@@ -396,42 +358,41 @@ export default function MarketTrends() {
           </Tabs>
         </div>
 
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StatTile 
+            label="Avg Asking Price" 
+            value={hasListings ? `$${marketData.currentAvgAskingPrice.toFixed(2)}` : '—'}
+            subtext={!hasData || kpis.priceChangePct == null ? 'Change unavailable' : `${kpis.priceChangePct >= 0 ? '+' : ''}${kpis.priceChangePct}% vs prior period`}
+            subtextColor={!hasData || kpis.priceChangePct == null ? 'text-gray-500' : kpis.priceChangePct > 0 ? 'text-green-600' : kpis.priceChangePct < 0 ? 'text-red-600' : 'text-gray-500'}
+            icon={DollarSign}
+          />
+          <StatTile 
+            label="Listings Sampled" 
+            value={hasListings ? marketData.listingsSampled.toLocaleString() : '—'}
+            subtext="Active eBay listings now"
+            icon={BarChart3}
+          />
+          <StatTile 
+            label="Highest Asking" 
+            value={hasListings ? `$${marketData.highestAskingPrice.toFixed(2)}` : '—'}
+            subtext="Active listings now"
+            icon={TrendingUp}
+          />
+          <StatTile 
+            label="Lowest Asking" 
+            value={hasListings ? `$${marketData.lowestAskingPrice.toFixed(2)}` : '—'}
+            subtext="Active listings now"
+            icon={TrendingDown}
+          />
+        </div>
+
         {!hasData ? (
           <NotEnoughDataCard />
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <StatTile 
-                label="Avg Price" 
-                value={`$${kpis.avgPrice.toFixed(2)}`}
-                subtext={`${kpis.priceChangePct >= 0 ? '+' : ''}${kpis.priceChangePct}% vs prior period`}
-                subtextColor={kpis.priceChangePct > 0 ? 'text-green-600' : kpis.priceChangePct < 0 ? 'text-red-600' : 'text-gray-500'}
-                icon={DollarSign}
-              />
-              <StatTile 
-                label="Total Volume" 
-                value={kpis.totalVolume.toLocaleString()}
-                subtext={`${kpis.volumeChangePct >= 0 ? '+' : ''}${kpis.volumeChangePct}% vs prior period`}
-                subtextColor={kpis.volumeChangePct > 0 ? 'text-green-600' : kpis.volumeChangePct < 0 ? 'text-red-600' : 'text-gray-500'}
-                icon={BarChart3}
-              />
-              <StatTile 
-                label="Highest Sale" 
-                value={`$${marketData.highestSale.toFixed(2)}`}
-                subtext={timeRangeLabel}
-                icon={TrendingUp}
-              />
-              <StatTile 
-                label="Lowest Sale" 
-                value={`$${marketData.lowestSale.toFixed(2)}`}
-                subtext={timeRangeLabel}
-                icon={TrendingDown}
-              />
-            </div>
-
             <Card className="bg-white shadow-sm border-0 rounded-xl">
               <CardContent className="p-4">
-                <h3 className="font-semibold text-gray-900 mb-4">Price Trend - {timeRangeLabel}</h3>
+                <h3 className="font-semibold text-gray-900 mb-4">Average Asking Price - {timeRangeLabel}</h3>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={rechartsData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
@@ -466,7 +427,7 @@ export default function MarketTrends() {
                           fontSize: 13,
                         }}
                         labelStyle={{ color: '#fff' }}
-                        formatter={(value: number) => [`$${value.toFixed(2)}`, 'Avg Price']}
+                        formatter={(value: number) => [`$${value.toFixed(2)}`, 'Avg asking price']}
                       />
                       <Area
                         type="monotone"
@@ -487,7 +448,7 @@ export default function MarketTrends() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <TopMoversModule marketData={marketData} />
-          <RecentSalesModule marketData={marketData} />
+          <ActiveListingsModule marketData={marketData} />
         </div>
 
         <Card className="bg-white shadow-sm border-0 rounded-xl">
@@ -499,9 +460,10 @@ export default function MarketTrends() {
         <Card className="bg-gray-50 border-0">
           <CardContent className="p-4 text-center">
             <p className="text-xs text-gray-400">
-              Data sourced from eBay completed listings. Updated daily at 6:00 AM EST.
+              Prices are asking prices from active eBay listings, not completed sales.
+              {marketData.observedAt && <> Checked {new Date(marketData.observedAt).toLocaleString()}.</>}
               <br />
-              {filteredTrendData.length} days of data available. Historical data accumulates over time.
+              {filteredTrendData.length} daily price snapshots available for this period.
             </p>
           </CardContent>
         </Card>

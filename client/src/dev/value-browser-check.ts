@@ -205,7 +205,7 @@ try {
       else if (url.pathname === "/api/collection") response = valueFixtureCards.slice(0, 30).map(card => ({ id: card.collectionItemId, cardId: card.id, quantity: card.quantity, isFavorite: card.id % 2 === 0, condition: "Near Mint", card }));
       else if (url.pathname === "/api/card-sets") response = [{ ...valueFixtureCards[0].set, totalCards: 1043 }];
       else if (url.pathname === "/api/main-sets") response = [{ id: 1, name: "Marvel Masterpieces", year: 2024 }];
-      else if (url.pathname === "/api/market-trends") response = { marketMovement: { averagePrice: 0, percentChange: 0, totalSold: 0, highestSale: 0, lowestSale: 0 }, trendData: [], topGainers: [], topLosers: [], recentSales: [] };
+      else if (url.pathname === "/api/market-trends") response = { dataBasis: "active_listings", observedAt: null, marketMovement: { averageAskingPrice: 0, listingsSampled: 0, highestAskingPrice: 0, lowestAskingPrice: 0 }, trendData: [], aboveMedian: [], belowMedian: [], activeListings: [] };
       else if (url.pathname.endsWith("/pc-binders")) response = { binders: [], private: true };
       else if (url.pathname.endsWith("/wishlist")) response = { cards: [], private: true };
       else if (url.pathname.endsWith("/trade-block")) response = { cards: [], total: 0 };

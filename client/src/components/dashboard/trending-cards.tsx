@@ -28,9 +28,7 @@ function TrendingCard({ card, isInCollection, onClick, onImageError }: TrendingC
   const currentValue = backendPrice > 0 ? backendPrice : databasePrice;
   const hasBackendPricing = Boolean(backendPrice > 0);
   const hasDatabasePricing = Boolean(!hasBackendPricing && databasePrice > 0);
-  
-  // Calculate mock price change for trending effect
-  const priceChange = Math.floor(Math.random() * 20) + 5;
+
 
   return (
     <div 

@@ -115,3 +115,10 @@ One cover per Collector Level, earned only through XP levels (never subscription
 2. Append an entry to `VAULT_COVERS` in `shared/vaultCovers.ts`: `{ id: "new-id", name, description, level: 16, active: true }` (optional `order`, `focal: "50% 40%"`).
 3. Publish. Collectors already at that level qualify immediately; collectors who reach it later get one in-app notification.
 - IDs are permanent: never rename or reuse. To retire a cover set `active: false` — unlock history is kept and anyone using it falls back to the original red banner.
+
+## Background job reliability & pricing repairs — Dec 2026
+- Scheduled jobs (nightly eBay backfill, Stripe recovery, account-deletion retry) run through `server/jobs/exclusiveJob.ts`: Postgres session advisory lock on a dedicated connection (cross-instance), in-process marker cleared in `finally` (stale after a max age), unlock + release always, connection destroyed if unlock fails, secret-free diagnostics (pool counts, elapsed, error code) on connect failures.
+- Root cause of the Nov 26, 2026 backfill stall: flag set before `pool.connect()` outside try/finally.
+- SoldGraph app limits 1,500/rolling 30 days and 50/day (env-overridable). `soldgraph_request_budget` gained `charged`, `outcome`, `user_id` (additive startup ALTER).
+- `/api/ebay-api-status` is admin-only (`server/ebay-api-status-route.ts`).
+- Market Trends shows active-listing asking prices only; no random/synthetic movement; trend chart uses stored `market_trends` snapshots in the date range only.

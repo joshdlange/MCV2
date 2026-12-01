@@ -1,7 +1,8 @@
 import admin from "firebase-admin";
 import crypto from "crypto";
 import { and, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
-import { db } from "../db";
+import { db, pool } from "../db";
+import { runExclusiveJob } from "../jobs/exclusiveJob";
 import { invalidateUserById } from "../user-cache";
 import * as schema from "../../shared/schema";
 import { sendResendEmail, type ResendEmailOptions } from "./emailService";
@@ -821,8 +822,15 @@ export function startAccountDeletionRetryWorker(
   if (retryWorkerStarted) return;
   retryWorkerStarted = true;
 
+  // One retry pass at a time across all instances. Per-job claims still
+  // protect individual deletions; this stops 15-minute passes from piling up
+  // when a pass runs long or connections are slow to open.
   const run = () => {
-    resumePendingAccountDeletions(dependencies).catch((error) => {
+    runExclusiveJob(
+      "account-deletion-retry",
+      () => resumePendingAccountDeletions(dependencies),
+      { pool, staleAfterMs: 60 * 60 * 1000 },
+    ).catch((error) => {
       console.error("[AccountDeletion] Retry worker failed:", error);
     });
   };

@@ -9,3 +9,9 @@ vite.config.ts.*
 .pythonlibs/
 __pycache__/
 *.py[cod]
+
+# Local debug output and logs (never commit; may contain identifiers or responses)
+*-debug.txt
+*debug*.txt
+*-log.txt
+*.log

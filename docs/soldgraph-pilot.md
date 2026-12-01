@@ -26,9 +26,12 @@ Fresh and empty-result responses expire after 24 hours. Stale cached values surv
 provider errors. A durable 15-minute cooldown prevents immediate retries after
 failure or process interruption. No scheduled refresh was introduced.
 
-Shared rolling request reservations enforce SOLDGRAPH_DAILY_BUDGET (default 20)
-and SOLDGRAPH_30_DAY_BUDGET (default 80), deliberately conservative for the observed
-Free account. These count attempted searches, including ambiguous failures, not
+Shared rolling request reservations enforce SOLDGRAPH_DAILY_BUDGET (default 50)
+and SOLDGRAPH_30_DAY_BUDGET (default 1,500; raised Dec 2026 for the paid Lite plan of
+2,000 per rolling 30 days). Only rows with charged=true (real provider searches,
+including the broader fallback search) count; cache_hit / quota_blocked bookkeeping
+rows are charged=false. Every row carries an outcome: sold_comps, limited_data,
+no_comps, ebay_fallback, cache_hit, quota_blocked, provider_failure. These count attempted searches, including ambiguous failures, not
 only billed provider credits. They do not account for calls made outside this
 integration. Confirm provider plan/remaining credits before increasing budgets.
 The Free plan is one-time, so these rolling safeguards are not a substitute for

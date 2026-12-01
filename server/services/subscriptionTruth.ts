@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { CronJob } from "cron";
 import Stripe from "stripe";
 import { sql } from "drizzle-orm";
-import { db } from "../db";
+import { db, pool } from "../db";
+import { runExclusiveJob } from "../jobs/exclusiveJob";
 import { storage } from "../storage";
 import { verifyRcEntitlement, SYSTEM_USER_FIREBASE_UID } from "./revenueCatSync";
 
@@ -781,5 +782,9 @@ let recoveryCronStarted = false;
 export function startStripeRecoveryCron(): void {
   if (recoveryCronStarted || process.env.NODE_ENV !== "production") return;
   recoveryCronStarted = true;
-  new CronJob("*/15 * * * *", () => runRecoveryCycle().catch((e) => console.error("[Stripe Recovery]", e)), null, true, "America/Chicago");
+  // One recovery pass at a time across all instances. Per-invoice claims
+  // (FOR UPDATE SKIP LOCKED) and stable Stripe idempotency keys are unchanged.
+  new CronJob("*/15 * * * *", () => runExclusiveJob("stripe-recovery", runRecoveryCycle,
+    { pool, staleAfterMs: 60 * 60 * 1000 }).catch((e) => console.error("[Stripe Recovery]", e)),
+    null, true, "America/Chicago");
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { SoldgraphClient } from "./soldgraph-client";
-import { SoldgraphCache } from "./soldgraph-cache";
+import { SoldgraphCache, soldgraphLimit } from "./soldgraph-cache";
 
 export function parseUsage(value: any) {
   if (!value || typeof value.plan !== "string" ||
@@ -62,10 +62,9 @@ export class SoldgraphBulk {
   async localRoom() {
     const row = (await this.pool.query(`SELECT count(*)::int AS total,
       count(*) FILTER(WHERE requested_at>now()-interval '24 hours')::int AS daily
-      FROM soldgraph_request_budget WHERE requested_at>now()-interval '30 days'`)).rows[0];
-    const daily = Number(process.env.SOLDGRAPH_DAILY_BUDGET ?? 20);
-    const monthly = Number(process.env.SOLDGRAPH_30_DAY_BUDGET ?? 80);
-    if (![daily,monthly].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error("Invalid local budget");
+      FROM soldgraph_request_budget WHERE charged AND requested_at>now()-interval '30 days'`)).rows[0];
+    const daily = soldgraphLimit("SOLDGRAPH_DAILY_BUDGET");
+    const monthly = soldgraphLimit("SOLDGRAPH_30_DAY_BUDGET");
     return Math.max(0, Math.min(daily-row.daily, monthly-row.total));
   }
   /** Operator-only library: not registered as an HTTP route or imported by application startup. */

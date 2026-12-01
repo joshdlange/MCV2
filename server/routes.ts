@@ -65,6 +65,7 @@ import { registerPerformanceRoutes } from "./performance-routes";
 import { badgeService } from "./badge-service";
 import { recordNativeMobileLogin } from "./services/nativeMobileLogin";
 import { marketTrendsService } from "./market-trends-service";
+import { registerEbayApiStatusRoute } from "./ebay-api-status-route";
 import { ebayBrowseApi } from "./ebay-browse-api";
 import { ebayMarketplaceInsights } from "./ebay-marketplace-insights";
 import { sendEmail } from "./email";
@@ -7226,30 +7227,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
-  // Check eBay API access status
-  app.get("/api/ebay-api-status", async (req, res) => {
-    try {
-      const [browseAccess, insightsAccess] = await Promise.all([
-        // Check Browse API (should always work with valid credentials)
-        ebayBrowseApi.getMarvelCardTrends().then(() => ({ hasAccess: true, message: 'Browse API accessible' }))
-          .catch((error) => ({ hasAccess: false, message: `Browse API error: ${error.message}` })),
-        
-        // Check Marketplace Insights API (requires business approval)
-        ebayMarketplaceInsights.checkApiAccess()
-      ]);
-
-      res.json({
-        browseApi: browseAccess,
-        marketplaceInsights: insightsAccess,
-        recommendations: [
-          !browseAccess.hasAccess && "Add eBay Browse API credentials",
-          !insightsAccess.hasAccess && "Apply for Marketplace Insights API access at https://developer.ebay.com/api-docs/buy/static/api-insights.html"
-        ].filter(Boolean)
-      });
-    } catch (error) {
-      console.error('API status check error:', error);
-      res.status(500).json({ message: "Failed to check API status" });
-    }
+  // Check eBay API access status (admin-only; it makes live eBay calls)
+  registerEbayApiStatusRoute(app, {
+    authenticate: authenticateUser,
+    checkBrowse: () => ebayBrowseApi.getMarvelCardTrends(),
+    checkInsights: () => ebayMarketplaceInsights.checkApiAccess(),
   });
 
   // Get historical Marvel card sales data (requires Marketplace Insights API)
