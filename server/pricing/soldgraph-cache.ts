@@ -29,7 +29,9 @@ export function outcomeForPrice(price: { source?: string }): SoldgraphOutcome {
   switch (price?.source) {
     case "SOLDGRAPH_SOLD_COMPS": return "sold_comps";
     case "SOLDGRAPH_LIMITED_DATA": return "limited_data";
-    case "LEGACY_ACTIVE_ESTIMATE": return "ebay_fallback";
+    case "LEGACY_ACTIVE_ESTIMATE":
+    case "EBAY_ASKING_ESTIMATE":
+    case "EBAY_ASKING_LIMITED": return "ebay_fallback";
     default: return "no_comps";
   }
 }
@@ -46,18 +48,35 @@ export function publicPrice(result: any, refreshedAt: Date | null, expiresAt: Da
   };
 }
 
+/**
+ * eBay active-listing cache rows. Rows written before the method marker
+ * existed stay labelled as legacy estimates; only rows stamped by the current
+ * method are described as asking-price estimates or limited listing data.
+ */
+export function ebayCacheLabel(legacy: any): { source: string; confidence: "estimate" | "limited"; method: string | null } {
+  const method = legacy?.method ?? null;
+  if (method && method !== "legacy") {
+    const limited = legacy?.confidence === "limited";
+    return { source: limited ? "EBAY_ASKING_LIMITED" : "EBAY_ASKING_ESTIMATE", confidence: limited ? "limited" : "estimate", method };
+  }
+  return { source: "LEGACY_ACTIVE_ESTIMATE", confidence: "estimate", method: null };
+}
+
 export function migrationPrice(sold: ReturnType<typeof publicPrice>, legacy: any) {
   const days = soldgraphDisplayMaxAgeDays();
   const preferred = !!sold.lastFetched && Date.now()-new Date(sold.lastFetched).getTime() <= days*86400000;
   if (preferred && sold.avgPrice != null && sold.avgPrice > 0 && sold.salesCount > 0) return sold;
   const price = Number(legacy?.avg_price);
-  if (Number.isFinite(price) && price > 0) return {
-    ...sold, provider: "legacy", source: "LEGACY_ACTIVE_ESTIMATE",
-    soldgraphSource: "SOLDGRAPH_NO_COMPS", soldgraphAttempted: !!sold.lastFetched,
-    avgPrice: price, salesCount: legacy.sales_count ?? 0, confidence: "estimate",
-    lastFetched: legacy.last_fetched, low: null, high: null,
-    earliestSoldDate: null, latestSoldDate: null,
-  };
+  if (Number.isFinite(price) && price > 0) {
+    const label = ebayCacheLabel(legacy);
+    return {
+      ...sold, provider: "legacy", source: label.source, basis: "asking_price", method: label.method,
+      soldgraphSource: "SOLDGRAPH_NO_COMPS", soldgraphAttempted: !!sold.lastFetched,
+      avgPrice: price, salesCount: legacy.sales_count ?? 0, confidence: label.confidence,
+      lastFetched: legacy.last_fetched, low: null, high: null,
+      earliestSoldDate: null, latestSoldDate: null,
+    };
+  }
   return { ...sold, avgPrice: null, salesCount: 0, confidence: "unavailable",
     source: "SOLDGRAPH_NO_COMPS", historicalSource: sold.source };
 }
@@ -117,7 +136,7 @@ export class SoldgraphCache {
     const { rows } = await connection.query("SELECT * FROM soldgraph_price_cache WHERE card_id=$1", [cardId]);
     const row = rows[0];
     const sold = publicPrice(row?.result, row?.refreshed_at ?? null, row?.expires_at ?? null);
-    const legacy = await connection.query(`SELECT avg_price,sales_count,last_fetched FROM card_price_cache
+    const legacy = await connection.query(`SELECT avg_price,sales_count,last_fetched,to_jsonb(p)->>'method' AS method,to_jsonb(p)->>'confidence' AS confidence FROM card_price_cache p
       WHERE card_id=$1 ORDER BY last_fetched DESC,id DESC LIMIT 1`, [cardId]);
     return migrationPrice(sold, legacy.rows[0]);
   }

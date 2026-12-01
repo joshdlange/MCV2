@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { evidenceLabel, priceBasisLabel } from "@/lib/pricingLabels";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -794,18 +795,14 @@ export function CardDetailModal({
                             await queryClient.invalidateQueries({ queryKey: ["/api/card-pricing", card.id] });
                             await queryClient.refetchQueries({ queryKey: ["/api/card-pricing", card.id] });
                             
-                            if (result?.provider === "legacy") {
-                              toast({ title: result.avgPrice == null ? "No value available" : "Pricing updated", description: result.avgPrice == null ? "We couldn't find enough data for this card yet." : `$${result.avgPrice.toFixed(2)}` });
-                            } else if (result?.provider === "soldgraph") {
-                              toast({ title: result.confidence === "unavailable" ? "Insufficient sold data" : "Pricing updated",
-                                description: result.avgPrice == null ? "No usable sold comps available." :
-                                  `$${result.avgPrice.toFixed(2)} (${result.salesCount} sold comps)${result.confidence === "limited" ? " — Limited data" : ""}` });
-                            } else if (result && result.avgPrice === -1) {
+                            if (result && result.avgPrice === -1) {
                               toast({ title: "Pricing rate limit reached", description: "Try again later.", variant: "destructive" });
-                            } else if (result && result.avgPrice === 0 && result.salesCount === 0) {
-                              toast({ title: "No recent sales found", description: "This card may not have recent sales data." });
+                            } else if (!result || result.avgPrice == null || result.avgPrice <= 0 || result.confidence === "unavailable") {
+                              toast({ title: "No value available", description: "We couldn't find enough matching data for this card yet." });
                             } else {
-                              toast({ title: "Pricing updated", description: result?.avgPrice != null ? `$${result.avgPrice.toFixed(2)} (${result.salesCount} sales)` : "No data" });
+                              const evidence = evidenceLabel(result);
+                              toast({ title: result.stale ? "No newer data found" : "Pricing updated",
+                                description: `$${result.avgPrice.toFixed(2)} USD — ${priceBasisLabel(result)}${evidence ? ` (${evidence})` : ""}` });
                             }
                           } catch (error: any) {
                             toast({ title: "Failed to update", description: error.message || "Unknown error", variant: "destructive" });
@@ -829,21 +826,25 @@ export function CardDetailModal({
                       </div>
                     ) : pricing ? (
                       pricing.avgPrice == null || pricing.confidence === "unavailable" ? (
-                        <p className="text-sm text-gray-400">Unavailable — insufficient sold data.</p>
+                        <p className="text-sm text-gray-400">Unavailable — not enough matching data yet.</p>
                       ) : pricing.avgPrice === -1 ? (
                         <div className="text-sm text-red-400">Pricing unavailable (rate limit)</div>
                       ) : (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-2xl font-bold text-green-400">${pricing.avgPrice.toFixed(2)}</span>
-                            {pricing.provider !== "legacy" && (
+                            <span className="text-2xl font-bold text-green-400">${pricing.avgPrice.toFixed(2)} <span className="text-xs font-medium text-gray-400">USD</span></span>
+                            {evidenceLabel(pricing) && (
                               <span className="text-xs text-gray-400 bg-gray-800 px-2 py-1 rounded-full">
-                                {`${pricing.salesCount} ${pricing.provider === "soldgraph" ? "sold comps" : "sales"}`}
+                                {evidenceLabel(pricing)}
                               </span>
                             )}
                           </div>
-                          {pricing.confidence === "limited" && <p className="text-xs text-amber-400">Limited data — based on only {pricing.salesCount} usable sold comps.</p>}
-                          {pricing.provider === "soldgraph" && pricing.stale && <p className="text-xs text-gray-400">Cached value — refresh needed.</p>}
+                          <p className={`text-xs ${/^Limited/.test(priceBasisLabel(pricing)) ? "text-amber-400" : "text-gray-400"}`} data-testid="text-price-basis">
+                            {priceBasisLabel(pricing)}
+                            {priceBasisLabel(pricing) === "Limited sold data" && ` — based on only ${pricing.salesCount} usable sold comp${pricing.salesCount === 1 ? "" : "s"}.`}
+                            {priceBasisLabel(pricing) === "Limited listing data" && " — few matching listings or a wide price range."}
+                          </p>
+                          {pricing.stale && <p className="text-xs text-gray-400">Cached value — may be out of date.</p>}
                           <p className="text-xs text-gray-400">
                             Updated: {new Date(pricing.lastFetched).toLocaleDateString()}
                           </p>

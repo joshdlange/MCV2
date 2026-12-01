@@ -126,3 +126,10 @@ One cover per Collector Level, earned only through XP levels (never subscription
 - Exclusive jobs heartbeat their lock connection; on loss `ctx.signal` aborts (backfill stops with `lock_lost`).
 - Market Trends snapshots: the 6 AM snapshot cron lives in `background-scheduler.ts`, which is only instantiated when an admin opens the scheduler routes, so stored snapshots are sporadic (last 2026-04-20).
 - PC Binder whole-subset additions: Browse Cards subset header "Add to PC Binder" and the binder Add Cards window's "Add Entire Subset" tab both use `GET /api/pc-binders/subset-preview` and `POST /api/pc-binders/:id/cards/subset` (`server/pcBinderSubsetRoutes.ts`, `server/services/pcBinderSubset.ts`). Modes all/owned/missing; binder row locked FOR UPDATE; checklist-ordered INSERT…SELECT with ON CONFLICT DO NOTHING; 500-card cap respected; only pc_binder_cards is written. The preview route must stay registered before `/api/pc-binders/:id`.
+
+## eBay asking-price accuracy (v2) — Dec 2026 (dev only, not yet published)
+- eBay active-listing valuation now: at most 2 Browse queries per card, strict identity matching (card number prefixes/suffixes, serial denominators, sibling parallels), exclusions for lots/breaks/sealed/reprints/digital/graded/damaged/autograph/plate mismatches, de-duplication by item ID, USD-only, no $1–$500 cap.
+- Value = median of matching fixed-price asking prices (no 0.85 discount). 3+ listings = asking-price estimate; 1–2 or a wide spread (p75/p25 > 4) = limited; 0 = keep the previous cached value.
+- `card_price_cache.method`/`confidence` columns mark new rows (`ebay_active_median_v2`); NULL method = legacy value, labelled "Older asking-price estimate".
+- UI wording via `client/src/lib/pricingLabels.ts`: listings are never called sales; USD shown.
+- Logic: `server/pricing/ebay-active-matching.ts`; tests `server/tests/ebay-active-*.test.ts` (in `test:reliability`); cohort replay `scripts/ebay-pricing-cohort.mts`.

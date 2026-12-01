@@ -300,6 +300,9 @@ server.listen({
     // PC binder share analytics (views / share taps / signup attribution)
     await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS view_count integer NOT NULL DEFAULT 0`);
     await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`);
+    // Pricing method marker: NULL rows stay labelled as legacy estimates.
+    await db.execute(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
+    await db.execute(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_share_token text`);
 
     // Feed v1 tables + feed_reaction XP dedupe

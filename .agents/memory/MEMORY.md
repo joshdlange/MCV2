@@ -67,3 +67,4 @@
 - [Vault Covers](vault-covers.md) — one earned cover per level; silent baseline prevents launch notification floods; never subscription-gated.
 - [Apple Sign in key exposure](apple-signin-key-exposure.md) — committed .p8 is the Firebase Apple-provider key only; rotation path via Apple Keys + Firebase.
 - [PC Binder subset additions](pc-binder-subset-add.md) — binder membership ≠ ownership; lock binder row for cap; preview route must precede /:id.
+- [eBay asking-price method](ebay-asking-price-method.md) — median asking price, legacy marker, never overwrite with $0/-1, ≤2 calls; offline cohort replay.

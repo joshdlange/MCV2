@@ -146,7 +146,7 @@ interface IStorage {
   getMissingCardsInSet(userId: number, setId: number): Promise<CardWithSet[]>;
   
   // Pricing
-  getCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date } | null>;
+  getCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date; method?: string | null; confidence?: string | null } | null>;
   updateCardPricing(cardId: number, avgPrice: number, salesCount: number, recentSales: string[]): Promise<void>;
   
   // Image Management
@@ -265,13 +265,15 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date } | null> {
+  async getCardPricing(cardId: number): Promise<{ avgPrice: number; salesCount: number; lastFetched: Date; method?: string | null; confidence?: string | null } | null> {
     const [pricing] = await db.select().from(cardPriceCache).where(eq(cardPriceCache.cardId, cardId));
     if (!pricing || pricing.avgPrice === null) return null;
     return {
       avgPrice: parseFloat(pricing.avgPrice),
       salesCount: pricing.salesCount || 0,
-      lastFetched: pricing.lastFetched
+      lastFetched: pricing.lastFetched,
+      method: pricing.method,
+      confidence: pricing.confidence,
     };
   }
 

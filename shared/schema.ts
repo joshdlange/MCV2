@@ -519,6 +519,10 @@ export const cardPriceCache = pgTable("card_price_cache", {
   salesCount: integer("sales_count").default(0),
   lastFetched: timestamp("last_fetched").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // NULL = legacy estimate (cheapest-five average x 0.85). Set by the current eBay method.
+  method: text("method"),
+  // estimate | limited | none (only meaningful when method is set)
+  confidence: text("confidence"),
 });
 
 // User-submitted card images pending admin approval

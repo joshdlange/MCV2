@@ -26,7 +26,7 @@ import admin from "firebase-admin";
 import { proxyImage } from "./image-proxy";
 import { uploadImage } from "./cloudinary";
 import { db, pool } from "./db";
-import { SoldgraphCache, soldgraphEnabled } from "./pricing/soldgraph-cache";
+import { SoldgraphCache, soldgraphEnabled, ebayCacheLabel } from "./pricing/soldgraph-cache";
 import { awardValueScout } from "./pricing/value-scout";
 import { allowPriceRefresh } from "./pricing/refresh-throttle";
 const soldPricing = new SoldgraphCache(pool);
@@ -3795,9 +3795,12 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           salesCount: 0, confidence: "unavailable", lastFetched: null });
       }
 
+      const label = ebayCacheLabel(pricing);
+      const value = Number(pricing.avgPrice)>0 ? Number(pricing.avgPrice) : null;
       res.json({
-        provider: "legacy", source: "LEGACY_ACTIVE_ESTIMATE", confidence: "estimate",
-        avgPrice: Number(pricing.avgPrice)>0 ? Number(pricing.avgPrice) : null,
+        provider: "legacy", basis: "asking_price", source: label.source, method: label.method,
+        confidence: value == null ? "unavailable" : label.confidence,
+        avgPrice: value,
         salesCount: pricing.salesCount || 0,
         lastFetched: pricing.lastFetched || new Date()
       });
@@ -3832,11 +3835,13 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       await awardValueScout((req as any).user.id,result);
       
       if (result) {
+        const label = ebayCacheLabel(result);
         res.json({
-          provider: "legacy", source: "LEGACY_ACTIVE_ESTIMATE", confidence: result.avgPrice>0 ? "estimate" : "unavailable",
-          avgPrice: result.avgPrice,
-          salesCount: result.salesCount,
-          lastFetched: result.lastFetched
+          provider: "legacy", basis: "asking_price", source: label.source, method: label.method,
+          confidence: result.avgPrice>0 ? label.confidence : "unavailable",
+          avgPrice: result.avgPrice>0 ? result.avgPrice : null,
+          salesCount: result.avgPrice>0 ? result.salesCount : 0,
+          lastFetched: result.lastFetched, stale: !!result.preserved
         });
       } else {
         res.json({
@@ -3876,9 +3881,12 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
               return;
             }
             const pricing = await storage.getCardPricing(cardId);
+            const label = ebayCacheLabel(pricing);
+            const value = Number(pricing?.avgPrice)>0 ? Number(pricing?.avgPrice) : null;
             pricingResults[cardId] = {
-              provider: "legacy", source: "LEGACY_ACTIVE_ESTIMATE", confidence: "estimate",
-              avgPrice: Number(pricing?.avgPrice)>0 ? Number(pricing?.avgPrice) : null,
+              provider: "legacy", basis: "asking_price", source: label.source, method: label.method,
+              confidence: value == null ? "unavailable" : label.confidence,
+              avgPrice: value,
               salesCount: pricing?.salesCount || 0,
               lastFetched: pricing?.lastFetched || new Date()
             };

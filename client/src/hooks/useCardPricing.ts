@@ -4,6 +4,7 @@ import { apiRequest } from "@/lib/queryClient";
 interface CardPricing {
   avgPrice: number | null;
   provider?: string;
+  source?: string;
   confidence?: "normal" | "limited" | "unavailable" | "estimate";
   refreshing?: boolean;
   upgradeRequired?: boolean;

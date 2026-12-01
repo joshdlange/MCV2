@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { evidenceLabel, priceBasisLabel, priceTitle } from "@/lib/pricingLabels";
 import { DollarSign, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,7 +58,7 @@ export function CardValue({ cardId, showRefresh = false, estimatedValue, current
         });
         toast({
           title: "Pricing Updated",
-          description: data.provider === "legacy" ? `Value: $${data.avgPrice.toFixed(2)}` : `New price: $${data.avgPrice.toFixed(2)} (${data.salesCount} ${data.provider === "soldgraph" ? "sold comps" : "sales found"})${data.confidence === "limited" ? " — Limited data" : ""}`
+          description: `$${data.avgPrice.toFixed(2)} USD — ${priceBasisLabel(data)}${evidenceLabel(data) ? ` (${evidenceLabel(data)})` : ""}`
         });
       } else {
         toast({
@@ -103,7 +104,6 @@ export function CardValue({ cardId, showRefresh = false, estimatedValue, current
 
   const isMarketPrice = marketPrice && marketPrice > 0;
   const formattedPrice = displayPrice.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  const limited = pricingData?.confidence === "limited";
 
   return (
     <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -113,7 +113,7 @@ export function CardValue({ cardId, showRefresh = false, estimatedValue, current
             ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
             : "bg-slate-50 text-slate-700 ring-slate-200"
         }`}
-        title={limited ? "Estimated value based on limited sales data" : "Estimated market value"}
+        title={pricingData ? priceTitle(pricingData) : "Estimated value (USD)"}
         data-testid={`card-value-${cardId}`}
       >
         {formattedPrice}

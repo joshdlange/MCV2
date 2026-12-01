@@ -1,5 +1,6 @@
 import { useCardPricing } from "@/hooks/useCardPricing";
 import { DollarSign } from "lucide-react";
+import { evidenceLabel, priceBasisLabel, priceTitle } from "@/lib/pricingLabels";
 
 interface CardPricingProps {
   cardId: number;
@@ -57,15 +58,18 @@ export function CardPricing({ cardId, className = "" }: CardPricingProps) {
     return "text-gray-500";
   };
 
+  const evidence = evidenceLabel(pricing);
+  const limited = /^Limited/.test(priceBasisLabel(pricing));
   return (
-    <div className={`flex items-center space-x-1 text-sm ${className}`}>
+    <div className={`flex items-center space-x-1 text-sm ${className}`} title={priceTitle(pricing)}>
       <DollarSign className="w-3 h-3 text-green-600" />
       <span className={getPriceColor(pricing.avgPrice ?? 0, pricing.salesCount)}>
         {pricing.avgPrice == null ? "Unavailable" : formatPrice(pricing.avgPrice, pricing.salesCount)}
       </span>
-      {pricing.provider !== "legacy" && pricing.salesCount > 0 && pricing.salesCount !== -1 && (
+      {pricing.avgPrice != null && pricing.avgPrice > 0 && <span className="text-[10px] text-gray-400">USD</span>}
+      {(evidence || limited) && (
         <span className="text-xs text-gray-500">
-          ({`${pricing.salesCount} ${pricing.provider === "soldgraph" ? "sold comps" : "sales"}`}{pricing.confidence === "limited" ? " · Limited data" : ""})
+          ({[evidence, limited ? "Limited data" : null].filter(Boolean).join(" · ")})
         </span>
       )}
     </div>
