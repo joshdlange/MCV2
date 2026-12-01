@@ -14,7 +14,7 @@
 - [Publishing package boundaries](publishing-package.md) — isolate runtime packaging from preserved dev data; Git ignore is not a publishing filter; verify bundled production dependencies.
 - [Postgres LIMIT without ORDER BY](scan-matching-nondeterminism.md) — paginated candidate queries need explicit ORDER BY or results vary between runs.
 - [XP / Collector Power system](xp-system.md) — single source of truth computeUserXp; hybrid model (badge/image derived, card_added from decoupled no-FK xp_events ledger); farm-proof unique index
-- [Repo tooling quirks](env-quirks.md) — db:push prompt needs a TTY & aborts ALL changes at first prompt (users.email dupes block it permanently); no root tsconfig so tsc never checks the server
+- [Repo tooling quirks](env-quirks.md) — db:push needs TTY & aborts on dupes; no root tsconfig; dev-domain changes need adding to Firebase authorized domains
 - [Collector profile privacy](collector-profile-privacy.md) — every /api/collectors/:username/* endpoint must run resolveCollectorAccess; UI hiding isn't a security boundary.
 - [Capacitor Android plugin sync](capacitor-android-sync.md) — cap update android must run before every AAB build or native plugins silently ship missing.
 - [Password reset via Resend](password-reset-resend.md) — Resend=reset emails only, Brevo=rest; check getUserByEmail before generatePasswordResetLink; never 500 on send path.

@@ -91,3 +91,7 @@ development driver when it called `.join()` on that string.
 
 **How to apply:** Normalize metadata array values from either JavaScript arrays or PostgreSQL array
 literals, and exercise critical schema validators against the real development database.
+
+## Dev-domain changes break Google sign-in
+The workspace dev domain can change (e.g. kirk → janeway host). Firebase rejects Google sign-in from domains not in Authentication → Authorized domains, so the preview's Google button stops working.
+**How to apply:** compare REPLIT_DEV_DOMAIN with the Identity Toolkit admin config (read via FIREBASE_SERVICE_ACCOUNT_KEY); add the new domain additively (keep old entries). Email typing failures inside the Replit preview pane were a pane focus issue — inputs work in a real browser tab.
