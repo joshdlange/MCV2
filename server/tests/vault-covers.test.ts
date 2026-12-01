@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../db";
-import { notifications, users, userVaultCoverUnlocks, xpEvents } from "../../shared/schema";
+import { cards, notifications, userCollections, users, userVaultCoverUnlocks, xpEvents } from "../../shared/schema";
 import { computeXpProgress } from "../../shared/xp";
 import { VAULT_COVERS, coversUnlockedBetween, displayableCoverId } from "../../shared/vaultCovers";
 import { computeUserXp } from "../services/xpService";
@@ -44,6 +44,7 @@ after(async () => {
   if (createdUserIds.length) {
     await db.delete(notifications).where(inArray(notifications.userId, createdUserIds));
     await db.delete(userVaultCoverUnlocks).where(inArray(userVaultCoverUnlocks.userId, createdUserIds));
+    await db.delete(userCollections).where(inArray(userCollections.userId, createdUserIds));
     await db.delete(xpEvents).where(inArray(xpEvents.userId, createdUserIds));
     await db.delete(users).where(inArray(users.id, createdUserIds));
   }
@@ -71,7 +72,7 @@ test("new collector: original red only, announcement + NEW pending", async () =>
   assert.equal(s.level, 1);
   assert.equal(s.selectedCoverId, "original");
   assert.equal(s.unlockedCount, 1);
-  assert.equal(s.totalCount, VAULT_COVERS.filter((c) => c.active).length);
+  assert.equal(s.totalCount, VAULT_COVERS.filter((c) => c.active && !c.unlock).length);
   assert.equal(s.nextUnlock?.level, 2);
   assert.equal(s.announcementPending, true);
   assert.equal(s.galleryNew, true);
@@ -156,4 +157,28 @@ test("earned covers stay unlocked after XP drops; no XP is awarded for covers", 
   assert.equal(await selectVaultCover(id, "classic-comic"), "classic-comic");
   assert.equal(s.announcementPending, false);
   assert.equal(s.galleryNew, false);
+});
+
+test("color covers unlock after the first card, stay unlocked, and never affect level unlocks", async () => {
+  const id = await createUser();
+  let s = await getVaultCoverState(id);
+  const colors = s.covers.filter((c) => c.unlock === "first_card");
+  assert.ok(colors.length >= 10);
+  assert.ok(colors.every((c) => !c.unlocked && c.swatch));
+  assert.equal(s.nextUnlock?.level, 2); // colors are never the "next level" unlock
+  await assert.rejects(selectVaultCover(id, colors[0].id), (e: any) => e.status === 403);
+
+  const [card] = await db.select({ id: cards.id }).from(cards).limit(1);
+  await db.insert(userCollections).values({ userId: id, cardId: card.id } as any);
+  s = await getVaultCoverState(id);
+  assert.ok(s.covers.filter((c) => c.unlock).every((c) => c.unlocked));
+  assert.equal(s.unlockedCount, 1); // counts only level-earned art
+  assert.equal(await selectVaultCover(id, colors[0].id), colors[0].id);
+  assert.equal(displayableCoverId(colors[0].id), colors[0].id);
+
+  // Emptying the collection keeps colors available.
+  await db.delete(userCollections).where(eq(userCollections.userId, id));
+  s = await getVaultCoverState(id);
+  assert.ok(s.covers.filter((c) => c.unlock).every((c) => c.unlocked));
+  assert.equal(s.selectedCoverId, colors[0].id);
 });

@@ -10,3 +10,9 @@ One cover per Collector Level (owner's change to the original brief); level 1 = 
 Notification baseline: a null notified-level is set silently, so existing collectors never get a backlog; only later level gains notify (one consolidated notice).
 **Why:** brief forbids launch notification floods and mass backfill writes.
 **How to apply:** any new level-up path must call the same level-up handler rather than notify directly.
+
+Color covers (owner-approved preset swatches, not a free color wheel): free for every collector once they add their first card; they stay unlocked if the collection is emptied, are listed separately from earned art, and don't count toward the "X of N unlocked" total or the next-level unlock.
+**Why:** the owner wants many more free options without diluting the earned art covers or the brand look.
+**How to apply:** add new colors as registry entries with a swatch, never as level rewards.
+
+Button-contrast trap: the app's `ghost` Button variant has a light grey background, so passing light text classes to it (written as if ghost were transparent) gives grey-on-grey text. On dark surfaces, give the button an explicit dark background as well.

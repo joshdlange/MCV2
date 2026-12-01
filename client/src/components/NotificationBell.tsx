@@ -163,7 +163,7 @@ export function NotificationBell() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setIsOpen(false)}
-                    className="text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                    className="bg-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100"
                   >
                     <X className="h-4 w-4" />
                   </Button>

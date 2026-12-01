@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ComicBolt } from "@/components/ui/comic-bolt";
-import { VaultCoverBanner } from "@/components/profile/VaultCoverBanner";
+import { ColorSwatch, VaultCoverBanner } from "@/components/profile/VaultCoverBanner";
 import { VAULT_COVERS_QUERY_KEY, vaultCoverThumb, type VaultCoverStateDto } from "@/lib/vaultCovers";
 import { Check, Loader2, Lock, RotateCcw } from "lucide-react";
 
@@ -107,13 +107,17 @@ export function VaultCoverGallery({ open, onOpenChange, highlightId, onSaved }: 
             </div>
 
             {/* Gallery */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {data.covers.map((c) => {
+            {(() => {
+              const earned = data.covers.filter((c) => !c.unlock);
+              const colors = data.covers.filter((c) => c.unlock === "first_card");
+              const colorsLocked = colors.some((c) => !c.unlocked);
+              const renderTile = (c: VaultCoverStateDto["covers"][number]) => {
                 const selected = c.id === shown;
                 const isCurrent = c.id === current;
-                const thumb = c.id === ORIGINAL ? null : vaultCoverThumb(c.id);
+                const thumb = c.id === ORIGINAL || c.swatch ? null : vaultCoverThumb(c.id);
                 const levelsAway = Math.max(0, c.level - data.level);
                 const highlighted = c.id === highlightId;
+                const isColor = !!c.swatch;
                 return (
                   <button
                     key={c.id}
@@ -122,6 +126,7 @@ export function VaultCoverGallery({ open, onOpenChange, highlightId, onSaved }: 
                     disabled={!c.unlocked}
                     onClick={() => setPreview(c.id)}
                     aria-pressed={selected}
+                    aria-label={c.name}
                     data-testid={`vault-cover-${c.id}`}
                     className={`group text-left rounded-xl overflow-hidden border-2 transition-all ${
                       selected ? "border-yellow-400 shadow-[0_0_14px_rgba(250,204,21,0.45)]"
@@ -129,7 +134,8 @@ export function VaultCoverGallery({ open, onOpenChange, highlightId, onSaved }: 
                         : "border-zinc-800 hover:border-zinc-600"
                     } ${c.unlocked ? "cursor-pointer" : "cursor-default"}`}
                   >
-                    <div className="relative aspect-[3/1] bg-gradient-to-br from-red-800 via-red-600 to-red-500">
+                    <div className={`relative ${isColor ? "aspect-[2/1]" : "aspect-[3/1]"} bg-gradient-to-br from-red-800 via-red-600 to-red-500`}>
+                      {c.swatch && <ColorSwatch swatch={c.swatch} />}
                       {thumb && <img src={thumb} alt="" loading="lazy" draggable={false} className="absolute inset-0 w-full h-full object-cover" />}
                       {!c.unlocked && (
                         <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
@@ -142,34 +148,55 @@ export function VaultCoverGallery({ open, onOpenChange, highlightId, onSaved }: 
                     </div>
                     <div className="px-2 py-1.5 bg-zinc-900">
                       <p className="text-xs sm:text-sm font-bold text-white truncate">{c.name}</p>
-                      <p className={`text-[11px] ${c.unlocked ? "text-emerald-400" : "text-zinc-400"}`}>
-                        {c.unlocked
-                          ? (isCurrent ? "Selected" : c.level <= 1 ? "Available to everyone" : "Unlocked")
-                          : `Unlocks at Level ${c.level} · ${levelsAway} level${levelsAway === 1 ? "" : "s"} to unlock`}
-                      </p>
+                      {!isColor && (
+                        <p className={`text-[11px] ${c.unlocked ? "text-emerald-400" : "text-zinc-400"}`}>
+                          {c.unlocked
+                            ? (isCurrent ? "Selected" : c.level <= 1 ? "Available to everyone" : "Unlocked")
+                            : `Unlocks at Level ${c.level} · ${levelsAway} level${levelsAway === 1 ? "" : "s"} to unlock`}
+                        </p>
+                      )}
                     </div>
                   </button>
                 );
-              })}
-            </div>
+              };
+              return (
+                <>
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-bold text-white">Earned Covers</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{earned.map(renderTile)}</div>
+                  </div>
+                  {colors.length > 0 && (
+                    <div className="space-y-2" data-testid="vault-cover-colors">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <h3 className="text-sm font-bold text-white">Color Covers</h3>
+                        <span className={`text-xs ${colorsLocked ? "text-zinc-400" : "text-emerald-400"}`}>
+                          {colorsLocked ? "Add your first card to unlock all colors" : "Free for every collector"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">{colors.map(renderTile)}</div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
 
             <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 pt-1">
               <Button
                 variant="ghost"
                 onClick={() => setPreview(ORIGINAL)}
                 disabled={save.isPending || shown === ORIGINAL}
-                className="sm:mr-auto text-zinc-300 hover:text-white hover:bg-zinc-800"
+                className="sm:mr-auto bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white disabled:opacity-50"
                 data-testid="button-restore-original-cover"
               >
                 <RotateCcw className="w-4 h-4 mr-1.5" /> Restore original
               </Button>
-              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending} className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending} className="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white">
                 Cancel
               </Button>
               <Button
                 onClick={() => save.mutate(shown)}
                 disabled={save.isPending || shown === current}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold"
+                className="bg-red-600 hover:bg-red-700 text-white font-bold disabled:bg-zinc-800 disabled:text-zinc-400 disabled:opacity-100"
                 data-testid="button-save-cover"
               >
                 {save.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save Cover

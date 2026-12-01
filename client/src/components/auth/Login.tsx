@@ -350,7 +350,7 @@ export function Login() {
                       setError(null);
                       setSuccessMessage(null);
                     }}
-                    className="w-full text-gray-400 hover:text-white"
+                    className="w-full bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white"
                     data-testid="button-back-to-signin"
                   >
                     Back to Sign In

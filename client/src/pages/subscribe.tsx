@@ -94,7 +94,7 @@ export default function Subscribe() {
               variant="outline"
               onClick={handleRestore}
               disabled={restoring}
-              className="w-full border-gray-600 text-gray-300 hover:text-white hover:border-gray-400"
+              className="w-full bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white"
             >
               {restoring ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Checking...</>
@@ -105,7 +105,7 @@ export default function Subscribe() {
             <Button
               variant="ghost"
               onClick={() => setLocation("/")}
-              className="text-gray-400 hover:text-white"
+              className="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white"
             >
               Go to Dashboard
             </Button>

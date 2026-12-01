@@ -98,7 +98,7 @@ export function VaultCoversAnnouncement() {
             <Button onClick={explore} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold" data-testid="button-explore-vault-covers">
               Explore Vault Covers
             </Button>
-            <Button variant="ghost" onClick={acknowledge} className="flex-1 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800" data-testid="button-maybe-later-vault-covers">
+            <Button variant="ghost" onClick={acknowledge} className="flex-1 bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white" data-testid="button-maybe-later-vault-covers">
               Maybe Later
             </Button>
           </div>

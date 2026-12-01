@@ -106,6 +106,7 @@ One cover per Collector Level, earned only through XP levels (never subscription
 - **Unlocked =** recorded unlocks ∪ covers at/below current level. Rows are never deleted (except account deletion), so covers survive XP drops.
 - **Notifications:** `handleVaultCoverLevelUp` runs after card adds; it atomically advances `vault_cover_notified_level` and sends one consolidated in-app notification (`vault_cover_unlocked`). A null baseline is set silently, so existing collectors get no launch backlog.
 - **Launch announcement:** `VaultCoversAnnouncement` (mounted in App.tsx) — once per account, skipped on scan/checkout/auth/admin routes and while another dialog is open.
+- **Color covers:** registry entries with a CSS `swatch` and `unlock: "first_card"` (no artwork). They unlock for every collector once they have at least one collection card; on that check they are recorded as unlock rows, so they stay unlocked. They appear as a separate "Color Covers" group and are excluded from the unlocked/total counts and from "Next unlock". No notification is sent.
 - **API:** `GET /api/vault-covers`, `PUT /api/vault-covers/selection`, `POST /api/vault-covers/{seen|announced}`.
 - **Tests:** `npm run test:vault-covers`.
 

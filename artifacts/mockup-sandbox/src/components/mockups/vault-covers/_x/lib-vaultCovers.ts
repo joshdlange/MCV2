@@ -31,7 +31,7 @@ export const VAULT_COVERS_QUERY_KEY = ["/api/vault-covers"] as const;
 export interface VaultCoverStateDto {
   level: number;
   selectedCoverId: string;
-  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; unlocked: boolean }>;
+  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: "first_card"; unlocked: boolean }>;
   unlockedCount: number;
   totalCount: number;
   nextUnlock: { id: string; name: string; level: number } | null;

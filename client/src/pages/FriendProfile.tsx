@@ -351,7 +351,7 @@ export default function FriendProfile() {
                         size="sm"
                         onClick={handleUnblock}
                         disabled={isBlocking}
-                        className="text-orange-500 hover:text-orange-600"
+                        className="text-orange-700 hover:text-orange-800"
                         title="Unblock user"
                       >
                         <ShieldOff className="w-4 h-4 mr-1" />
@@ -362,7 +362,7 @@ export default function FriendProfile() {
                         variant="ghost"
                         size="sm"
                         onClick={() => setShowBlockModal(true)}
-                        className="text-gray-400 hover:text-orange-500"
+                        className="text-gray-700 hover:text-orange-600"
                         title="Block user"
                       >
                         <ShieldOff className="w-4 h-4" />
@@ -372,7 +372,7 @@ export default function FriendProfile() {
                       variant="ghost"
                       size="sm"
                       onClick={() => setShowReportModal(true)}
-                      className="text-gray-400 hover:text-red-500 flex items-center gap-1"
+                      className="text-gray-700 hover:text-red-600 flex items-center gap-1"
                       title="Report user"
                     >
                       <Flag className="w-4 h-4" />

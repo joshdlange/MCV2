@@ -378,7 +378,7 @@ export default function CollectorProfile() {
             </Button>
           )}
           <div className="mt-4">
-            <Button onClick={() => setLocation("/social")} variant="ghost" size="sm" className="text-gray-500">
+            <Button onClick={() => setLocation("/social")} variant="ghost" size="sm" className="text-gray-700">
               <ArrowLeft className="w-4 h-4 mr-2" /> Back to Social Hub
             </Button>
           </div>
@@ -507,7 +507,7 @@ export default function CollectorProfile() {
                     size="sm"
                     variant="ghost"
                     onClick={() => setShowOverflowMenu(v => !v)}
-                    className="text-gray-500 hover:text-gray-700 px-2"
+                    className="text-gray-700 hover:text-gray-900 px-2"
                   >
                     <MoreVertical className="w-4 h-4" />
                   </Button>

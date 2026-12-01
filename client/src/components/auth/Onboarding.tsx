@@ -343,7 +343,7 @@ export function HeardAboutPrompt() {
             </div>
           )}
         </div>
-        <Button variant="ghost" size="sm" className="text-gray-400" onClick={() => save("(skipped)")}>
+        <Button variant="ghost" size="sm" className="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white" onClick={() => save("(skipped)")}>
           Skip
         </Button>
       </DialogContent>

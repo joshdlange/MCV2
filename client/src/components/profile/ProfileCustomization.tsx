@@ -181,7 +181,7 @@ export function ProfileCustomization() {
             <Button onClick={handleSave} disabled={saving} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold">
               {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save Profile
             </Button>
-            <Button variant="ghost" onClick={handleSkip} disabled={saving} className="flex-1 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+            <Button variant="ghost" onClick={handleSkip} disabled={saving} className="flex-1 bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white">
               Skip for Now
             </Button>
           </div>

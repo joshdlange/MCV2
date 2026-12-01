@@ -422,7 +422,7 @@ export default function BaseSetPopulation() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          className="text-red-700 hover:text-red-800 hover:bg-red-50"
                           title="Archive this set"
                         >
                           <Archive className="h-4 w-4" />

@@ -1,12 +1,13 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { users, userVaultCoverUnlocks } from "../../shared/schema";
+import { users, userCollections, userVaultCoverUnlocks } from "../../shared/schema";
 import {
   ORIGINAL_COVER_ID,
   activeVaultCovers,
   coversForLevel,
   coversUnlockedBetween,
   displayableCoverId,
+  firstCardCovers,
   getVaultCover,
 } from "../../shared/vaultCovers";
 import { computeUserXp } from "./xpService";
@@ -36,8 +37,30 @@ async function recordedUnlockIds(userId: number): Promise<Set<string>> {
   return new Set(rows.map((r) => r.coverId));
 }
 
+/**
+ * Color covers unlock once the collector has added a card. Recorded as unlock
+ * rows so they stay available even if the collection is later emptied.
+ */
+async function recordFirstCardUnlocks(userId: number): Promise<void> {
+  const ids = firstCardCovers().map((c) => c.id);
+  if (ids.length === 0) return;
+  const recorded = await recordedUnlockIds(userId);
+  if (ids.every((id) => recorded.has(id))) return;
+  const [has] = await db
+    .select({ id: userCollections.id })
+    .from(userCollections)
+    .where(eq(userCollections.userId, userId))
+    .limit(1);
+  if (!has) return;
+  await db
+    .insert(userVaultCoverUnlocks)
+    .values(ids.map((coverId) => ({ userId, coverId })))
+    .onConflictDoNothing();
+}
+
 /** Server-trusted unlocked set: recorded unlocks ∪ current level ∪ original. */
 async function unlockedSet(userId: number, level: number): Promise<Set<string>> {
+  await recordFirstCardUnlocks(userId);
   const set = await recordedUnlockIds(userId);
   for (const c of coversForLevel(level)) set.add(c.id);
   set.add(ORIGINAL_COVER_ID);
@@ -47,7 +70,7 @@ async function unlockedSet(userId: number, level: number): Promise<Set<string>> 
 export interface VaultCoverState {
   level: number;
   selectedCoverId: string | null;
-  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; unlocked: boolean }>;
+  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: "first_card"; unlocked: boolean }>;
   unlockedCount: number;
   totalCount: number;
   nextUnlock: { id: string; name: string; level: number } | null;
@@ -80,16 +103,19 @@ export async function getVaultCoverState(userId: number): Promise<VaultCoverStat
     description: c.description,
     level: c.level,
     focal: c.focal,
+    swatch: c.swatch,
+    unlock: c.unlock,
     unlocked: unlocked.has(c.id),
   }));
-  const next = covers.filter((c) => !c.unlocked).sort((a, b) => a.level - b.level)[0] ?? null;
+  const next = covers.filter((c) => !c.unlocked && !c.unlock).sort((a, b) => a.level - b.level)[0] ?? null;
 
   return {
     level,
     selectedCoverId: displayableCoverId(u?.vaultCoverId) ?? ORIGINAL_COVER_ID,
     covers,
-    unlockedCount: covers.filter((c) => c.unlocked).length,
-    totalCount: covers.length,
+    // Counts cover level-earned art; color covers are shown as their own group.
+    unlockedCount: covers.filter((c) => c.unlocked && !c.unlock).length,
+    totalCount: covers.filter((c) => !c.unlock).length,
     nextUnlock: next ? { id: next.id, name: next.name, level: next.level } : null,
     announcementPending: !u?.announcedAt,
     galleryNew: !u?.seenAt,
@@ -115,7 +141,9 @@ export async function selectVaultCover(userId: number, coverId: unknown): Promis
     await recordLevelUnlocks(userId, progress.level);
     const unlocked = await unlockedSet(userId, progress.level);
     if (!unlocked.has(cover.id)) {
-      throw new VaultCoverError(403, `Reach Collector Level ${cover.level} to unlock this cover`);
+      throw new VaultCoverError(403, cover.unlock === "first_card"
+        ? "Add your first card to unlock color covers"
+        : `Reach Collector Level ${cover.level} to unlock this cover`);
     }
   }
 

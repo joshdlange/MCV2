@@ -24,7 +24,16 @@ export interface VaultCover {
   active: boolean;
   /** CSS object-position for the banner crop, e.g. "50% 40%". */
   focal?: string;
+  /**
+   * Color covers have no artwork: `swatch` is a CSS background drawn instead.
+   * They unlock once the collector adds their first card (`unlock`), not by level.
+   */
+  swatch?: string;
+  unlock?: "first_card";
 }
+
+/** Solid comic-style color: dark-to-bright diagonal so white banner buttons always read. */
+const color = (from: string, to: string) => `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
 
 export const VAULT_COVERS: VaultCover[] = [
   { id: ORIGINAL_COVER_ID, name: "Original MCV Red", description: "The classic Marvelous Card Vault red.", level: 1, active: true },
@@ -42,6 +51,25 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "mutant-academy", name: "Mutant Academy", description: "A grand mansion school for gifted youngsters.", level: 13, active: true, focal: "50% 60%" },
   { id: "adamantium-claws", name: "Adamantium Claws", description: "Slashing steel on black and gold.", level: 14, active: true },
   { id: "black-and-gold", name: "Black & Gold", description: "A sleek black-and-gold vault door.", level: 15, active: true },
+  { id: "mjolnir-storm", name: "Mjolnir Storm", description: "A legendary hammer calling down the lightning.", level: 16, active: true, focal: "50% 35%" },
+  { id: "optic-blast", name: "Optic Blast", description: "A crimson beam tearing through steel.", level: 17, active: true },
+  { id: "symbiote", name: "Symbiote", description: "Living black ooze with flashes of red.", level: 18, active: true },
+
+  // Color covers — free for every collector after their first card.
+  { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },
+  { id: "color-shield-blue", name: "Shield Blue", description: "Star-spangled blue.", level: 1, unlock: "first_card", active: true, swatch: color("#0b1f4d", "#2563eb") },
+  { id: "color-royal-purple", name: "Royal Purple", description: "Deep villainous purple.", level: 1, unlock: "first_card", active: true, swatch: color("#2e1065", "#7c3aed") },
+  { id: "color-solar-orange", name: "Solar Orange", description: "Blazing flame orange.", level: 1, unlock: "first_card", active: true, swatch: color("#7c2d12", "#f97316") },
+  { id: "color-sunburst-gold", name: "Sunburst Gold", description: "Golden-age gold.", level: 1, unlock: "first_card", active: true, swatch: color("#713f12", "#eab308") },
+  { id: "color-magenta-pop", name: "Magenta Pop", description: "Hot pink, straight off the page.", level: 1, unlock: "first_card", active: true, swatch: color("#701a75", "#db2777") },
+  { id: "color-teal-tide", name: "Teal Tide", description: "Undersea teal.", level: 1, unlock: "first_card", active: true, swatch: color("#134e4a", "#14b8a6") },
+  { id: "color-ocean-deep", name: "Ocean Deep", description: "Deep-sea blue.", level: 1, unlock: "first_card", active: true, swatch: color("#082f49", "#0891b2") },
+  { id: "color-arctic-silver", name: "Arctic Silver", description: "Cool chrome silver.", level: 1, unlock: "first_card", active: true, swatch: color("#1e293b", "#94a3b8") },
+  { id: "color-midnight", name: "Midnight", description: "Stealthy black.", level: 1, unlock: "first_card", active: true, swatch: color("#000000", "#3f3f46") },
+  { id: "color-hero-duo", name: "Hero Duo", description: "Classic blue and red.", level: 1, unlock: "first_card", active: true, swatch: color("#1e40af", "#dc2626") },
+  { id: "color-sunset", name: "Sunset Strike", description: "Purple fading into orange.", level: 1, unlock: "first_card", active: true, swatch: color("#5b21b6", "#f97316") },
+  { id: "color-emerald-gold", name: "Emerald & Gold", description: "Green and gold, regal and sly.", level: 1, unlock: "first_card", active: true, swatch: color("#064e3b", "#ca8a04") },
+  { id: "color-cosmic-violet", name: "Cosmic Violet", description: "Starry blue into violet.", level: 1, unlock: "first_card", active: true, swatch: color("#0f172a", "#9333ea") },
 ];
 
 export function getVaultCover(id: string | null | undefined): VaultCover | undefined {
@@ -56,14 +84,19 @@ export function activeVaultCovers(): VaultCover[] {
   );
 }
 
-/** Active covers a collector at `level` qualifies for by level alone. */
+/** Active covers a collector at `level` qualifies for by level alone (excludes color covers). */
 export function coversForLevel(level: number): VaultCover[] {
-  return activeVaultCovers().filter((c) => c.level <= level);
+  return activeVaultCovers().filter((c) => !c.unlock && c.level <= level);
+}
+
+/** Active color covers unlocked by adding a first card. */
+export function firstCardCovers(): VaultCover[] {
+  return activeVaultCovers().filter((c) => c.unlock === "first_card");
 }
 
 /** Covers whose level falls in (fromLevel, toLevel] — used for level-up notifications. */
 export function coversUnlockedBetween(fromLevel: number, toLevel: number): VaultCover[] {
-  return activeVaultCovers().filter((c) => c.level > fromLevel && c.level <= toLevel && c.id !== ORIGINAL_COVER_ID);
+  return activeVaultCovers().filter((c) => !c.unlock && c.level > fromLevel && c.level <= toLevel && c.id !== ORIGINAL_COVER_ID);
 }
 
 /**
