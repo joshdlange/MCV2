@@ -1,5 +1,6 @@
 import { optimizedImageUrl } from "@/lib/utils";
 import { useState, useEffect } from "react";
+import { SubsetPickerAndAdd } from "@/components/collection/add-subset-to-binder";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useSearch, useLocation } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -193,6 +194,7 @@ function AddCardsDialog({
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [justAdded, setJustAdded] = useState<Set<number>>(new Set());
+  const [tab, setTab] = useState<"cards" | "subset">("cards");
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(search.trim()), 350);
@@ -302,6 +304,7 @@ function AddCardsDialog({
           setSearch("");
           setDebounced("");
           setJustAdded(new Set());
+          setTab("cards");
         }
       }}
     >
@@ -312,6 +315,30 @@ function AddCardsDialog({
             Add Cards to Binder
           </DialogTitle>
         </DialogHeader>
+
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1" role="tablist">
+          {([["cards", "Add Individual Cards"], ["subset", "Add Entire Subset"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => setTab(value)}
+              className={`rounded-md px-2 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
+                tab === value ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
+              }`}
+              data-testid={`tab-add-${value}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "subset" ? (
+          <div className="flex-1 overflow-y-auto min-h-[200px] -mx-2 px-2">
+            <SubsetPickerAndAdd binderId={binderId} onAdded={() => onOpenChange(false)} />
+          </div>
+        ) : (<>
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -422,6 +449,7 @@ function AddCardsDialog({
             </div>
           )}
         </div>
+        </>)}
       </DialogContent>
     </Dialog>
   );

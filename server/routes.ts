@@ -65,6 +65,7 @@ import { registerPerformanceRoutes } from "./performance-routes";
 import { badgeService } from "./badge-service";
 import { recordNativeMobileLogin } from "./services/nativeMobileLogin";
 import { marketTrendsService } from "./market-trends-service";
+import { registerPcBinderSubsetRoutes } from "./pcBinderSubsetRoutes";
 import { registerEbayApiStatusRoute } from "./ebay-api-status-route";
 import { ebayBrowseApi } from "./ebay-browse-api";
 import { ebayMarketplaceInsights } from "./ebay-marketplace-insights";
@@ -12457,6 +12458,10 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
   // Binder detail: binder + all its cards with an `owned` flag (never paginated;
   // binders are capped at MAX_CARDS_PER_PC_BINDER).
+  // Whole-subset additions (Browse Cards and in-binder entry points). Must be
+  // registered before /api/pc-binders/:id so "subset-preview" isn't read as an id.
+  registerPcBinderSubsetRoutes(app, { authenticate: authenticateUser, requireAccess: requirePcBinderAccess, db });
+
   app.get("/api/pc-binders/:id", authenticateUser, requirePcBinderAccess, async (req: any, res) => {
     try {
       const binderId = parseInt(req.params.id);

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Star, ArrowLeft, Plus, Edit, Filter, Grid3X3, List, X, Save, Home, Image, DollarSign, Loader2, Share2 } from "lucide-react";
+import { BookOpen, Search, Star, ArrowLeft, Plus, Edit, Filter, Grid3X3, List, X, Save, Home, Image, DollarSign, Loader2, Share2 } from "lucide-react";
 import { CardGrid } from "@/components/cards/card-grid";
 import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import { SetThumbnail } from "@/components/cards/set-thumbnail";
@@ -26,6 +26,8 @@ import type { CardSet, CardWithSet, CollectionItem, MainSet } from "@shared/sche
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
 import { getCardSetDisplayName, getCardSetIdentity, isBaseSetName } from "@/lib/setDisplayName";
 import { ShareBinderModal } from "@/components/collection/share-binder-modal";
+import { AddSubsetToBinderDialog } from "@/components/collection/add-subset-to-binder";
+import { PC_BINDER_UPGRADE_FEATURES } from "@/pages/pc-binders";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 
 interface CardFilters {
@@ -61,6 +63,8 @@ export default function BrowseCards() {
   });
   const [selectedCard, setSelectedCard] = useState<CardWithSet | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showSubsetBinderDialog, setShowSubsetBinderDialog] = useState(false);
+  const [showPcBinderUpgrade, setShowPcBinderUpgrade] = useState(false);
   const [processingImages, setProcessingImages] = useState(false);
   const [processingPricing, setProcessingPricing] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -756,6 +760,23 @@ export default function BrowseCards() {
                 <span className="hidden sm:inline">{addAllMutation.isPending ? 'Adding All Cards...' : 'Add All to Collection'}</span>
                 <span className="sm:hidden">{addAllMutation.isPending ? 'Adding...' : 'Add All'}</span>
               </Button>
+              {currentUser && (
+                <Button
+                  onClick={() => {
+                    // PC Binders are SUPER_HERO-only (the server enforces this too)
+                    if (currentUser.plan === 'SUPER_HERO' || currentUser.isAdmin) setShowSubsetBinderDialog(true);
+                    else setShowPcBinderUpgrade(true);
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  data-testid="button-add-subset-to-pc-binder"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span className="hidden sm:inline">Add to PC Binder</span>
+                  <span className="sm:hidden">PC Binder</span>
+                </Button>
+              )}
               <Select 
                 value={filters.isInsert === undefined ? "all" : filters.isInsert.toString()} 
                 onValueChange={handleInsertFilter}
@@ -824,6 +845,22 @@ export default function BrowseCards() {
         <div className="p-6">
           <CardGrid filters={filters} viewMode={viewMode} />
         </div>
+        {showSubsetBinderDialog && (
+          <AddSubsetToBinderDialog
+            open={showSubsetBinderDialog}
+            onOpenChange={setShowSubsetBinderDialog}
+            setId={selectedSet.id}
+          />
+        )}
+        <UpgradeModal
+          isOpen={showPcBinderUpgrade}
+          onClose={() => setShowPcBinderUpgrade(false)}
+          currentPlan={currentUser?.plan || 'SIDE_KICK'}
+          trigger="pc_binders"
+          title="PC Binders is a Super Hero feature"
+          description="Build custom collection sets around characters, artists, themes, or chase lists. Upgrade to Super Hero to start building your PC binders."
+          features={PC_BINDER_UPGRADE_FEATURES}
+        />
       </div>
     );
   }

@@ -64,7 +64,7 @@ export const PC_BINDER_UPGRADE_FEATURES: UpgradeFeature[] = [
   { label: "Marketplace", comingSoon: true },
 ];
 
-interface PcBinderSummary {
+export interface PcBinderSummary {
   id: number;
   name: string;
   description: string | null;
@@ -125,16 +125,19 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other: "bg-gray-100 text-gray-700 border-gray-200",
 };
 
-function BinderFormDialog({
+export function BinderFormDialog({
   open,
   onOpenChange,
   binder,
   allBinders,
+  onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   binder: PcBinderSummary | null;
   allBinders: PcBinderSummary[] | undefined;
+  /** Called with the saved binder (used to select a newly created binder). */
+  onSaved?: (saved: { id: number; name: string }) => void;
 }) {
   const { toast } = useToast();
   const isEdit = !!binder;
@@ -168,9 +171,10 @@ function BinderFormDialog({
         : await apiRequest("POST", "/api/pc-binders", payload);
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["/api/pc-binders"] });
       toast({ title: isEdit ? "Binder updated" : "PC Binder created!" });
+      if (saved?.id != null) onSaved?.(saved);
       onOpenChange(false);
       form.reset();
     },
