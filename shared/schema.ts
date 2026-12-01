@@ -1,4 +1,4 @@
-import { pgTable, text, serial, bigserial, bigint, integer, boolean, timestamp, decimal, index, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, bigserial, bigint, integer, boolean, timestamp, decimal, index, uniqueIndex, jsonb, uuid, check, primaryKey, foreignKey } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -27,6 +27,79 @@ export const ebayBrowseAllowance = pgTable("ebay_browse_allowance", {
   resetAt: timestamp("reset_at", { withTimezone: true }),
   capturedAt: timestamp("captured_at", { withTimezone: true }),
 });
+
+// SoldGraph pricing tables. Declared to match the runtime SQL in
+// server/pricing/soldgraph-cache.ts and soldgraph-bulk.ts exactly, so publishing
+// never treats them (or their usage history / Side Kick allowances) as obsolete.
+export const soldgraphPriceCache = pgTable("soldgraph_price_cache", {
+  cardId: integer("card_id").primaryKey(),
+  provider: text("provider").notNull().default("soldgraph"),
+  query: text("query").notNull(),
+  result: jsonb("result"),
+  refreshedAt: timestamp("refreshed_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  retryAfter: timestamp("retry_after", { withTimezone: true }),
+  lastError: text("last_error"),
+}, (table) => ({
+  cardFk: foreignKey({ name: "soldgraph_price_cache_card_id_fkey", columns: [table.cardId], foreignColumns: [cards.id] }).onDelete("cascade"),
+}));
+
+// One row per attempt. Only charged rows (real provider searches) count toward
+// the rolling limits; cache hits and blocked attempts are charged=false.
+export const soldgraphRequestBudget = pgTable("soldgraph_request_budget", {
+  id: bigserial("id", { mode: "bigint" }).primaryKey(),
+  cardId: integer("card_id").notNull(),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+  charged: boolean("charged").notNull().default(true),
+  outcome: text("outcome"),
+  userId: integer("user_id"),
+}, (table) => ({
+  requestedAtIndex: index("soldgraph_budget_time").on(table.requestedAt),
+}));
+
+// Side Kick lifetime Check Value allowance. Never reset.
+export const marketRefreshUsage = pgTable("market_refresh_usage", {
+  userId: integer("user_id").primaryKey(),
+  consumed: integer("consumed").notNull().default(0),
+}, (table) => ({
+  userFk: foreignKey({ name: "market_refresh_usage_user_id_fkey", columns: [table.userId], foreignColumns: [users.id] }).onDelete("cascade"),
+  consumedCheck: check("market_refresh_usage_consumed_check", sql`consumed >= 0`),
+}));
+
+export const soldgraphPriceDemand = pgTable("soldgraph_price_demand", {
+  cardId: integer("card_id").primaryKey(),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  cardFk: foreignKey({ name: "soldgraph_price_demand_card_id_fkey", columns: [table.cardId], foreignColumns: [cards.id] }).onDelete("cascade"),
+}));
+
+export const soldgraphQuotaSnapshot = pgTable("soldgraph_quota_snapshot", {
+  id: integer("id").primaryKey(),
+  remaining: integer("remaining").notNull(),
+  reserve: integer("reserve").notNull(),
+  baseline: bigint("baseline", { mode: "bigint" }).notNull(),
+  capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
+}, () => ({
+  singletonCheck: check("soldgraph_quota_snapshot_id_check", sql`id = 1`),
+}));
+
+export const soldgraphBulkJobs = pgTable("soldgraph_bulk_jobs", {
+  id: uuid("id").primaryKey(),
+  reserve: integer("reserve").notNull(),
+  maxCards: integer("max_cards").notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const soldgraphBulkItems = pgTable("soldgraph_bulk_items", {
+  jobId: uuid("job_id").notNull(),
+  cardId: integer("card_id").notNull(),
+  position: integer("position").notNull(),
+  status: text("status").notNull().default("pending"),
+}, (table) => ({
+  pk: primaryKey({ name: "soldgraph_bulk_items_pkey", columns: [table.jobId, table.cardId] }),
+  jobFk: foreignKey({ name: "soldgraph_bulk_items_job_id_fkey", columns: [table.jobId], foreignColumns: [soldgraphBulkJobs.id] }),
+}));
 
 // Collection card limit for Side Kick (non-Super Hero) plans.
 // Single source of truth — used by server enforcement and all client checks/copy.

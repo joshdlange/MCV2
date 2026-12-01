@@ -79,12 +79,25 @@ export class SoldgraphCache {
           retry_after timestamptz, last_error text)`);
         await db.query(`CREATE TABLE IF NOT EXISTS soldgraph_request_budget (
           id bigserial PRIMARY KEY, card_id integer NOT NULL, requested_at timestamptz NOT NULL DEFAULT now())`);
-        await db.query("CREATE INDEX IF NOT EXISTS soldgraph_budget_time ON soldgraph_request_budget(requested_at)");
-        // Additive only: existing rows were real searches, so they default to charged.
-        await db.query(`ALTER TABLE soldgraph_request_budget
-          ADD COLUMN IF NOT EXISTS charged boolean NOT NULL DEFAULT true,
-          ADD COLUMN IF NOT EXISTS outcome text,
-          ADD COLUMN IF NOT EXISTS user_id integer`);
+        // Index/ALTER statements take table locks even when they are no-ops, which
+        // can deadlock with in-flight Check Value transactions. Only run them when
+        // something is actually missing.
+        const { rows: [found] } = await db.query(`SELECT
+          to_regclass('soldgraph_budget_time') IS NOT NULL AS has_index,
+          (SELECT count(*)::int FROM information_schema.columns
+            WHERE table_schema = current_schema() AND table_name = 'soldgraph_request_budget'
+              AND column_name IN ('charged','outcome','user_id')) AS new_columns`);
+        const present = found ?? { has_index: false, new_columns: 0 };
+        if (!present.has_index) {
+          await db.query("CREATE INDEX IF NOT EXISTS soldgraph_budget_time ON soldgraph_request_budget(requested_at)");
+        }
+        if (present.new_columns < 3) {
+          // Additive only: existing rows were real searches, so they default to charged.
+          await db.query(`ALTER TABLE soldgraph_request_budget
+            ADD COLUMN IF NOT EXISTS charged boolean NOT NULL DEFAULT true,
+            ADD COLUMN IF NOT EXISTS outcome text,
+            ADD COLUMN IF NOT EXISTS user_id integer`);
+        }
         await db.query(`CREATE TABLE IF NOT EXISTS market_refresh_usage (
           user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
           consumed integer NOT NULL DEFAULT 0 CHECK(consumed>=0))`);

@@ -784,7 +784,8 @@ export function startStripeRecoveryCron(): void {
   recoveryCronStarted = true;
   // One recovery pass at a time across all instances. Per-invoice claims
   // (FOR UPDATE SKIP LOCKED) and stable Stripe idempotency keys are unchanged.
-  new CronJob("*/15 * * * *", () => runExclusiveJob("stripe-recovery", runRecoveryCycle,
-    { pool, staleAfterMs: 60 * 60 * 1000 }).catch((e) => console.error("[Stripe Recovery]", e)),
-    null, true, "America/Chicago");
+  new CronJob("*/15 * * * *", () => {
+    void runExclusiveJob("stripe-recovery", runRecoveryCycle,
+      { pool, staleAfterMs: 60 * 60 * 1000 }).catch((e) => console.error("[Stripe Recovery]", e));
+  }, null, true, "America/Chicago");
 }

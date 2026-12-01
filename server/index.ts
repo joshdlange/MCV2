@@ -125,6 +125,18 @@ server.listen({
   const { warmPool } = await import("./db");
   await warmPool();
 
+  // SoldGraph pricing tables: additive, idempotent check at boot (publishing
+  // normally applies these columns first). Serialized across instances by the
+  // same transaction advisory lock Check Value uses; never drops or rewrites data.
+  try {
+    const { pool } = await import("./db");
+    const { SoldgraphCache } = await import("./pricing/soldgraph-cache");
+    await new SoldgraphCache(pool).init();
+    console.log("[SoldGraph schema] ready");
+  } catch (error: any) {
+    console.error("[SoldGraph schema] startup check failed; Check Value will retry on first use:", error?.code ?? error?.message);
+  }
+
   // Scanner startup is independent of development-only catalog maintenance.
   if (isVisualScanEnabled()) {
     const { initializeScanSchema } = await import("./scanSchema");

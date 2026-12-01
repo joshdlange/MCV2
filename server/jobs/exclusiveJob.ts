@@ -16,8 +16,17 @@ import type { Pool, PoolClient } from "pg";
  *   whether the earlier run is really still active.
  * - The dedicated connection is always released. If unlocking fails it is
  *   destroyed instead of returned to the pool, which also ends the lock.
+ * - Lock-loss detection: while the job runs, the lock connection is checked
+ *   every `heartbeatMs`. If that connection errors or drops (which releases
+ *   the lock), `ctx.signal` is aborted so the job can stop before another
+ *   instance takes over. Long jobs should check `ctx.signal.aborted`.
  * - Never throws. Failures are logged with secret-free diagnostics.
  */
+export interface ExclusiveJobContext {
+  /** Aborted when the lock connection is lost; stop work promptly. */
+  signal: AbortSignal;
+}
+
 export type ExclusiveJobOutcome<T> =
   | { status: "ran"; value: T; durationMs: number }
   | { status: "skipped"; reason: "already_running_here" | "running_elsewhere" }
@@ -29,6 +38,8 @@ export interface ExclusiveJobOptions {
   lockKey?: string;
   /** How long a local run may block another local start before the DB lock decides. */
   staleAfterMs: number;
+  /** Lock-connection check interval. Default 60s. */
+  heartbeatMs?: number;
   logger?: Pick<Console, "log" | "warn" | "error">;
 }
 
@@ -64,7 +75,7 @@ export function describePool(pool: Pool) {
 
 export async function runExclusiveJob<T>(
   name: string,
-  work: (client: PoolClient) => Promise<T>,
+  work: (client: PoolClient, ctx: ExclusiveJobContext) => Promise<T>,
   options: ExclusiveJobOptions,
 ): Promise<ExclusiveJobOutcome<T>> {
   const { pool, staleAfterMs } = options;
@@ -87,6 +98,15 @@ export async function runExclusiveJob<T>(
   let client: PoolClient | undefined;
   let locked = false;
   let stage: "connect" | "lock" | "run" = "connect";
+  const lockWatch = new AbortController();
+  let heartbeat: ReturnType<typeof setInterval> | undefined;
+  const onLost = (error?: unknown) => {
+    if (lockWatch.signal.aborted) return;
+    log.error(`[Job:${name}] Lock connection lost; signalling the job to stop`, {
+      instance: INSTANCE, elapsedMs: Date.now() - startedAt, error: error ? describeDbError(error) : undefined,
+    });
+    lockWatch.abort();
+  };
   try {
     try {
       client = await pool.connect();
@@ -107,7 +127,14 @@ export async function runExclusiveJob<T>(
     }
 
     stage = "run";
-    const value = await work(client);
+    const lockClient = client;
+    lockClient.on("error", onLost);
+    lockClient.on("end", onLost);
+    heartbeat = setInterval(() => {
+      lockClient.query("SELECT 1").catch(onLost);
+    }, options.heartbeatMs ?? 60_000);
+    heartbeat.unref?.();
+    const value = await work(client, { signal: lockWatch.signal });
     return { status: "ran", value, durationMs: Date.now() - startedAt };
   } catch (error) {
     log.error(`[Job:${name}] Run failed during ${stage}`, {
@@ -116,9 +143,12 @@ export async function runExclusiveJob<T>(
     });
     return { status: "failed", stage, error, durationMs: Date.now() - startedAt };
   } finally {
+    if (heartbeat) clearInterval(heartbeat);
     if (client) {
-      let destroy = false;
-      if (locked) {
+      client.off?.("error", onLost);
+      client.off?.("end", onLost);
+      let destroy = lockWatch.signal.aborted;
+      if (locked && !destroy) {
         try {
           await client.query("SELECT pg_advisory_unlock(hashtext($1))", [lockKey]);
         } catch (error) {

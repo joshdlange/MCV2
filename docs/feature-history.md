@@ -122,3 +122,6 @@ One cover per Collector Level, earned only through XP levels (never subscription
 - SoldGraph app limits 1,500/rolling 30 days and 50/day (env-overridable). `soldgraph_request_budget` gained `charged`, `outcome`, `user_id` (additive startup ALTER).
 - `/api/ebay-api-status` is admin-only (`server/ebay-api-status-route.ts`).
 - Market Trends shows active-listing asking prices only; no random/synthetic movement; trend chart uses stored `market_trends` snapshots in the date range only.
+- SoldGraph tables (`soldgraph_*`, `market_refresh_usage`) are declared in `shared/schema.ts` matching the live tables and constraint names; publish applies the 3 additive columns. Boot also runs the idempotent, advisory-locked SoldGraph schema check (skips DDL when nothing is missing).
+- Exclusive jobs heartbeat their lock connection; on loss `ctx.signal` aborts (backfill stops with `lock_lost`).
+- Market Trends snapshots: the 6 AM snapshot cron lives in `background-scheduler.ts`, which is only instantiated when an admin opens the scheduler routes, so stored snapshots are sporadic (last 2026-04-20).

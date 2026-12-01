@@ -19,6 +19,7 @@ function fakePool(opts: { connectError?: Error; lockGranted?: boolean; unlockErr
       return { rows: [] };
     },
     release(destroy?: boolean) { state.releases.push(destroy); },
+    on() {}, off() {},
   };
   const pool = {
     totalCount: 3, idleCount: 1, waitingCount: 0,
@@ -141,4 +142,51 @@ test("multiple instances share one Postgres lock; abandoned locks recover (real 
   } finally {
     await instanceA.end(); await instanceB.end();
   }
+});
+
+test("same-instance stale marker cannot start a second copy while the first still holds the lock (real database)",
+  { skip: process.env.NODE_ENV !== "development" }, async () => {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
+  const lockKey = `exclusive-job-stale-${process.pid}-${Date.now()}`;
+  try {
+    let release!: () => void;
+    const first = runExclusiveJob("stale-real", () => new Promise<void>(r => { release = r; }),
+      { pool, lockKey, staleAfterMs: 50, logger: quiet });
+    await new Promise(r => setTimeout(r, 300)); // local marker now "stale"
+    let secondRan = false;
+    const second = await runExclusiveJob("stale-real", async () => { secondRan = true; },
+      { pool, lockKey, staleAfterMs: 50, logger: quiet });
+    assert.deepEqual(second, { status: "skipped", reason: "running_elsewhere" });
+    assert.equal(secondRan, false, "marker expiry never allows concurrent execution");
+    release();
+    assert.equal((await first).status, "ran");
+    assert.equal(pool.totalCount - pool.idleCount, 0, "only the lock connection was held, and it was returned");
+  } finally { await pool.end(); }
+});
+
+test("lock connection lost mid-run aborts the job signal and lets the next run proceed (real database)",
+  { skip: process.env.NODE_ENV !== "development" }, async () => {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
+  const killer = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  pool.on("error", () => {}); // terminated idle/active clients emit errors on the pool
+  const lockKey = `exclusive-job-lost-${process.pid}-${Date.now()}`;
+  try {
+    let pid = 0;
+    let stoppedBecauseAborted = false;
+    const run = runExclusiveJob("lost-real", async (client, ctx) => {
+      pid = (await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid;
+      for (let i = 0; i < 100; i++) {
+        if (ctx.signal.aborted) { stoppedBecauseAborted = true; return "stopped"; }
+        await new Promise(r => setTimeout(r, 50));
+      }
+      return "finished";
+    }, { pool, lockKey, staleAfterMs: 60_000, heartbeatMs: 100, logger: quiet });
+    await new Promise(r => setTimeout(r, 300));
+    await killer.query("SELECT pg_terminate_backend($1)", [pid]);
+    const outcome = await run;
+    assert.equal(stoppedBecauseAborted, true, "job told to stop when its lock was lost");
+    assert.equal(outcome.status, "ran");
+    const next = await runExclusiveJob("lost-real", async () => "next", { pool, lockKey, staleAfterMs: 60_000, logger: quiet });
+    assert.equal(next.status, "ran", "lock was released with the lost session; next run proceeds");
+  } finally { await pool.end(); await killer.end(); }
 });

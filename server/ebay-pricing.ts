@@ -1184,7 +1184,7 @@ export async function runNightlyPricingBackfill(maxCards: number = NIGHTLY_BACKF
   let callsUsed = 0;
   let stopReason: string | undefined;
 
-  const outcome = await runExclusiveJob('pricing-backfill', async (lockConnection) => {
+  const outcome = await runExclusiveJob('pricing-backfill', async (lockConnection, ctx) => {
     nightlyBackfillActiveSince = new Date();
     try {
       const targets = (await lockConnection.query(`SELECT c.id AS "cardId" FROM cards c
@@ -1210,6 +1210,7 @@ export async function runNightlyPricingBackfill(maxCards: number = NIGHTLY_BACKF
       const callsAtStart = ebayPricingService.getTotalRequestCount();
 
       for (const { cardId } of targets) {
+        if (ctx.signal.aborted) { stopReason = 'lock_lost'; break; }
         if (ebayRequestContext.getStore()?.stop?.exhausted) { stopReason = 'ebay_quota_exhausted'; break; }
         callsUsed = ebayPricingService.getTotalRequestCount() - callsAtStart;
         if (callsUsed >= NIGHTLY_BACKFILL_CALL_BUDGET) {

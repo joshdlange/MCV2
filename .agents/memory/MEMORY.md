@@ -65,3 +65,4 @@
 - [Market browser isolation](market-browser-isolation.md) — offline provider checks use isolated accounts; distinguish component/service coverage from live sign-in and native devices.
 - [Pricing audit Nov 2026](pricing-audit-2026-11.md) — SoldGraph app cap (80/30d) ≪ paid 2,000 plan; backfill stuck-flag after DB timeout; legacy eBay = asking prices ×0.85.
 - [Vault Covers](vault-covers.md) — one earned cover per level; silent baseline prevents launch notification floods; never subscription-gated.
+- [Apple Sign in key exposure](apple-signin-key-exposure.md) — committed .p8 is the Firebase Apple-provider key only; rotation path via Apple Keys + Firebase.
