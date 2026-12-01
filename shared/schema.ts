@@ -1,4 +1,4 @@
-import { pgTable, text, serial, bigserial, bigint, integer, boolean, timestamp, decimal, index, uniqueIndex, jsonb, uuid, check, primaryKey, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, bigserial, bigint, integer, boolean, timestamp, decimal, index, uniqueIndex, jsonb, uuid, check, primaryKey, foreignKey, varchar, doublePrecision, unique } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -467,6 +467,8 @@ export const cards = pgTable("cards", {
   archivedAt: timestamp("archived_at"),
   archiveReason: text("archive_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Live column (default CURRENT_TIMESTAMP); declared Dec 2026 so schema sync never drops it.
+  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const userCollections = pgTable("user_collections", {
@@ -1865,3 +1867,133 @@ export const insertScanFeedbackSchema = createInsertSchema(scanFeedback).omit({
 
 export type ScanFeedback = typeof scanFeedback.$inferSelect;
 export type InsertScanFeedback = z.infer<typeof insertScanFeedbackSchema>;
+
+// ---------------------------------------------------------------------------
+// Runtime-created tables (declared Dec 2026 to match the live definitions).
+// These are created by idempotent startup/service SQL. Declaring them here,
+// with the database's existing names, keeps schema sync tools from treating
+// them as obsolete. Declarations only — no behavior depends on these exports.
+// ---------------------------------------------------------------------------
+
+export const devScanEvents = pgTable("dev_scan_events", {
+  id: uuid("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  status: text("status").notNull(),
+  topScore: doublePrecision("top_score"),
+  margin: doublePrecision("margin"),
+  pickedCardId: integer("picked_card_id"),
+  usedSearch: boolean("used_search").notNull().default(false),
+  photoSubmitUsed: boolean("photo_submit_used").notNull().default(false),
+  totalMs: doublePrecision("total_ms"),
+  serverMs: doublePrecision("server_ms"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  rankedCardIds: jsonb("ranked_card_ids"),
+}, (t) => ({
+  userFk: foreignKey({ name: "dev_scan_events_user_id_fkey", columns: [t.userId], foreignColumns: [users.id] }).onDelete("cascade"),
+  statusCheck: check("dev_scan_events_status_check", sql`status = ANY (ARRAY['processing'::text, 'success'::text, 'error'::text])`),
+  totalMsCheck: check("dev_scan_events_total_ms_check", sql`(total_ms >= (0)::double precision) AND (total_ms <= (1800000)::double precision)`),
+  serverMsCheck: check("dev_scan_events_server_ms_check", sql`server_ms >= (0)::double precision`),
+}));
+
+export const devScanReferenceOverrides = pgTable("dev_scan_reference_overrides", {
+  cardId: integer("card_id").primaryKey(),
+  imageUrl: text("image_url").notNull(),
+  modelVersion: text("model_version").notNull(),
+  embedding: jsonb("embedding").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  cardFk: foreignKey({ name: "dev_scan_reference_overrides_card_id_fkey", columns: [t.cardId], foreignColumns: [cards.id] }).onDelete("cascade"),
+}));
+
+export const processedSets = pgTable("processed_sets", {
+  id: serial("id").primaryKey(),
+  setId: integer("set_id").notNull(),
+  setName: text("set_name").notNull(),
+  processedAt: timestamp("processed_at").default(sql`CURRENT_TIMESTAMP`),
+  cardsAdded: integer("cards_added").default(0),
+  status: text("status").default("completed"),
+}, (t) => ({
+  setIdKey: unique("processed_sets_set_id_key").on(t.setId),
+}));
+
+export const cardPriceHistory = pgTable("card_price_history", {
+  id: serial("id").primaryKey(),
+  cardName: varchar("card_name").notNull(),
+  currentPrice: decimal("current_price").notNull(),
+  previousPrice: decimal("previous_price").notNull(),
+  priceChange: decimal("price_change").notNull(),
+  percentChange: decimal("percent_change").notNull(),
+  imageUrl: varchar("image_url"),
+  itemUrl: varchar("item_url"),
+  category: varchar("category").default("Marvel Cards"),
+  date: text("date").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const cardImageBackup = pgTable("card_image_backup", {
+  cardId: integer("card_id").primaryKey(),
+  frontImageUrl: text("front_image_url"),
+  backImageUrl: text("back_image_url"),
+  backedUpAt: timestamp("backed_up_at", { withTimezone: true }).defaultNow(),
+});
+
+export const imageMigrationFailures = pgTable("image_migration_failures", {
+  cardId: integer("card_id").notNull(),
+  side: text("side").notNull(),
+  url: text("url").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  status: text("status").notNull().default("retrying"),
+  lastError: text("last_error"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey({ name: "image_migration_failures_pkey", columns: [t.cardId, t.side] }),
+}));
+
+export const mergeImageRepairs = pgTable("merge_image_repairs", {
+  cardId: integer("card_id").notNull(),
+  side: text("side").notNull(),
+  oldUrl: text("old_url"),
+  newUrl: text("new_url").notNull(),
+  rule: text("rule").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey({ name: "merge_image_repairs_pkey", columns: [t.cardId, t.side] }),
+}));
+
+export const startupMigrations = pgTable("startup_migrations", {
+  name: text("name").primaryKey(),
+  runAt: timestamp("run_at").notNull().defaultNow(),
+});
+
+export const lifecycleEmailSettings = pgTable("lifecycle_email_settings", {
+  key: text("key").primaryKey(),
+  active: boolean("active").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const pushLogs = pgTable("push_logs", {
+  id: serial("id").primaryKey(),
+  sentByAdminId: integer("sent_by_admin_id"),
+  target: text("target").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  sentCount: integer("sent_count").default(0),
+  failedCount: integer("failed_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (t) => ({
+  adminFk: foreignKey({ name: "push_logs_sent_by_admin_id_fkey", columns: [t.sentByAdminId], foreignColumns: [users.id] }),
+}));
+
+export const pushTokens = pgTable("push_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  token: text("token").notNull(),
+  platform: text("platform").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (t) => ({
+  userTokenKey: unique("push_tokens_user_id_token_key").on(t.userId, t.token),
+  userIdx: index("idx_push_tokens_user_id").on(t.userId),
+  userFk: foreignKey({ name: "push_tokens_user_id_fkey", columns: [t.userId], foreignColumns: [users.id] }).onDelete("cascade"),
+  platformCheck: check("push_tokens_platform_check", sql`platform = ANY (ARRAY['ios'::text, 'android'::text, 'web'::text])`),
+}));
