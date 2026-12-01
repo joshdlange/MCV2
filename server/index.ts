@@ -273,6 +273,18 @@ server.listen({
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_dismissed_at timestamp`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_skips integer NOT NULL DEFAULT 0`);
 
+    // Vault Covers (earned profile banners)
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_id text`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_announced_at timestamp`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_seen_at timestamp`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_notified_level integer`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS user_vault_cover_unlocks (
+      user_id integer NOT NULL,
+      cover_id text NOT NULL,
+      unlocked_at timestamp NOT NULL DEFAULT now()
+    )`);
+    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS user_vault_cover_unlocks_user_cover_idx ON user_vault_cover_unlocks (user_id, cover_id)`);
+
     // PC binder share analytics (views / share taps / signup attribution)
     await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS view_count integer NOT NULL DEFAULT 0`);
     await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`);

@@ -95,3 +95,22 @@ Updated `weeklyDigestTemplate` to include iOS App Store section (https://apps.ap
 - Added 30s user stats cache with invalidation on collection/wishlist changes (1513ms → 198ms, cached: <1ms)
 - Silenced cache cleanup and image processing spam logs
 - Raised slow query warning threshold from 100ms to 500ms (appropriate for 194k card dataset)
+
+## Vault Covers (earned profile banners) — Dec 2026
+
+One cover per Collector Level, earned only through XP levels (never subscription-gated, no XP awarded).
+
+- **Registry:** `shared/vaultCovers.ts` (id, name, description, level, order, active, focal). Server validation and gallery both read it.
+- **Artwork:** `client/src/assets/vault-covers/<id>.webp` (≈1800px wide banner) + `<id>-thumb.webp` (480×160 gallery thumb). Bundled by Vite with hashed, long-cacheable URLs; shared by every collector.
+- **DB:** `users.vault_cover_id` (null = original red), `vault_covers_announced_at`, `vault_covers_seen_at`, `vault_cover_notified_level`; table `user_vault_cover_unlocks` (unique user_id+cover_id). Created by idempotent startup SQL in `server/index.ts` and declared in `shared/schema.ts`.
+- **Unlocked =** recorded unlocks ∪ covers at/below current level. Rows are never deleted (except account deletion), so covers survive XP drops.
+- **Notifications:** `handleVaultCoverLevelUp` runs after card adds; it atomically advances `vault_cover_notified_level` and sends one consolidated in-app notification (`vault_cover_unlocked`). A null baseline is set silently, so existing collectors get no launch backlog.
+- **Launch announcement:** `VaultCoversAnnouncement` (mounted in App.tsx) — once per account, skipped on scan/checkout/auth/admin routes and while another dialog is open.
+- **API:** `GET /api/vault-covers`, `PUT /api/vault-covers/selection`, `POST /api/vault-covers/{seen|announced}`.
+- **Tests:** `npm run test:vault-covers`.
+
+### Adding a new cover
+1. Export the artwork as `<new-id>.webp` (~1800px wide, ~3:1) and `<new-id>-thumb.webp` (480×160) into `client/src/assets/vault-covers/`. (Any PNG/JPEG can be converted with the Python PIL snippet: resize, `save(..., "WEBP", quality=80)`.)
+2. Append an entry to `VAULT_COVERS` in `shared/vaultCovers.ts`: `{ id: "new-id", name, description, level: 16, active: true }` (optional `order`, `focal: "50% 40%"`).
+3. Publish. Collectors already at that level qualify immediately; collectors who reach it later get one in-app notification.
+- IDs are permanent: never rename or reuse. To retire a cover set `active: false` — unlock history is kept and anyone using it falls back to the original red banner.

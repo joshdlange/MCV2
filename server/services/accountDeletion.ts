@@ -552,6 +552,7 @@ async function finalizeAccountDataDeletion(job: AccountDeletionJob): Promise<Acc
     }
     await tx.delete(schema.feedEvents).where(eq(schema.feedEvents.userId, userId));
     await tx.delete(schema.xpEvents).where(eq(schema.xpEvents.userId, userId));
+    await tx.delete(schema.userVaultCoverUnlocks).where(eq(schema.userVaultCoverUnlocks.userId, userId));
 
     await tx.delete(schema.pendingCardImages).where(eq(schema.pendingCardImages.userId, userId));
     await tx

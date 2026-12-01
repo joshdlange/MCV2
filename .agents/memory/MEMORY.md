@@ -64,3 +64,4 @@
 - [CompsAPI evaluation boundaries](compsapi-evaluation-boundaries.md) — isolated comparison only; listing averages and historical coverage are not individual recent sale prices.
 - [Market browser isolation](market-browser-isolation.md) — offline provider checks use isolated accounts; distinguish component/service coverage from live sign-in and native devices.
 - [Pricing audit Nov 2026](pricing-audit-2026-11.md) — SoldGraph app cap (80/30d) ≪ paid 2,000 plan; backfill stuck-flag after DB timeout; legacy eBay = asking prices ×0.85.
+- [Vault Covers](vault-covers.md) — one earned cover per level; silent baseline prevents launch notification floods; never subscription-gated.

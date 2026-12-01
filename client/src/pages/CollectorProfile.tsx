@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import { useParams, useLocation, useSearch } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import {
   ArrowLeft, MapPin, Globe, Calendar, MessageCircle, UserPlus, UserCheck, UserX,
   ShieldOff, Flag, MoreVertical, Star, Award, Image, ShoppingBag, Heart,
   Package, Edit, Zap, TrendingUp, CheckCircle, Clock, EyeOff, Repeat2, Lock,
-  Instagram, ExternalLink, Settings, Sparkles, UserCircle
+  Instagram, ExternalLink, Settings, Sparkles, UserCircle, Palette
 } from "lucide-react";
 import { ComicBolt } from "@/components/ui/comic-bolt";
 import { normalizeExternalProfileUrl } from "@shared/externalProfileUrl";
@@ -23,6 +23,9 @@ import type { XpProgress } from "@shared/xp";
 import { XP_PER_APPROVED_IMAGE, XP_FIRST_APPROVED_IMAGE_BONUS } from "@shared/xp";
 import BadgeIcon from "@/components/profile/BadgeIcon";
 import { avatarUrl } from "@/lib/collectorAvatars";
+import { VaultCoverBanner } from "@/components/profile/VaultCoverBanner";
+import { VaultCoverGallery } from "@/components/profile/VaultCoverGallery";
+import { VAULT_COVERS_QUERY_KEY, type VaultCoverStateDto } from "@/lib/vaultCovers";
 import { CollectionValueList } from "@/components/collection/collection-value-list";
 
 interface CollectorUser {
@@ -40,6 +43,7 @@ interface CollectorUser {
   createdAt: string;
   sellerRating?: string;
   collectorAvatarKey?: string | null;
+  vaultCoverId?: string | null;
   collectorFocus?: string | null;
 }
 
@@ -140,6 +144,11 @@ export default function CollectorProfile() {
   const [showBlockModal, setShowBlockModal] = useState(false);
   const [showOverflowMenu, setShowOverflowMenu] = useState(false);
   const [selectedBadge, setSelectedBadge] = useState<EarnedBadge | null>(null);
+  // Vault Covers: ?vaultCovers=open[&highlight=<id>] opens the gallery (announcement / notifications).
+  const [coverGalleryOpen, setCoverGalleryOpen] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("vaultCovers") === "open");
+  const [coverHighlight, setCoverHighlight] = useState<string | null>(() =>
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("highlight") : null);
 
   const getAuthHeaders = async (): Promise<Record<string, string>> => {
     if (!currentUser) return {};
@@ -160,6 +169,24 @@ export default function CollectorProfile() {
     },
     enabled: !!username && !!currentUser,
   });
+
+  // Own-profile Vault Cover state (NEW indicator); never fetched for visitors.
+  const { data: coverState } = useQuery<VaultCoverStateDto>({
+    queryKey: VAULT_COVERS_QUERY_KEY,
+    enabled: !!profile?.isOwnProfile,
+  });
+
+  // Re-open the gallery when a notification links here while already on the page.
+  const routeSearch = useSearch();
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("vaultCovers") === "open") {
+      setCoverGalleryOpen(true);
+      setCoverHighlight(params.get("highlight"));
+      // Drop the query so Back/refresh doesn't keep re-opening it.
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
+  }, [routeSearch]);
 
   const { data: badgesData = [], isLoading: badgesLoading } = useQuery<EarnedBadge[]>({
     queryKey: ["/api/collectors", username, "badges"],
@@ -377,19 +404,8 @@ export default function CollectorProfile() {
 
   return (
     <div className="min-h-screen bg-gray-50 overflow-x-clip">
-      {/* Hero Banner */}
-      <div className="relative h-44 md:h-56 bg-gradient-to-br from-red-800 via-red-600 to-red-500 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <div
-              key={i}
-              className="absolute text-white text-6xl font-black opacity-20 select-none"
-              style={{ top: `${(i * 37) % 100}%`, left: `${(i * 53) % 100}%`, transform: "rotate(-15deg)" }}
-            >
-              ★
-            </div>
-          ))}
-        </div>
+      {/* Hero Banner (Vault Cover; original red when none selected) */}
+      <VaultCoverBanner coverId={user.vaultCoverId} className="h-44 md:h-56">
         <div className="absolute top-4 left-4">
           <Button
             size="sm"
@@ -399,7 +415,31 @@ export default function CollectorProfile() {
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
           </Button>
         </div>
-      </div>
+        {isOwnProfile && (
+          <div className="absolute top-4 right-4">
+            <Button
+              size="sm"
+              onClick={() => setCoverGalleryOpen(true)}
+              data-testid="button-edit-cover"
+              className="relative bg-black/60 hover:bg-black/75 text-white border border-white/40 backdrop-blur-sm shadow-md font-semibold rounded-full px-3"
+            >
+              <Palette className="w-4 h-4 mr-1.5" /> Edit Cover
+              {coverState?.galleryNew && (
+                <span className="absolute -top-2 -right-2 bg-yellow-400 text-yellow-950 text-[10px] font-black px-1.5 py-0.5 rounded-full shadow" data-testid="badge-cover-new">
+                  NEW
+                </span>
+              )}
+            </Button>
+          </div>
+        )}
+      </VaultCoverBanner>
+      {isOwnProfile && (
+        <VaultCoverGallery
+          open={coverGalleryOpen}
+          onOpenChange={(o) => { setCoverGalleryOpen(o); if (!o) setCoverHighlight(null); }}
+          highlightId={coverHighlight}
+        />
+      )}
 
       <div className="max-w-4xl mx-auto px-4">
         {/* Avatar + Identity row */}

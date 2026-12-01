@@ -9,6 +9,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
+import { useAppStore } from "@/lib/store";
+import { vaultCoverThumb } from "@/lib/vaultCovers";
+
+function coverThumbFor(n: { type: string; data?: string }): string | null {
+  if (n.type !== 'vault_cover_unlocked') return null;
+  try { return vaultCoverThumb(JSON.parse(n.data || '{}').highlight); } catch { return null; }
+}
 
 interface Notification {
   id: number;
@@ -24,6 +31,7 @@ export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  const { currentUser } = useAppStore();
 
   // Get unread notification count
   const { data: unreadCountData } = useQuery({
@@ -97,6 +105,14 @@ export function NotificationBell() {
     if (notification.type === 'badge_earned' || notification.type === 'achievement_unlocked') {
       // Navigate to Social Hub Super Powers section
       setLocation('/social?tab=badges');
+      setIsOpen(false);
+    } else if (notification.type === 'vault_cover_unlocked') {
+      let highlight = '';
+      try { highlight = JSON.parse(notification.data || '{}').highlight || ''; } catch { /* ignore */ }
+      if (currentUser?.username) {
+        const q = `?vaultCovers=open${highlight ? `&highlight=${encodeURIComponent(highlight)}` : ''}`;
+        setLocation(`/collectors/${encodeURIComponent(currentUser.username)}${q}`);
+      }
       setIsOpen(false);
     }
   };
@@ -174,7 +190,11 @@ export function NotificationBell() {
                       >
                         <div className="flex items-start gap-3">
                           <div className="flex-shrink-0">
-                            <Bell className="h-4 w-4 text-blue-500" />
+                            {coverThumbFor(notification) ? (
+                              <img src={coverThumbFor(notification)!} alt="" className="h-8 w-12 rounded object-cover" />
+                            ) : (
+                              <Bell className="h-4 w-4 text-blue-500" />
+                            )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-sm">

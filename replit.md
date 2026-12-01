@@ -31,7 +31,7 @@ Preferred communication style: Simple, everyday language.
 - **Pricing**: eBay Browse API pricing with nightly backfill cron (3 AM CT, quota-budgeted, advisory-locked).
 - **Email**: Resend for ALL sends (`server/services/emailService.ts`); Brevo for contact-list sync only. Monthly nudges/digest crons.
 - **Subscriptions**: Stripe (web/Android) + RevenueCat (iOS, entitlement `super_hero`); daily RC reconciliation cron; upgrade funnel analytics at `/admin/analytics`.
-- **Social & collections**: collections/wishlists, PC Binders (SUPER_HERO-only), friends/messaging, user blocking, XP/badges, trending cards, Scan-to-Add (GPT-4o-mini vision).
+- **Social & collections**: Vault Covers (level-earned profile banners; see feature-history), collections/wishlists, PC Binders (SUPER_HERO-only), friends/messaging, user blocking, XP/badges, trending cards, Scan-to-Add (GPT-4o-mini vision).
 - **Marketplace**: feature-flagged off; payout workflow built but dormant. eBay affiliate "Buy on eBay" links are active.
 - **One-time startup fixes**: idempotent, advisory-locked blocks near the end of `server/routes.ts` (Kakawow fix, Topps Chrome seed, XP backfill, AU duplicate cleanup). Removable once their audit-log/prod run is confirmed.
 

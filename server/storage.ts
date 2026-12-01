@@ -1101,6 +1101,9 @@ export class DatabaseStorage implements IStorage {
           const { computeUserXp } = await import('./services/xpService');
           const { totalXp } = await computeUserXp(item.userId);
           await feed.checkLevelMilestone(item.userId, totalXp);
+          const { handleVaultCoverLevelUp } = await import('./services/vaultCoverService');
+          const { computeXpProgress } = await import('../shared/xp');
+          await handleVaultCoverLevelUp(item.userId, computeXpProgress(totalXp).level);
         })
         .catch(() => {});
     }

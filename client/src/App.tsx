@@ -22,6 +22,7 @@ import heroLogoWhite from "@assets/noun-super-hero-380874-FFFFFF.png";
 import { Login } from "@/components/auth/Login";
 import { Onboarding, HeardAboutPrompt } from "@/components/auth/Onboarding";
 import { ProfileCustomization } from "@/components/profile/ProfileCustomization";
+import { VaultCoversAnnouncement } from "@/components/profile/VaultCoversAnnouncement";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { CONNECTION_UNAVAILABLE_COPY } from "@/lib/backendUserSync";
 import { warmNativeDashboard } from "@/lib/nativeDashboardStartup";
@@ -328,6 +329,7 @@ function AuthenticatedApp() {
       <Onboarding />
       <ProfileCustomization />
       <HeardAboutPrompt />
+      <VaultCoversAnnouncement />
       <AppLayout>
         <Router />
       </AppLayout>

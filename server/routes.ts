@@ -91,6 +91,8 @@ import { uploadUserCardImage, uploadMainSetThumbnail, downloadAndUploadToCloudin
 import { registerMarketplaceRoutes } from "./marketplace-routes";
 import { registerScanReviewRoutes } from "./scan-review-routes";
 import { registerDevScanRoutes } from "./devScanRoutes";
+import { registerVaultCoverRoutes } from "./vaultCoverRoutes";
+import { publicVaultCoverId } from "./services/vaultCoverService";
 import { registerDevImageReviewRoutes } from "./devImageReviewRoutes";
 import { isDevScanVisualEnabled } from "./services/devScanVisual";
 import { canAutoApproveCardPhoto, imageReviewDetails } from "./services/cardPhotoReviewPolicy";
@@ -6009,6 +6011,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
   const { registerCollectionValueRoutes } = await import('./collection-value-routes');
   registerCollectionValueRoutes(app, authenticateUser, resolveCollectorAccess);
+  registerVaultCoverRoutes(app, authenticateUser);
   const { canViewTopCards } = await import('./services/collectionValue');
 
   // GET /api/collectors/:username — public profile by username
@@ -6111,6 +6114,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           sellerRating: targetUser.sellerRating,
           collectorAvatarKey: targetUser.collectorAvatarKey,
           collectorFocus: targetUser.collectorFocus,
+          vaultCoverId: publicVaultCoverId(targetUser.vaultCoverId),
         },
         stats: publicStats,
         xp,

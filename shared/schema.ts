@@ -111,6 +111,12 @@ export const users = pgTable("users", {
   profileCustomizationCompletedAt: timestamp("profile_customization_completed_at"),
   profileCustomizationDismissedAt: timestamp("profile_customization_dismissed_at"),
   profileCustomizationSkips: integer("profile_customization_skips").notNull().default(0),
+  // Vault Covers (earned profile banners). null cover = original red banner.
+  vaultCoverId: text("vault_cover_id"),
+  vaultCoversAnnouncedAt: timestamp("vault_covers_announced_at"),
+  vaultCoversSeenAt: timestamp("vault_covers_seen_at"),
+  // Highest level already notified about cover unlocks (null = baseline not set yet).
+  vaultCoverNotifiedLevel: integer("vault_cover_notified_level"),
   // First time the user became a paying subscriber (set by DB trigger on plan
   // transition to SUPER_HERO; backfilled from Stripe for pre-existing subs).
   upgradedAt: timestamp("upgraded_at"),
@@ -491,6 +497,16 @@ export const messages = pgTable("messages", {
   isRead: boolean("is_read").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Vault Covers: permanent, duplicate-safe unlock records (no FK to keep
+// account deletion simple; deletion cleans rows explicitly).
+export const userVaultCoverUnlocks = pgTable("user_vault_cover_unlocks", {
+  userId: integer("user_id").notNull(),
+  coverId: text("cover_id").notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+}, (t) => ({
+  userCoverIdx: uniqueIndex("user_vault_cover_unlocks_user_cover_idx").on(t.userId, t.coverId),
+}));
 
 // Notifications system
 export const notifications = pgTable("notifications", {

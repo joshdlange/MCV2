@@ -1,0 +1,159 @@
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { and, eq, inArray } from "drizzle-orm";
+
+import { db } from "../db";
+import { notifications, users, userVaultCoverUnlocks, xpEvents } from "../../shared/schema";
+import { computeXpProgress } from "../../shared/xp";
+import { VAULT_COVERS, coversUnlockedBetween, displayableCoverId } from "../../shared/vaultCovers";
+import { computeUserXp } from "../services/xpService";
+import {
+  VAULT_COVER_NOTIFICATION_TYPE,
+  getVaultCoverState,
+  handleVaultCoverLevelUp,
+  markVaultCoverFlag,
+  selectVaultCover,
+} from "../services/vaultCoverService";
+
+const RUN_TAG = `vault-covers-test-${Date.now()}`;
+const createdUserIds: number[] = [];
+let fakeCard = -1_000_000;
+
+/** Cumulative XP required to reach `level` (matches shared/xp curve). */
+const xpForLevel = (n: number) => 100 * (n - 1) + 25 * (n - 1) * (n - 2);
+
+async function createUser(plan: "SIDE_KICK" | "SUPER_HERO" = "SIDE_KICK") {
+  const suffix = `${RUN_TAG}-${createdUserIds.length}`;
+  const [u] = await db.insert(users).values({
+    firebaseUid: suffix, username: suffix, email: `${suffix}@example.invalid`, plan,
+  } as any).returning({ id: users.id });
+  createdUserIds.push(u.id);
+  return u.id;
+}
+
+async function giveXp(userId: number, points: number) {
+  await db.insert(xpEvents).values({ userId, eventType: "card_added", cardId: fakeCard--, points });
+}
+
+async function coverNotifications(userId: number) {
+  return db.select().from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.type, VAULT_COVER_NOTIFICATION_TYPE)));
+}
+
+after(async () => {
+  if (createdUserIds.length) {
+    await db.delete(notifications).where(inArray(notifications.userId, createdUserIds));
+    await db.delete(userVaultCoverUnlocks).where(inArray(userVaultCoverUnlocks.userId, createdUserIds));
+    await db.delete(xpEvents).where(inArray(xpEvents.userId, createdUserIds));
+    await db.delete(users).where(inArray(users.id, createdUserIds));
+  }
+});
+
+test("level curve sanity for the test helper", () => {
+  for (const n of [2, 5, 10, 15]) {
+    assert.equal(computeXpProgress(xpForLevel(n)).level, n);
+    assert.equal(computeXpProgress(xpForLevel(n) - 1).level, n - 1);
+  }
+});
+
+test("registry ids are unique and slug-safe", () => {
+  const ids = VAULT_COVERS.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.match(id, /^[a-z0-9-]{1,64}$/);
+  assert.equal(displayableCoverId("original"), null);
+  assert.equal(displayableCoverId("does-not-exist"), null);
+  assert.equal(displayableCoverId("inferno"), "inferno");
+});
+
+test("new collector: original red only, announcement + NEW pending", async () => {
+  const id = await createUser();
+  const s = await getVaultCoverState(id);
+  assert.equal(s.level, 1);
+  assert.equal(s.selectedCoverId, "original");
+  assert.equal(s.unlockedCount, 1);
+  assert.equal(s.totalCount, VAULT_COVERS.filter((c) => c.active).length);
+  assert.equal(s.nextUnlock?.level, 2);
+  assert.equal(s.announcementPending, true);
+  assert.equal(s.galleryNew, true);
+  const locked = s.covers.find((c) => c.id === "black-and-gold")!;
+  assert.equal(locked.unlocked, false);
+  await assert.rejects(selectVaultCover(id, "classic-comic"), (e: any) => e.status === 403);
+});
+
+test("existing mid/high collectors qualify immediately with no launch notifications", async () => {
+  const mid = await createUser("SIDE_KICK");
+  const high = await createUser("SUPER_HERO");
+  await giveXp(mid, xpForLevel(6));
+  await giveXp(high, xpForLevel(6)); // same level, different plan → identical rules
+  const a = await getVaultCoverState(mid);
+  const b = await getVaultCoverState(high);
+  assert.equal(a.level, 6);
+  assert.equal(a.unlockedCount, 6); // original + levels 2..6
+  assert.deepEqual(a.covers.map((c) => c.unlocked), b.covers.map((c) => c.unlocked));
+  assert.equal(a.selectedCoverId, "original"); // nobody's banner changes automatically
+  assert.equal((await coverNotifications(mid)).length, 0);
+
+  // A level-up hook running for a collector with no baseline yet is silent too.
+  const fresh = await createUser();
+  await giveXp(fresh, xpForLevel(9));
+  await handleVaultCoverLevelUp(fresh, 9);
+  assert.equal((await coverNotifications(fresh)).length, 0);
+  const rows = await db.select().from(userVaultCoverUnlocks).where(eq(userVaultCoverUnlocks.userId, fresh));
+  assert.equal(rows.length, 8);
+});
+
+test("server validation: unknown, malformed, URL and locked ids rejected", async () => {
+  const id = await createUser();
+  await giveXp(id, xpForLevel(3));
+  await assert.rejects(selectVaultCover(id, "https://evil.example/x.png"), (e: any) => e.status === 400);
+  await assert.rejects(selectVaultCover(id, { id: "inferno" }), (e: any) => e.status === 400);
+  await assert.rejects(selectVaultCover(id, "not-a-cover"), (e: any) => e.status === 404);
+  await assert.rejects(selectVaultCover(id, "inferno"), (e: any) => e.status === 403);
+  assert.equal(await selectVaultCover(id, "retro-pop-art"), "retro-pop-art");
+  const [u] = await db.select({ v: users.vaultCoverId }).from(users).where(eq(users.id, id));
+  assert.equal(u.v, "retro-pop-art");
+  assert.equal(await selectVaultCover(id, "original"), "original");
+  const [u2] = await db.select({ v: users.vaultCoverId }).from(users).where(eq(users.id, id));
+  assert.equal(u2.v, null);
+});
+
+test("level-up unlocks notify once, consolidated, and are duplicate-safe under concurrency", async () => {
+  const id = await createUser();
+  await giveXp(id, xpForLevel(3));
+  await getVaultCoverState(id); // baseline at level 3 (as after the launch announcement/gallery)
+
+  await giveXp(id, xpForLevel(6) - xpForLevel(3)); // jump 3 → 6
+  await Promise.all([1, 2, 3, 4, 5].map(() => handleVaultCoverLevelUp(id, 6)));
+  const notes = await coverNotifications(id);
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].title, "3 New Vault Covers Unlocked!");
+  const data = JSON.parse(notes[0].data!);
+  assert.deepEqual(data.coverIds, coversUnlockedBetween(3, 6).map((c) => c.id));
+  assert.equal(data.highlight, "inferno");
+
+  // Repeats at the same level never re-notify; unlock rows are not duplicated.
+  await handleVaultCoverLevelUp(id, 6);
+  assert.equal((await coverNotifications(id)).length, 1);
+  const rows = await db.select().from(userVaultCoverUnlocks).where(eq(userVaultCoverUnlocks.userId, id));
+  assert.equal(rows.length, 5);
+});
+
+test("earned covers stay unlocked after XP drops; no XP is awarded for covers", async () => {
+  const id = await createUser();
+  await giveXp(id, xpForLevel(5));
+  await getVaultCoverState(id);
+  const before = (await computeUserXp(id)).totalXp;
+  await selectVaultCover(id, "gamma-energy");
+  await markVaultCoverFlag(id, "seen");
+  await markVaultCoverFlag(id, "announced");
+  assert.equal((await computeUserXp(id)).totalXp, before);
+
+  await db.delete(xpEvents).where(eq(xpEvents.userId, id)); // simulate legitimate XP loss
+  const s = await getVaultCoverState(id);
+  assert.equal(s.level, 1);
+  assert.equal(s.covers.find((c) => c.id === "gamma-energy")!.unlocked, true);
+  assert.equal(s.selectedCoverId, "gamma-energy");
+  assert.equal(await selectVaultCover(id, "classic-comic"), "classic-comic");
+  assert.equal(s.announcementPending, false);
+  assert.equal(s.galleryNew, false);
+});
