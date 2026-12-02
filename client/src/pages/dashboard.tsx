@@ -3,11 +3,15 @@ import { StatsDashboard } from "@/components/dashboard/stats-dashboard";
 import { RecentCards } from "@/components/dashboard/recent-cards";
 import { QuickSearch } from "@/components/dashboard/quick-search";
 import { TrendingCards } from "@/components/dashboard/trending-cards";
+import { EntranceContext, useEntranceDecision } from "@/components/command-center/entrance";
 import { useAppStore } from "@/lib/store";
 import type { XpProgress } from "@shared/xp";
+import heroMark from "@/assets/dashboard/mcv-hero-mark.webp";
+import "@/styles/command-center.css";
 
 export default function Dashboard() {
   const { currentUser } = useAppStore();
+  const playEntrance = useEntranceDecision();
 
   // Same key + cache options as XpPowerMeter — reads the shared cache entry,
   // never fires an extra request. Fails gracefully to the generic subline.
@@ -28,40 +32,44 @@ export default function Dashboard() {
         : "Keep building your Marvel card vault.";
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Page Header - STICKY (offset for mobile header + safe area on mobile, top-0 on desktop) */}
-      <div className="sticky top-[calc(4rem_+_var(--safe-area-top))] lg:top-0 z-30 bg-card shadow-sm border-b border-border px-4 sm:px-6 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-bebas text-card-foreground tracking-wide truncate" data-testid="text-welcome-heading">
-              {firstName ? `WELCOME BACK, ${firstName.toUpperCase()}.` : "WELCOME BACK."}
-            </h2>
-            <p className="text-sm text-muted-foreground font-roboto" data-testid="text-welcome-subline">
-              {subline}
-            </p>
-          </div>
+    <EntranceContext.Provider value={playEntrance}>
+      <div className="cc-root min-h-screen" data-entrance={playEntrance ? "play" : "settled"} data-testid="dashboard-command-center">
+        <img src={heroMark} alt="" aria-hidden="true" className="cc-watermark" decoding="async" />
 
-          {/* Quick Search in Header — hidden on mobile (mobile header has a search icon) */}
-          <div className="hidden md:block w-80 shrink-0">
-            <QuickSearch />
+        {/* Welcome */}
+        <header className="cc-enter-fade px-4 sm:px-6 pt-4 sm:pt-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="min-w-0 flex items-stretch gap-3">
+              <span className="w-1 shrink-0 bg-[var(--cc-red)] -skew-x-12 shadow-[0_0_8px_rgba(239,43,43,0.7)]" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="cc-title text-[1.85rem] sm:text-4xl leading-none text-white truncate" data-testid="text-welcome-heading">
+                  {firstName ? `WELCOME BACK, ${firstName.toUpperCase()}.` : "WELCOME BACK."}
+                </h2>
+                <p className="text-sm text-white/70 mt-1" data-testid="text-welcome-subline">
+                  {subline}
+                </p>
+              </div>
+            </div>
+
+            <div className="w-full md:w-[26rem] shrink-0">
+              <QuickSearch variant="command" />
+            </div>
           </div>
+        </header>
+
+        {/* Dashboard Content */}
+        <div className="px-4 sm:px-6 pt-4 pb-8 space-y-6">
+          <StatsDashboard />
+
+          <section className="scroll-mt-[calc(10rem_+_var(--safe-area-top))] lg:scroll-mt-24" id="trending-cards">
+            <TrendingCards />
+          </section>
+
+          <section>
+            <RecentCards />
+          </section>
         </div>
       </div>
-
-      {/* Dashboard Content */}
-      <div className="p-4 sm:p-6">
-        <StatsDashboard />
-
-        {/* Trending Cards */}
-        <div className="mt-6 scroll-mt-[calc(10rem_+_var(--safe-area-top))] lg:scroll-mt-24" id="trending-cards">
-          <TrendingCards />
-        </div>
-
-        {/* Recent Cards */}
-        <div className="mt-6">
-          <RecentCards />
-        </div>
-      </div>
-    </div>
+    </EntranceContext.Provider>
   );
 }

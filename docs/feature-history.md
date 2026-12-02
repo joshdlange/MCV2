@@ -157,3 +157,10 @@ One cover per Collector Level, earned only through XP levels (never subscription
 - Read-only comparison of dev vs prod database structure: production has no table, column, index, constraint, sequence, function or trigger that development lacks, and no type/nullability differences, so Publish should only add (5 tables, 14 columns on existing tables, 7 indexes, 6 constraints, 3 sequences).
 - Eleven runtime-created tables (dev_scan_events, dev_scan_reference_overrides, processed_sets, card_price_history, card_image_backup, image_migration_failures, merge_image_repairs, startup_migrations, lifecycle_email_settings, push_logs, push_tokens) and `cards.updated_at` are now declared in `shared/schema.ts` with their live names, so `db:push` never treats them as obsolete. Declarations only; no DB change.
 - `.gitignore` blocks private key files (`*.p8`, `*.pem`, `*.key`, keystores, `AuthKey_*`).
+
+## Dashboard 2.0 "Command Center" redesign — Dec 2026 (dev only, awaiting owner review)
+- A visual and interaction redesign of the dashboard only; data, missions, links, entitlements and calculations are unchanged. There are no new API calls or dependencies.
+- The design language and motion rules are in `docs/command-center-design.md`. The styles are scoped under `.cc-root` and loaded only with the dashboard chunk.
+- The power-up entrance plays once per tab session and is skipped with reduced motion. Stat values show immediately (the count-up and infinite shimmer were removed).
+- Wording: the Trending flip side says "Est. Value (USD)" and "eBay asking price" (matching the asking-price methodology).
+- Development-only preview with sample data is at `/__dev/dashboard` when running Vite dev (`npx vite --port 5173`).

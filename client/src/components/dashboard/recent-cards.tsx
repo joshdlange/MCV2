@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { CcHeading } from "@/components/command-center/primitives";
 import { Check } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import SimpleImage from "@/components/ui/simple-image";
@@ -49,54 +48,30 @@ export function RecentCards() {
 
   if (isLoading) {
     return (
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="font-bebas text-lg tracking-wide">RECENT ADDITIONS</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <section className="space-y-3" aria-busy="true">
+        <CcHeading>Recent Additions</CcHeading>
+        <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
+          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-card rounded-lg overflow-hidden animate-pulse border">
-                <div className="w-full h-40 bg-muted"></div>
-                <div className="p-3 space-y-2">
-                  <div className="h-4 bg-muted rounded"></div>
-                  <div className="h-3 bg-muted rounded w-3/4"></div>
-                  <div className="flex justify-between">
-                    <div className="h-6 bg-muted rounded w-16"></div>
-                    <div className="h-4 bg-muted rounded w-12"></div>
-                  </div>
-                </div>
-              </div>
+              <div key={i} className="aspect-[2.5/3.5] bg-white/[0.06] rounded-md animate-pulse" />
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     );
   }
 
   if (!recentCards || recentCards.length === 0) {
     return (
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="font-bebas text-lg tracking-wide">RECENT ADDITIONS</CardTitle>
-            <Button variant="ghost" className="text-marvel-red hover:text-red-700">
-              View All
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">No cards in your collection yet</p>
-            <Button 
-              className="mt-4 bg-marvel-red hover:bg-red-700"
-              onClick={() => setLocation('/browse')}
-            >
-              Add Your First Card
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <CcHeading>Recent Additions</CcHeading>
+        <div className="cc-panel cc-panel--quiet p-6 text-center">
+          <p className="text-white/60">No cards in your collection yet</p>
+          <button type="button" className="cc-btn cc-btn--primary cc-focus mt-4" onClick={() => setLocation('/browse')}>
+            <span>Add Your First Card</span>
+          </button>
+        </div>
+      </section>
     );
   }
 
@@ -113,20 +88,18 @@ export function RecentCards() {
   };
 
   return (
-    <Card className="lg:col-span-2">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="font-bebas text-lg tracking-wide">RECENT ADDITIONS</CardTitle>
-          <Button 
-            variant="ghost" 
-            className="text-marvel-red hover:text-red-700"
-            onClick={() => setLocation('/my-collection')}
-          >
-            View All
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <section className="space-y-3" aria-label="Recent additions">
+      <div className="flex items-center gap-3">
+        <div className="flex-1 min-w-0"><CcHeading>Recent Additions</CcHeading></div>
+        <button
+          type="button"
+          className="font-bebas text-base tracking-[0.14em] text-[var(--cc-red)] hover:text-white px-2 py-1.5 min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          onClick={() => setLocation('/my-collection')}
+        >
+          View All
+        </button>
+      </div>
+      <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
         <div className="grid gap-2" style={{
           gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))`,
           maxWidth: '100%'
@@ -134,7 +107,7 @@ export function RecentCards() {
           {recentCards.filter(item => item.cardName).map((item) => (
             <div 
               key={item.id} 
-              className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer border relative"
+              className="cc-card-tile bg-[#15151b] rounded-md overflow-hidden cursor-pointer border border-white/10 relative"
               onClick={() => setSelectedCard(item)}
             >
               {/* Trading card with proper 2.5:3.5 aspect ratio */}
@@ -160,18 +133,18 @@ export function RecentCards() {
               
               {/* Card info below image */}
               <div className="p-1">
-                <p className="font-medium text-card-foreground text-xs truncate">
+                <p className="font-medium text-white text-xs truncate">
                   {item.cardName}
                 </p>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-white/55 truncate">
                   {item.setName}
                 </p>
               </div>
             </div>
           ))}
         </div>
-      </CardContent>
-      
+      </div>
+
       {/* Card Detail Modal */}
       <CardDetailModal
         card={selectedCard ? {
@@ -198,6 +171,6 @@ export function RecentCards() {
           }
         }}
       />
-    </Card>
+    </section>
   );
 }

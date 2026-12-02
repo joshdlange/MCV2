@@ -21,7 +21,7 @@ export interface QuickSearchSelection {
   rarity: string | null;
 }
 
-export function QuickSearch({ onSelect }: { onSelect?: (card: QuickSearchSelection) => void } = {}) {
+export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (card: QuickSearchSelection) => void; variant?: "default" | "command" } = {}) {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSet, setSelectedSet] = useState<string>("all");
@@ -58,6 +58,50 @@ export function QuickSearch({ onSelect }: { onSelect?: (card: QuickSearchSelecti
   });
 
   const cardAspectRatio = "aspect-[2.5/3.5]";
+
+  const submitSearch = () => {
+    if (!onSelect && searchQuery.trim().length >= 2) {
+      setLocation(`/card-search?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  // Dashboard "Command Center" treatment: one compact angular row at every
+  // width. Same state, queries and Enter-to-search behavior as the default.
+  if (variant === "command" && !onSelect) {
+    return (
+      <div className="flex gap-2" data-testid="quick-search-command">
+        <div className="cc-field flex-1 min-w-0">
+          <div className="relative bg-white">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" aria-hidden="true" />
+            <Input
+              aria-label="Quick search cards"
+              placeholder="Search cards..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') submitSearch(); }}
+              enterKeyHint="search"
+              className="h-11 pl-9 bg-white text-gray-900 placeholder:text-gray-500 focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </div>
+        </div>
+        <div className="cc-field cc-field--neutral w-[6.5rem] min-[400px]:w-[7.5rem] sm:w-36 shrink-0">
+          <Select value={selectedSet} onValueChange={setSelectedSet}>
+            <SelectTrigger aria-label="Filter by set" className="h-11 bg-white text-gray-900 focus:ring-0 focus:ring-offset-0">
+              <SelectValue placeholder="Set" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Sets</SelectItem>
+              {cardSets?.map((set) => (
+                <SelectItem key={set.id} value={set.id.toString()}>
+                  {formatSetName(set.name)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative">

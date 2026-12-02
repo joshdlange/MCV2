@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CcHeading } from "@/components/command-center/primitives";
 import { Button } from "@/components/ui/button";
 import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import { Star, Plus, Heart, Check } from "lucide-react";
@@ -98,7 +98,7 @@ function TrendingCard({ card, isInCollection, onClick, onImageError }: TrendingC
               </div>
               
               <div className="text-center">
-                <span className="text-gray-300 block text-xs mb-1">Market Value</span>
+                <span className="text-gray-300 block text-xs mb-1">Est. Value (USD)</span>
                 <div>
                   {hasBackendPricing ? (
                     <div className="flex items-center justify-center gap-1">
@@ -122,7 +122,7 @@ function TrendingCard({ card, isInCollection, onClick, onImageError }: TrendingC
                 </div>
                 {hasBackendPricing && (
                   <span className="text-xs text-blue-300 block mt-1">
-                    Market price
+                    eBay asking price
                   </span>
                 )}
               </div>
@@ -223,62 +223,52 @@ export function TrendingCards() {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-bebas text-xl tracking-wide">TOP TRENDING CARDS</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="space-y-3" aria-busy="true">
+        <CcHeading>Trending Cards</CcHeading>
+        <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="aspect-[2.5/3.5] bg-gray-200 rounded-lg animate-pulse"></div>
+              <div key={i} className="aspect-[2.5/3.5] bg-white/[0.06] rounded-md animate-pulse"></div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     );
   }
 
   if (!trendingCards || trendingCards.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-bebas text-xl tracking-wide">TOP TRENDING CARDS</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">No trending cards available</p>
-          </div>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <CcHeading>Trending Cards</CcHeading>
+        <div className="cc-panel cc-panel--quiet p-6 text-center">
+          <p className="text-white/60">No trending cards available</p>
+        </div>
+      </section>
     );
   }
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-bebas text-xl tracking-wide">TRENDING CARDS</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            The most popular cards right now - Do you have these yet?
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="space-y-3" aria-label="Trending cards">
+        <CcHeading sub="The most popular cards right now - Do you have these yet?">Trending Cards</CcHeading>
+        <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {trendingCards
               .filter((card) => !failedImageIds.has(card.id))
               .slice(0, 8)
               .map((card) => (
-                <TrendingCard
-                  key={card.id}
-                  card={card}
-                  isInCollection={isCardInCollection(card.id)}
-                  onClick={() => handleCardClick(card)}
-                  onImageError={handleImageError}
-                />
+                <div key={card.id} className="cc-card-tile">
+                  <TrendingCard
+                    card={card}
+                    isInCollection={isCardInCollection(card.id)}
+                    onClick={() => handleCardClick(card)}
+                    onImageError={handleImageError}
+                  />
+                </div>
               ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Card Detail Modal */}
       <CardDetailModal

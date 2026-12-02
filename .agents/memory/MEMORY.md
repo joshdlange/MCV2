@@ -70,3 +70,4 @@
 - [eBay asking-price method](ebay-asking-price-method.md) — median asking price, legacy marker, never overwrite with $0/-1, ≤2 calls; offline cohort replay.
 - [Nightly pricing priority](nightly-pricing-priority.md) — owned-first tiers; invalidation owner-only with audit/restore; prod executeSql hides query errors.
 - [Market Trends snapshot](market-trends-snapshot.md) — asking-price sample only; no sentiment, no back-fill; compare same methodology; itemAffiliateWebUrl with real campaign.
+- [Command Center dashboard](command-center-design.md) — owner-approved angular Dashboard 2.0 look; inputs stay white; once-per-session power-up; splash redesign wanted later.

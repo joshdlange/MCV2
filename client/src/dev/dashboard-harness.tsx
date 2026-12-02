@@ -1,0 +1,73 @@
+import { createRoot } from "react-dom/client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Router } from "wouter";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/toaster";
+import Dashboard from "@/pages/dashboard";
+import { queryClient } from "@/lib/queryClient";
+import { useAppStore } from "@/lib/store";
+import { computeXpProgress } from "@shared/xp";
+import trending from "./dashboard-fixtures.json";
+
+// DEV-ONLY preview mounted from main.tsx at /__dev/dashboard (eliminated from
+// the published build, like /__dev/vault). Renders the REAL dashboard components with
+// SAMPLE data by answering its GET requests locally; no auth bypass.
+//   ?scenario=default | empty | max | huge | slow   (+ &settled or &replay)
+const params = new URLSearchParams(window.location.search);
+const scenario = params.get("scenario") ?? "default";
+
+const xpTotal = scenario === "max" ? 70_000 : scenario === "empty" ? 0 : scenario === "huge" ? 41_250 : 8_782;
+const xp = {
+  ...computeXpProgress(xpTotal),
+  breakdown: { badgeXp: Math.round(xpTotal * 0.3), imageXp: Math.round(xpTotal * 0.2), cardXp: Math.round(xpTotal * 0.45), shareXp: Math.round(xpTotal * 0.05), totalXp: xpTotal },
+  recentXpEvents: [],
+};
+const stats =
+  scenario === "empty" ? { totalCards: 0, totalValue: 0, wishlistCount: 0 }
+  : scenario === "huge" ? { totalCards: 184_532, totalValue: 2_486_913.4, wishlistCount: 12_408 }
+  : { totalCards: 2922, totalValue: 34548.83, wishlistCount: 36 };
+const badges = Array.from({ length: scenario === "empty" ? 0 : scenario === "huge" ? 142 : 29 }, (_, i) => ({ id: i }));
+const recent = (trending as any[]).slice(0, 6).map((c, i) => ({ id: i + 1, cardId: c.id, cardName: c.name, cardNumber: c.cardNumber, frontImageUrl: c.frontImageUrl, setName: c.setName, isInsert: c.isInsert }));
+
+const routes: Record<string, unknown> = {
+  "/api/stats": stats,
+  "/api/user/xp-summary": xp,
+  "/api/social/user-badges": badges,
+  "/api/trending-cards": trending,
+  "/api/recent-cards": scenario === "empty" ? [] : recent,
+  "/api/collection": [],
+  "/api/wishlist": [],
+  "/api/card-sets": [{ id: 1, name: "1992 Marvel Masterpieces" }, { id: 2, name: "1995 Flair Marvel Annual" }],
+};
+
+const realFetch = window.fetch.bind(window);
+const previewFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const path = new URL(url, window.location.origin).pathname;
+  if (path in routes) {
+    if (scenario === "slow") await new Promise((r) => setTimeout(r, 2500));
+    return new Response(JSON.stringify(routes[path]), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (path.startsWith("/api/")) return new Response(JSON.stringify({}), { status: 200, headers: { "Content-Type": "application/json" } });
+  return realFetch(input as any, init);
+};
+
+export function mountDashboardPreview() {
+  window.fetch = previewFetch as typeof window.fetch;
+  // ?replay forces the power-up sequence; ?settled shows the end state at once.
+  try {
+    if (params.has("replay")) sessionStorage.removeItem("mcv.dashboard.poweredUp");
+    if (params.has("settled")) sessionStorage.setItem("mcv.dashboard.poweredUp", "1");
+  } catch {}
+  useAppStore.setState({ currentUser: { id: 1, name: "Josh Sample", username: "sample-collector", email: "", avatar: "", isAdmin: false, imageAdmin: false, plan: "SUPER_HERO", subscriptionStatus: "active", onboardingComplete: false, totalLogins: 6 } as any });
+  createRoot(document.getElementById("root")!).render(
+    <QueryClientProvider client={queryClient}><TooltipProvider>
+      <Router>
+        <div className="min-h-[100dvh] bg-black">
+          <div className="bg-amber-300 text-black text-xs font-semibold px-3 py-1 text-center">PREVIEW · sample data · development only</div>
+          <Dashboard />
+        </div>
+      </Router><Toaster />
+    </TooltipProvider></QueryClientProvider>,
+  );
+}

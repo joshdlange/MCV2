@@ -8,6 +8,8 @@ if (import.meta.env.DEV && window.location.pathname === '/__dev/vault') {
   import('./components/vault-launch/VaultPreview').then(({ default: VaultPreview }) => {
     createRoot(document.getElementById("root")!).render(<VaultPreview />);
   });
+} else if (import.meta.env.DEV && window.location.pathname === '/__dev/dashboard') {
+  import('./dev/dashboard-harness').then(({ mountDashboardPreview }) => mountDashboardPreview());
 } else {
   // Stable root sibling: auth providers, route switches and redirects cannot
   // unmount the launch sequence before its black-to-app handoff completes.

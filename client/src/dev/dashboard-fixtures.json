@@ -1,0 +1,98 @@
+[
+ {
+  "id": 12564,
+  "name": "Stingray",
+  "cardNumber": "30",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1753902749/marvel-cards/card_12564_1753902749527.jpg",
+  "setName": "2024 SkyBox Metal Universe Marvel Avengers - Copper FX",
+  "setYear": 2024,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 409,
+  "avgPrice": "3.24"
+ },
+ {
+  "id": 19329,
+  "name": "Cable",
+  "cardNumber": "14",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1749600339/marvel-cards/ic2skqvndiqlkz54tydt.jpg",
+  "setName": "1995 Fleer Marvel Masterpieces - E-Motion Signature Series",
+  "setYear": 1995,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 202,
+  "avgPrice": null
+ },
+ {
+  "id": 30275,
+  "name": "Benedict Cumberbatch as Doctor Strange",
+  "cardNumber": "55",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1785872972/marvel-cards/external-migration/card_30275_front.jpg",
+  "setName": "2022 Upper Deck Allure Marvel Studios - Pink",
+  "setYear": 2022,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 366,
+  "avgPrice": null
+ },
+ {
+  "id": 41221,
+  "name": "Phastos is Judged by Arishem",
+  "cardNumber": "73",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1785871414/marvel-cards/external-migration/card_41221_front.jpg",
+  "setName": "2023 Upper Deck Marvel Eternals - Silver",
+  "setYear": 2023,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 388,
+  "avgPrice": null
+ },
+ {
+  "id": 45402,
+  "name": "Frankie Raye",
+  "cardNumber": "30",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1772509904/mcv/sets/2023%20Upper%20Deck%20Marvel%20Allegiance-%20The%20Infinity%20Trilogy/Allegiance_Infinity_Trilogy_Rainbow_Red_30.jpg",
+  "setName": "2023 Upper Deck Marvel Allegiance: The Infinity Trilogy - Rainbow",
+  "setYear": 2023,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 384,
+  "avgPrice": null
+ },
+ {
+  "id": 47986,
+  "name": "Cyclops",
+  "cardNumber": "28",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1772484243/mcv/sets/Annual%202023-24/Marvel_Annual_2023-24_Suspended_Animation_28.jpg",
+  "setName": "2023-24 Upper Deck Marvel Annual - Suspended Animation",
+  "setYear": 2023,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 401,
+  "avgPrice": null
+ },
+ {
+  "id": 56348,
+  "name": "Mojo",
+  "cardNumber": "53",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1785865312/marvel-cards/external-migration/card_56348_front.jpg",
+  "setName": "2024 Upper Deck Marvel Masterpieces '92 Platinum - Holofoil",
+  "setYear": 2024,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 416,
+  "avgPrice": null
+ },
+ {
+  "id": 58932,
+  "name": "Falcon",
+  "cardNumber": "48",
+  "frontImageUrl": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1751923391/marvel-cards/card_58642_1751923391088.jpg",
+  "setName": "2024 Upper Deck Marvel Masterpieces Nahuel Grego - Epic Purple Foil",
+  "setYear": 2024,
+  "isInsert": true,
+  "rarity": "Common",
+  "mainSetId": 417,
+  "avgPrice": null
+ }
+]
