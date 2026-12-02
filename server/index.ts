@@ -11,6 +11,7 @@ import { retryStartupDatabase } from "./startupDatabase";
 import { catalogReadCache } from "./catalogReadCache";
 import path from "path";
 import fs from "fs";
+import { runStartupDdl } from "./startupDdl";
 
 const app = express();
 const server = createServer(app);
@@ -152,9 +153,9 @@ server.listen({
   try {
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS trusted_uploader boolean NOT NULL DEFAULT false`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS image_admin boolean NOT NULL DEFAULT false`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS native_mobile_logins integer NOT NULL DEFAULT 0`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS trusted_uploader boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS image_admin boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS native_mobile_logins integer NOT NULL DEFAULT 0`);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS native_mobile_login_events (
         id serial PRIMARY KEY,
@@ -180,7 +181,7 @@ server.listen({
     // flood the feed with identical "earned the X badge" posts again.
     // Live awards via badgeService.awardBadge stay retro = false and emit
     // their own feed event at award time.
-    await db.execute(sql`ALTER TABLE user_badges ADD COLUMN IF NOT EXISTS retro boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE user_badges ADD COLUMN IF NOT EXISTS retro boolean NOT NULL DEFAULT false`);
     // One-time historical classification: the Hall of Fame and Contributor
     // bulk seeds ran BEFORE the retro column existed, so their rows default
     // to retro = false and would still be feed-backfill candidates (the
@@ -203,7 +204,7 @@ server.listen({
         created_at timestamp NOT NULL DEFAULT now(),
         UNIQUE(provider, provider_event_id)
       )`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS subscription_truth_event_user_occurred_idx ON subscription_truth_events(user_id, occurred_at DESC)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS subscription_truth_event_user_occurred_idx ON subscription_truth_events(user_id, occurred_at DESC)`);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS subscription_truth_snapshots (
         id serial PRIMARY KEY,
@@ -232,7 +233,7 @@ server.listen({
         last_error text,
         updated_at timestamp NOT NULL DEFAULT now()
       )`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS stripe_recovery_due_idx ON stripe_recovery_claims(status, next_attempt_at)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS stripe_recovery_due_idx ON stripe_recovery_claims(status, next_attempt_at)`);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS stripe_recovery_attempts (
         id serial PRIMARY KEY,
@@ -269,41 +270,41 @@ server.listen({
   try {
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS collector_avatar_key text`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS collector_focus text`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_followers boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS collector_avatar_key text`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS collector_focus text`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_followers boolean NOT NULL DEFAULT false`);
     // New accounts should be followable by default (existing users' choices are untouched)
-    await db.execute(sql`ALTER TABLE users ALTER COLUMN allow_followers SET DEFAULT true`);
+    await runStartupDdl(sql`ALTER TABLE users ALTER COLUMN allow_followers SET DEFAULT true`);
     // Per Joshua (Aug 2026): show-email and marketing emails default ON for new accounts
-    await db.execute(sql`ALTER TABLE users ALTER COLUMN show_email SET DEFAULT true`);
-    await db.execute(sql`ALTER TABLE users ALTER COLUMN marketing_opt_in SET DEFAULT true`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS show_activity_in_feed boolean NOT NULL DEFAULT true`);
+    await runStartupDdl(sql`ALTER TABLE users ALTER COLUMN show_email SET DEFAULT true`);
+    await runStartupDdl(sql`ALTER TABLE users ALTER COLUMN marketing_opt_in SET DEFAULT true`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS show_activity_in_feed boolean NOT NULL DEFAULT true`);
     // Feed is opt-OUT: activity is visible by default unless the user unticks it.
-    await db.execute(sql`ALTER TABLE users ALTER COLUMN show_activity_in_feed SET DEFAULT true`);
+    await runStartupDdl(sql`ALTER TABLE users ALTER COLUMN show_activity_in_feed SET DEFAULT true`);
     // Existing choices are never rewritten: false may be an explicit opt-out.
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_completed_at timestamp`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_dismissed_at timestamp`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_skips integer NOT NULL DEFAULT 0`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_completed_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_dismissed_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_customization_skips integer NOT NULL DEFAULT 0`);
 
     // Vault Covers (earned profile banners)
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_id text`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_announced_at timestamp`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_seen_at timestamp`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_notified_level integer`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_id text`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_announced_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_covers_seen_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_cover_notified_level integer`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS user_vault_cover_unlocks (
       user_id integer NOT NULL,
       cover_id text NOT NULL,
       unlocked_at timestamp NOT NULL DEFAULT now()
     )`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS user_vault_cover_unlocks_user_cover_idx ON user_vault_cover_unlocks (user_id, cover_id)`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS user_vault_cover_unlocks_user_cover_idx ON user_vault_cover_unlocks (user_id, cover_id)`);
 
     // PC binder share analytics (views / share taps / signup attribution)
-    await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS view_count integer NOT NULL DEFAULT 0`);
-    await db.execute(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`);
+    await runStartupDdl(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS view_count integer NOT NULL DEFAULT 0`);
+    await runStartupDdl(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`);
     // Pricing method marker: NULL rows stay labelled as legacy estimates.
-    await db.execute(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
-    await db.execute(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_share_token text`);
+    await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
+    await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_share_token text`);
 
     // Feed v1 tables + feed_reaction XP dedupe
     await db.execute(sql`CREATE TABLE IF NOT EXISTS feed_events (
@@ -319,9 +320,9 @@ server.listen({
       dedupe_key text NOT NULL,
       created_at timestamp NOT NULL DEFAULT now()
     )`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS feed_events_created_idx ON feed_events (created_at)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS feed_events_user_idx ON feed_events (user_id)`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS feed_events_dedupe_idx ON feed_events (dedupe_key)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS feed_events_created_idx ON feed_events (created_at)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS feed_events_user_idx ON feed_events (user_id)`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS feed_events_dedupe_idx ON feed_events (dedupe_key)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS feed_reactions (
       id serial PRIMARY KEY,
       feed_event_id integer NOT NULL,
@@ -330,11 +331,11 @@ server.listen({
       created_at timestamp NOT NULL DEFAULT now(),
       updated_at timestamp NOT NULL DEFAULT now()
     )`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS feed_reactions_event_user_idx ON feed_reactions (feed_event_id, user_id)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS feed_reactions_event_idx ON feed_reactions (feed_event_id)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS feed_reactions_user_idx ON feed_reactions (user_id)`);
-    await db.execute(sql`ALTER TABLE xp_events ADD COLUMN IF NOT EXISTS feed_event_id integer`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS xp_events_feed_reaction_idx ON xp_events (user_id, feed_event_id) WHERE event_type = 'feed_reaction'`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS feed_reactions_event_user_idx ON feed_reactions (feed_event_id, user_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS feed_reactions_event_idx ON feed_reactions (feed_event_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS feed_reactions_user_idx ON feed_reactions (user_id)`);
+    await runStartupDdl(sql`ALTER TABLE xp_events ADD COLUMN IF NOT EXISTS feed_event_id integer`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS xp_events_feed_reaction_idx ON xp_events (user_id, feed_event_id) WHERE event_type = 'feed_reaction'`);
     // Follow system v1 — one-way follows; mutual = Friends. No FKs dropped, additive only.
     await db.execute(sql`CREATE TABLE IF NOT EXISTS follows (
       id serial PRIMARY KEY,
@@ -343,10 +344,10 @@ server.listen({
       created_at timestamp NOT NULL DEFAULT now(),
       CONSTRAINT follows_no_self CHECK (follower_user_id <> following_user_id)
     )`);
-    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS follows_unique_idx ON follows (follower_user_id, following_user_id)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS follows_follower_idx ON follows (follower_user_id)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS follows_following_idx ON follows (following_user_id)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS follows_created_at_idx ON follows (created_at)`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS follows_unique_idx ON follows (follower_user_id, following_user_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS follows_follower_idx ON follows (follower_user_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS follows_following_idx ON follows (following_user_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS follows_created_at_idx ON follows (created_at)`);
   } catch (error) {
     console.error('Startup migration (collector profile columns) failed:', error);
   }
@@ -369,12 +370,12 @@ server.listen({
   try {
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS upgraded_at timestamp`);
-    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS push_enabled boolean NOT NULL DEFAULT false`);
-    await db.execute(sql`ALTER TABLE users ALTER COLUMN push_enabled SET DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS upgraded_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS push_enabled boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE users ALTER COLUMN push_enabled SET DEFAULT false`);
     // Marks bulk/retro badge grants so feed backfill never turns them into
     // a wall of identical "earned the X badge" posts (Contributor incident).
-    await db.execute(sql`ALTER TABLE user_badges ADD COLUMN IF NOT EXISTS retro boolean NOT NULL DEFAULT false`);
+    await runStartupDdl(sql`ALTER TABLE user_badges ADD COLUMN IF NOT EXISTS retro boolean NOT NULL DEFAULT false`);
     // feed_reactions had no FK to feed_events, so feed-event cleanups could
     // race a concurrent reaction insert and orphan it. Purge orphans, then
     // enforce ON DELETE CASCADE at the DB level (small table — fast DDL).
@@ -575,7 +576,7 @@ server.listen({
       error text,
       created_at timestamp NOT NULL DEFAULT now()
     )`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_drive_image_imports_file_id ON drive_image_imports (drive_file_id)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS idx_drive_image_imports_file_id ON drive_image_imports (drive_file_id)`);
   } catch (error) {
     console.error('Startup migration (drive_image_imports) failed:', error);
   }
@@ -608,8 +609,8 @@ server.listen({
       heartbeat_at timestamp NOT NULL DEFAULT now(),
       finished_at timestamp
     )`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_drive_sync_jobs_status ON drive_sync_jobs (status)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_drive_sync_jobs_started ON drive_sync_jobs (started_at DESC)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS idx_drive_sync_jobs_status ON drive_sync_jobs (status)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS idx_drive_sync_jobs_started ON drive_sync_jobs (started_at DESC)`);
 
     await db.execute(sql`CREATE TABLE IF NOT EXISTS drive_sync_set_checkpoints (
       id serial PRIMARY KEY,
@@ -651,9 +652,9 @@ server.listen({
   try {
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
-    await db.execute(sql`ALTER TABLE cards ADD COLUMN IF NOT EXISTS archived_at timestamp`);
-    await db.execute(sql`ALTER TABLE cards ADD COLUMN IF NOT EXISTS archive_reason text`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_cards_archived_at ON cards (archived_at) WHERE archived_at IS NOT NULL`);
+    await runStartupDdl(sql`ALTER TABLE cards ADD COLUMN IF NOT EXISTS archived_at timestamp`);
+    await runStartupDdl(sql`ALTER TABLE cards ADD COLUMN IF NOT EXISTS archive_reason text`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS idx_cards_archived_at ON cards (archived_at) WHERE archived_at IS NOT NULL`);
   } catch (error) {
     console.error('Startup migration (cards archive columns) failed:', error);
   }
@@ -665,9 +666,9 @@ server.listen({
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
     await db.execute(sql`CREATE EXTENSION IF NOT EXISTS pg_trgm`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS cards_name_trgm_idx ON cards USING gin (name gin_trgm_ops)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS cards_variation_trgm_idx ON cards USING gin (variation gin_trgm_ops)`);
-    await db.execute(sql`CREATE INDEX IF NOT EXISTS card_sets_name_trgm_idx ON card_sets USING gin (name gin_trgm_ops)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS cards_name_trgm_idx ON cards USING gin (name gin_trgm_ops)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS cards_variation_trgm_idx ON cards USING gin (variation gin_trgm_ops)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS card_sets_name_trgm_idx ON card_sets USING gin (name gin_trgm_ops)`);
   } catch (error) {
     console.error('Startup migration (pg_trgm search indexes) failed:', error);
   }
