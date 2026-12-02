@@ -142,19 +142,23 @@
   min-height: 132px;
   padding: 0.95rem 0.5rem 0.85rem;
 }
-.cc-stat--stack .cc-stat__value { font-size: clamp(1.6rem, 2.1vw, 2.1rem); }
+/* Stacked tiles: the text column spans the full tile width (a size container has no
+   content width of its own, so it must be stretched or it collapses to zero). */
+.cc-stat--stack .cc-stat__body { flex: none; align-self: stretch; width: 100%; }
+.cc-stat.cc-stat--stack .cc-stat__value { font-size: clamp(0.95rem, 25cqi, 2.1rem); }
 .cc-stat--stack .cc-stat__label { margin-top: 0.4rem; }
 @media (max-width: 639px) {
   .cc-stat--stack { min-height: 106px; gap: 0.4rem; padding: 0.7rem 0.3rem 0.6rem; }
   .cc-stat--stack .cc-hex { --s: 34px; }
-  .cc-stat--stack .cc-stat__value { font-size: 1.4rem; }
+  .cc-stat.cc-stat--stack .cc-stat__value { font-size: min(1.4rem, 25cqi); }
   .cc-stat--stack .cc-stat__label { font-size: 0.6rem; letter-spacing: 0.08em; margin-top: 0.3rem; }
   .cc-stat--stack .cc-stat__unit { display: none; }
 }
 @media (max-width: 359px) {
   .cc-stat--stack { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 72px; padding-left: 0.6rem; }
   .cc-stat--stack .cc-hex { --s: 30px; }
-  .cc-stat--stack .cc-stat__value { font-size: 1.3rem; }
+  .cc-stat--stack .cc-stat__body { flex: 1 1 0; align-self: auto; width: auto; }
+  .cc-stat.cc-stat--stack .cc-stat__value { font-size: min(1.3rem, 30cqi); }
 }
 
 /* ── Profile destinations (no horizontal scrolling) ──────────────── */
@@ -403,7 +407,9 @@
 /* ── Refinement pass: compact identity, dense phone showcase, image states ── */
 @media (max-width: 767px) {
   /* Followers / Following / Friends as one compact line on phones */
-  .cc-social .cc-social-count { flex-direction: row; align-items: baseline; gap: 0.35rem; }
+  /* Large counts (e.g. "2,959 FOLLOWING") drop the label under the number instead of overlapping. */
+  .cc-social .cc-social-count { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.35rem; row-gap: 0; }
+  .cc-social .cc-social-count__label { white-space: nowrap; }
   .cc-social .cc-social-count__num { font-size: 1.05rem; }
   .cc-social .cc-social-count__label { margin-top: 0; font-size: 0.6rem; letter-spacing: 0.08em; }
 }

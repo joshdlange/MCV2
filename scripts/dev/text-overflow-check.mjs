@@ -1,5 +1,6 @@
 // Dev-only layout check: reports text that spills out of, is clipped by, or is squeezed inside its box.
 // Needs the Vite dev server on :5173 (npx vite --port 5173) and the /__dev/profile preview harness.
+// Collector profile: use an empty route, e.g. {"p":"","q":"scenario=owner"} (page=/collectors/... shows "not found").
 // Usage: node scripts/dev/text-overflow-check.mjs '{"routes":[{"p":"/browse","q":"","clicks":["text=..."]}],"widths":[320,390,768,1024,1280,1440]}'
 import { chromium } from "playwright-core";
 const { routes, widths } = JSON.parse(process.argv[2]);
@@ -10,7 +11,7 @@ for (const w of widths) {
   for (const j of routes) {
     const page = await ctx.newPage();
     try {
-    await page.goto(`http://127.0.0.1:5173/__dev/profile?page=${encodeURIComponent(j.p)}${j.q ? "&" + j.q : ""}`, { waitUntil: "networkidle", timeout: 90000 }).catch(() => {});
+    await page.goto((j.p ? `http://127.0.0.1:5173/__dev/profile?page=${encodeURIComponent(j.p)}${j.q ? "&" + j.q : ""}` : `http://127.0.0.1:5173/__dev/profile?${j.q ?? ""}`), { waitUntil: "networkidle", timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(j.wait ?? 2500);
     for (const c of j.clicks ?? []) { try { await page.click(c, { timeout: 6000 }); } catch { } await page.waitForTimeout(900); }
     const issues = await page.evaluate(() => {
