@@ -35,24 +35,39 @@ export function CcHeading({ children, sub, as: Tag = "h3", testId }: { children:
 /** Hexagonal, illuminated icon well. */
 export function CcHex({ accent, size, children }: { accent: CcAccent; size?: number; children: ReactNode }) {
   return (
-    <span className="cc-hex" style={accentStyle(accent, size ? { ["--s" as any]: `${size}px` } : undefined)} aria-hidden="true">
-      {children}
+    <span className="cc-hexwrap" style={accentStyle(accent)} aria-hidden="true">
+      <span className="cc-hex" style={size ? { ["--s" as any]: `${size}px` } : undefined}>
+        {children}
+      </span>
     </span>
   );
 }
 
-/** Low-detail laurel used either side of the level shield. */
+/** Gold laurel branch used either side of the level shield. */
 export function CcLaurel({ side }: { side: "l" | "r" }) {
+  const id = `cc-laurel-gold-${side}`;
   return (
-    <svg className={`cc-laurel cc-laurel--${side}`} viewBox="0 0 22 34" fill="currentColor" aria-hidden="true">
-      <path d="M18 33 C8 28 3 19 4 6" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <path d="M4 8 C1 6 1 2 3 0 C6 3 6 6 4 8Z" />
-      <path d="M4 14 C0 13 -1 9 0 6 C4 8 5 11 4 14Z" />
-      <path d="M6 20 C2 20 0 17 0 13 C4 14 6 17 6 20Z" />
-      <path d="M9 25 C5 26 2 24 1 20 C5 20 8 22 9 25Z" />
-      <path d="M13 29 C9 31 6 30 4 27 C8 26 11 27 13 29Z" />
-      <path d="M8 18 C9 14 12 12 15 12 C14 16 11 18 8 18Z" />
-      <path d="M11 24 C12 20 15 18 18 19 C17 22 14 24 11 24Z" />
+    <svg className={`cc-laurel cc-laurel--${side}`} viewBox="0 0 24 40" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset="0.45" stopColor="#fbbf24" />
+          <stop offset="1" stopColor="#92400e" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${id})`} stroke="rgba(60,30,0,0.55)" strokeWidth="0.5">
+        <path d="M20 39 C9 34 3 24 4.5 7" fill="none" stroke={`url(#${id})`} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M4.6 8.5 C1.6 6.6 1.4 2.6 3.4 0.4 C6.4 3 6.6 6.4 4.6 8.5Z" />
+        <path d="M4.2 14.6 C0.6 13.6 -0.4 9.6 0.6 6.8 C4.2 8.4 5.4 11.6 4.2 14.6Z" />
+        <path d="M5.2 20.8 C1.4 20.6 -0.6 17.2 -0.2 13.8 C3.6 14.6 5.6 17.6 5.2 20.8Z" />
+        <path d="M7.6 26.6 C3.8 27.2 1 24.8 0.2 21.4 C4 21.4 6.8 23.6 7.6 26.6Z" />
+        <path d="M11.4 31.6 C7.6 33 4.4 31.4 2.8 28.2 C6.6 27.6 9.8 29 11.4 31.6Z" />
+        <path d="M15.8 35.6 C12.4 37.6 8.8 36.8 6.8 34 C10.4 32.8 13.8 33.4 15.8 35.6Z" />
+        <path d="M6.6 12.4 C7 8.6 9.4 6.4 12.4 6 C12.2 9.6 9.8 12 6.6 12.4Z" />
+        <path d="M7.8 18.8 C8.6 15 11.4 13 14.4 13 C13.8 16.6 11 18.8 7.8 18.8Z" />
+        <path d="M10.4 24.8 C11.6 21.2 14.6 19.6 17.6 20 C16.6 23.4 13.6 25.2 10.4 24.8Z" />
+        <path d="M14.2 30 C15.8 26.8 19 25.6 21.8 26.4 C20.4 29.6 17.2 30.8 14.2 30Z" />
+      </g>
     </svg>
   );
 }

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { StatsDashboard } from "@/components/dashboard/stats-dashboard";
 import { RecentCards } from "@/components/dashboard/recent-cards";
 import { QuickSearch } from "@/components/dashboard/quick-search";
@@ -9,9 +10,19 @@ import type { XpProgress } from "@shared/xp";
 import heroMark from "@/assets/dashboard/mcv-hero-mark.webp";
 import "@/styles/command-center.css";
 
+// True once /api/stats has data in the cache. Subscribes to the cache only;
+// it never starts a fetch of its own.
+function useStatsReady() {
+  const qc = useQueryClient();
+  return useSyncExternalStore(
+    (cb) => qc.getQueryCache().subscribe(cb),
+    () => qc.getQueryState(["/api/stats"])?.data !== undefined,
+  );
+}
+
 export default function Dashboard() {
   const { currentUser } = useAppStore();
-  const playEntrance = useEntranceDecision();
+  const playEntrance = useEntranceDecision(useStatsReady());
 
   // Same key + cache options as XpPowerMeter — reads the shared cache entry,
   // never fires an extra request. Fails gracefully to the generic subline.
@@ -40,12 +51,12 @@ export default function Dashboard() {
         <header className="cc-enter-fade px-4 sm:px-6 pt-4 sm:pt-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="min-w-0 flex items-stretch gap-3">
-              <span className="w-1 shrink-0 bg-[var(--cc-red)] -skew-x-12 shadow-[0_0_8px_rgba(239,43,43,0.7)]" aria-hidden="true" />
+              <span className="w-[3px] shrink-0 bg-[var(--cc-red)] -skew-x-12" aria-hidden="true" />
               <div className="min-w-0">
-                <h2 className="cc-title text-[1.85rem] sm:text-4xl leading-none text-white truncate" data-testid="text-welcome-heading">
+                <h2 className="cc-title text-[1.9rem] sm:text-[2.4rem] leading-none text-white truncate" data-testid="text-welcome-heading">
                   {firstName ? `WELCOME BACK, ${firstName.toUpperCase()}.` : "WELCOME BACK."}
                 </h2>
-                <p className="text-sm text-white/70 mt-1" data-testid="text-welcome-subline">
+                <p className="font-roboto text-[0.95rem] text-white/75 mt-1" data-testid="text-welcome-subline">
                   {subline}
                 </p>
               </div>
@@ -58,7 +69,7 @@ export default function Dashboard() {
         </header>
 
         {/* Dashboard Content */}
-        <div className="px-4 sm:px-6 pt-4 pb-8 space-y-6">
+        <div className="px-4 sm:px-6 pt-5 pb-8 space-y-7">
           <StatsDashboard />
 
           <section className="scroll-mt-[calc(10rem_+_var(--safe-area-top))] lg:scroll-mt-24" id="trending-cards">

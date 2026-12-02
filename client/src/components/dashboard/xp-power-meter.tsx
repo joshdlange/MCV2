@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { CcLaurel, CcSkyline, accentStyle } from "@/components/command-center/primitives";
-import { useEntrancePlaying } from "@/components/command-center/entrance";
+import { useAmbient, useEntrancePlaying } from "@/components/command-center/entrance";
 import { Info } from "lucide-react";
 import {
   Popover,
@@ -56,6 +56,7 @@ export function XpPowerMeter() {
   });
   const playEntrance = useEntrancePlaying();
   const reduceMotion = useReducedMotion();
+  const ambientRef = useAmbient<HTMLElement>();
 
   const prevLevel = useRef<number | null>(null);
   const [levelUp, setLevelUp] = useState(false);
@@ -78,15 +79,16 @@ export function XpPowerMeter() {
 
   return (
     <section
-      className="cc-panel cc-enter-rise px-4 py-3.5 sm:px-6 sm:py-4"
-      style={accentStyle("gold", { ["--cc-base" as any]: "450ms" })}
+      ref={ambientRef}
+      className="cc-panel cc-progress-panel cc-enter-rise px-4 py-3.5 sm:px-6 sm:py-4"
+      style={accentStyle("gold", { ["--cc-base" as any]: "520ms" })}
       aria-label="Collector progress"
       data-testid={loading ? "loading-xp-power-meter" : "card-xp-power-meter"}
     >
       <CcSkyline />
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="flex items-center gap-3 sm:gap-6">
         {/* Level shield */}
-        <div className="relative mx-3 shrink-0">
+        <div className="relative mx-3 sm:mx-4 shrink-0">
           <CcLaurel side="l" />
           <div className={`cc-shield${levelUp ? " is-levelup" : ""}`}>
             <span className="cc-shield__body" aria-hidden="true" />
@@ -103,7 +105,7 @@ export function XpPowerMeter() {
         <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="font-bebas text-sm sm:text-base tracking-[0.14em] sm:tracking-[0.22em] text-white/80 -skew-x-6 whitespace-nowrap">Collector Progress</span>
+              <span className="text-[0.68rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/75 whitespace-nowrap">Collector Progress</span>
               <span className="md:hidden -my-1.5 -mr-2">{loading ? null : <XpDetails data={data!} />}</span>
             </div>
             <div
@@ -121,7 +123,7 @@ export function XpPowerMeter() {
                   className="cc-progress__fill"
                   initial={playEntrance && !reduceMotion ? { width: 0 } : false}
                   animate={{ width: `${pct}%` }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: playEntrance ? 0.85 : 0.6, delay: playEntrance ? 0.45 : 0, ease: [0.22, 1, 0.36, 1] }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: playEntrance ? 1.05 : 0.6, delay: playEntrance ? 0.55 : 0, ease: [0.25, 0.8, 0.3, 1] }}
                   data-testid="bar-xp-progress"
                 >
                   <span className="cc-progress__glint" aria-hidden="true" />
@@ -140,10 +142,10 @@ export function XpPowerMeter() {
               ) : (
                 <>
                   <div className="text-white tabular-nums" data-testid="text-xp-total">
-                    <span className="font-bebas text-2xl tracking-wide">{data!.totalXp.toLocaleString()}</span>
-                    <span className="font-bebas text-sm tracking-[0.16em] text-white/60 ml-1.5">Total XP</span>
+                    <span className="cc-num text-[1.35rem] sm:text-2xl">{data!.totalXp.toLocaleString()}</span>
+                    <span className="text-[0.66rem] font-bold uppercase tracking-[0.12em] text-white/65 ml-1.5">Total XP</span>
                   </div>
-                  <div className="font-bebas text-sm sm:text-base tracking-[0.1em] text-[var(--cc-gold)] tabular-nums" data-testid="text-xp-remaining">
+                  <div className="text-xs sm:text-[0.8rem] font-bold text-[var(--cc-gold)] tabular-nums mt-1" data-testid="text-xp-remaining">
                     {data!.isMaxLevel ? "Max level reached" : `${remaining.toLocaleString()} XP to Level ${data!.level + 1}`}
                   </div>
                 </>
@@ -171,7 +173,7 @@ function XpDetails({ data }: { data: XpSummary }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1.5 px-2 py-1.5 min-h-[32px] whitespace-nowrap font-bebas text-sm tracking-[0.14em] text-white/70 hover:text-[var(--cc-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white transition-colors"
+          className="flex items-center gap-1.5 px-2 py-1.5 min-h-[44px] whitespace-nowrap text-[0.68rem] font-bold uppercase tracking-[0.12em] text-white/75 hover:text-[var(--cc-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white transition-colors"
           data-testid="button-xp-details"
           aria-label="XP details"
         >

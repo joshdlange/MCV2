@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
+import { AppLayout } from "@/App";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import Dashboard from "@/pages/dashboard";
@@ -12,7 +14,9 @@ import trending from "./dashboard-fixtures.json";
 // DEV-ONLY preview mounted from main.tsx at /__dev/dashboard (eliminated from
 // the published build, like /__dev/vault). Renders the REAL dashboard components with
 // SAMPLE data by answering its GET requests locally; no auth bypass.
-//   ?scenario=default | empty | max | huge | slow   (+ &settled or &replay)
+//   ?scenario=default | empty | max | huge | slow   (+ &settled)
+//   &path=/browse renders the same page under another route to show the
+//   regular (light) header is unchanged outside the dashboard.
 const params = new URLSearchParams(window.location.search);
 const scenario = params.get("scenario") ?? "default";
 
@@ -54,19 +58,17 @@ const previewFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 
 export function mountDashboardPreview() {
   window.fetch = previewFetch as typeof window.fetch;
-  // ?replay forces the power-up sequence; ?settled shows the end state at once.
-  try {
-    if (params.has("replay")) sessionStorage.removeItem("mcv.dashboard.poweredUp");
-    if (params.has("settled")) sessionStorage.setItem("mcv.dashboard.poweredUp", "1");
-  } catch {}
+  // The power-up plays on every mount; ?settled shows the end state at once.
+  if (params.has("settled")) (window as any).__mcvSettledPreview = true;
+  const { hook } = memoryLocation({ path: params.get("path") ?? "/" });
   useAppStore.setState({ currentUser: { id: 1, name: "Josh Sample", username: "sample-collector", email: "", avatar: "", isAdmin: false, imageAdmin: false, plan: "SUPER_HERO", subscriptionStatus: "active", onboardingComplete: false, totalLogins: 6 } as any });
   createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}><TooltipProvider>
-      <Router>
-        <div className="min-h-[100dvh] bg-black">
-          <div className="bg-amber-300 text-black text-xs font-semibold px-3 py-1 text-center">PREVIEW · sample data · development only</div>
+      <Router hook={hook}>
+        <AppLayout>
           <Dashboard />
-        </div>
+        </AppLayout>
+        <div className="fixed bottom-0 right-0 z-[60] bg-amber-300 text-black text-[10px] font-semibold px-2 py-0.5 pointer-events-none">PREVIEW · sample data · dev only</div>
       </Router><Toaster />
     </TooltipProvider></QueryClientProvider>,
   );

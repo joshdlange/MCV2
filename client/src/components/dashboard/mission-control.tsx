@@ -5,6 +5,7 @@ import { ChevronRight, Target } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { pickMission } from "@/lib/dailyMission";
 import { useNativeReview } from "@/hooks/useNativeReview";
+import { useAmbient } from "@/components/command-center/entrance";
 import type { CollectionStats } from "@shared/schema";
 import type { XpProgress } from "@shared/xp";
 
@@ -33,6 +34,7 @@ export function MissionCard({
   const { data: xp } = useXpSummary();
   const totalLogins = useAppStore((state) => state.currentUser?.totalLogins ?? 0);
   useNativeReview(!isLoading && !!stats);
+  const ambientRef = useAmbient<HTMLElement>();
 
   if (isLoading) {
     return (
@@ -54,7 +56,7 @@ export function MissionCard({
   if ((stats.totalCards || 0) === 0 && !mission.review) return null;
 
   return (
-    <section className="cc-panel cc-mission cc-enter-rise" style={{ ["--cc-base" as any]: "80ms" }} data-testid="card-mission" aria-labelledby="mission-headline">
+    <section ref={ambientRef} className="cc-panel cc-mission cc-enter-rise" data-testid="card-mission" aria-labelledby="mission-headline">
       {/* Decorative artwork only — all text and the CTA are live elements. */}
       <div className="cc-mission__art" aria-hidden="true">
         <img src={missionArt} alt="" decoding="async" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
@@ -68,13 +70,12 @@ export function MissionCard({
           </span>
           <h3
             id="mission-headline"
-            className="cc-title uppercase text-white text-[2rem] sm:text-5xl leading-[0.95] drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)]"
+            className="cc-mission-title uppercase text-[2rem] sm:text-[2.75rem] leading-[0.95]"
             data-testid="text-mission-headline"
           >
             {mission.headline}
-            <span className="cc-heading__slash ml-3 align-middle" aria-hidden="true"><i /><i /><i /></span>
           </h3>
-          <p className="text-white/85 text-sm sm:text-base leading-snug mt-1.5 max-w-xl drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+          <p className="text-white/90 text-sm sm:text-base leading-snug mt-2 max-w-xl drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
             {mission.copy}
           </p>
         </div>
@@ -88,7 +89,7 @@ export function MissionCard({
             <span>{mission.cta}</span>
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>
-          <span className="font-bebas text-sm tracking-[0.18em] text-white/60 text-center sm:text-right">
+          <span className="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-white/65 text-center sm:text-right">
             Earn XP as you build
           </span>
         </div>

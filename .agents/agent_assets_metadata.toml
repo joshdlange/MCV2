@@ -618,3 +618,73 @@ mtime_ms = 1795041439897
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/eeaafa84-cdb0-4adf-93cf-d0a724147211/f3ccead1-461b-4df6-a161-12cd6e60bb13"
 storage_version_token = "1795041490031805"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "aId9Ra7AxbWdqy1QAAsdr"
+uri = "file://screenshots/dashboard2/compare-desktop.jpg"
+type = "image"
+title = "Desktop: mockup vs refined"
+description = "Left: approved mockup. Right: refined dashboard (sample data)."
+logical_id = "8cc74573-eb0d-44e0-99f1-61e1a5579e3d"
+content_hash = "sha256:c6a4a48a2c5e5f205beaedc20fece4c713e7471a995a91efd5cbcefbec025af5"
+size = 455605
+mtime_ms = 1796187951601
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/8cc74573-eb0d-44e0-99f1-61e1a5579e3d/d310db24-8fd8-47ca-9c1d-cb2aa0890879"
+storage_version_token = "1796188094656407"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "5dpGBYs9BXCcMcix7RRPs"
+uri = "file://screenshots/dashboard2/compare-mobile.jpg"
+type = "image"
+title = "Mobile: mockup vs refined"
+description = "Left: approved mockup. Right: refined dashboard at 390px."
+logical_id = "9198abe0-883f-4563-872b-459c5f3cfdc7"
+content_hash = "sha256:af368a8e586f975c4adfd1639d1d6522645b62c164cbb67e9254e064fe1a0954"
+size = 450936
+mtime_ms = 1796187951749
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/9198abe0-883f-4563-872b-459c5f3cfdc7/47e7c12f-1599-4a84-8e2c-b75b9192c447"
+storage_version_token = "1796188095149449"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "AthMKHDQVlnNbOc5ZQlyh"
+uri = "file://screenshots/dashboard2/refined-mobile-320-full.jpg"
+type = "image"
+title = "Mobile 320px full page"
+description = "Smallest supported width."
+logical_id = "84829a50-d43a-4da7-9139-31fa5e96bb06"
+content_hash = "sha256:bfee2430901af037d4faca224a337a5c665913ee8b586c5dce138c9e8caa5ad1"
+size = 258109
+mtime_ms = 1796187951425
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/84829a50-d43a-4da7-9139-31fa5e96bb06/97c3db7d-34b4-4d34-b97d-acafbc3a8947"
+storage_version_token = "1796188095623418"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "10pNHRfDb6n-JRPIjsxyE"
+uri = "file://screenshots/dashboard2/power-up-desktop.mp4"
+type = "video"
+title = "Power-up recording (desktop)"
+description = "Entrance sequence on arriving at the dashboard."
+logical_id = "f2cfbbf5-b4fc-4383-b99b-d117574f05b6"
+content_hash = "sha256:471626d6a021e730cf106163c1fff07a92ba6bb874fe887fb140dc8d750aa5a4"
+size = 424140
+mtime_ms = 1796187914713
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/f2cfbbf5-b4fc-4383-b99b-d117574f05b6/3c4a66f4-b51c-4228-ae09-dd2217970147"
+storage_version_token = "1796188096057639"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "oyzISlPxp75BQxGYzFAl8"
+uri = "file://screenshots/dashboard2/power-up-mobile.mp4"
+type = "video"
+title = "Power-up recording (phone)"
+description = "Same sequence at 390px."
+logical_id = "0234269b-d7ce-41ea-85f9-2c42e5b79e12"
+content_hash = "sha256:b3db8992ec2676c1fafc731175d3bccf5f2b8783edae5bb430476832d6257bc9"
+size = 235403
+mtime_ms = 1796187916469
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/0234269b-d7ce-41ea-85f9-2c42e5b79e12/5648a2a8-5836-4021-a0b5-ecf4014ff8a9"
+storage_version_token = "1796188096537678"
+content_type = "video/mp4"

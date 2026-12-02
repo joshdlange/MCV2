@@ -27,7 +27,7 @@ interface Notification {
   createdAt: string;
 }
 
-export function NotificationBell() {
+export function NotificationBell({ tone = "light" }: { tone?: "light" | "dark" } = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -127,7 +127,9 @@ export function NotificationBell() {
       <Button
         variant="ghost"
         size="icon"
-        className="relative text-gray-700 hover:text-gray-900 hover:bg-gray-100 border border-gray-300 rounded-lg"
+        className={tone === "dark"
+          ? "relative bg-white/5 text-white/85 hover:text-white hover:bg-white/10 border border-white/20 rounded-lg"
+          : "relative text-gray-700 hover:text-gray-900 hover:bg-gray-100 border border-gray-300 rounded-lg"}
         onClick={() => setIsOpen(!isOpen)}
       >
         <Bell className="h-5 w-5" />

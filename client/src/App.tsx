@@ -87,8 +87,16 @@ const PageSpinner = () => (
   </div>
 );
 
+// Dashboard-only dark header (Command Center). Every other page keeps the
+// existing light header; same controls, no duplicated navigation.
+function useCommandHeader() {
+  const [location] = useLocation();
+  return location === "/";
+}
+
 function DesktopHeader() {
   const [, setLocation] = useLocation();
+  const dark = useCommandHeader();
   const { user } = useAuth();
   const { data: unreadMessages } = useQuery<{ count: number }>({
     queryKey: ["/api/social/unread-count"],
@@ -97,7 +105,9 @@ function DesktopHeader() {
   });
   
   return (
-    <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-2 flex items-center justify-between">
+    <div className={dark
+      ? "bg-[#0b0b0f] border-b border-[rgba(239,43,43,0.35)] px-6 py-2 flex items-center justify-between"
+      : "bg-white shadow-sm border-b border-gray-200 px-6 py-2 flex items-center justify-between"}>
       <div className="flex items-center space-x-4">
         <div className="w-8 h-8 bg-marvel-red rounded-lg flex items-center justify-center">
           <img 
@@ -106,14 +116,14 @@ function DesktopHeader() {
             className="w-5 h-5 object-contain"
           />
         </div>
-        <h1 className="text-gray-900 font-bebas text-xl tracking-wide font-bold">
+        <h1 className={`${dark ? "text-white" : "text-gray-900"} font-bebas text-xl tracking-wide font-bold`}>
           MARVELOUS CARD VAULT
         </h1>
       </div>
       <div className="flex items-center space-x-4">
-        <NotificationBell />
+        <NotificationBell tone={dark ? "dark" : "light"} />
         <button 
-          className="relative text-gray-600 hover:text-gray-900 p-2"
+          className={`relative p-2 ${dark ? "text-white/75 hover:text-white" : "text-gray-600 hover:text-gray-900"}`}
           onClick={() => setLocation('/social?tab=messages')}
           title="Messages"
         >
@@ -123,7 +133,7 @@ function DesktopHeader() {
           )}
         </button>
         <button 
-          className="text-gray-600 hover:text-gray-900 p-2"
+          className={`p-2 ${dark ? "text-white/75 hover:text-white" : "text-gray-600 hover:text-gray-900"}`}
           onClick={() => setLocation('/card-search')}
         >
           <Search className="w-5 h-5" />
@@ -163,7 +173,7 @@ function MobileMenu() {
   );
 }
 
-function AppLayout({ children }: { children: React.ReactNode }) {
+export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="hidden lg:block fixed inset-y-0 left-0 z-40">

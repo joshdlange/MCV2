@@ -8,7 +8,10 @@ import { useQuery } from "@tanstack/react-query";
 
 export function MobileHeader() {
   const { toggleMobileMenu } = useAppStore();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+  // Dashboard-only dark treatment; all other pages keep the light header.
+  const dark = location === "/";
+  const iconBtn = dark ? "text-white/80 hover:text-white" : "text-gray-600 hover:text-gray-900";
   const { user } = useAuth();
   const { data: unreadMessages } = useQuery<{ count: number }>({
     queryKey: ["/api/social/unread-count"],
@@ -25,7 +28,7 @@ export function MobileHeader() {
     // env(safe-area-inset-top) and the native inset Capacitor injects on
     // Android edge-to-edge devices, where env() always reports 0.
     <div
-      className="lg:hidden bg-white shadow-sm border-b border-gray-200 flex items-center justify-between gap-2"
+      className={`lg:hidden flex items-center justify-between gap-2 ${dark ? "bg-[#0b0b0f] border-b border-[rgba(239,43,43,0.35)]" : "bg-white shadow-sm border-b border-gray-200"}`}
       style={{
         paddingTop: "var(--safe-area-top)",
         paddingLeft: "calc(0.75rem + var(--safe-area-left))",
@@ -36,7 +39,7 @@ export function MobileHeader() {
       <div className="flex items-center gap-1 min-w-0 flex-1">
         <button
           onClick={toggleMobileMenu}
-          className="text-gray-600 hover:text-gray-900 flex-shrink-0 w-11 h-11 flex items-center justify-center"
+          className={`${iconBtn} flex-shrink-0 w-11 h-11 flex items-center justify-center`}
           aria-label="Open menu"
         >
           <Menu className="w-6 h-6" />
@@ -49,15 +52,15 @@ export function MobileHeader() {
               className="w-5 h-5 object-contain"
             />
           </div>
-          <h1 className="text-gray-900 font-bebas text-xl tracking-wide font-bold truncate">
+          <h1 className={`${dark ? "text-white" : "text-gray-900"} font-bebas text-xl tracking-wide font-bold truncate`}>
             MARVELOUS CARD VAULT
           </h1>
         </div>
       </div>
       <div className="flex items-center flex-shrink-0">
-        <NotificationBell />
+        <NotificationBell tone={dark ? "dark" : "light"} />
         <button
-          className="relative text-gray-600 hover:text-gray-900 w-10 h-11 flex items-center justify-center"
+          className={`relative ${iconBtn} w-10 h-11 flex items-center justify-center`}
           onClick={() => setLocation('/social?tab=messages')}
           title="Messages"
           aria-label="Messages"
@@ -68,7 +71,7 @@ export function MobileHeader() {
           )}
         </button>
         <button
-          className="text-gray-600 hover:text-gray-900 w-10 h-11 flex items-center justify-center"
+          className={`${iconBtn} w-10 h-11 flex items-center justify-center`}
           onClick={() => setLocation('/card-search')}
           aria-label="Search cards"
         >

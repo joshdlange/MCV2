@@ -52,16 +52,17 @@ function StatPanel({
       title={tile.tooltip}
       data-testid={`stat-${tile.key}`}
     >
-      <span className="cc-hatch" aria-hidden="true" />
+      <span className="cc-sheen" aria-hidden="true" />
       <CcHex accent={tile.accent}>
         {tile.key === "powers" ? (
           <Icon className="w-5 h-5 sm:w-6 sm:h-6" outlined={false} />
         ) : (
-          <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.25} fill={tile.fill ? "currentColor" : "none"} />
+          <Icon className="w-5 h-5 sm:w-[22px] sm:h-[22px]" strokeWidth={2.25} fill={tile.fill ? "currentColor" : "none"} />
         )}
       </CcHex>
+      <span className="cc-stat__divider" aria-hidden="true" />
       <span className="relative min-w-0 flex flex-col">
-        <span className="cc-stat__value" data-testid={`text-stat-${tile.key}`}>{shown}</span>
+        <span className="cc-num cc-stat__value" data-testid={`text-stat-${tile.key}`}>{shown}</span>
         <span className="cc-stat__label">
           {tile.label}
           {tile.key === "value" && <span className="cc-stat__unit">USD</span>}
@@ -76,7 +77,7 @@ function SnapshotSkeleton() {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-busy="true" aria-label="Loading collection snapshot">
       {TILES.map((t) => (
         <div key={t.key} className="cc-panel cc-panel--quiet cc-stat" style={accentStyle(t.accent)}>
-          <span className="cc-hex animate-pulse" style={accentStyle(t.accent)} />
+          <span className="cc-hexwrap" style={accentStyle(t.accent)}><span className="cc-hex opacity-60" /></span>
           <span className="flex flex-col gap-2 animate-pulse">
             <span className="h-6 w-14 bg-white/10" />
             <span className="h-2.5 w-12 bg-white/10" />
@@ -149,7 +150,7 @@ export function StatsDashboard() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* ── Today's Mission ── */}
       <MissionCard stats={stats} isLoading={false} />
 

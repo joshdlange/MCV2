@@ -71,8 +71,8 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
     return (
       <div className="flex gap-2" data-testid="quick-search-command">
         <div className="cc-field flex-1 min-w-0">
-          <div className="relative bg-white">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" aria-hidden="true" />
+          <div className="relative bg-[#111117]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-300 w-4 h-4" aria-hidden="true" />
             <Input
               aria-label="Quick search cards"
               placeholder="Search cards..."
@@ -80,13 +80,13 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') submitSearch(); }}
               enterKeyHint="search"
-              className="h-11 pl-9 bg-white text-gray-900 placeholder:text-gray-500 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="cc-field__control h-11 pl-9 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
         </div>
         <div className="cc-field cc-field--neutral w-[6.5rem] min-[400px]:w-[7.5rem] sm:w-36 shrink-0">
           <Select value={selectedSet} onValueChange={setSelectedSet}>
-            <SelectTrigger aria-label="Filter by set" className="h-11 bg-white text-gray-900 focus:ring-0 focus:ring-offset-0">
+            <SelectTrigger aria-label="Filter by set" className="cc-field__control h-11 focus:ring-0 focus:ring-offset-0 [&>svg]:text-white/80 [&>svg]:opacity-100">
               <SelectValue placeholder="Set" />
             </SelectTrigger>
             <SelectContent>
