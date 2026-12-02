@@ -26,7 +26,7 @@ function ValueThumbnail({ card, size = "compact" }: { card: ValueCard; size?: "c
 
 export function CollectionValueList({
   username, preview = false, title, onSeeAll, seeAllHref = "/collection/value",
-  showSummary = false, filters = {}, controlledOrder,
+  showSummary = false, filters = {}, controlledOrder, variant = "light",
 }: {
   username?: string;
   preview?: boolean;
@@ -36,6 +36,8 @@ export function CollectionValueList({
   showSummary?: boolean;
   filters?: ValueFilters;
   controlledOrder?: "desc" | "asc";
+  /** "command": dark Command Center showroom styling (collector profile only). */
+  variant?: "light" | "command";
 }) {
   const [selected, setSelected] = useState<ValueCard | null>(null);
   const detail = useQuery<CardWithSet>({
@@ -55,7 +57,7 @@ export function CollectionValueList({
   const featured = isShowcase ? cards[0] : undefined;
   const gridCards = featured ? cards.slice(1) : cards;
   return (
-    <section className="value-gallery min-w-0 space-y-4 text-gray-900" aria-label={title ?? "Cards by market value"}>
+    <section className={`value-gallery min-w-0 space-y-4 ${variant === "command" ? "value-gallery--command" : "text-gray-900"}`} aria-label={title ?? "Cards by market value"}>
       {title && <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-semibold text-base"><TrendingUp className="h-4 w-4 text-red-600" />{title}</h2>
         {preview && (onSeeAll ? <button className="shrink-0 text-sm text-red-600 hover:underline" onClick={onSeeAll}>See all →</button> : <Link href={seeAllHref} className="shrink-0 text-sm text-red-600 hover:underline">See all →</Link>)}

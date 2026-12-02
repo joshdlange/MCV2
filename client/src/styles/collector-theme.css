@@ -1,0 +1,224 @@
+/*
+ * Collector theme — the application-wide dark Command Center foundation.
+ *
+ * Active when <html> has .mcv-collector, which AppLayout sets on every route
+ * except /admin/*. Admin pages therefore keep the original light presentation,
+ * including their portalled dialogs and menus.
+ *
+ * Three layers:
+ *   1. Design tokens + shadcn colour variables (cards, popovers, inputs, borders).
+ *   2. collector-theme.generated.css — remaps legacy hard-coded light Tailwind
+ *      utilities (bg-white, text-gray-900, bg-red-50 …) to dark equivalents.
+ *      Add .mcv-keep-light to an element that must stay light (brand chips).
+ *   3. Hand-written rules below: form controls, overlays, navigation.
+ *
+ * Canonical rules: docs/command-center-design.md → "Application-wide theme".
+ */
+@import "./collector-theme.generated.css";
+
+html.mcv-collector {
+  color-scheme: dark;
+
+  --mcv-bg: #0b0b0f;
+  --mcv-surface: #15151c;
+  --mcv-surface-sunk: #101016;
+  --mcv-surface-2: #1c1c25;
+  --mcv-surface-3: #262630;
+  --mcv-field: #101016;
+  --mcv-line: rgba(255, 255, 255, 0.1);
+  --mcv-line-strong: rgba(255, 255, 255, 0.2);
+  --mcv-text: #f5f5f7;
+  --mcv-text-2: rgba(255, 255, 255, 0.86);
+  --mcv-text-3: rgba(255, 255, 255, 0.72);
+  --mcv-text-4: rgba(255, 255, 255, 0.6);
+  --mcv-red: #ef2b2b;
+  --mcv-red-rgb: 239, 43, 43;
+
+  /* shadcn tokens (HSL triplets) */
+  --background: 240 14% 5%;
+  --foreground: 240 5% 96%;
+  --card: 240 14% 10%;
+  --card-foreground: 240 5% 96%;
+  --popover: 240 14% 9%;
+  --popover-foreground: 240 5% 96%;
+  --muted: 240 10% 13%;
+  --muted-foreground: 240 5% 66%;
+  --secondary: 240 10% 15%;
+  --secondary-foreground: 240 5% 96%;
+  --accent: 240 10% 17%;
+  --accent-foreground: 240 5% 96%;
+  --border: 240 8% 20%;
+  --input: 240 8% 24%;
+  --input-foreground: 240 5% 96%;
+  --ring: 4 92% 58%;
+}
+
+html.mcv-collector body { background-color: var(--mcv-bg); }
+/* The app shell's old light page background. */
+html.mcv-collector .mcv-shell { background-color: var(--mcv-bg); color: var(--mcv-text); }
+
+/* ── Cards (shadcn <Card>) ─────────────────────────────────────────── */
+html.mcv-collector .rounded-lg.border.bg-card {
+  background-image: linear-gradient(170deg, #17171e 0%, #121218 60%, #0f0f14 100%);
+  border-color: var(--mcv-line);
+}
+
+/* ── Form controls ─────────────────────────────────────────────────── */
+html.mcv-collector :is(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"]),
+  textarea,
+  select,
+  button[role="combobox"]
+):not(.mcv-keep-light, .mcv-keep-light *, .cc-root input.cc-field) {
+  background-color: var(--mcv-field);
+  color: var(--mcv-text);
+  border-color: var(--mcv-line-strong);
+}
+html.mcv-collector :is(input, textarea)::placeholder { color: rgba(255, 255, 255, 0.5); opacity: 1; }
+html.mcv-collector button[role="combobox"] > span[style*="pointer-events"] { color: var(--mcv-text); }
+html.mcv-collector :is(input, textarea, select, button[role="combobox"]):focus-visible {
+  border-color: rgba(var(--mcv-red-rgb), 0.75);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--mcv-red-rgb), 0.22);
+}
+html.mcv-collector :is(input, textarea, select):disabled { opacity: 0.55; }
+html.mcv-collector select option, html.mcv-collector select optgroup { background-color: var(--mcv-surface); color: var(--mcv-text); }
+/* Browser autofill keeps the dark field instead of a yellow/white block. */
+html.mcv-collector :is(input, textarea, select):-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--mcv-field) inset;
+  -webkit-text-fill-color: var(--mcv-text);
+  caret-color: var(--mcv-text);
+}
+html.mcv-collector input[type="checkbox"], html.mcv-collector input[type="radio"], html.mcv-collector input[type="range"] { accent-color: var(--mcv-red); }
+/* Radix checkbox: visible unchecked outline on dark. */
+html.mcv-collector button[role="checkbox"][data-state="unchecked"] { border-color: rgba(255, 255, 255, 0.45); background-color: var(--mcv-field); }
+/* Radix switch: light thumb, visible track. */
+html.mcv-collector button[role="switch"] > span { background-color: #fff; }
+html.mcv-collector button[role="switch"][data-state="unchecked"] { background-color: rgba(255, 255, 255, 0.2); }
+
+/* ── Overlays (rendered in portals on <body>) ──────────────────────── */
+html.mcv-collector :is([role="dialog"], [role="alertdialog"]).bg-background {
+  background-image: linear-gradient(170deg, #17171e 0%, #111117 60%, #0d0d12 100%);
+  border-color: rgba(var(--mcv-red-rgb), 0.35);
+  color: var(--mcv-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+html.mcv-collector :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > div:not([role="tooltip"])) {
+  border-color: var(--mcv-line-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+html.mcv-collector :is([role="menuitem"], [role="option"], [role="menuitemcheckbox"], [role="menuitemradio"])[data-highlighted] {
+  background-color: rgba(var(--mcv-red-rgb), 0.16);
+  color: #fff;
+}
+html.mcv-collector [role="tooltip"], html.mcv-collector [data-radix-popper-content-wrapper] > [data-side].bg-popover.text-sm.px-3 {
+  border-color: var(--mcv-line-strong);
+}
+/* Toasts */
+html.mcv-collector li[role="status"].bg-background, html.mcv-collector ol > li.group.bg-background {
+  background-image: linear-gradient(170deg, #1a1a22, #121218);
+  border-color: var(--mcv-line-strong);
+  color: var(--mcv-text);
+}
+
+/* ── Tabs: selected tab gets a restrained red underline ─────────────
+   (approved Dashboard/Profile/Social surfaces style their own tabs). */
+html.mcv-collector [role="tab"][data-state="active"]:not(.cc-root *, .mcv-keep-light *) {
+  box-shadow: inset 0 -2px 0 var(--mcv-red);
+  color: #fff;
+}
+
+/* ── Contrast: solid status fills that carry white text ─────────────
+   Same hues one step deeper so small white labels reach WCAG AA (≥4.5:1)
+   on Owned/Missing buttons, percentage pills and status badges. */
+html.mcv-collector :is(.bg-green-600, .bg-green-500.text-white, .bg-green-600\/90):not(.mcv-keep-light) { background-color: #15803d; border-color: #15803d; }
+html.mcv-collector :is(.bg-yellow-600, :is(.bg-yellow-500, .bg-amber-500).text-white):not(.mcv-keep-light) { background-color: #a16207; border-color: #a16207; }
+html.mcv-collector .bg-orange-500.text-white:not(.mcv-keep-light) { background-color: #c2410c; border-color: #c2410c; }
+html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], button.bg-marvel-red).text-white:not(.mcv-keep-light) { background-color: #dc2626; border-color: #dc2626; }
+html.mcv-collector :is(.bg-green-600, .bg-green-500.text-white):not(.mcv-keep-light):is(button, a):hover { background-color: #166534; }
+html.mcv-collector :is(.bg-yellow-600, :is(.bg-yellow-500, .bg-amber-500).text-white):not(.mcv-keep-light):is(button, a):hover { background-color: #854d0e; }
+html.mcv-collector .bg-orange-500.text-white:not(.mcv-keep-light):is(button, a):hover { background-color: #9a3412; }
+html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], button.bg-marvel-red).text-white:not(.mcv-keep-light):is(button, a):hover { background-color: #b91c1c; }
+
+/* ── Navigation: sidebar selected item ─────────────────────────────── */
+html.mcv-collector .mcv-nav-item {
+  --c: 8px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  border-radius: 0;
+}
+html.mcv-collector .mcv-nav-item:not(.mcv-nav-item--active):hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+html.mcv-collector .mcv-nav-item--active {
+  background:
+    linear-gradient(90deg, rgba(var(--mcv-red-rgb), 0.34), rgba(var(--mcv-red-rgb), 0.1) 70%, transparent),
+    #15151c;
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--mcv-red);
+}
+
+/* ── Component stylesheets with their own light palettes ───────────
+   Colour-only overrides; layout, camera and recognition UI untouched. */
+/* Scan to Add — idle screen */
+html.mcv-collector .scan-idle { --idle-ink: var(--mcv-text); color: var(--mcv-text); }
+html.mcv-collector :is(.scan-idle-copy, .scan-idle-footer p, .scan-idle-step p, .scan-idle-card-number) { color: var(--mcv-text-4); }
+html.mcv-collector .scan-idle-tips li { background: var(--mcv-surface-2); color: var(--mcv-text-3); border: 1px solid var(--mcv-line); }
+html.mcv-collector .scan-idle-tips svg, html.mcv-collector :is(.scan-idle-step, .scan-idle-guide-list) svg { color: #f87171; }
+html.mcv-collector .scan-idle-best svg { color: #4ade80; }
+html.mcv-collector .scan-idle .scan-idle-search { color: var(--mcv-text-2); border-color: var(--mcv-line-strong); }
+html.mcv-collector .scan-idle .scan-idle-rapid { color: var(--mcv-text-2); }
+html.mcv-collector .scan-idle-footer { border-color: var(--mcv-line); }
+html.mcv-collector .scan-idle-footer a, html.mcv-collector .scan-idle-help h3 { color: #f87171; }
+html.mcv-collector .scan-idle-thumb { background: var(--mcv-surface-2); border-color: var(--mcv-line); color: var(--mcv-text-4); }
+html.mcv-collector .scan-idle-panel {
+  background: linear-gradient(170deg, #17171e, #111117);
+  color: var(--mcv-text);
+  border-color: var(--mcv-line);
+  box-shadow: none;
+}
+html.mcv-collector .scan-idle-section-title { color: var(--mcv-text-3); }
+html.mcv-collector .scan-idle-step:not(:last-child)::after { background: rgba(var(--mcv-red-rgb), 0.45); }
+html.mcv-collector .scan-idle-help { background: rgba(var(--mcv-red-rgb), 0.08); border-color: rgba(var(--mcv-red-rgb), 0.3); }
+html.mcv-collector .scan-idle-help p { color: var(--mcv-text-3); }
+html.mcv-collector .scan-idle-count-loading { background: var(--mcv-surface-3); }
+/* Scan to Add — results workspace */
+html.mcv-collector .scan-fast { --scan-paper: var(--mcv-bg); --scan-ink: var(--mcv-text); }
+html.mcv-collector .scan-fast :is(.scan-tile, .scan-context-row) { background: var(--mcv-surface); border-color: var(--mcv-line); }
+html.mcv-collector .scan-fast .scan-tile[data-highlighted=true] { border-color: var(--scan-red); }
+html.mcv-collector .scan-fast :is(.scan-family-heading, .scan-set-choice + .scan-set-choice) { border-color: var(--mcv-line); }
+html.mcv-collector .scan-fast .scan-best { background: rgba(var(--mcv-red-rgb), 0.16); color: #fca5a5; }
+html.mcv-collector .scan-fast :is(.scan-set-name, .scan-context-row small) { color: var(--mcv-text-4); }
+html.mcv-collector .scan-fast .scan-report-link { color: var(--mcv-text-4); }
+html.mcv-collector .scan-fast :is(.scan-art, .scan-skeleton) { background: var(--mcv-surface-2); }
+html.mcv-collector .scan-fast .scan-context-row:hover { background: rgba(var(--mcv-red-rgb), 0.12); }
+html.mcv-collector .scan-fast .scan-year-select { background: var(--mcv-field); color: var(--mcv-text); border-color: var(--mcv-line-strong); }
+html.mcv-collector .scan-fast :is(.scan-breadcrumb button, .scan-versions-toggle) { color: #f87171; }
+html.mcv-collector .scan-fast .scan-breadcrumb button:disabled { color: var(--mcv-text-4); }
+html.mcv-collector .scan-fast .scan-chip { background: var(--mcv-surface-2); border-color: var(--mcv-line-strong); color: var(--mcv-text-2); }
+html.mcv-collector .scan-fast .scan-chip[aria-pressed=true] { background: rgba(var(--mcv-red-rgb), 0.16); border-color: var(--scan-red); color: #fca5a5; }
+/* Rapid scan */
+html.mcv-collector :is(.rapid-kicker) { color: #f87171; }
+html.mcv-collector :is(.rapid-copy, .rapid-thumb-set, .rapid-footer p, .rapid-empty) { color: var(--mcv-text-4); }
+html.mcv-collector :is(.rapid-thumb, .rapid-review-item) { background: var(--mcv-surface); border-color: var(--mcv-line); }
+html.mcv-collector :is(.rapid-thumb img, .rapid-item-top img, .rapid-skeleton) { background: var(--mcv-surface-2); }
+html.mcv-collector .rapid-status { background: var(--mcv-surface-3); color: var(--mcv-text-3); }
+html.mcv-collector .rapid-status[data-tone="green"] { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+html.mcv-collector .rapid-status[data-tone="amber"] { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+html.mcv-collector .rapid-status[data-tone="red"] { background: rgba(var(--mcv-red-rgb), 0.16); color: #fca5a5; }
+html.mcv-collector .rapid-alert { background: rgba(var(--mcv-red-rgb), 0.1); border-color: rgba(var(--mcv-red-rgb), 0.4); color: #fca5a5; }
+html.mcv-collector .rapid-empty { border-color: var(--mcv-line-strong); }
+html.mcv-collector .rapid-footer { background: var(--mcv-bg); border-color: var(--mcv-line); }
+html.mcv-collector :is(.rapid-choice) { border-color: var(--mcv-line); }
+/* Most Valuable Cards */
+html.mcv-collector .value-gallery { --vault-ivory: var(--mcv-surface); --vault-line: var(--mcv-line); --vault-gold: #d7af65; }
+html.mcv-collector .value-tile { background: linear-gradient(170deg, #17171e, #111117); border-color: var(--mcv-line); }
+html.mcv-collector .value-tile:hover { border-color: #d7af65; }
+html.mcv-collector .value-image:not(.value-image-grail) { background: var(--mcv-surface-2); }
+
+/* Scrollbars follow the dark scheme (color-scheme handles most browsers). */
+html.mcv-collector { scrollbar-color: #33333f transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.mcv-collector .mcv-nav-item { transition: none; }
+}

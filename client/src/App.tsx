@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { MarketUpgradeHost } from "@/components/subscription/market-upgrade-host";
 import { preloadAppleIAP, isAppleIAP, APPLE_IAP_ENABLED } from "@/services/appleIAP";
 import { initializeRevenueCat, isRevenueCatAvailable, REVENUECAT_ENABLED } from "@/services/revenueCat";
@@ -87,11 +87,14 @@ const PageSpinner = () => (
   </div>
 );
 
-// Dashboard-only dark header (Command Center). Every other page keeps the
-// existing light header; same controls, no duplicated navigation.
+// Dark Command Center chrome everywhere except Admin Tools, which keep their
+// original light presentation (see collector-theme.css).
+export function isAdminPath(location: string) {
+  return location === "/admin" || location.startsWith("/admin/");
+}
 function useCommandHeader() {
   const [location] = useLocation();
-  return location === "/";
+  return !isAdminPath(location);
 }
 
 function DesktopHeader() {
@@ -174,8 +177,15 @@ function MobileMenu() {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const collector = !isAdminPath(location);
+  // The class lives on <html> so portalled dialogs, menus and toasts follow it.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("mcv-collector", collector);
+  }, [collector]);
+  useEffect(() => () => document.documentElement.classList.remove("mcv-collector"), []);
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={`min-h-screen ${collector ? "mcv-shell" : "bg-gray-50"}`}>
       <div className="hidden lg:block fixed inset-y-0 left-0 z-40">
         <Sidebar />
       </div>
@@ -218,7 +228,7 @@ function ScrollToTop() {
   return null;
 }
 
-function Router() {
+export function AppRoutes() {
   return (
     <RouteErrorBoundary>
       <ScrollToTop />
@@ -341,7 +351,7 @@ function AuthenticatedApp() {
       <HeardAboutPrompt />
       <VaultCoversAnnouncement />
       <AppLayout>
-        <Router />
+        <AppRoutes />
       </AppLayout>
     </>
   );

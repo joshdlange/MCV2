@@ -333,28 +333,21 @@ function CountdownTimer({ releaseDate }: { releaseDate: string }) {
   if (!timeRemaining) return null;
 
   return (
-    <div className="flex items-center gap-4 bg-gradient-to-r from-red-600 to-orange-600 text-white px-4 py-3 rounded-lg">
-      <Clock className="w-5 h-5" />
-      <div className="flex gap-4 text-sm font-medium">
-        <div className="text-center">
-          <div className="text-2xl font-bebas">{timeRemaining.days}</div>
-          <div className="text-xs opacity-90">Days</div>
-        </div>
-        <div className="text-xl font-bebas self-center">:</div>
-        <div className="text-center">
-          <div className="text-2xl font-bebas">{String(timeRemaining.hours).padStart(2, '0')}</div>
-          <div className="text-xs opacity-90">Hours</div>
-        </div>
-        <div className="text-xl font-bebas self-center">:</div>
-        <div className="text-center">
-          <div className="text-2xl font-bebas">{String(timeRemaining.minutes).padStart(2, '0')}</div>
-          <div className="text-xs opacity-90">Min</div>
-        </div>
-        <div className="text-xl font-bebas self-center">:</div>
-        <div className="text-center">
-          <div className="text-2xl font-bebas">{String(timeRemaining.seconds).padStart(2, '0')}</div>
-          <div className="text-xs opacity-90">Sec</div>
-        </div>
+    <div className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-orange-600 text-white px-3 py-3 rounded-lg min-w-0 overflow-hidden">
+      <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
+      {/* Four equal columns that shrink with the card, so no unit can spill out. */}
+      <div className="grid grid-cols-4 flex-1 min-w-0 text-center font-medium" role="timer">
+        {([
+          [timeRemaining.days, 'Days'],
+          [timeRemaining.hours, 'Hrs'],
+          [timeRemaining.minutes, 'Min'],
+          [timeRemaining.seconds, 'Sec'],
+        ] as const).map(([value, label], i) => (
+          <div key={label} className={`min-w-0 px-0.5 ${i > 0 ? 'border-l border-white/25' : ''}`}>
+            <div className="text-2xl leading-none font-bebas tabular-nums">{i === 0 ? value : String(value).padStart(2, '0')}</div>
+            <div className="mt-1 text-[10px] sm:text-[11px] leading-none opacity-90">{label}</div>
+          </div>
+        ))}
       </div>
     </div>
   );

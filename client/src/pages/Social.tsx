@@ -2,19 +2,20 @@ import { avatarUrl } from "@/lib/collectorAvatars";
 import { ConversationControls, MessageQueryState } from "@/components/message-navigation";
 import { filterMessageThreads, resolveMessageUser, type ConversationFilter, type MessageThread, type MessageUser } from "@/lib/messageNavigation";
 import { useState, useEffect, useLayoutEffect, useRef, type TouchEvent } from "react";
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { MessageComposer } from "@/components/message-composer";
 import { createMessageDraft } from "@/lib/messageDraft";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Users, MessageCircle, Award, User, Lock, Clock, Check, X, Search, UserPlus, Plus, Grid, List, Trophy, Star, Calendar, Info, ShieldOff, ShieldAlert, Flag, RefreshCw } from "lucide-react";
+import { ChevronLeft, Image as ImageIcon, Users, MessageCircle, Award, User, Lock, Clock, Check, X, Search, UserPlus, Plus, Grid, List, Trophy, Star, Calendar, Info, ShieldOff, ShieldAlert, Flag, RefreshCw } from "lucide-react";
 import { DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,15 +25,35 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAppStore } from "@/lib/store";
 import { CollectorPerks } from "@/components/CollectorPerks";
 import whatnotLogo from "@/assets/whatnot-logo.png";
+import BadgeIcon from "@/components/profile/BadgeIcon";
+import { BadgeTile } from "@/components/profile/showroom/SuperPowers";
+import { CcHeading, CcHex, accentStyle, type CcAccent } from "@/components/command-center/primitives";
+import { useHardwareBackHandler } from "@/hooks/useBackButton";
+import "@/styles/command-center.css";
+import "@/styles/collector-profile.css";
+import "@/styles/social-hub.css";
 
-function getInitialSocialTab() {
-  if (typeof window === "undefined") return "badges";
-  const requestedTab = new URLSearchParams(window.location.search).get("tab");
-  if (requestedTab === "superpowers") return "badges";
-  if (["messages", "badges", "profile", "friends"].includes(requestedTab ?? "")) {
-    return requestedTab!;
-  }
-  return "badges";
+type SocialTab = "friends" | "messages" | "badges" | "profile";
+
+/**
+ * The URL is the source of truth for the section and open conversation, so the
+ * header Messages shortcut works while already on /social, refresh keeps the
+ * section, and browser/Android back steps out of a conversation.
+ *   ?tab=friends|messages|badges (superpowers → badges)
+ *   ?tab=messages&user=ID   open conversation
+ *   ?message=ID             legacy collector-profile link → same as above
+ */
+function parseSocialSearch(search: string): { tab: SocialTab; userId: number | null; legacy: boolean } {
+  const params = new URLSearchParams(search);
+  const id = (raw: string | null) => {
+    const n = raw ? Number.parseInt(raw, 10) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const legacyId = id(params.get("message"));
+  if (legacyId) return { tab: "messages", userId: legacyId, legacy: true };
+  const requested = params.get("tab");
+  const tab: SocialTab = requested === "friends" || requested === "messages" ? requested : "badges";
+  return { tab, userId: tab === "messages" ? id(params.get("user")) : null, legacy: false };
 }
 
 interface Friend {
@@ -121,18 +142,48 @@ export default function Social() {
     setDebouncedMessageUserSearch("");
     setNewChatOpen(true);
   };
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const initialRoute = parseSocialSearch(search);
+  const [activeTab, setActiveTab] = useState<string>(initialRoute.tab);
+  // True when we pushed a history entry for the open conversation (phones), so
+  // closing it can step back instead of stacking another entry.
+  const pushedConversation = useRef(false);
+  useEffect(() => {
+    const route = parseSocialSearch(search);
+    if (route.legacy) {
+      navigate(`/social?tab=messages&user=${route.userId}`, { replace: true });
+      return;
+    }
+    setActiveTab(route.tab);
+    if (route.tab === "messages") setSelectedFriendId(route.userId);
+    if (!route.userId) pushedConversation.current = false;
+  }, [search]);
+  const selectTab = (tab: SocialTab) => {
+    if (tab === activeTab) return;
+    navigate(`/social?tab=${tab}`, { replace: true });
+  };
   const openConversation = (recipient: MessageUser) => {
     setSelectedMessageUser(recipient);
     setSelectedFriendId(recipient.id);
     setNewChatOpen(false);
     setActiveTab("messages");
+    const phone = !window.matchMedia("(min-width: 768px)").matches;
+    if (phone) pushedConversation.current = true;
+    navigate(`/social?tab=messages&user=${recipient.id}`, { replace: !phone });
+  };
+  const closeConversation = () => {
+    if (pushedConversation.current) {
+      pushedConversation.current = false;
+      window.history.back();
+    } else {
+      navigate("/social?tab=messages", { replace: true });
+    }
   };
   const [messageDraft] = useState(createMessageDraft);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState(getInitialSocialTab);
   const [selectedFriendProfile, setSelectedFriendProfile] = useState<any>(null);
   const [viewingProfile, setViewingProfile] = useState(false);
   
@@ -185,38 +236,13 @@ export default function Social() {
     }
   };
 
-  // Read URL parameters to set initial tab
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const tabParam = urlParams.get('tab');
-    if (tabParam === 'messages') {
-      setActiveTab('messages');
-      // Deep link (e.g. from a push notification tap): open a specific conversation.
-      const userParam = urlParams.get('user');
-      const userId = userParam ? parseInt(userParam) : NaN;
-      if (!isNaN(userId)) {
-        setSelectedFriendId(userId);
-      }
-    } else if (tabParam === 'superpowers' || tabParam === 'badges') {
-      setActiveTab('badges');
-    } else if (tabParam === 'profile') {
-      setActiveTab('profile');
-    } else if (tabParam === 'friends') {
-      setActiveTab('friends');
-    }
-  }, []);
-
-  // Listen for custom tab switching events
+  // Legacy in-page events: route through the URL like every other entry point.
   useEffect(() => {
     const handleSwitchToMessages = (event: CustomEvent) => {
-      setActiveTab("messages");
-      setSelectedFriendId(event.detail.friendId);
+      const id = Number(event.detail?.friendId);
+      navigate(Number.isFinite(id) && id > 0 ? `/social?tab=messages&user=${id}` : "/social?tab=messages", { replace: true });
     };
-    
-    const handleSwitchToMessagesTab = () => {
-      setActiveTab("messages");
-    };
-    
+    const handleSwitchToMessagesTab = () => navigate("/social?tab=messages", { replace: true });
     window.addEventListener('switchToMessages', handleSwitchToMessages as EventListener);
     window.addEventListener('switchToMessagesTab', handleSwitchToMessagesTab as EventListener);
     return () => {
@@ -224,6 +250,22 @@ export default function Social() {
       window.removeEventListener('switchToMessagesTab', handleSwitchToMessagesTab as EventListener);
     };
   }, []);
+
+  // Phones: the open conversation covers the page, so lock the page behind it
+  // and let Android back return to the list.
+  const mobileChatOpen = activeTab === "messages" && !!selectedFriendId;
+  useEffect(() => {
+    if (!mobileChatOpen || window.matchMedia("(min-width: 768px)").matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileChatOpen]);
+  useHardwareBackHandler(() => {
+    if (!mobileChatOpen || window.matchMedia("(min-width: 768px)").matches) return false;
+    if (document.querySelector('[role="dialog"][data-state="open"]')) return false;
+    closeConversation();
+    return true;
+  });
 
   // Helper function to get auth headers
   const getAuthHeaders = async (): Promise<Record<string, string>> => {
@@ -316,7 +358,8 @@ export default function Social() {
       if (!response.ok) throw new Error("Failed to fetch user badges");
       return response.json();
     },
-    enabled: !!user && activeTab === "badges",
+    // Always loaded: the Powers panel shows the earned count on every section.
+    enabled: !!user,
   });
 
   // Fetch friend profile data
@@ -475,7 +518,7 @@ export default function Social() {
   const messageQueryState = <MessageQueryState loading={messagesLoading} error={messagesError}
     label="messages" onRetry={() => { void refetchMessages(); }} />;
 
-  const { refetch: refetchUnread } = useQuery({
+  const { data: unreadData, refetch: refetchUnread } = useQuery<{ count: number }>({
     queryKey: ["/api/social/unread-count"],
     queryFn: async () => {
       const headers = await getAuthHeaders();
@@ -483,7 +526,8 @@ export default function Social() {
       if (!response.ok) throw new Error("Could not update unread count");
       return response.json();
     },
-    enabled: !!user && activeTab === "messages",
+    // Shared with the header badge; polled quickly only while Messages is open.
+    enabled: !!user,
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
@@ -810,903 +854,433 @@ export default function Social() {
     }
   };
 
-  return (
-    <div className="container mx-auto p-6 max-w-6xl">
-      {/* Clean minimal header */}
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Social Hub</h1>
-          <p className="text-gray-500 text-sm mt-1">Connect with friends and share your collection</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-        {/* Unobtrusive Whatnot referral link */}
-        <a
-          href="https://www.whatnot.com/invite/joshdlange045"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition-colors"
-          title="Join us on Whatnot — new users get $25 to spend after their first purchase"
-        >
-          <img src={whatnotLogo} alt="Whatnot" className="w-4 h-4 rounded-sm object-contain" />
-          <span className="hidden sm:inline">Find us on Whatnot</span>
-          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
-            $25 bonus
-          </span>
-        </a>
-        <CollectorPerks />
+  const unreadMessages = unreadData?.count ?? 0;
+  const isPhone = () => typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches;
+  const displayName = (u?: { displayName?: string | null; username?: string } | null) => u?.displayName || u?.username || "Collector";
+  const initial = (u?: { displayName?: string | null; username?: string } | null) => (u?.displayName || u?.username || "C").charAt(0).toUpperCase();
+
+  const attachImage = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file || !selectedFriendId) return;
+      try {
+        const formData = new FormData();
+        formData.append("image", file);
+        formData.append("recipientId", selectedFriendId.toString());
+        const response = await fetch("/api/social/messages/image", {
+          method: "POST",
+          headers: { ...(await getAuthHeaders()) },
+          body: formData,
+        });
+        if (!response.ok) throw new Error("Failed");
+        sentConversation.current = selectedFriendId;
+        refetchMessages();
+        toast({ title: "Image sent!", description: "Your image has been shared." });
+      } catch {
+        toast({ title: "Upload failed", description: "Could not send image.", variant: "destructive" });
+      }
+    };
+    input.click();
+  };
+
+  const emptyNote = (icon: React.ReactNode, title: string, sub?: string, action?: React.ReactNode) => (
+    <div className="flex flex-col items-center justify-center text-center px-6 py-10 h-full">
+      <div className="text-white/25 mb-3">{icon}</div>
+      <p className="font-semibold text-white/85">{title}</p>
+      {sub && <p className="text-sm text-white/55 mt-1 max-w-xs">{sub}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+
+  const threadList = (
+    <>
+      {conversationControls}
+      {threadListError && messageThreads.length > 0 && threadQueryState}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        {threadListLoading || (threadListError && messageThreads.length === 0) ? threadQueryState : filteredThreads.length === 0 ? (
+          emptyNote(<MessageCircle className="w-14 h-14" />,
+            messageThreads.length ? "No matching conversations" : "No conversations yet",
+            messageThreads.length ? "Try another search or filter." : "Choose a collector to start chatting.",
+            <button type="button" className="cc-act cc-act--primary" onClick={openNewChat} data-testid="button-view-friends"><Users /> New chat</button>)
+        ) : (
+          <div role="list" aria-label="Conversations">
+            {filteredThreads.map((thread) => {
+              const u = thread.user;
+              const unread = thread.unreadCount || 0;
+              const mine = thread.lastMessage.senderId === currentUser?.id;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  role="listitem"
+                  onClick={() => openConversation(u)}
+                  aria-current={selectedFriendId === u.id ? "true" : undefined}
+                  aria-label={`${displayName(u)}${unread ? `, ${unread} unread` : ""}`}
+                  className={`cc-convo${unread ? " cc-convo--unread" : ""}`}
+                  data-testid={`conversation-${u.id}`}
+                >
+                  <Avatar className="w-11 h-11 shrink-0">
+                    <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(u.collectorAvatarKey) ?? u.photoURL ?? undefined} />
+                    <AvatarFallback className="bg-[#26262f] text-white font-semibold">{initial(u)}</AvatarFallback>
+                  </Avatar>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="cc-convo__name">{displayName(u)}</span>
+                      <span className="cc-convo__time">{formatMessageDate(thread.lastMessage.createdAt)}</span>
+                    </span>
+                    <span className="flex items-start justify-between gap-2 mt-0.5">
+                      <span className="cc-convo__preview">{mine ? "You: " : ""}{thread.lastMessage.content}</span>
+                      {unread > 0 && <span className="cc-unread-pill" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  );
+
+  const chatHeader = (withBack: boolean) => {
+    const u = selectedConversationUser;
+    return (
+      <div className="cc-chat__head">
+        {withBack && (
+          <button type="button" onClick={closeConversation} className="cc-act cc-act--icon -ml-1" aria-label="Back to conversations" data-testid="button-back-to-chats">
+            <ChevronLeft />
+          </button>
+        )}
+        {(() => {
+          const who = (
+            <>
+              <Avatar className="w-10 h-10 shrink-0">
+                <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(u?.collectorAvatarKey) ?? u?.photoURL ?? undefined} />
+                <AvatarFallback className="bg-[#26262f] text-white font-medium">{initial(u)}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <h3 className="cc-chat__name">{u ? displayName(u) : "Conversation"}</h3>
+                {u?.username && <p className="cc-chat__user">@{u.username}</p>}
+              </div>
+            </>
+          );
+          // Tapping the person (avatar or name) opens their public profile.
+          return u?.username ? (
+            <Link href={`/collectors/${u.username}`} className="cc-chat__who" aria-label={`View ${displayName(u)}'s profile`} data-testid="link-chat-name">
+              {who}
+            </Link>
+          ) : <div className="cc-chat__who">{who}</div>;
+        })()}
+        {u?.username && (
+          <Link href={`/collectors/${u.username}`} className="cc-act cc-chat__profile" data-testid="link-chat-profile">
+            <User /> Profile
+          </Link>
+        )}
+      </div>
+    );
+  };
+
+  const messageBody = (ref: React.RefObject<HTMLDivElement>) => (
+    <>
+      {messagesError && messages.length > 0 && messageQueryState}
+      <div ref={ref} onScroll={trackMessageScroll} className="cc-chat__scroll" aria-live="polite">
+        {messagesLoading || (messagesError && messages.length === 0) ? messageQueryState : messages.length === 0 ? (
+          emptyNote(<MessageCircle className="w-12 h-12" />, "No messages yet", "Say hello!")
+        ) : (
+          <div className="space-y-2.5">
+            {messages.map((message: Message) => {
+              const mine = message.senderId === currentUser?.id;
+              return (
+                <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                  <div className={`cc-bubble ${mine ? "cc-bubble--out" : "cc-bubble--in"}`}>
+                    {message.imageUrl && (
+                      <img
+                        src={message.imageUrl}
+                        alt="Shared"
+                        className="rounded-lg max-w-full max-h-80 h-auto object-contain mb-2"
+                        onError={(e) => { e.currentTarget.outerHTML = '<p class="text-xs italic opacity-70 mb-1">Image no longer available</p>'; }}
+                      />
+                    )}
+                    {!(message.imageUrl && /^\[Image:.*\]$/.test(message.content.trim())) && (
+                      <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.content}</p>
+                    )}
+                    <p className="cc-bubble__time">{formatMessageDate(message.createdAt)}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <div className="cc-chat__composer">
+        <div className="flex items-end gap-2">
+          <button type="button" onClick={attachImage} className="cc-act cc-act--icon w-10 h-10 shrink-0" aria-label="Attach an image" data-testid="button-attach-image">
+            <ImageIcon />
+          </button>
+          <MessageComposer draft={messageDraft} pending={sendMessage.isPending} onSend={handleSendMessage} />
         </div>
       </div>
+    </>
+  );
 
-      {/* Modern segmented pill tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className={`inline-flex ${viewingProfile ? 'w-full' : 'w-auto'} bg-gray-100 dark:bg-gray-800 rounded-full p-1 mb-6 gap-1`}>
-          <TabsTrigger 
-            value="friends" 
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-sm font-medium text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm transition-all"
-          >
-            <Users className="w-4 h-4" />
-            <span className="hidden sm:inline">Friends</span>
-            {friendUsers.length > 0 && (
-              <span className="ml-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs px-1.5 py-0.5 rounded-full">
-                {friendUsers.length}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger 
-            value="messages"
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-sm font-medium text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm transition-all"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Messages</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="badges"
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-sm font-medium text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm transition-all"
-          >
-            <Award className="w-4 h-4" />
-            <span className="hidden sm:inline">Powers</span>
-            {userBadges.length > 0 && (
-              <span className="ml-1 bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full">
-                {userBadges.length}
-              </span>
-            )}
-          </TabsTrigger>
-          {viewingProfile && (
-            <TabsTrigger 
-              value="profile"
-              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm transition-all"
+  const NAV: { value: SocialTab; label: string; unit: string; count: number; accent: CcAccent; icon: React.ReactNode; dot?: boolean }[] = [
+    { value: "friends", label: "Friends", unit: friendUsers.length === 1 ? "mutual follow" : "mutual follows", count: friendUsers.length, accent: "cyan", icon: <Users className="w-[45%] h-[45%]" strokeWidth={2.25} /> },
+    { value: "messages", label: "Messages", unit: "unread", count: unreadMessages, accent: "red", icon: <MessageCircle className="w-[45%] h-[45%]" strokeWidth={2.25} />, dot: unreadMessages > 0 },
+    { value: "badges", label: "Powers", unit: "earned", count: userBadges.length, accent: "gold", icon: <Award className="w-[45%] h-[45%]" strokeWidth={2.25} /> },
+  ];
+
+  const peopleList = peopleTab === "friends" ? friendUsers : peopleTab === "followers" ? followers : following;
+  const earnedIds = new Set(userBadges.map((ub: UserBadge) => ub.badge.id));
+  const lockedBadges = (allBadges as any[]).filter((badge) => !earnedIds.has(badge.id));
+
+  const followButton = (person: { id: number; isFriend?: boolean; isFollowing?: boolean; followsYou?: boolean }) =>
+    person.isFriend ? (
+      <button type="button" className="cc-act cc-act--friend" onClick={() => unfollowMutation.mutate({ userId: person.id })}
+        disabled={unfollowMutation.isPending} aria-label="Friends. Unfollow" data-testid={`button-friends-${person.id}`}>
+        <Check /> Friends
+      </button>
+    ) : person.isFollowing ? (
+      <button type="button" className="cc-act" onClick={() => unfollowMutation.mutate({ userId: person.id })}
+        disabled={unfollowMutation.isPending} aria-label="Following. Unfollow" data-testid={`button-following-${person.id}`}>
+        Following
+      </button>
+    ) : (
+      <button type="button" className="cc-act cc-act--primary" onClick={() => followMutation.mutate({ userId: person.id })}
+        disabled={followMutation.isPending} data-testid={`button-follow-${person.id}`}>
+        <UserPlus /> {person.followsYou ? "Follow Back" : "Follow"}
+      </button>
+    );
+
+  const personRow = (person: any, accent: CcAccent, extra?: React.ReactNode) => (
+    <div key={person.id} className="cc-panel cc-panel--quiet cc-panel--sm cc-person" style={accentStyle(accent)} data-testid={`person-${person.id}`}>
+      <Link href={`/collectors/${person.username}`} className="cc-person__id">
+        <Avatar className="w-11 h-11 shrink-0 cc-avatar-ring">
+          <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(person.collectorAvatarKey) ?? person.photoURL ?? undefined} />
+          <AvatarFallback className="bg-[#26262f] text-white font-semibold">{initial(person)}</AvatarFallback>
+        </Avatar>
+        <span className="min-w-0">
+          <span className="cc-person__name block">{displayName(person)}</span>
+          <span className="cc-person__meta block">
+            @{person.username}
+            {person.isFriend ? " · Friends" : person.followsYou && !person.isFollowing ? " · Follows you" : ""}
+          </span>
+        </span>
+      </Link>
+      <div className="cc-person__actions">
+        {extra}
+        {followButton(person)}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="cc-root cc-social" style={{ minHeight: "calc(100dvh - 4rem - var(--safe-area-top))" }}>
+      <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-6 max-w-6xl space-y-4 sm:space-y-5">
+        {/* Compact heading */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="cc-title cc-social__title">SOCIAL HUB</h1>
+            <p className="cc-social__sub">Connect. Collect. Build your community.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Unobtrusive Whatnot referral link */}
+            <a
+              href="https://www.whatnot.com/invite/joshdlange045"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-full border border-gray-200 bg-white text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              title="Join us on Whatnot — new users get $25 to spend after their first purchase"
             >
-              <User className="w-4 h-4" />
-              <span className="truncate max-w-[80px]">{selectedFriendProfile?.displayName || selectedFriendProfile?.username || 'Profile'}</span>
-              <span 
-                className="ml-1 hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer rounded-full p-0.5" 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewingProfile(false);
-                  setSelectedFriendProfile(null);
-                  setActiveTab('friends');
-                }}
-              >
-                <X className="w-3 h-3" />
-              </span>
-            </TabsTrigger>
-          )}
-        </TabsList>
+              <img src={whatnotLogo} alt="Whatnot" className="w-4 h-4 rounded-sm object-contain" />
+              <span className="hidden sm:inline">Find us on Whatnot</span>
+              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">$25 bonus</span>
+            </a>
+            <CollectorPerks />
+          </div>
+        </div>
 
-        <TabsContent value="friends" className="space-y-4">
-          <div className="max-w-2xl space-y-4">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">People</h2>
-                <span className="text-sm text-gray-500">{friendUsers.length} friends · {followers.length} followers</span>
+        <Tabs value={activeTab} onValueChange={(v) => selectTab(v as SocialTab)} className="w-full">
+          {/* Three destination panels */}
+          <TabsPrimitive.List aria-label="Social Hub sections" className="cc-stabs" data-testid="social-nav">
+            {NAV.map((item) => (
+              <TabsPrimitive.Trigger
+                key={item.value}
+                value={item.value}
+                className="cc-stab"
+                style={accentStyle(item.accent)}
+                data-testid={`social-tab-${item.value}`}
+                aria-label={`${item.label}, ${item.count.toLocaleString()} ${item.unit}`}
+              >
+                <CcHex accent={item.accent}>{item.icon}</CcHex>
+                <span className="min-w-0">
+                  <span className="cc-num cc-stab__value block">
+                    {item.count.toLocaleString()}
+                    {item.dot && <span className="cc-stab__dot" aria-hidden="true" />}
+                  </span>
+                  <span className="cc-stab__label block">
+                    {item.label}
+                    <span className="cc-stab__unit">{item.unit}</span>
+                  </span>
+                </span>
+              </TabsPrimitive.Trigger>
+            ))}
+          </TabsPrimitive.List>
+
+          {/* ── Friends ─────────────────────────────────────────── */}
+          <TabsContent value="friends" className="mt-4 sm:mt-5 space-y-4 focus-visible:outline-none">
+            <CcHeading as="h2" sub={`${friendUsers.length} friends · ${followers.length} followers`}>People</CcHeading>
+
+            <div className="cc-panel cc-panel--quiet cc-sbox" style={accentStyle("cyan")}>
+              <label htmlFor="social-search" className="sr-only">Search collectors</label>
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                <Input
+                  id="social-search"
+                  placeholder="Search collectors..."
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  className="pl-9 bg-white text-black border-gray-300"
+                />
+              </div>
+              {isSearching && (
+                <p role="status" className="mt-3 text-sm text-white/60 flex items-center gap-2">
+                  <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white" /> Searching collectors…
+                </p>
+              )}
+              {searchResults.length > 0 && (
+                <div className="mt-3 grid gap-2">
+                  {searchResults.map((searchUser: any) => personRow(searchUser, "cyan"))}
+                </div>
+              )}
+            </div>
+
+            <div className="cc-seg" role="tablist" aria-label="People" style={accentStyle("cyan")}>
+              {([
+                ["friends", "Friends", friendUsers.length],
+                ["followers", "Followers", followers.length],
+                ["following", "Following", following.length],
+              ] as const).map(([key, label, n]) => (
+                <button key={key} type="button" role="tab" aria-selected={peopleTab === key} onClick={() => setPeopleTab(key)}
+                  className="cc-seg__btn" data-testid={`tab-${key}`}>
+                  {label} ({n})
+                </button>
+              ))}
+            </div>
+
+            {friendsLoading ? (
+              <div className="cc-people" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => <div key={i} className="cc-panel cc-panel--quiet cc-panel--sm h-[66px] animate-pulse" />)}
+              </div>
+            ) : peopleList.length === 0 ? (
+              <div className="cc-panel cc-panel--quiet" style={accentStyle("cyan")}>
+                {emptyNote(<Users className="w-10 h-10" />,
+                  peopleTab === "friends" ? "No friends yet" : peopleTab === "followers" ? "No followers yet" : "Not following anyone yet",
+                  peopleTab === "friends" ? "Friends are collectors who follow each other — search above to find people." : "Search above to find collectors.")}
+              </div>
+            ) : (
+              <div className="cc-people">
+                {peopleList.map((person) => personRow(person, person.isFriend ? "cyan" : "violet",
+                  person.isFriend ? (
+                    <button type="button" className="cc-act cc-act--icon" aria-label={`Message ${displayName(person)}`}
+                      onClick={() => openConversation(person)} data-testid={`button-message-${person.id}`}>
+                      <MessageCircle />
+                    </button>
+                  ) : undefined))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* ── Messages ────────────────────────────────────────── */}
+          <TabsContent
+            value="messages" className="mt-4 sm:mt-5 focus-visible:outline-none"
+            onTouchStart={startPull} onTouchMove={movePull} onTouchEnd={finishPull} onTouchCancel={cancelPull}
+          >
+            <div className="cc-panel cc-panel--quiet" style={accentStyle("red")}>
+              <div className="cc-inbox__bar">
+                <h2 className="cc-inbox__title">MESSAGES</h2>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span role="status" className="text-xs text-white/55 hidden sm:inline">
+                    {refreshingMessages ? "Refreshing…" : pullDistance > 0 ? "Pull down to refresh" : ""}
+                  </span>
+                  <button type="button" className="cc-act" onClick={() => void refreshInbox()} disabled={refreshingMessages} data-testid="button-refresh-messages" aria-label="Refresh messages">
+                    <RefreshCw className={refreshingMessages ? "animate-spin" : ""} /> <span className="hidden sm:inline">Refresh</span>
+                  </button>
+                  <button type="button" className="cc-act cc-act--primary" onClick={openNewChat} data-testid="button-new-chat">
+                    <Plus /> New
+                  </button>
+                </div>
+              </div>
+              {(refreshingMessages || pullDistance > 0) && (
+                <p className="sm:hidden px-4 pt-2 text-xs text-white/55">{refreshingMessages ? "Refreshing messages…" : "Pull down to refresh messages"}</p>
+              )}
+
+              {/* Phone: conversation list; the open conversation is a full-height layer. */}
+              <div className="md:hidden flex flex-col h-[62dvh] min-h-[360px]">
+                {threadList}
               </div>
 
-              {/* Search collectors */}
-              <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 relative">
-                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <Input
-                      placeholder="Search collectors..."
-                      value={searchQuery}
-                      onChange={handleSearchChange}
-                      className="pl-9 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:bg-white dark:focus:bg-gray-900 text-black dark:text-white"
-                    />
-                  </div>
+              {/* Tablet / desktop: list beside conversation. */}
+              <div className="hidden md:flex h-[min(72vh,760px)] min-h-[480px]">
+                <div className="w-[min(340px,40%)] shrink-0 flex flex-col border-r border-white/10 min-h-0">
+                  {threadList}
                 </div>
-
-                  {isSearching && (
-                    <div className="mt-3 text-center">
-                      <div className="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-gray-500"></div>
-                      <p className="text-sm text-gray-600 mt-2">Searching heroes...</p>
-                    </div>
-                  )}
-
-                  {searchResults.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      {searchResults.map((searchUser: any) => (
-                        <div
-                          key={searchUser.id}
-                          className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
-                        >
-                          <Link
-                            href={`/collectors/${searchUser.username}`}
-                            className="flex items-center space-x-3 min-w-0 hover:opacity-80 transition-opacity"
-                          >
-                            <Avatar className="w-10 h-10">
-                              <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(searchUser.collectorAvatarKey) ?? searchUser.photoURL} />
-                              <AvatarFallback className="bg-green-500 text-white font-bold">
-                                {searchUser.displayName?.charAt(0) || searchUser.username.charAt(0)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="min-w-0">
-                              <p className="font-bold text-gray-900 dark:text-white truncate">{searchUser.displayName}</p>
-                              <p className="text-sm text-gray-500 truncate">
-                                @{searchUser.username}
-                                {searchUser.followsYou && !searchUser.isFriend && (
-                                  <span className="ml-1.5 text-xs text-gray-400">· Follows you</span>
-                                )}
-                              </p>
-                            </div>
-                          </Link>
-                          {searchUser.isFriend ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => unfollowMutation.mutate({ userId: searchUser.id })}
-                              disabled={unfollowMutation.isPending}
-                              className="rounded-full text-green-700 border-green-300 bg-green-50 hover:bg-green-100 text-xs"
-                              data-testid={`button-friends-${searchUser.id}`}
-                            >
-                              <Check className="w-3.5 h-3.5 mr-1" /> Friends
-                            </Button>
-                          ) : searchUser.isFollowing ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => unfollowMutation.mutate({ userId: searchUser.id })}
-                              disabled={unfollowMutation.isPending}
-                              className="rounded-full text-gray-600 text-xs"
-                              data-testid={`button-following-${searchUser.id}`}
-                            >
-                              Following
-                            </Button>
-                          ) : (
-                            <Button
-                              size="sm"
-                              onClick={() => followMutation.mutate({ userId: searchUser.id })}
-                              disabled={followMutation.isPending}
-                              className="rounded-full bg-red-600 hover:bg-red-700 text-white text-xs"
-                              data-testid={`button-follow-${searchUser.id}`}
-                            >
-                              <UserPlus className="w-3.5 h-3.5 mr-1" />
-                              {searchUser.followsYou ? "Follow Back" : "Follow"}
-                            </Button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+                  {!selectedFriendId ? (
+                    emptyNote(<MessageCircle className="w-14 h-14" />, "Select a conversation", "Choose a conversation on the left, or start a new chat.")
+                  ) : (
+                    <>
+                      {chatHeader(false)}
+                      {messageBody(desktopMessagesRef)}
+                    </>
                   )}
                 </div>
+              </div>
+            </div>
+            {/* Outside the clipped panel: clip-path would otherwise cut off this fixed layer. */}
+            {selectedFriendId && (
+              <section className="cc-chat-mobile md:hidden" style={{ bottom: 0 }} aria-label={`Conversation with ${displayName(selectedConversationUser)}`} data-testid="mobile-chat">
+                {chatHeader(true)}
+                {messageBody(mobileMessagesRef)}
+              </section>
+            )}
+          </TabsContent>
 
-              {/* Followers / Following / Friends sub-tabs */}
-              <div className="inline-flex bg-gray-100 dark:bg-gray-800 rounded-full p-1 gap-1">
-                {([
-                  ["friends", `Friends (${friendUsers.length})`],
-                  ["followers", `Followers (${followers.length})`],
-                  ["following", `Following (${following.length})`],
-                ] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => setPeopleTab(key)}
-                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-                      peopleTab === key
-                        ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
-                        : "text-gray-600 dark:text-gray-400"
-                    }`}
-                    data-testid={`tab-${key}`}
-                  >
-                    {label}
-                  </button>
+          {/* ── Powers ──────────────────────────────────────────── */}
+          <TabsContent value="badges" className="mt-4 sm:mt-5 space-y-5 focus-visible:outline-none">
+            <CcHeading as="h2" sub={`${userBadges.length} earned`}>Super Powers</CcHeading>
+            {userBadges.length === 0 ? (
+              <div className="cc-panel cc-panel--quiet" style={accentStyle("gold")}>
+                {emptyNote(<Award className="w-14 h-14" />, "No powers yet", "Collect cards, make friends and stay active to earn powers.")}
+              </div>
+            ) : (
+              <div className="cc-powers" data-testid="powers-earned">
+                {userBadges.map((ub: UserBadge) => (
+                  <BadgeTile key={ub.id} badge={ub as any} showDate onClick={() => setSelectedBadge({ badge: ub.badge, earnedAt: ub.earnedAt, isLocked: false })} />
                 ))}
               </div>
+            )}
 
-              {/* People list (selected sub-tab) */}
-              <div className="space-y-2">
-                {friendsLoading ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full mx-auto mb-3"></div>
-                    <p className="text-gray-500 text-sm">Loading...</p>
-                  </div>
-                ) : (() => {
-                  const list = peopleTab === "friends" ? friendUsers : peopleTab === "followers" ? followers : following;
-                  if (list.length === 0) {
-                    return (
-                      <div className="text-center py-8 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                        <Users className="w-10 h-10 mx-auto mb-3 text-gray-300" />
-                        <p className="font-medium text-gray-600 dark:text-gray-400">
-                          {peopleTab === "friends" ? "No friends yet" : peopleTab === "followers" ? "No followers yet" : "Not following anyone yet"}
-                        </p>
-                        <p className="text-sm text-gray-400">
-                          {peopleTab === "friends"
-                            ? "Friends are collectors who follow each other — search above to find people"
-                            : "Search above to find collectors"}
-                        </p>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="space-y-2">
-                      {list.map((person) => (
-                        <div key={person.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-3 shadow-sm hover:shadow-md transition-all">
-                          <div className="flex items-center justify-between">
-                            <Link href={`/collectors/${person.username}`} className="flex items-center gap-3 min-w-0 hover:opacity-80 transition-opacity">
-                              <Avatar className="w-10 h-10 ring-2 ring-gray-200 dark:ring-gray-700">
-                                <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(person.collectorAvatarKey) ?? person.photoURL} />
-                                <AvatarFallback className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium text-sm">
-                                  {person.displayName?.charAt(0) || person.username.charAt(0)}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="min-w-0">
-                                <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{person.displayName || person.username}</p>
-                                <p className="text-xs text-gray-500 truncate">
-                                  @{person.username}
-                                  {person.isFriend
-                                    ? " · Friends"
-                                    : person.followsYou && !person.isFollowing
-                                      ? " · Follows you"
-                                      : ""}
-                                </p>
-                              </div>
-                            </Link>
-                            <div className="flex gap-1.5 items-center">
-                              {person.isFriend && (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => {
-                                    setSelectedFriendId(person.id);
-                                    const tabEvent = new CustomEvent('switchToMessages', { detail: { friendId: person.id } });
-                                    window.dispatchEvent(tabEvent);
-                                  }}
-                                  className="h-8 w-8 p-0 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                                  data-testid={`button-message-${person.id}`}
-                                >
-                                  <MessageCircle className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                </Button>
-                              )}
-                              {person.isFollowing ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => unfollowMutation.mutate({ userId: person.id })}
-                                  disabled={unfollowMutation.isPending}
-                                  className={`rounded-full text-xs ${person.isFriend ? "text-green-700 border-green-300 bg-green-50 hover:bg-green-100" : "text-gray-600"}`}
-                                >
-                                  {person.isFriend ? <><Check className="w-3.5 h-3.5 mr-1" /> Friends</> : "Following"}
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  onClick={() => followMutation.mutate({ userId: person.id })}
-                                  disabled={followMutation.isPending}
-                                  className="rounded-full bg-red-600 hover:bg-red-700 text-white text-xs"
-                                >
-                                  <UserPlus className="w-3.5 h-3.5 mr-1" />
-                                  Follow Back
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
-        </TabsContent>
-
-
-
-        <TabsContent
-          value="messages" className="min-h-[70vh] bg-white dark:bg-gray-900"
-          onTouchStart={startPull} onTouchMove={movePull} onTouchEnd={finishPull} onTouchCancel={cancelPull}
-        >
-          <div className="flex items-center justify-end gap-2 p-2 border-b border-gray-200 dark:border-gray-700">
-            <span role="status" className="text-xs text-gray-500 dark:text-gray-400">
-              {refreshingMessages ? "Refreshing messages…" : pullDistance > 0 ? "Pull down to refresh messages" : ""}
-            </span>
-            <Button size="sm" variant="outline" onClick={() => void refreshInbox()} disabled={refreshingMessages} data-testid="button-refresh-messages">
-              <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Refresh
-            </Button>
-          </div>
-          {/* Mobile: Show either conversation list OR chat (not both) */}
-          {/* Desktop: Show side-by-side layout */}
-          <div className="h-full rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm">
-            
-            {/* MOBILE VIEW - Two-step flow */}
-            <div className="md:hidden h-[70dvh]">
-              {!selectedFriendId ? (
-                /* Step 1: Conversation List */
-                <div className="flex flex-col h-full">
-                  {/* Header */}
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Messages</h2>
-                    <Button 
-                      size="sm" 
-                      onClick={openNewChat}
-                      className="bg-blue-500 hover:bg-blue-600 text-white"
-                      data-testid="button-new-chat"
-                    >
-                      <Plus className="w-4 h-4 mr-1" />
-                      New
-                    </Button>
-                  </div>
-                  
-                  {/* Conversation List */}
-                  {conversationControls}
-                  {threadListError && messageThreads.length > 0 && threadQueryState}
-                  <div className="flex-1 overflow-y-auto">
-                    {threadListLoading || (threadListError && messageThreads.length === 0) ? threadQueryState : filteredThreads.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-full text-center px-6 py-12">
-                        <MessageCircle className="w-16 h-16 text-gray-300 dark:text-gray-600 mb-4" />
-                        <p className="text-gray-600 dark:text-gray-400 font-medium mb-1">{messageThreads.length ? "No matching conversations" : "No conversations yet"}</p>
-                        <p className="text-gray-400 dark:text-gray-500 text-sm mb-4">{messageThreads.length ? "Try another search or filter." : "Choose a collector to start chatting."}</p>
-                        <Button 
-                          onClick={openNewChat}
-                          className="bg-blue-500 hover:bg-blue-600 text-white"
-                          data-testid="button-view-friends"
-                        >
-                          <Users className="w-4 h-4 mr-2" />
-                          New chat
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {filteredThreads.map((thread) => {
-                          const friendUser = thread.user;
-                          const lastMessage = thread.lastMessage;
-                          const unreadCount = thread.unreadCount || 0;
-                          
-                          return (
-                            <div
-                              key={friendUser.id}
-                              onClick={() => openConversation(friendUser)}
-                              role="button"
-                              tabIndex={0}
-                              onKeyDown={event => {
-                                if (event.key === "Enter" || event.key === " ") {
-                                  event.preventDefault();
-                                  openConversation(friendUser);
-                                }
-                              }}
-                              className="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 dark:active:bg-gray-700 transition-colors"
-                              data-testid={`conversation-${friendUser.id}`}
-                            >
-                              {/* Avatar with status */}
-                              <div className="relative flex-shrink-0">
-                                <Avatar className="w-14 h-14">
-                                  <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(friendUser.collectorAvatarKey) ?? friendUser.photoURL ?? undefined} />
-                                  <AvatarFallback className="bg-blue-500 text-white font-semibold text-lg">
-                                    {friendUser.displayName?.charAt(0) || friendUser.username.charAt(0)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
-                                {unreadCount > 0 && (
-                                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-gray-900" />
-                                )}
-                              </div>
-                              
-                              {/* Message preview */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-1">
-                                  <p className="font-semibold text-gray-900 dark:text-white truncate">
-                                    {friendUser.displayName || friendUser.username}
-                                  </p>
-                                  <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 ml-2">
-                                    {formatMessageDate(lastMessage.createdAt)}
-                                  </span>
-                                </div>
-                                <p className={`text-sm truncate ${unreadCount > 0 ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400'}`}>
-                                  {lastMessage.senderId === currentUser?.id ? 'You: ' : ''}{lastMessage.content}
-                                </p>
-                              </div>
-                              
-                              {/* Chevron */}
-                              <svg className="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                              </svg>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                /* Step 2: Chat View (Full Screen) */
-                <div className="flex flex-col h-full min-h-0">
-                  {/* Chat Header with Back Button */}
-                  {(() => {
-                    const selectedFriendUser = selectedConversationUser;
-                    
-                    return (
-                      <div className="p-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectedFriendId(null)}
-                          className="p-2 -ml-1"
-                          data-testid="button-back-to-chats"
-                        >
-                          <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                          </svg>
-                        </Button>
-                        <Avatar className="w-10 h-10">
-                          <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(selectedFriendUser?.collectorAvatarKey) ?? selectedFriendUser?.photoURL ?? undefined} />
-                          <AvatarFallback className="bg-blue-500 text-white font-medium">
-                            {selectedFriendUser?.displayName?.charAt(0) || selectedFriendUser?.username?.charAt(0) || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-white">
-                            {selectedFriendUser?.displayName || selectedFriendUser?.username || 'Friend'}
-                          </h3>
-                          <p className="text-xs text-green-600">Active now</p>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                  
-                  {/* Messages Area */}
-                  {messagesError && messages.length > 0 && messageQueryState}
-                  <div ref={mobileMessagesRef} onScroll={trackMessageScroll} className="min-h-0 flex-1 overflow-y-auto p-4 bg-white dark:bg-gray-900">
-                    {messagesLoading || (messagesError && messages.length === 0) ? messageQueryState : messages.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-full text-center">
-                        <MessageCircle className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
-                        <p className="text-gray-500 dark:text-gray-400">No messages yet</p>
-                        <p className="text-gray-400 dark:text-gray-500 text-sm">Say hello!</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {messages.map((message: Message) => (
-                          <div
-                            key={message.id}
-                            className={`flex ${message.senderId === currentUser?.id ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div
-                              className={`max-w-[80%] px-4 py-2 rounded-2xl ${
-                                message.senderId === currentUser?.id
-                                  ? 'bg-blue-500 text-white rounded-br-md'
-                                  : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-md'
-                              }`}
-                            >
-                              {message.imageUrl && (
-                                <img 
-                                  src={message.imageUrl}
-                                  alt="Shared" 
-                                  className="rounded-lg max-w-full max-h-96 h-auto object-contain mb-2"
-                                  onError={(e) => { e.currentTarget.outerHTML = '<p class="text-xs italic opacity-70 mb-1">Image no longer available</p>'; }}
-                                />
-                              )}
-                              {!(message.imageUrl && /^\[Image:.*\]$/.test(message.content.trim())) && (
-                                <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
-                              )}
-                              <p className={`text-xs mt-1 ${
-                                message.senderId === currentUser?.id ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
-                              }`}>
-                                {formatMessageDate(message.createdAt)}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  
-                  {/* Message Input - Fixed at bottom */}
-                  <div className="p-3 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
-                    <div className="flex items-end gap-2">
-                      {/* Attachment Button */}
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          const input = document.createElement('input');
-                          input.type = 'file';
-                          input.accept = 'image/*';
-                          input.onchange = async (e) => {
-                            const file = (e.target as HTMLInputElement).files?.[0];
-                            if (file && selectedFriendId) {
-                              try {
-                                const formData = new FormData();
-                                formData.append('image', file);
-                                formData.append('recipientId', selectedFriendId.toString());
-                                const response = await fetch('/api/social/messages/image', {
-                                  method: 'POST',
-                                  headers: { ...(await getAuthHeaders()) },
-                                  body: formData,
-                                });
-                                if (response.ok) {
-                                  sentConversation.current = selectedFriendId;
-                                  refetchMessages();
-                                  toast({ title: "Image sent!", description: "Your image has been shared." });
-                                } else {
-                                  throw new Error('Failed');
-                                }
-                              } catch (error) {
-                                toast({ title: "Upload failed", description: "Could not send image.", variant: "destructive" });
-                              }
-                            }
-                          };
-                          input.click();
-                        }}
-                        className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-0 flex-shrink-0"
-                        data-testid="button-attach-image"
-                      >
-                        <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </Button>
-                      
-                      <MessageComposer draft={messageDraft} pending={sendMessage.isPending} onSend={handleSendMessage} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            {/* DESKTOP VIEW - Side-by-side layout */}
-            <div className="hidden md:flex h-[70vh]">
-              {/* Left Column: Conversation List */}
-              <div className="w-80 border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex flex-col">
-                {/* Header */}
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Messages</h2>
-                  <Button 
-                    size="sm" 
-                    onClick={openNewChat}
-                    className="bg-blue-500 hover:bg-blue-600 text-white"
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    New
-                  </Button>
-                </div>
-                
-                {/* Conversation List */}
-                {conversationControls}
-                {threadListError && messageThreads.length > 0 && threadQueryState}
-                <div className="flex-1 overflow-y-auto">
-                  {threadListLoading || (threadListError && messageThreads.length === 0) ? threadQueryState : filteredThreads.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                      <MessageCircle className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
-                      <p className="text-gray-500 dark:text-gray-400 text-sm">{messageThreads.length ? "No matching conversations" : "No conversations yet"}</p>
-                      {messageThreads.length > 0 && <p className="text-xs text-muted-foreground mt-1">Try another search or filter.</p>}
-                      <Button 
-                        onClick={openNewChat}
-                        className="mt-3 bg-blue-500 hover:bg-blue-600 text-white text-sm"
-                        size="sm"
-                      >
-                        New chat
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                      {filteredThreads.map((thread) => {
-                        const friendUser = thread.user;
-                        const lastMessage = thread.lastMessage;
-                        const unreadCount = thread.unreadCount || 0;
-                        
-                        return (
-                          <div
-                            key={friendUser.id}
-                            onClick={() => openConversation(friendUser)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={event => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                openConversation(friendUser);
-                              }
-                            }}
-                            className={`flex items-center gap-3 p-4 cursor-pointer transition-colors ${
-                              selectedFriendId === friendUser.id 
-                                ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500' 
-                                : 'hover:bg-gray-50 dark:hover:bg-gray-800'
-                            }`}
-                          >
-                            <div className="relative flex-shrink-0">
-                              <Avatar className="w-12 h-12">
-                                <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(friendUser.collectorAvatarKey) ?? friendUser.photoURL ?? undefined} />
-                                <AvatarFallback className="bg-blue-500 text-white font-semibold">
-                                  {friendUser.displayName?.charAt(0) || friendUser.username.charAt(0)}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
-                              {unreadCount > 0 && (
-                                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-gray-900" />
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between mb-0.5">
-                                <p className="font-semibold text-gray-900 dark:text-white text-sm truncate">
-                                  {friendUser.displayName || friendUser.username}
-                                </p>
-                                <span className="text-xs text-gray-400 flex-shrink-0">
-                                  {formatMessageDate(lastMessage.createdAt)}
-                                </span>
-                              </div>
-                              <p className={`text-sm truncate ${unreadCount > 0 ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400'}`}>
-                                {lastMessage.senderId === currentUser?.id ? 'You: ' : ''}{lastMessage.content}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Right Column: Chat */}
-              <div className="min-h-0 min-w-0 flex-1 flex flex-col bg-white dark:bg-gray-900">
-                {!selectedFriendId ? (
-                  <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-800/50">
-                    <div className="text-center">
-                      <MessageCircle className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                      <p className="text-lg font-medium text-gray-600 dark:text-gray-400 mb-2">Select a conversation</p>
-                      <p className="text-gray-400 dark:text-gray-500 text-sm">Choose from your existing conversations</p>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    {/* Chat Header */}
-                    {(() => {
-                      const selectedFriendUser = selectedConversationUser;
-                      
-                      return (
-                        <div className="p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-                          <div className="flex items-center gap-3">
-                            <Avatar className="w-10 h-10">
-                              <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(selectedFriendUser?.collectorAvatarKey) ?? selectedFriendUser?.photoURL ?? undefined} />
-                              <AvatarFallback className="bg-blue-500 text-white font-medium">
-                                {selectedFriendUser?.displayName?.charAt(0) || selectedFriendUser?.username?.charAt(0) || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <h3 className="font-semibold text-gray-900 dark:text-white">
-                                {selectedFriendUser?.displayName || selectedFriendUser?.username || 'Friend'}
-                              </h3>
-                              <p className="text-xs text-green-600">Active now</p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                    
-                    {/* Messages */}
-                    {messagesError && messages.length > 0 && messageQueryState}
-                    <div ref={desktopMessagesRef} onScroll={trackMessageScroll} className="min-h-0 flex-1 overflow-y-auto p-4">
-                      {messagesLoading || (messagesError && messages.length === 0) ? messageQueryState : messages.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full text-center">
-                          <MessageCircle className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
-                          <p className="text-gray-500 dark:text-gray-400">No messages yet</p>
-                          <p className="text-gray-400 dark:text-gray-500 text-sm">Say hello!</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {messages.map((message: Message) => (
-                            <div
-                              key={message.id}
-                              className={`flex ${message.senderId === currentUser?.id ? 'justify-end' : 'justify-start'}`}
-                            >
-                              <div
-                                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
-                                  message.senderId === currentUser?.id
-                                    ? 'bg-blue-500 text-white rounded-br-md'
-                                    : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-md'
-                                }`}
-                              >
-                                {message.imageUrl && (
-                                  <img 
-                                    src={message.imageUrl}
-                                    alt="Shared" 
-                                    className="rounded-lg max-w-full max-h-80 h-auto object-contain mb-2"
-                                    onError={(e) => { e.currentTarget.outerHTML = '<p class="text-xs italic opacity-70 mb-1">Image no longer available</p>'; }}
-                                  />
-                                )}
-                                {!(message.imageUrl && /^\[Image:.*\]$/.test(message.content.trim())) && (
-                                  <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
-                                )}
-                                <p className={`text-xs mt-1 ${
-                                  message.senderId === currentUser?.id ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
-                                }`}>
-                                  {formatMessageDate(message.createdAt)}
-                                </p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Message Input */}
-                    <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
-                      <div className="flex items-end gap-3">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => {
-                            const input = document.createElement('input');
-                            input.type = 'file';
-                            input.accept = 'image/*';
-                            input.onchange = async (e) => {
-                              const file = (e.target as HTMLInputElement).files?.[0];
-                              if (file && selectedFriendId) {
-                                try {
-                                  const formData = new FormData();
-                                  formData.append('image', file);
-                                  formData.append('recipientId', selectedFriendId.toString());
-                                  const response = await fetch('/api/social/messages/image', {
-                                    method: 'POST',
-                                    headers: { ...(await getAuthHeaders()) },
-                                    body: formData,
-                                  });
-                                  if (response.ok) {
-                                    sentConversation.current = selectedFriendId;
-                                    refetchMessages();
-                                    toast({ title: "Image sent!" });
-                                  } else {
-                                    throw new Error('Failed');
-                                  }
-                                } catch (error) {
-                                  toast({ title: "Upload failed", variant: "destructive" });
-                                }
-                              }
-                            };
-                            input.click();
-                          }}
-                          className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-0 flex-shrink-0"
-                        >
-                          <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                        
-                        <MessageComposer draft={messageDraft} pending={sendMessage.isPending} onSend={handleSendMessage} />
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="badges" className="space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="p-4 border-b border-gray-100 dark:border-gray-800">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-amber-500" />
-                  Super Powers
-                </h2>
-                {userBadges.length > 0 && (
-                  <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs px-2 py-1 rounded-full">
-                    {userBadges.length} earned
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="p-6">
-              {userBadges.length === 0 ? (
-                <div className="text-center py-12">
-                  <Award className="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
-                  <p className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">No Powers Yet</p>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">Start collecting cards and making friends to earn powers!</p>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
-                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                      <Award className="w-8 h-8 mx-auto mb-2 text-blue-500" />
-                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Collection</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">Collect cards</p>
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                      <Users className="w-8 h-8 mx-auto mb-2 text-green-500" />
-                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Social</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">Make friends</p>
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                      <Clock className="w-8 h-8 mx-auto mb-2 text-purple-500" />
-                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Activity</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">Stay active</p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {userBadges.map((userBadge: UserBadge) => (
-                    <div 
-                      key={userBadge.id} 
-                      className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center hover:shadow-md transition-all cursor-pointer hover:scale-105"
-                      onClick={() => setSelectedBadge({ badge: userBadge.badge, earnedAt: userBadge.earnedAt, isLocked: false })}
-                      data-testid={`badge-card-${userBadge.badge.id}`}
-                    >
-                      <div className="flex justify-center mb-3">
-                        <div className={`w-14 h-14 rounded-full flex items-center justify-center border-2 ${getRarityStyle(userBadge.badge.rarity || 'common')}`}>
-                          {userBadge.badge.iconUrl ? (
-                            <BadgeImage
-                              iconUrl={userBadge.badge.iconUrl}
-                              alt={userBadge.badge.name}
-                              className="w-10 h-10 object-cover rounded-full"
-                              displaySize={40}
-                            />
-                          ) : (
-                            <span className="text-xl">{getRarityEmoji(userBadge.badge.rarity || 'common')}</span>
-                          )}
-                        </div>
-                      </div>
-                      <h3 className="font-medium text-sm text-gray-900 dark:text-white mb-1">
-                        {userBadge.badge.name || 'Unknown Power'}
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">{userBadge.badge.description || 'No description'}</p>
-                      <div className="flex justify-center gap-1 mb-2">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${getBadgeColor(userBadge.badge.category || 'achievement')}`}>
-                          {userBadge.badge.category || 'Achievement'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">
-                        Earned {new Date(userBadge.earnedAt).toLocaleDateString()}
-                      </p>
-                    </div>
+            {lockedBadges.length > 0 && (
+              <div className="space-y-3">
+                <CcHeading as="h3" sub={`${lockedBadges.length} to unlock`}>Locked Powers</CcHeading>
+                <div className="cc-locked">
+                  {lockedBadges.map((badge: any) => (
+                    <button key={badge.id} type="button" className="cc-locked__tile" onClick={() => setSelectedBadge({ badge, isLocked: true })}
+                      aria-label={`${badge.name}, locked`} data-testid={`locked-badge-card-${badge.id}`}>
+                      <span className="cc-locked__art relative">
+                        <BadgeIcon name={badge.name} iconUrl={badge.iconUrl} rarity={(badge.rarity || "bronze").toLowerCase()} size="md" />
+                      </span>
+                      <span className="cc-locked__name flex items-center gap-1"><Lock className="w-3 h-3 shrink-0" aria-hidden="true" />{badge.name}</span>
+                      {badge.unlockHint && <span className="cc-locked__hint">{badge.unlockHint}</span>}
+                    </button>
                   ))}
                 </div>
-              )}
-              
-              {/* Locked Badges Preview */}
-              {(() => {
-                const earnedBadgeIds = userBadges.map((ub: UserBadge) => ub.badge.id);
-                const lockedBadges = allBadges.filter((badge: any) => !earnedBadgeIds.includes(badge.id));
-                
-                return lockedBadges.length > 0 ? (
-                  <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                    <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-4 flex items-center gap-2">
-                      <Lock className="w-4 h-4" />
-                      Locked Powers
-                    </h3>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-                      {lockedBadges.map((badge: any) => (
-                        <div 
-                          key={badge.id} 
-                          className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3 text-center opacity-50 hover:opacity-70 transition-opacity cursor-pointer"
-                          onClick={() => setSelectedBadge({ badge, isLocked: true })}
-                          data-testid={`locked-badge-card-${badge.id}`}
-                        >
-                          <div className="w-10 h-10 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-200 dark:bg-gray-700">
-                            {badge.iconUrl ? (
-                              <BadgeImage
-                                iconUrl={badge.iconUrl}
-                                alt={badge.name}
-                                className="w-6 h-6 object-cover rounded-full opacity-50"
-                                displaySize={24}
-                              />
-                            ) : (
-                              <Lock className="w-4 h-4 text-gray-400" />
-                            )}
-                          </div>
-                          <p className="font-medium text-gray-500 dark:text-gray-400 text-xs mb-1">{badge.name}</p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500 line-clamp-1">{badge.unlockHint}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null;
-              })()}
-            </div>
-          </div>
-        </TabsContent>
+              </div>
+            )}
+          </TabsContent>
 
         <TabsContent value="profile" className="space-y-6">
           {selectedFriendProfile && blockStatus?.theyBlockedMe ? (
@@ -1740,7 +1314,7 @@ export default function Social() {
                         <p className="text-gray-500 dark:text-gray-400 mb-2">@{selectedFriendProfile.username}</p>
                         {selectedFriendProfile.username && (
                           <button
-                            onClick={() => setLocation(`/collectors/${selectedFriendProfile.username}`)}
+                            onClick={() => navigate(`/collectors/${selectedFriendProfile.username}`)}
                             className="text-xs text-red-600 hover:underline mb-2 flex items-center gap-1"
                           >
                             <Trophy className="w-3 h-3" />
@@ -2084,7 +1658,8 @@ export default function Social() {
             </div>
           )}
         </TabsContent>
-      </Tabs>
+        </Tabs>
+      </div>
       {/* Card Detail Modal */}
       <CardDetailModal
         card={selectedCard}
@@ -2135,8 +1710,8 @@ export default function Social() {
                     <AvatarFallback className="bg-blue-500 text-white">{(recipient.displayName || recipient.username).charAt(0)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{recipient.displayName || recipient.username}</span>
-                    <span className="block truncate text-xs text-muted-foreground">@{recipient.username}</span>
+                    <span className="block break-words text-sm font-semibold">{recipient.displayName || recipient.username}</span>
+                    <span className="block break-all text-xs text-muted-foreground">@{recipient.username}</span>
                   </span>
                   {recipient.isFriend && <Badge variant="secondary">Friend</Badge>}
                 </button>)}

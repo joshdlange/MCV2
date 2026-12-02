@@ -61,7 +61,7 @@ function StatPanel({
         )}
       </CcHex>
       <span className="cc-stat__divider" aria-hidden="true" />
-      <span className="relative min-w-0 flex flex-col">
+      <span className="cc-stat__body relative min-w-0 flex flex-col">
         <span className="cc-num cc-stat__value" data-testid={`text-stat-${tile.key}`}>{shown}</span>
         <span className="cc-stat__label">
           {tile.label}
@@ -74,7 +74,7 @@ function StatPanel({
 
 function SnapshotSkeleton() {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-busy="true" aria-label="Loading collection snapshot">
+    <div className="cc-grid4" aria-busy="true" aria-label="Loading collection snapshot">
       {TILES.map((t) => (
         <div key={t.key} className="cc-panel cc-panel--quiet cc-stat" style={accentStyle(t.accent)}>
           <span className="cc-hexwrap" style={accentStyle(t.accent)}><span className="cc-hex opacity-60" /></span>
@@ -157,7 +157,7 @@ export function StatsDashboard() {
       {/* ── Collection Snapshot ── */}
       <section className="space-y-3" aria-label="Collection Snapshot">
         {heading}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="cc-grid4">
           {tileData.map(({ tile, shown, aria, onClick }, i) => (
             <StatPanel key={tile.key} index={i} tile={tile} shown={shown} ariaValue={aria} onClick={onClick} />
           ))}
@@ -192,7 +192,7 @@ export function StatsDashboard() {
       ) : (
         <section className="space-y-3" aria-label="Continue Building">
           <CcHeading sub="Add cards, complete sets, and grow your collector power.">Continue Building</CcHeading>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="cc-grid4">
             {actions.map((a, i) => (
               <button
                 key={a.label}

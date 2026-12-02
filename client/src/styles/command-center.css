@@ -34,6 +34,8 @@
   --cc-violet-rgb: 161, 96, 255;
   --cc-gold: #fbbf24;
   --cc-gold-rgb: 251, 191, 36;
+  --cc-green: #34d399;
+  --cc-green-rgb: 52, 211, 153;
 
   /* Geometry */
   --cc-cut: 14px;
@@ -268,7 +270,8 @@
     linear-gradient(180deg, rgba(var(--cc-accent-rgb), 0.16), rgba(var(--cc-accent-rgb), 0.04) 60%),
     linear-gradient(180deg, #19191f, #0c0c10);
 }
-.cc-btn > span { transform: skewX(-5deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Labels wrap instead of clipping when space runs out (no ellipsis anywhere). */
+.cc-btn > span { transform: skewX(-5deg); white-space: normal; text-align: center; overflow-wrap: anywhere; text-wrap: balance; min-width: 0; }
 .cc-btn svg { flex: none; color: var(--cc-accent); }
 .cc-btn--primary::before {
   background:
@@ -402,6 +405,15 @@
   flex: none;
 }
 .cc-stat__value { font-size: clamp(1.75rem, 2.3vw, 2.2rem); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+/* Tiles size their text to the tile (not the viewport) so the sidebar layout never overflows. */
+.cc-stat { container-type: inline-size; }
+/* The number is sized from its own text column (after the icon and divider), so a
+   six-character value such as "$34.5K" or "12,345" always fits inside the tile. */
+.cc-stat__body { flex: 1 1 0; }
+@supports (font-size: 1cqi) {
+  .cc-stat__body { container-type: inline-size; }
+  .cc-stat .cc-stat__value { font-size: clamp(0.95rem, 30cqi, 2.2rem); }
+}
 .cc-stat__label {
   font-family: 'Inter', sans-serif;
   font-size: 0.72rem;
@@ -409,7 +421,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cc-accent);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   margin-top: 0.35rem;
 }
 .cc-stat__unit { font-size: 0.62rem; letter-spacing: 0.06em; color: var(--cc-text-dim); margin-left: 0.35rem; font-weight: 600; }
@@ -417,13 +429,13 @@
   .cc-stat { min-height: 76px; gap: 0.6rem; padding: 0.6rem 0.6rem 0.6rem 0.75rem; }
   .cc-stat .cc-hex { --s: 38px; }
   .cc-stat__divider { display: none; }
-  .cc-stat__value { font-size: 1.6rem; }
+  .cc-stat .cc-stat__value { font-size: min(1.6rem, 30cqi); }
   .cc-stat__label { font-size: 0.64rem; letter-spacing: 0.1em; margin-top: 0.25rem; }
 }
 @media (max-width: 359px) {
   .cc-stat { gap: 0.45rem; padding-left: 0.6rem; }
   .cc-stat .cc-hex { --s: 32px; }
-  .cc-stat__value { font-size: 1.4rem; }
+  .cc-stat .cc-stat__value { font-size: min(1.4rem, 30cqi); }
 }
 
 /* ── Mission panel ──────────────────────────────────────────────── */
@@ -667,4 +679,19 @@
     animation: none !important;
     transition-duration: 0ms !important;
   }
+}
+
+/* ── Layout driven by the content width (sidebar-aware) ─────────────
+   Viewport breakpoints break when the desktop sidebar narrows the page,
+   so these switch on the dashboard's own width instead. */
+.cc-root { container-type: inline-size; container-name: cc; }
+.cc-welcome { display: flex; flex-direction: column; gap: 0.75rem; }
+.cc-welcome__search { width: 100%; }
+.cc-grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+@container cc (min-width: 640px) { .cc-grid4 { gap: 0.75rem; } }
+@container cc (min-width: 880px) {
+  .cc-welcome { flex-direction: row; align-items: center; justify-content: space-between; }
+  .cc-welcome > :first-child { flex: 1 1 auto; }
+  .cc-welcome__search { width: 26rem; flex: none; }
+  .cc-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

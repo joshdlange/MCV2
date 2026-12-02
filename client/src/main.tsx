@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { NativeVaultLaunch } from "./components/vault-launch/NativeVaultLaunch";
 import "./index.css";
+import "./styles/collector-theme.css";
 
 // Isolated development studio; eliminated from the published build.
 if (import.meta.env.DEV && window.location.pathname === '/__dev/vault') {
@@ -10,6 +11,8 @@ if (import.meta.env.DEV && window.location.pathname === '/__dev/vault') {
   });
 } else if (import.meta.env.DEV && window.location.pathname === '/__dev/dashboard') {
   import('./dev/dashboard-harness').then(({ mountDashboardPreview }) => mountDashboardPreview());
+} else if (import.meta.env.DEV && window.location.pathname.startsWith('/__dev/profile')) {
+  import('./dev/profile-harness').then(({ mountProfilePreview }) => mountProfilePreview());
 } else {
   // Stable root sibling: auth providers, route switches and redirects cannot
   // unmount the launch sequence before its black-to-app handoff completes.

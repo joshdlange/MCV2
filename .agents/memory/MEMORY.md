@@ -70,4 +70,7 @@
 - [eBay asking-price method](ebay-asking-price-method.md) — median asking price, legacy marker, never overwrite with $0/-1, ≤2 calls; offline cohort replay.
 - [Nightly pricing priority](nightly-pricing-priority.md) — owned-first tiers; invalidation owner-only with audit/restore; prod executeSql hides query errors.
 - [Market Trends snapshot](market-trends-snapshot.md) — asking-price sample only; no sentiment, no back-fill; compare same methodology; itemAffiliateWebUrl with real campaign.
-- [Command Center dashboard](command-center-design.md) — angular Dashboard 2.0 look; dashboard-only dark search/header exception; power-up on each visit; less texture.
+- [Command Center design](command-center-design.md) — dashboard + collector profile look; previews show complete rows only.
+- [App-wide dark theme](app-wide-dark-theme.md) — collector pages dark via html.mcv-collector remap layer; re-run generator for new light classes; admin stays light.
+- [Vault Updating page](vault-updating-page.md) — polls /health instead of meta refresh; gate serves its images itself (image Accept matches html).
+- [Text overflow rule](text-overflow-rule.md) — owner: text must never spill/clip/squeeze at ANY width; test in-between widths with the dev checker.

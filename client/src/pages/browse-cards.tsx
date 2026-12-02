@@ -714,8 +714,10 @@ export default function BrowseCards() {
         {/* Sticky header container */}
         <div className="sticky top-[calc(4rem_+_var(--safe-area-top))] lg:top-0 z-40 bg-gray-50">
           <div className="bg-white shadow-sm border-b border-gray-200 px-4 md:px-6 py-2 md:py-4">
-          <div className="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
+          {/* Title and actions share a row only while the title keeps at least 18rem;
+              otherwise the actions wrap underneath instead of squeezing the title. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex items-center gap-3 min-w-0 flex-1 basis-[18rem]">
               <Button
                 variant="outline"
                 onClick={handleBackToSets}
@@ -735,7 +737,7 @@ export default function BrowseCards() {
                 <h2 className="text-lg md:text-2xl font-bebas text-gray-900 tracking-wide break-words">{identity.subsetName}</h2>
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
               <Button
                 onClick={() => handleFavoriteSet(selectedSet.id)}
                 variant="outline"

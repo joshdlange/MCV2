@@ -79,7 +79,7 @@ export function MissionCard({
             {mission.copy}
           </p>
         </div>
-        <div className="shrink-0 flex flex-col items-stretch sm:items-end gap-1.5">
+        <div className="shrink-0 flex flex-col items-stretch sm:items-end gap-1.5 sm:ml-auto">
           <button
             type="button"
             onClick={() => setLocation(mission.href ?? "/browse")}

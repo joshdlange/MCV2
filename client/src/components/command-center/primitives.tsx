@@ -7,6 +7,7 @@ export const CC_ACCENTS = {
   pink: { color: "var(--cc-pink)", rgb: "var(--cc-pink-rgb)" },
   violet: { color: "var(--cc-violet)", rgb: "var(--cc-violet-rgb)" },
   gold: { color: "var(--cc-gold)", rgb: "var(--cc-gold-rgb)" },
+  green: { color: "var(--cc-green)", rgb: "var(--cc-green-rgb)" },
 } as const;
 export type CcAccent = keyof typeof CC_ACCENTS;
 
@@ -25,7 +26,7 @@ export function CcHeading({ children, sub, as: Tag = "h3", testId }: { children:
       <Tag className="cc-heading flex-1 min-w-0" data-testid={testId}>
         <span className="cc-heading__slash" aria-hidden="true"><i /><i /><i /></span>
         <span className="cc-heading__text">{children}</span>
-        {sub ? <span className="cc-heading__sub hidden sm:inline truncate">{sub}</span> : null}
+        {sub ? <span className="cc-heading__sub hidden sm:inline min-w-0">{sub}</span> : null}
         <span className="cc-heading__rule" aria-hidden="true" />
       </Tag>
     </div>

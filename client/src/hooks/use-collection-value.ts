@@ -3,8 +3,10 @@ import { apiRequest } from "@/lib/queryClient";
 import { useAppStore } from "@/lib/store";
 import { VALUE_QUERY_KEY, valueEndpoint, valueParams, type ValueFilters, type CollectionValueResponse } from "@/lib/collectionValue";
 
-export function useCollectionValue(filters: ValueFilters = {}, username?: string, preview = false) {
-  const limit = preview ? 5 : 25;
+// `previewLimit` lets a preview grid request exactly the items it can show
+// in complete rows (server max 25). Defaults keep existing callers unchanged.
+export function useCollectionValue(filters: ValueFilters = {}, username?: string, preview = false, previewLimit = 5) {
+  const limit = preview ? Math.max(1, Math.min(25, previewLimit)) : 25;
   const endpoint = valueEndpoint(username);
   const viewerId = useAppStore(state => state.currentUser?.id);
   return useInfiniteQuery<CollectionValueResponse>({

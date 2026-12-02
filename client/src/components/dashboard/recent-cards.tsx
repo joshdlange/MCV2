@@ -6,7 +6,7 @@ import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import SimpleImage from "@/components/ui/simple-image";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { CollectionItem } from "@shared/schema";
+import { usePreviewGrid } from "@/components/command-center/preview-grid";
 
 interface RecentCardItem {
   id: number;
@@ -21,6 +21,15 @@ interface RecentCardItem {
 }
 import { useLocation } from "wouter";
 
+/**
+ * Preview-grid convention (docs/command-center-design.md): complete rows only.
+ * /api/recent-cards returns up to 24; the old auto-fill grid rendered all 24,
+ * which rarely divides by the column count (e.g. 7 columns → 3 rows + 3), so
+ * the last row looked unfinished. Now: measured columns × 2 rows (3 rows on
+ * narrow 2–3 column layouts), never more than 24, from the same cached query.
+ */
+const RECENT_GRID = { minItem: 120, gap: 8, rows: (cols: number) => (cols <= 3 ? 3 : 2), minCols: 2, maxCols: 12 } as const;
+
 export function RecentCards() {
   const [selectedCard, setSelectedCard] = useState<RecentCardItem | null>(null);
   const [, setLocation] = useLocation();
@@ -29,6 +38,8 @@ export function RecentCards() {
   const { data: recentCards, isLoading } = useQuery<RecentCardItem[]>({
     queryKey: ["/api/recent-cards"],
   });
+  const eligible = (recentCards ?? []).filter((item) => item.cardName);
+  const grid = usePreviewGrid(isLoading ? Number.POSITIVE_INFINITY : eligible.length, RECENT_GRID);
 
   const removeFromCollectionMutation = useMutation({
     mutationFn: async (collectionItemId: number) => {
@@ -51,8 +62,8 @@ export function RecentCards() {
       <section className="space-y-3" aria-busy="true">
         <CcHeading>Recent Additions</CcHeading>
         <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
-          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
-            {[...Array(6)].map((_, i) => (
+          <div ref={grid.ref} style={grid.style}>
+            {Array.from({ length: grid.capacity }, (_, i) => (
               <div key={i} className="aspect-[2.5/3.5] bg-white/[0.06] rounded-md animate-pulse" />
             ))}
           </div>
@@ -61,7 +72,7 @@ export function RecentCards() {
     );
   }
 
-  if (!recentCards || recentCards.length === 0) {
+  if (eligible.length === 0) {
     return (
       <section className="space-y-3">
         <CcHeading>Recent Additions</CcHeading>
@@ -100,11 +111,8 @@ export function RecentCards() {
         </button>
       </div>
       <div className="cc-panel cc-panel--quiet p-3 sm:p-4">
-        <div className="grid gap-2" style={{
-          gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))`,
-          maxWidth: '100%'
-        }}>
-          {recentCards.filter(item => item.cardName).map((item) => (
+        <div ref={grid.ref} style={grid.style} data-testid="recent-additions-grid" data-cols={grid.cols}>
+          {eligible.slice(0, grid.count).map((item) => (
             <div 
               key={item.id} 
               className="cc-card-tile bg-[#15151b] rounded-md overflow-hidden cursor-pointer border border-white/10 relative"
@@ -133,10 +141,10 @@ export function RecentCards() {
               
               {/* Card info below image */}
               <div className="p-1">
-                <p className="font-medium text-white text-xs truncate">
+                <p className="font-medium text-white text-xs leading-snug break-words">
                   {item.cardName}
                 </p>
-                <p className="text-xs text-white/55 truncate">
+                <p className="text-xs text-white/55 leading-snug break-words">
                   {item.setName}
                 </p>
               </div>

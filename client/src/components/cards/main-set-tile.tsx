@@ -99,9 +99,10 @@ export function MainSetTile({ mainSet, assignedSets, isNewRelease = false }: Mai
             <h3 className="font-medium text-xs sm:text-xs text-gray-900 mb-1 sm:mb-1.5 line-clamp-2 leading-tight group-hover:text-red-600 transition-colors min-h-[1.5rem] sm:min-h-[2rem]">
               {formatSetName(mainSet.name)}
             </h3>
-            <div className="flex items-center justify-between text-xs text-gray-600">
-              <span className="truncate text-xs sm:text-xs">{totalCards.toLocaleString()} cards</span>
-              <span className="text-gray-500 flex-shrink-0 ml-1">{assignedSets.length} sets</span>
+            {/* Wraps to two lines in narrow tiles instead of cutting the card count. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-1 text-xs text-gray-600">
+              <span className="whitespace-nowrap">{totalCards.toLocaleString()} cards</span>
+              <span className="text-gray-500 whitespace-nowrap">{assignedSets.length} sets</span>
             </div>
           </div>
         </CardContent>

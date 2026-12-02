@@ -25,7 +25,11 @@ test("startup gate serves a recoverable page, then passes through when ready", a
 
     const startingRoot = await fetch(`${origin}/`);
     assert.equal(startingRoot.status, 200);
-    assert.match(await startingRoot.text(), /Vault is updating/i);
+    const startingHtml = await startingRoot.text();
+    assert.match(startingHtml, /Vault is updating/i);
+    // Reconnects by polling /health (no full-page refresh loop), with a no-JS fallback.
+    assert.match(startingHtml, /fetch\("\/health"/);
+    assert.match(startingHtml, /<noscript><meta http-equiv="refresh"/);
     assert.equal(startingRoot.headers.get("cache-control"), "no-store");
     assert.equal(startingRoot.headers.get("retry-after"), "2");
 

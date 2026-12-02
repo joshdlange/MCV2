@@ -26,7 +26,8 @@ interface AuthContextType {
   signOutAfterSyncError: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({
+// Exported for the dev-only preview harness, which supplies a sample signed-in user.
+export const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   syncError: null,

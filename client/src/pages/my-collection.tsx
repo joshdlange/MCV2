@@ -1301,7 +1301,7 @@ export default function MyCollection() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 text-xs text-white bg-green-600 border-green-600 hover:bg-green-700 hover:text-white"
+                        className="flex-1 min-w-0 px-1 text-xs text-white bg-green-600 border-green-600 hover:bg-green-700 hover:text-white"
                         onClick={(e) => {
                           e.stopPropagation();
                           setCollectionView("cards");
@@ -1314,7 +1314,7 @@ export default function MyCollection() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 text-xs text-white bg-[#f73f32] border-[#f73f32] hover:bg-red-700 hover:text-white"
+                        className="flex-1 min-w-0 px-1 text-xs text-white bg-[#f73f32] border-[#f73f32] hover:bg-red-700 hover:text-white"
                         onClick={(e) => {
                           e.stopPropagation();
                           setCollectionView("cards");

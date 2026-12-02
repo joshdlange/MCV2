@@ -688,3 +688,101 @@ mtime_ms = 1796187916469
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/0234269b-d7ce-41ea-85f9-2c42e5b79e12/5648a2a8-5836-4021-a0b5-ecf4014ff8a9"
 storage_version_token = "1796188096537678"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "NcYg3Dn8I8MIaXGO7iU2v"
+uri = "file://generated-artifacts/profile2/owner-desktop.png"
+type = "image"
+title = "Owner profile — desktop full page (sample data)"
+description = "Development preview with sample data, not signed-in testing."
+logical_id = "5c6612a6-d0ba-47b9-86ed-621bdebf536c"
+content_hash = "sha256:0d57193307e4100c0930dc58b4b20164dd2501bc3eda80da76c2c264fdca2384"
+size = 2306911
+mtime_ms = 1796225223159
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/5c6612a6-d0ba-47b9-86ed-621bdebf536c/9ce0999d-b9ca-41de-bd97-f435f31b4c55"
+storage_version_token = "1796227071613592"
+content_type = "image/png"
+
+[[outputs]]
+id = "3IYNoCMJ8YawXz2ih003i"
+uri = "file://generated-artifacts/profile2/owner-390.png"
+type = "image"
+title = "Owner profile — phone 390px (sample data)"
+description = "Development preview with sample data, not signed-in testing."
+logical_id = "81435417-7a1e-4ffa-b865-1347578f763f"
+content_hash = "sha256:b9f5a08f41334f26f1850d80a455de0b8e66f44463cecfaaf8a3fef351f02dcb"
+size = 790836
+mtime_ms = 1796225234379
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/81435417-7a1e-4ffa-b865-1347578f763f/860d98f1-b3a9-4085-8a6e-da92c2433517"
+storage_version_token = "1796227072125199"
+content_type = "image/png"
+
+[[outputs]]
+id = "Ez1LJf5YoLMdmxXEIZE6c"
+uri = "file://generated-artifacts/profile2/visitor-desktop.png"
+type = "image"
+title = "Visitor profile — desktop (sample data)"
+description = "Development preview with sample data, not signed-in testing."
+logical_id = "75598bb6-bd38-4628-9cb2-be0f2fc0add5"
+content_hash = "sha256:1b49006a1e63ccbedff2c45871ece2d99ee1e9e383e476415f61084509598b5a"
+size = 1320348
+mtime_ms = 1796225452663
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/75598bb6-bd38-4628-9cb2-be0f2fc0add5/c62bc03f-8433-444a-9275-d294aabaf15f"
+storage_version_token = "1796227072591226"
+content_type = "image/png"
+
+[[outputs]]
+id = "mt7EgeCplbI-CMNVrvn0e"
+uri = "file://generated-artifacts/profile2/nav-320.png"
+type = "image"
+title = "Snapshot, progress and 8-tab navigation at 320px"
+description = "Development preview with sample data, not signed-in testing."
+logical_id = "a9683fa1-5586-4757-8a32-b75515317aef"
+content_hash = "sha256:e987c0bb4e63170ab583919f6721bf95d7687fd1d1f10acfaaa3ce2f60227664"
+size = 401957
+mtime_ms = 1796225407523
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a9683fa1-5586-4757-8a32-b75515317aef/e2288c2c-d923-48a4-83a1-761c222e29cc"
+storage_version_token = "1796227072994263"
+content_type = "image/png"
+
+[[outputs]]
+id = "8DCHxcgYAwtDOBcfgve4q"
+uri = "file://generated-artifacts/profile2/recent-before-after-1366.png"
+type = "image"
+title = "Recent Additions — before (left) vs after (right)"
+description = "Development preview with sample data, not signed-in testing."
+logical_id = "9045a0bb-b613-4b41-b7b1-2ad2fdda374b"
+content_hash = "sha256:71372628f87dc149bc7f1ad031173d6e16abb26117f0ee61880bfa9b74e69e6b"
+size = 1384378
+mtime_ms = 1796225877191
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/9045a0bb-b613-4b41-b7b1-2ad2fdda374b/11d74d79-3ab0-446e-bbe0-2df1725bbfb4"
+storage_version_token = "1796227073438601"
+content_type = "image/png"
+
+[[outputs]]
+id = "-o7BNFiEv2WLfXH4Ejz0V"
+uri = "file://generated-artifacts/profile2-screenshots.zip"
+type = "unspecified"
+title = "All Collector Profile 2.0 screenshots (40)"
+description = "Every tab at desktop and 390px, all widths, scenarios, Top Cards, Super Powers, grid before/after."
+logical_id = "a4767cbd-b181-4101-8f36-3675d620771b"
+content_hash = "sha256:06aa237805238df83dd64dceaf3c98fc4ae5c98415abbd98e2932c903155110f"
+size = 35432110
+mtime_ms = 1796227063803
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a4767cbd-b181-4101-8f36-3675d620771b/8ba5f37c-7e45-44a4-83d0-c836955bbe0d"
+storage_version_token = "1796227074216478"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "VySXmvjMlYaG5W16A9cba"
+uri = "file://generated-artifacts/profile2-refine-screenshots.zip"
+type = "unspecified"
+title = "Collector Profile refinement screenshots"
+description = "Before/after phone Overview, 320px, desktop owner and visitor, identity header, Top Cards, Super Powers, missing-image and empty states."
+logical_id = "7869765c-db9b-4f38-a9c4-e319e3c82b4b"
+content_hash = "sha256:88c708f08acd164d72a1ca297f9f543f2c6e50de4e337f46399998b87e6cb1b4"
+size = 17904530
+mtime_ms = 1796228867819
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7869765c-db9b-4f38-a9c4-e319e3c82b4b/e82bd52a-0187-4a3b-a064-ad6d182b3982"
+storage_version_token = "1796228890055659"
+content_type = "application/octet-stream"

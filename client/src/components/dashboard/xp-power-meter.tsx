@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { CcLaurel, CcSkyline, accentStyle } from "@/components/command-center/primitives";
-import { useAmbient, useEntrancePlaying } from "@/components/command-center/entrance";
+import { CollectorProgress } from "@/components/command-center/collector-progress";
 import { Info } from "lucide-react";
 import {
   Popover,
@@ -54,9 +53,7 @@ export function XpPowerMeter() {
     gcTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   });
-  const playEntrance = useEntrancePlaying();
   const reduceMotion = useReducedMotion();
-  const ambientRef = useAmbient<HTMLElement>();
 
   const prevLevel = useRef<number | null>(null);
   const [levelUp, setLevelUp] = useState(false);
@@ -73,97 +70,13 @@ export function XpPowerMeter() {
 
   if (isError) return null;
 
-  const loading = isLoading || !data;
-  const remaining = data ? Math.max(0, data.xpForNextLevel - data.xpIntoLevel) : 0;
-  const pct = data ? (data.isMaxLevel ? 100 : Math.max(0, Math.min(100, data.progressPct))) : 0;
-
   return (
-    <section
-      ref={ambientRef}
-      className="cc-panel cc-progress-panel cc-enter-rise px-4 py-3.5 sm:px-6 sm:py-4"
-      style={accentStyle("gold", { ["--cc-base" as any]: "520ms" })}
-      aria-label="Collector progress"
-      data-testid={loading ? "loading-xp-power-meter" : "card-xp-power-meter"}
-    >
-      <CcSkyline />
-      <div className="flex items-center gap-3 sm:gap-6">
-        {/* Level shield */}
-        <div className="relative mx-3 sm:mx-4 shrink-0">
-          <CcLaurel side="l" />
-          <div className={`cc-shield${levelUp ? " is-levelup" : ""}`}>
-            <span className="cc-shield__body" aria-hidden="true" />
-            <span className="cc-shield__text">
-              <span className="cc-shield__label">Level</span>
-              <span className={`cc-shield__num${loading ? " opacity-40" : ""}`} data-testid="text-xp-level">
-                {loading ? "–" : data!.level}
-              </span>
-            </span>
-          </div>
-          <CcLaurel side="r" />
-        </div>
-
-        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[0.68rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/75 whitespace-nowrap">Collector Progress</span>
-              <span className="md:hidden -my-1.5 -mr-2">{loading ? null : <XpDetails data={data!} />}</span>
-            </div>
-            <div
-              className="cc-progress"
-              role="progressbar"
-              aria-label="XP progress to next level"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(pct)}
-            >
-              {loading ? (
-                <div className="h-full w-1/3 bg-white/10 animate-pulse" />
-              ) : (
-                <motion.div
-                  className="cc-progress__fill"
-                  initial={playEntrance && !reduceMotion ? { width: 0 } : false}
-                  animate={{ width: `${pct}%` }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: playEntrance ? 1.05 : 0.6, delay: playEntrance ? 0.55 : 0, ease: [0.25, 0.8, 0.3, 1] }}
-                  data-testid="bar-xp-progress"
-                >
-                  <span className="cc-progress__glint" aria-hidden="true" />
-                </motion.div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
-            <div className="leading-tight md:border-l md:border-[rgba(251,191,36,0.35)] md:pl-5">
-              {loading ? (
-                <>
-                  <div className="h-4 w-24 bg-white/10 animate-pulse" />
-                  <div className="h-3 w-28 mt-1.5 bg-white/10 animate-pulse" />
-                </>
-              ) : (
-                <>
-                  <div className="text-white tabular-nums" data-testid="text-xp-total">
-                    <span className="cc-num text-[1.35rem] sm:text-2xl">{data!.totalXp.toLocaleString()}</span>
-                    <span className="text-[0.66rem] font-bold uppercase tracking-[0.12em] text-white/65 ml-1.5">Total XP</span>
-                  </div>
-                  <div className="text-xs sm:text-[0.8rem] font-bold text-[var(--cc-gold)] tabular-nums mt-1" data-testid="text-xp-remaining">
-                    {data!.isMaxLevel ? "Max level reached" : `${remaining.toLocaleString()} XP to Level ${data!.level + 1}`}
-                  </div>
-                </>
-              )}
-            </div>
-            <span className="hidden md:inline-flex">
-              {loading ? (
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-white/20" aria-hidden="true">
-                  <Info className="w-3.5 h-3.5" /> XP DETAILS
-                </span>
-              ) : (
-                <XpDetails data={data!} />
-              )}
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <CollectorProgress
+      xp={data}
+      loading={isLoading || !data}
+      levelUp={levelUp}
+      details={() => <XpDetails data={data!} />}
+    />
   );
 }
 

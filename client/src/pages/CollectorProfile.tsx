@@ -1,32 +1,37 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useSearch } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  ArrowLeft, MapPin, Globe, Calendar, MessageCircle, UserPlus, UserCheck, UserX,
-  ShieldOff, Flag, MoreVertical, Star, Award, Image, ShoppingBag, Heart,
-  Package, Edit, Zap, TrendingUp, CheckCircle, Clock, EyeOff, Repeat2, Lock,
-  Instagram, ExternalLink, Settings, Sparkles, UserCircle, Palette
+  ArrowLeft, UserX, ShieldOff, Star, Award, Image, ShoppingBag, Heart, LayoutGrid,
+  TrendingUp, CheckCircle, Clock, EyeOff, Repeat2, Lock, Sparkles, UserCircle, Plus,
 } from "lucide-react";
-import { ComicBolt } from "@/components/ui/comic-bolt";
-import { normalizeExternalProfileUrl } from "@shared/externalProfileUrl";
 import type { XpProgress } from "@shared/xp";
 import { XP_PER_APPROVED_IMAGE, XP_FIRST_APPROVED_IMAGE_BONUS } from "@shared/xp";
 import BadgeIcon from "@/components/profile/BadgeIcon";
 import { avatarUrl } from "@/lib/collectorAvatars";
-import { VaultCoverBanner } from "@/components/profile/VaultCoverBanner";
 import { VaultCoverGallery } from "@/components/profile/VaultCoverGallery";
 import { VAULT_COVERS_QUERY_KEY, type VaultCoverStateDto } from "@/lib/vaultCovers";
 import { CollectionValueList } from "@/components/collection/collection-value-list";
+import { EntranceContext, useEntranceDecision } from "@/components/command-center/entrance";
+import { CollectorProgress } from "@/components/command-center/collector-progress";
+import { accentStyle, type CcAccent } from "@/components/command-center/primitives";
+import { ProfileHero } from "@/components/profile/showroom/ProfileHero";
+import { ProfileSnapshot, formatCount, formatUsdCompact, type SnapshotTile } from "@/components/profile/showroom/ProfileSnapshot";
+import { ProfileNav, type ProfileNavItem } from "@/components/profile/showroom/ProfileNav";
+import { TopCardsPreview } from "@/components/profile/showroom/TopCardsPreview";
+import { SuperPowersPreview, SuperPowersAll } from "@/components/profile/showroom/SuperPowers";
+import { CardPreviewRow } from "@/components/profile/showroom/CardPreviewRow";
+import { ShowcaseCard } from "@/components/profile/showroom/ShowcaseCard";
+import { ShowroomEmpty, ShowroomSection, ShowroomSpinner } from "@/components/profile/showroom/Section";
+import "@/styles/command-center.css";
+import "@/styles/collector-profile.css";
 
 interface CollectorUser {
   id: number;
@@ -112,28 +117,33 @@ interface PcBinderSummary {
   coverImageUrl?: string | null;
 }
 
-function StatPill({ value, label, icon }: { value: string | number; label: string; icon?: JSX.Element }) {
-  return (
-    <div className="flex flex-col items-center px-4 py-2 bg-white/10 rounded-xl backdrop-blur-sm border border-white/20 min-w-[70px]">
-      {icon && <div className="text-white/70 mb-1">{icon}</div>}
-      <span className="text-white font-bold text-lg leading-none">{value}</span>
-      <span className="text-white/70 text-xs mt-0.5 text-center leading-tight">{label}</span>
-    </div>
-  );
+/** Plain dark state page (loading / not found / locked) inside the Command Center shell. */
+function StateShell({ children }: { children: React.ReactNode }) {
+  return <div className="cc-root min-h-screen flex items-center justify-center p-6" data-entrance="settled">{children}</div>;
 }
 
-function EmptyState({ icon, title, subtitle }: { icon: JSX.Element; title: string; subtitle?: string }) {
+const CARD_GRID = { gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" } as const;
+
+function ContributionStat({ accent, icon, value, label }: { accent: CcAccent; icon: React.ReactNode; value: string | number; label: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="text-gray-300 mb-4">{icon}</div>
-      <p className="text-lg font-semibold text-gray-600 mb-1">{title}</p>
-      {subtitle && <p className="text-sm text-gray-400 max-w-xs">{subtitle}</p>}
+    <div className="cc-panel cc-panel--sm cc-stat cc-stat--stack cursor-default" style={accentStyle(accent)}>
+      <span className="text-[var(--cc-accent)]" aria-hidden="true">{icon}</span>
+      <span className="flex flex-col">
+        <span className="cc-num cc-stat__value">{value}</span>
+        <span className="cc-stat__label">{label}</span>
+      </span>
     </div>
   );
 }
 
 export default function CollectorProfile() {
   const { username } = useParams<{ username: string }>();
+  // Keyed by username: opening another collector is a fresh mount (entrance
+  // plays, tab resets to Overview); everything else updates in place.
+  return <CollectorProfileView key={username} username={username} />;
+}
+
+function CollectorProfileView({ username }: { username: string }) {
   const [, setLocation] = useLocation();
   const { user: currentUser } = useAuth();
   const { toast } = useToast();
@@ -142,8 +152,9 @@ export default function CollectorProfile() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState<string | null>(null);
   const [showBlockModal, setShowBlockModal] = useState(false);
-  const [showOverflowMenu, setShowOverflowMenu] = useState(false);
   const [selectedBadge, setSelectedBadge] = useState<EarnedBadge | null>(null);
+  // Tab switches only change this state; nothing remounts above the panels,
+  // so the entrance sequence never replays on a tab change or refetch.
   // Vault Covers: ?vaultCovers=open[&highlight=<id>] opens the gallery (announcement / notifications).
   const [coverGalleryOpen, setCoverGalleryOpen] = useState(() =>
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("vaultCovers") === "open");
@@ -300,14 +311,18 @@ export default function CollectorProfile() {
     onError: (e: any) => toast({ title: "Failed to submit report", description: e.message, variant: "destructive" }),
   });
 
+  const playEntrance = useEntranceDecision(!!profile, `profile:${username}`);
+
   if (profileLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="h-48 bg-gradient-to-r from-red-700 to-red-500 animate-pulse" />
-        <div className="max-w-4xl mx-auto px-4 -mt-16">
-          <div className="w-32 h-32 rounded-full bg-gray-300 animate-pulse border-4 border-white mb-4" />
-          <div className="h-6 bg-gray-200 rounded w-48 mb-2 animate-pulse" />
-          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse" />
+      <div className="cc-root min-h-screen" data-entrance="settled" aria-busy="true" aria-label="Loading collector profile">
+        <div className="h-44 sm:h-56 lg:h-64 bg-gradient-to-br from-red-900/60 to-[var(--cc-bg)] animate-pulse" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-16 flex items-end gap-4">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/10 animate-pulse ring-4 ring-[var(--cc-bg)]" />
+          <div className="space-y-2 pb-2">
+            <div className="h-7 w-44 bg-white/10 animate-pulse" />
+            <div className="h-4 w-24 bg-white/10 animate-pulse" />
+          </div>
         </div>
       </div>
     );
@@ -315,27 +330,20 @@ export default function CollectorProfile() {
 
   if (profileError || !profile) {
     const msg = (profileError as Error)?.message || "";
+    const unavailable = msg.includes("not available");
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="text-center max-w-md">
-          {msg.includes("not available") ? (
-            <ShieldOff className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-          ) : (
-            <UserX className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-          )}
-          <h1 className="text-2xl font-bold text-gray-800 mb-2">
-            {msg.includes("not available") ? "Profile Not Available" : "Collector Not Found"}
-          </h1>
-          <p className="text-gray-500 mb-6">
-            {msg.includes("not available")
-              ? "You can't view this collector's profile."
-              : `No collector found with username "${username}".`}
+      <StateShell>
+        <div className="cc-panel cc-panel--quiet text-center max-w-md w-full p-8">
+          {unavailable ? <ShieldOff className="w-14 h-14 mx-auto mb-4 text-white/30" /> : <UserX className="w-14 h-14 mx-auto mb-4 text-white/30" />}
+          <h1 className="cc-title text-3xl text-white mb-2">{unavailable ? "Profile Not Available" : "Collector Not Found"}</h1>
+          <p className="text-white/65 mb-6 break-words">
+            {unavailable ? "You can't view this collector's profile." : `No collector found with username "${username}".`}
           </p>
-          <Button onClick={() => setLocation("/social")} variant="outline">
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Social Hub
-          </Button>
+          <button type="button" onClick={() => setLocation("/social")} className="cc-btn cc-btn--sm cc-focus mx-auto">
+            <ArrowLeft aria-hidden="true" /><span>Back to Social Hub</span>
+          </button>
         </div>
-      </div>
+      </StateShell>
     );
   }
 
@@ -346,93 +354,108 @@ export default function CollectorProfile() {
     const rel = lim.relationship;
     const limName = limUser.username || limUser.displayName;
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center max-w-sm w-full">
-          <Avatar className="w-24 h-24 mx-auto mb-4 ring-4 ring-gray-100">
-            <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(limUser.collectorAvatarKey) ?? limUser.photoURL ?? undefined} />
-            <AvatarFallback className="bg-red-600 text-white text-2xl font-bold">
-              {limName?.charAt(0)?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <h1 className="text-xl font-bold text-gray-900">@{limUser.username}</h1>
-          <div className="flex items-center justify-center gap-2 text-gray-500 mt-3 mb-1">
-            <Lock className="w-4 h-4" />
-            <p className="font-medium">
-              {lim.visibility === "private" ? "This profile is private" : "This profile is friends-only"}
-            </p>
+      <StateShell>
+        <div className="cc-panel cc-panel--quiet text-center max-w-sm w-full p-8">
+          <div className="cc-avatar mx-auto mb-4 w-fit">
+            <Avatar className="w-24 h-24 bg-[var(--cc-bg)]">
+              <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(limUser.collectorAvatarKey) ?? limUser.photoURL ?? undefined} />
+              <AvatarFallback className="bg-red-600 text-white text-2xl font-bold">{limName?.charAt(0)?.toUpperCase()}</AvatarFallback>
+            </Avatar>
           </div>
-          <p className="text-sm text-gray-400 mb-6">
+          <h1 className="cc-name text-3xl break-words">@{limUser.username}</h1>
+          <div className="flex items-center justify-center gap-2 text-white/80 mt-3 mb-1">
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            <p className="font-medium">{lim.visibility === "private" ? "This profile is private" : "This profile is friends-only"}</p>
+          </div>
+          <p className="text-sm text-white/55 mb-6">
             {lim.visibility === "private"
               ? "This collector keeps their vault to themselves."
               : "Follow each other to become friends and see this profile."}
           </p>
           {rel && (
-            <Button
+            <button
+              type="button"
               onClick={() => followMutation.mutate(rel.isFollowing)}
               disabled={followMutation.isPending}
-              variant={rel.isFollowing ? "outline" : "default"}
-              className={rel.isFollowing ? "rounded-full" : "rounded-full bg-red-600 hover:bg-red-700 text-white"}
+              className={`cc-btn cc-btn--sm cc-focus mx-auto disabled:opacity-60${rel.isFollowing ? "" : " cc-btn--primary"}`}
               data-testid="button-follow-locked"
             >
-              {rel.isFollowing ? "Following" : rel.followsYou ? "Follow Back" : "Follow"}
-            </Button>
+              <span>{rel.isFollowing ? "Following" : rel.followsYou ? "Follow Back" : "Follow"}</span>
+            </button>
           )}
-          <div className="mt-4">
-            <Button onClick={() => setLocation("/social")} variant="ghost" size="sm" className="text-gray-700">
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Social Hub
-            </Button>
-          </div>
+          <button type="button" onClick={() => setLocation("/social")} className="cc-link mt-4 inline-flex items-center gap-1.5">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Social Hub
+          </button>
         </div>
-      </div>
+      </StateShell>
     );
   }
 
-  const { user, stats, xp, isOwnProfile, canViewWishlist, friendStatus, approvedContributions } = profile;
+  const { user, stats, xp, isOwnProfile, approvedContributions } = profile;
   // Fail closed for visitors; collection visibility alone also allows friends.
   const canViewTopCards = isOwnProfile || profile.canViewTopCards === true;
-  const isSuperHero = user.plan === "SUPER_HERO";
   // Usernames only on public-facing pages — never real names.
   const displayName = user.username || user.displayName;
   const wishlistCards = wishlistData?.cards ?? [];
   const wishlistPrivate = wishlistData?.private ?? false;
   const tradeCards = tradeBlockData?.cards ?? [];
   const earnedBadges = badgesData;
+  const showValue = canViewTopCards && stats.totalValue !== null && stats.totalValue !== undefined;
 
   const handleMessageClick = () => {
     setLocation(`/social?message=${user.id}`);
   };
 
+  const navItems: ProfileNavItem[] = [
+    { value: "overview", label: "Overview", icon: LayoutGrid },
+    ...(canViewTopCards ? [{ value: "top-cards", label: "Top Cards", icon: TrendingUp }] : []),
+    { value: "trade-block", label: "Trade Block", icon: Repeat2 },
+    { value: "wishlist", label: "Wishlist", icon: Heart },
+    { value: "collections", label: "Collections", icon: ShoppingBag },
+    { value: "badges", label: "Badges", icon: Award },
+    { value: "contributions", label: "Images", icon: Image },
+    { value: "ratings", label: "Ratings", icon: Star },
+  ];
+  const tab = navItems.some((t) => t.value === activeTab) ? activeTab : "overview";
+
+  // One snapshot replaces the old red pill strip AND the duplicate Collector
+  // Stats card. Same sources and calculations as before; each tile opens the
+  // matching section (Value → Top Cards, as before).
+  const snapshot: SnapshotTile[] = [
+    { key: "cards", label: "Cards", value: formatCount(stats.totalCards), aria: stats.totalCards.toLocaleString(), tooltip: "Total cards in this collection",
+      onClick: canViewTopCards ? () => setActiveTab("top-cards") : undefined },
+    ...(showValue ? [{ key: "value" as const, label: "Value", value: formatUsdCompact(Number(stats.totalValue)),
+      aria: `$${Number(stats.totalValue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} US dollars`,
+      tooltip: "Cached market value of all priced copies, in US dollars", onClick: () => setActiveTab("top-cards") }] : []),
+    { key: "wishlist", label: "Wishlist", value: formatCount(stats.wishlistItems ?? 0), aria: String(stats.wishlistItems ?? 0), tooltip: "Cards on the wishlist", onClick: () => setActiveTab("wishlist") },
+    { key: "trade", label: "For Trade", value: formatCount(tradeCards.length), aria: String(tradeCards.length), tooltip: "Cards available for trade", onClick: () => setActiveTab("trade-block") },
+    { key: "powers", label: "Super Powers", value: formatCount(earnedBadges.length), aria: String(earnedBadges.length), tooltip: "Badges and achievements earned", onClick: () => setActiveTab("badges") },
+    { key: "images", label: "Images", value: formatCount(approvedContributions), aria: String(approvedContributions), tooltip: "Approved card image contributions", onClick: () => setActiveTab("contributions") },
+  ];
+
+  const panel = (value: string, children: React.ReactNode) => (
+    <div role="tabpanel" id={`profile-panel-${value}`} aria-labelledby={`profile-tab-${value}`} tabIndex={0} className="focus:outline-none space-y-6 sm:space-y-8 min-w-0">
+      {children}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50 overflow-x-clip">
-      {/* Hero Banner (Vault Cover; original red when none selected) */}
-      <VaultCoverBanner coverId={user.vaultCoverId} className="h-44 md:h-56">
-        <div className="absolute top-4 left-4">
-          <Button
-            size="sm"
-            onClick={() => window.history.back()}
-            className="bg-white/95 text-gray-900 hover:bg-white shadow-md font-semibold rounded-full px-4"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back
-          </Button>
-        </div>
-        {isOwnProfile && (
-          <div className="absolute top-4 right-4">
-            <Button
-              size="sm"
-              onClick={() => setCoverGalleryOpen(true)}
-              data-testid="button-edit-cover"
-              className="relative bg-black/60 hover:bg-black/75 text-white border border-white/40 backdrop-blur-sm shadow-md font-semibold rounded-full px-3"
-            >
-              <Palette className="w-4 h-4 mr-1.5" /> Edit Cover
-              {coverState?.galleryNew && (
-                <span className="absolute -top-2 -right-2 bg-yellow-400 text-yellow-950 text-[10px] font-black px-1.5 py-0.5 rounded-full shadow" data-testid="badge-cover-new">
-                  NEW
-                </span>
-              )}
-            </Button>
-          </div>
-        )}
-      </VaultCoverBanner>
+    <EntranceContext.Provider value={playEntrance}>
+    <div className="cc-root min-h-screen overflow-x-clip pb-12" data-entrance={playEntrance ? "play" : "settled"} data-testid="collector-profile">
+      <ProfileHero
+        user={user}
+        level={xp.level}
+        isOwnProfile={isOwnProfile}
+        followInfo={followInfo}
+        coverNew={coverState?.galleryNew}
+        onEditCover={() => setCoverGalleryOpen(true)}
+        onEditProfile={() => setLocation("/profile")}
+        onFollow={() => followInfo && followMutation.mutate(followInfo.isFollowing)}
+        followPending={followMutation.isPending}
+        onMessage={handleMessageClick}
+        onBlock={() => setShowBlockModal(true)}
+        onReport={() => setShowReportModal(true)}
+      />
       {isOwnProfile && (
         <VaultCoverGallery
           open={coverGalleryOpen}
@@ -441,628 +464,192 @@ export default function CollectorProfile() {
         />
       )}
 
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Avatar + Identity row */}
-        <div className="flex flex-wrap items-end justify-between gap-y-2 -mt-16 md:-mt-20 mb-4">
-          <div className="relative">
-            <Avatar className={`w-28 h-28 md:w-36 md:h-36 border-4 shadow-xl ${isSuperHero ? "border-yellow-400" : "border-white"}`}>
-              <AvatarImage referrerPolicy="no-referrer" src={avatarUrl(user.collectorAvatarKey) ?? user.photoURL} alt={displayName} />
-              <AvatarFallback className="bg-red-600 text-white text-4xl font-bold">
-                {displayName.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            {isSuperHero && (
-              <div className="absolute -bottom-1 -right-1 bg-yellow-400 rounded-full p-1 shadow-md">
-                <Star className="w-4 h-4 text-yellow-900 fill-yellow-900" />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+        <ProfileSnapshot tiles={snapshot} />
+
+        {/* Profile XP is the server's computeUserXp snapshot; no level-up
+            effect here, so visiting a collector can never celebrate. */}
+        <CollectorProgress xp={xp} testId="profile-xp-progress" base="420ms" />
+
+        <ProfileNav items={navItems} value={tab} onChange={setActiveTab} />
+
+        {tab === "overview" && panel("overview", <>
+          {canViewTopCards && <TopCardsPreview username={username} onSeeAll={() => setActiveTab("top-cards")} />}
+
+          {earnedBadges.length > 0 && (
+            <SuperPowersPreview badges={earnedBadges} onSelect={setSelectedBadge} onViewAll={() => setActiveTab("badges")} />
+          )}
+
+          <ShowroomSection title="Trade Block" onViewAll={() => setActiveTab("trade-block")} testId="section-trade-preview">
+            {tradeCards.length === 0 ? (
+              <p className="cc-panel cc-panel--quiet cc-panel--sm cc-empty-note" data-testid="trade-preview-empty"><Repeat2 aria-hidden="true" /> No cards listed for trade yet.</p>
+            ) : (
+              <CardPreviewRow testId="trade-preview" cards={tradeCards.map((c: any) => ({ key: c.id, imageUrl: c.frontImageUrl, name: c.cardName ?? "Card" }))} />
+            )}
+          </ShowroomSection>
+
+          <ShowroomSection title="Wishlist" onViewAll={() => setActiveTab("wishlist")} testId="section-wishlist-preview">
+            {wishlistPrivate ? (
+              <p className="cc-panel cc-panel--quiet cc-panel--sm cc-empty-note"><EyeOff aria-hidden="true" /> Wishlist is private</p>
+            ) : wishlistCards.length === 0 ? (
+              <p className="cc-panel cc-panel--quiet cc-panel--sm cc-empty-note"><Heart aria-hidden="true" /> No wishlist cards yet.</p>
+            ) : (
+              <CardPreviewRow testId="wishlist-preview" cards={wishlistCards.map((c) => ({ key: c.id, imageUrl: c.frontImageUrl, name: c.cardName, sub: c.setName }))} />
+            )}
+          </ShowroomSection>
+        </>)}
+
+        {tab === "top-cards" && canViewTopCards && panel("top-cards",
+          <CollectionValueList key={username} username={username} title="Top Cards" showSummary variant="command" />
+        )}
+
+        {tab === "trade-block" && panel("trade-block",
+          <ShowroomSection title="Trade Block" sub={tradeCards.length ? `${tradeCards.length} cards` : undefined}>
+            {tradeCards.length === 0 ? (
+              <div className="cc-panel cc-panel--quiet">
+                <ShowroomEmpty
+                  compact
+                  icon={<Repeat2 className="w-9 h-9" />}
+                  title="No cards listed for trade yet."
+                  sub={isOwnProfile ? undefined : `${displayName} hasn't listed any cards for trade.`}
+                />
+              </div>
+            ) : (
+              <div className="grid gap-2.5" style={CARD_GRID}>
+                {tradeCards.map((c: any) => <ShowcaseCard key={c.id} imageUrl={c.frontImageUrl} name={c.cardName ?? "Card"} accent="gold" />)}
               </div>
             )}
-          </div>
+          </ShowroomSection>
+        )}
 
-          {/* CTA Buttons (desktop) */}
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {isOwnProfile ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setLocation("/profile")}
-                className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-              >
-                <Settings className="w-4 h-4 mr-1.5" /> Settings
-              </Button>
+        {tab === "wishlist" && panel("wishlist",
+          <ShowroomSection title="Wishlist" sub={!wishlistPrivate && !wishlistLoading ? `${wishlistCards.length} cards` : undefined}>
+            {wishlistPrivate ? (
+              <div className="cc-panel cc-panel--quiet"><ShowroomEmpty icon={<EyeOff className="w-12 h-12" />} title="Wishlist is private" sub={`${displayName} has their wishlist set to private.`} /></div>
+            ) : wishlistLoading ? (
+              <ShowroomSpinner />
+            ) : wishlistCards.length === 0 ? (
+              <div className="cc-panel cc-panel--quiet"><ShowroomEmpty icon={<Heart className="w-12 h-12" />} title="No wishlist cards yet."
+                sub={isOwnProfile ? "Add cards to your wishlist from any card detail page." : `${displayName} hasn't added any wishlist cards yet.`} /></div>
             ) : (
-              <>
-                {followInfo && (followInfo.canFollow || followInfo.isFollowing) && (
-                  <Button
-                    size="sm"
-                    onClick={() => followMutation.mutate(followInfo.isFollowing)}
-                    disabled={followMutation.isPending}
-                    data-testid="button-follow"
-                    className={followInfo.isFriend
-                      ? "bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/50"
-                      : followInfo.isFollowing
-                        ? "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                        : "bg-red-600 hover:bg-red-700 text-white font-bold"}
-                  >
-                    {followInfo.isFriend ? (
-                      <><UserCheck className="w-4 h-4 mr-1.5" /> Friends</>
-                    ) : followInfo.isFollowing ? (
-                      <><UserCheck className="w-4 h-4 mr-1.5" /> Following</>
-                    ) : (
-                      <><UserPlus className="w-4 h-4 mr-1.5" /> Follow</>
-                    )}
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  onClick={handleMessageClick}
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                >
-                  <MessageCircle className="w-4 h-4 mr-1.5" /> Message
-                </Button>
-                {/* Legacy "Add Friend" button removed: friendship is now earned
-                    through mutual follows — the Follow button above handles the
-                    whole ladder (Follow → Following → Friends). */}
-                <div className="relative">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setShowOverflowMenu(v => !v)}
-                    className="text-gray-700 hover:text-gray-900 px-2"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                  {showOverflowMenu && (
-                    <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[140px]">
-                      <button
-                        className="w-full text-left px-4 py-2.5 text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2"
-                        onClick={() => { setShowBlockModal(true); setShowOverflowMenu(false); }}
-                      >
-                        <ShieldOff className="w-4 h-4" /> Block User
-                      </button>
-                      <button
-                        className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                        onClick={() => { setShowReportModal(true); setShowOverflowMenu(false); }}
-                      >
-                        <Flag className="w-4 h-4" /> Report User
-                      </button>
-                    </div>
+              <div className="grid gap-2.5" style={CARD_GRID} data-testid="wishlist-grid">
+                {wishlistCards.map((c) => (
+                  <ShowcaseCard
+                    key={c.id}
+                    accent="pink"
+                    imageUrl={c.frontImageUrl}
+                    name={c.cardName}
+                    sub={`#${c.cardNumber} · ${c.setName}`}
+                    price={c.estimatedValue ? `$${Number(c.estimatedValue).toFixed(2)}` : undefined}
+                    corner={c.priority === "high" ? <span className="cc-tag cc-tag--red !text-[0.6rem]">High</span> : undefined}
+                    testId={`wishlist-card-${c.id}`}
+                  />
+                ))}
+              </div>
+            )}
+          </ShowroomSection>
+        )}
+
+        {tab === "collections" && panel("collections",
+          <ShowroomSection title="Personal Collections">
+            {bindersLoading ? (
+              <ShowroomSpinner />
+            ) : bindersData?.private ? (
+              <div className="cc-panel cc-panel--quiet"><ShowroomEmpty icon={<EyeOff className="w-12 h-12" />} title="Personal Collections are private." sub={`${displayName} has chosen to keep their collections private.`} /></div>
+            ) : !bindersData?.binders?.length ? (
+              <div className="cc-panel cc-panel--quiet">
+                <ShowroomEmpty icon={<ShoppingBag className="w-12 h-12" />} title="No Personal Collections yet."
+                  sub={isOwnProfile ? "Create a Personal Collection to organize your favorite cards." : `${displayName} hasn't created any Personal Collections yet.`}>
+                  {isOwnProfile && (
+                    <button type="button" onClick={() => setLocation("/pc-binders")} className="cc-btn cc-btn--sm cc-btn--primary cc-focus mt-4">
+                      <Plus aria-hidden="true" /><span>Open Personal Collections</span>
+                    </button>
                   )}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Name + badges */}
-        <div className="mb-4">
-          <div className="flex items-center flex-wrap gap-2 mb-1">
-            <h1 className="text-2xl font-bold text-gray-900 break-words min-w-0 max-w-full">{displayName}</h1>
-            <span className="inline-flex items-center gap-1 bg-gradient-to-r from-red-600 to-red-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">
-              <ComicBolt className="w-3 h-3 text-yellow-300" /> LVL {xp.level}
-            </span>
-            {isSuperHero && (
-              <span className="inline-flex items-center gap-1 bg-yellow-100 text-yellow-800 border border-yellow-300 px-2 py-0.5 rounded-full text-xs font-bold">
-                <Star className="w-3 h-3 fill-yellow-600 text-yellow-600" /> SUPER HERO
-              </span>
-            )}
-            {user.isAdmin && (
-              <span className="inline-flex items-center gap-1 bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-full text-xs font-bold">
-                <Zap className="w-3 h-3" /> Admin
-              </span>
-            )}
-          </div>
-          <p className="text-gray-500 text-sm mb-2">@{user.username}</p>
-          {followInfo && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-2" data-testid="text-follow-counts">
-              <span><span className="font-bold text-gray-900">{followInfo.followerCount}</span> Followers</span>
-              <span><span className="font-bold text-gray-900">{followInfo.followingCount}</span> Following</span>
-              <span><span className="font-bold text-gray-900">{followInfo.friendCount}</span> Friends</span>
-              {followInfo.followsYou && !followInfo.isFriend && (
-                <span className="text-xs bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5">Follows you</span>
-              )}
-            </div>
-          )}
-          {user.bio && <p className="text-gray-700 text-sm mb-3 max-w-xl break-words">{user.bio}</p>}
-          {user.collectorFocus && (
-            <p className="text-sm mb-3 max-w-xl text-red-700 font-medium break-words">
-              Collecting focus: <span className="text-gray-700 font-normal">{user.collectorFocus}</span>
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-            {user.location && (
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" /> {user.location}
-              </span>
-            )}
-            {normalizeExternalProfileUrl(user.website) && (
-              <a href={normalizeExternalProfileUrl(user.website) ?? undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-red-600 hover:underline min-w-0 max-w-full">
-                <Globe className="w-3.5 h-3.5 shrink-0" /> <span className="break-all">{user.website}</span>
-              </a>
-            )}
-            {normalizeExternalProfileUrl(user.instagramUrl, ["instagram.com"]) && (
-              <a href={normalizeExternalProfileUrl(user.instagramUrl, ["instagram.com"]) ?? undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-pink-600 hover:underline">
-                <Instagram className="w-3.5 h-3.5" /> Instagram
-              </a>
-            )}
-            {normalizeExternalProfileUrl(user.whatnotUrl, ["whatnot.com"]) && (
-              <a href={normalizeExternalProfileUrl(user.whatnotUrl, ["whatnot.com"]) ?? undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-purple-600 hover:underline">
-                <ExternalLink className="w-3.5 h-3.5" /> Whatnot
-              </a>
-            )}
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" /> Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-            </span>
-          </div>
-        </div>
-
-        {/* Stats pills */}
-        <div className="bg-gradient-to-r from-red-700 to-red-500 rounded-2xl p-4 mb-6 shadow-md">
-          <div className="flex flex-wrap gap-3 justify-around">
-            <StatPill value={stats.totalCards.toLocaleString()} label="Cards" icon={<Package className="w-4 h-4" />} />
-            <StatPill value={stats.wishlistItems} label="Wishlist" icon={<Heart className="w-4 h-4" />} />
-            <StatPill value={tradeCards.length} label="For Trade" icon={<Repeat2 className="w-4 h-4" />} />
-            <StatPill value={stats.friendsCount} label="Friends" icon={<UserCheck className="w-4 h-4" />} />
-            <StatPill value={earnedBadges.length} label="Badges" icon={<Award className="w-4 h-4" />} />
-            <StatPill value={approvedContributions} label="Images" icon={<Image className="w-4 h-4" />} />
-          </div>
-
-          {/* Hero XP / Level progress bar */}
-          <div className="mt-4 bg-white/10 rounded-xl p-3 backdrop-blur-sm border border-white/20">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-white font-bold text-sm flex items-center gap-1.5">
-                <ComicBolt className="w-4 h-4 text-yellow-300" /> Level {xp.level}
-                <span className="text-white/60 font-normal">/ {50}</span>
-              </span>
-              <span className="text-white/90 text-xs font-medium">
-                {xp.isMaxLevel ? "MAX LEVEL" : `${xp.xpIntoLevel.toLocaleString()} / ${xp.xpForNextLevel.toLocaleString()} XP`}
-              </span>
-            </div>
-            <div className="h-3 bg-black/25 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500 rounded-full transition-all duration-500"
-                style={{ width: `${xp.progressPct}%` }}
-              />
-            </div>
-            <div className="text-white/70 text-[11px] mt-1.5">
-              {xp.totalXp.toLocaleString()} total XP
-              {!xp.isMaxLevel && ` · ${(xp.xpForNextLevel - xp.xpIntoLevel).toLocaleString()} XP to Level ${xp.level + 1}`}
-            </div>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="pb-10">
-          <TabsList className="flex w-full overflow-x-auto justify-start gap-1 bg-white border border-gray-200 rounded-xl p-1 mb-6 shadow-sm no-scrollbar">
-            {[
-              { value: "overview", label: "Overview" },
-              ...(canViewTopCards ? [{ value: "top-cards", label: "Top Cards" }] : []),
-              { value: "trade-block", label: "Trade Block" },
-              { value: "wishlist", label: "Wishlist" },
-              { value: "collections", label: "Collections" },
-              { value: "badges", label: "Badges" },
-              { value: "contributions", label: "Images" },
-              { value: "ratings", label: "Ratings" },
-            ].map(tab => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                className="shrink-0 px-3 py-1.5 text-sm whitespace-nowrap data-[state=active]:bg-red-600 data-[state=active]:text-white rounded-lg"
-              >
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          {/* ── Overview ── */}
-          {canViewTopCards && <TabsContent value="top-cards">
-            <CollectionValueList key={username} username={username} title="Top Cards" showSummary />
-          </TabsContent>}
-          <TabsContent value="overview" className="space-y-6">
-            {canViewTopCards && <Card className="border border-gray-200 shadow-sm">
-              <CardContent className="p-4">
-                <CollectionValueList username={username} title="Top Cards" preview onSeeAll={() => setActiveTab("top-cards")} />
-              </CardContent>
-            </Card>}
-            {/* Collector Stats card */}
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <TrendingUp className="w-5 h-5 text-red-500" /> Collector Stats
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {[
-                    { label: "Cards Collected", value: stats.totalCards.toLocaleString(), color: "text-red-600" },
-                    ...(canViewTopCards && stats.totalValue !== null ? [{ label: "Collection Value", value: `$${Number(stats.totalValue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, color: "text-green-600" }] : []),
-                    { label: "Wishlist Items", value: stats.wishlistItems, color: "text-purple-600" },
-                    { label: "Friends", value: stats.friendsCount, color: "text-pink-600" },
-                    { label: "Badges Earned", value: earnedBadges.length, color: "text-yellow-600" },
-                    { label: "Collector Level", value: `Lvl ${xp.level}`, color: "text-blue-600" },
-                  ].map(({ label, value, color }) => (
-                    <div key={label} className="bg-gray-50 rounded-xl p-4 text-center">
-                      {label === "Collection Value" ? <button onClick={() => setActiveTab("top-cards")} className="w-full hover:underline">
-                        <div className={`text-2xl font-bold ${color} mb-1`}>{value}</div>
-                        <div className="text-xs text-gray-500">{label} →</div>
-                      </button> : <>
-                      <div className={`text-2xl font-bold ${color} mb-1`}>{value}</div>
-                      <div className="text-xs text-gray-500">{label}</div>
-                      </>}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Recent badges preview */}
-            {earnedBadges.length > 0 && (
-              <Card className="border border-gray-200 shadow-sm">
-                <CardHeader className="pb-3 border-b border-gray-100 flex flex-row items-center justify-between">
-                  <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                    <Award className="w-5 h-5 text-yellow-500" /> Recent Super Powers
-                  </CardTitle>
-                  <button onClick={() => setActiveTab("badges")} className="text-xs text-red-600 hover:underline">
-                    View all →
-                  </button>
-                </CardHeader>
-                <CardContent className="p-4">
-                  <div className="flex flex-wrap gap-4">
-                    {earnedBadges.slice(0, 6).map((b) => {
-                      const badgeName = b.badge?.name ?? b.name ?? "Badge";
-                      const rarity = b.badge?.rarity ?? b.rarity ?? "bronze";
-                      const iconUrl = b.badge?.iconUrl ?? b.iconUrl;
-                      return (
-                        <div key={b.id} className="flex flex-col items-center gap-1.5 w-16 text-center">
-                          <BadgeIcon name={badgeName} iconUrl={iconUrl} rarity={rarity} size="md" />
-                          <span className="text-[11px] font-medium text-gray-600 leading-tight line-clamp-2">{badgeName}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Trade block preview */}
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100 flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Repeat2 className="w-5 h-5 text-blue-500" /> Trade Block Preview
-                </CardTitle>
-                <button onClick={() => setActiveTab("trade-block")} className="text-xs text-red-600 hover:underline">
-                  View all →
-                </button>
-              </CardHeader>
-              <CardContent className="p-4">
-                {tradeCards.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">No cards available for trade yet.</p>
-                ) : (
-                  <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
-                    {tradeCards.slice(0, 6).map((c: any) => (
-                      <div key={c.id} className="aspect-[2/3] bg-gray-100 rounded-lg overflow-hidden">
-                        {c.frontImageUrl && <img src={c.frontImageUrl} alt={c.cardName} className="w-full h-full object-cover" />}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Wishlist preview */}
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100 flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Heart className="w-5 h-5 text-red-500" /> Wishlist Preview
-                </CardTitle>
-                <button onClick={() => setActiveTab("wishlist")} className="text-xs text-red-600 hover:underline">
-                  View all →
-                </button>
-              </CardHeader>
-              <CardContent className="p-4">
-                {wishlistPrivate ? (
-                  <div className="flex items-center gap-2 text-sm text-gray-400 py-4 justify-center">
-                    <EyeOff className="w-4 h-4" /> Wishlist is private
-                  </div>
-                ) : wishlistCards.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">No wishlist cards yet.</p>
-                ) : (
-                  <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
-                    {wishlistCards.slice(0, 6).map((c) => (
-                      <div key={c.id} className="aspect-[2/3] bg-gray-100 rounded-lg overflow-hidden">
-                        {c.frontImageUrl
-                          ? <img src={c.frontImageUrl} alt={c.cardName} className="w-full h-full object-cover" />
-                          : <div className="w-full h-full flex items-center justify-center text-gray-300 text-xs text-center p-1">{c.cardName}</div>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ── Trade Block ── */}
-          <TabsContent value="trade-block">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Repeat2 className="w-5 h-5 text-blue-500" /> Trade Block
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {tradeCards.length === 0 ? (
-                  <EmptyState
-                    icon={<Repeat2 className="w-14 h-14" />}
-                    title="No cards available for trade yet."
-                    subtitle={isOwnProfile ? "Mark cards in your collection as available for trade to show them here." : `${displayName} hasn't added any trade cards yet.`}
-                  />
-                ) : (
-                  <div className="grid grid-cols-3 md:grid-cols-5 gap-3 p-4">
-                    {tradeCards.map((c: any) => (
-                      <div key={c.id} className="aspect-[2/3] bg-gray-100 rounded-xl overflow-hidden shadow-sm">
-                        {c.frontImageUrl && <img src={c.frontImageUrl} alt={c.cardName} className="w-full h-full object-cover" />}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ── Wishlist ── */}
-          <TabsContent value="wishlist">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Heart className="w-5 h-5 text-red-500" /> Wishlist
-                  {!wishlistPrivate && <span className="text-sm font-normal text-gray-400">({wishlistCards.length} cards)</span>}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {wishlistPrivate ? (
-                  <EmptyState
-                    icon={<EyeOff className="w-14 h-14" />}
-                    title="Wishlist is private"
-                    subtitle={`${displayName} has their wishlist set to private.`}
-                  />
-                ) : wishlistLoading ? (
-                  <div className="flex justify-center py-16">
-                    <div className="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
-                  </div>
-                ) : wishlistCards.length === 0 ? (
-                  <EmptyState
-                    icon={<Heart className="w-14 h-14" />}
-                    title="No wishlist cards yet."
-                    subtitle={isOwnProfile ? "Add cards to your wishlist from any card detail page." : `${displayName} hasn't added any wishlist cards yet.`}
-                  />
-                ) : (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
-                    {wishlistCards.map((c) => (
-                      <div key={c.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                        <div className="aspect-[2/3] bg-gray-100 relative">
-                          {c.frontImageUrl
-                            ? <img src={c.frontImageUrl} alt={c.cardName} className="w-full h-full object-cover" />
-                            : <div className="w-full h-full flex items-center justify-center text-gray-300 text-sm text-center p-2">{c.cardName}</div>}
-                          {c.priority === "high" && (
-                            <span className="absolute top-2 right-2 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">High</span>
-                          )}
-                        </div>
-                        <div className="p-2">
-                          <p className="font-semibold text-gray-800 text-sm leading-tight truncate">{c.cardName}</p>
-                          <p className="text-xs text-gray-400 truncate">{c.setName}</p>
-                          <div className="flex items-center justify-between mt-1">
-                            <span className="text-xs text-gray-400">#{c.cardNumber}</span>
-                            {c.estimatedValue && (
-                              <span className="text-xs font-medium text-green-600">${Number(c.estimatedValue).toFixed(2)}</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ── Personal Collections ── */}
-          <TabsContent value="collections">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <ShoppingBag className="w-5 h-5 text-purple-500" /> Personal Collections
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {bindersLoading ? (
-                  <div className="flex justify-center py-16">
-                    <div className="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
-                  </div>
-                ) : bindersData?.private ? (
-                  <EmptyState
-                    icon={<EyeOff className="w-14 h-14" />}
-                    title="Personal Collections are private."
-                    subtitle={`${displayName} has chosen to keep their collections private.`}
-                  />
-                ) : !bindersData?.binders?.length ? (
-                  <EmptyState
-                    icon={<ShoppingBag className="w-14 h-14" />}
-                    title="No Personal Collections yet."
-                    subtitle={isOwnProfile
-                      ? "Create a Personal Collection to organize your favorite cards."
-                      : `${displayName} hasn't created any Personal Collections yet.`}
-                  />
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-                    {bindersData.binders.map((binder) => (
-                      <div
-                        key={binder.id}
-                        role="button"
-                        onClick={() => setLocation(isOwnProfile ? `/pc-binders/${binder.id}` : `/collectors/${username}/binders/${binder.id}`)}
-                        className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-                        data-testid={`binder-card-${binder.id}`}
-                      >
-                        <div className="h-32 bg-gradient-to-br from-purple-100 to-red-100 flex items-center justify-center overflow-hidden">
-                          {binder.coverImageUrl ? (
-                            <img src={binder.coverImageUrl} alt={binder.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <ShoppingBag className="w-10 h-10 text-purple-300" />
-                          )}
-                        </div>
-                        <div className="p-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-semibold text-sm text-gray-800 truncate">{binder.name}</p>
-                            <span className="text-xs text-gray-400 whitespace-nowrap">{binder.totalCards} cards</span>
-                          </div>
-                          {binder.category && <p className="text-xs text-purple-500 mt-0.5 capitalize">{binder.category}</p>}
-                          {binder.description && <p className="text-xs text-gray-500 mt-1 line-clamp-2">{binder.description}</p>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ── Badges ── */}
-          <TabsContent value="badges">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Award className="w-5 h-5 text-yellow-500" /> Super Powers
-                  <span className="text-sm font-normal text-gray-400">({earnedBadges.length} earned)</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {badgesLoading ? (
-                  <div className="flex justify-center py-16">
-                    <div className="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
-                  </div>
-                ) : earnedBadges.length === 0 ? (
-                  <EmptyState
-                    icon={<Award className="w-14 h-14" />}
-                    title="No badges earned yet."
-                    subtitle={isOwnProfile ? "Keep collecting and engaging with the community to earn badges." : `${displayName} hasn't earned any badges yet.`}
-                  />
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4">
-                    {earnedBadges.map((b) => {
-                      const badgeName = b.badge?.name ?? b.name ?? "Badge";
-                      const description = b.badge?.description ?? b.description ?? "";
-                      const rarity = b.badge?.rarity ?? b.rarity ?? "bronze";
-                      const iconUrl = b.badge?.iconUrl ?? b.iconUrl;
-                      const points = b.badge?.points ?? b.points ?? 0;
-                      return (
-                        <div
-                          key={b.id}
-                          role="button"
-                          onClick={() => setSelectedBadge(b)}
-                          data-testid={`badge-item-${b.id}`}
-                          className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white shadow-sm cursor-pointer hover:shadow-md hover:border-yellow-300 transition-all"
-                        >
-                          <BadgeIcon name={badgeName} iconUrl={iconUrl} rarity={rarity} size="md" glow className="flex-shrink-0" />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-semibold text-sm text-gray-800">{badgeName}</p>
-                              <span className="text-xs text-gray-400 capitalize">{rarity}</span>
-                            </div>
-                            {description && <p className="text-xs text-gray-500 truncate">{description}</p>}
-                            <p className="text-xs text-gray-400 mt-0.5">Earned {new Date(b.earnedAt).toLocaleDateString()}</p>
-                          </div>
-                          {points > 0 && (
-                            <div className="text-xs font-bold text-red-500 flex items-center gap-0.5"><Sparkles className="w-3 h-3" />+{points}</div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ── Image Contributions ── */}
-          <TabsContent value="contributions">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Image className="w-5 h-5 text-blue-500" /> Image Contributions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                {(contributions?.approved ?? 0) === 0 && (contributions?.pending ?? 0) === 0 ? (
-                  <EmptyState
-                    icon={<Image className="w-14 h-14" />}
-                    title="No image contributions yet."
-                    subtitle={isOwnProfile ? "Submit card images from any card detail page to help build the community's card library — you'll earn XP for every approved image." : `${displayName} hasn't contributed any card images yet.`}
-                  />
-                ) : (
-                  <div className="space-y-5">
-                    <div className={`grid gap-4 ${isOwnProfile ? "grid-cols-3" : "grid-cols-2"} max-w-md mx-auto`}>
-                      <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-                        <CheckCircle className="w-7 h-7 text-green-500 mx-auto mb-1.5" />
-                        <div className="text-2xl md:text-3xl font-bold text-green-700">{contributions?.approved ?? 0}</div>
-                        <div className="text-xs md:text-sm text-green-600 mt-1">Approved</div>
-                      </div>
-                      {isOwnProfile && (
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-center">
-                          <Clock className="w-7 h-7 text-yellow-500 mx-auto mb-1.5" />
-                          <div className="text-2xl md:text-3xl font-bold text-yellow-700">{contributions?.pending ?? 0}</div>
-                          <div className="text-xs md:text-sm text-yellow-600 mt-1">Pending</div>
-                        </div>
-                      )}
-                      <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center">
-                        <Sparkles className="w-7 h-7 text-red-500 mx-auto mb-1.5" />
-                        <div className="text-2xl md:text-3xl font-bold text-red-700">{(contributions?.xpEarned ?? 0).toLocaleString()}</div>
-                        <div className="text-xs md:text-sm text-red-600 mt-1">XP Earned</div>
-                      </div>
-                    </div>
-
-                    {/* Attribution status */}
-                    <div className="flex items-center justify-center gap-2 text-sm">
-                      {contributions?.showAttribution === false ? (
-                        <span className="inline-flex items-center gap-1.5 text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full">
-                          <EyeOff className="w-4 h-4" /> Contributions shown anonymously
-                        </span>
+                </ShowroomEmpty>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {bindersData.binders.map((binder) => (
+                  <button
+                    key={binder.id}
+                    type="button"
+                    onClick={() => setLocation(isOwnProfile ? `/pc-binders/${binder.id}` : `/collectors/${username}/binders/${binder.id}`)}
+                    className="cc-panel cc-panel--quiet cc-panel--sm cc-showcase cc-focus"
+                    style={accentStyle("violet")}
+                    data-testid={`binder-card-${binder.id}`}
+                  >
+                    <div className="h-36 flex items-center justify-center overflow-hidden p-2">
+                      {binder.coverImageUrl ? (
+                        <img src={binder.coverImageUrl} alt={binder.name} loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]" />
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-green-700 bg-green-50 px-3 py-1.5 rounded-full">
-                          <UserCircle className="w-4 h-4" /> Credited on contributed images
-                        </span>
+                        <ShoppingBag className="w-10 h-10 text-[var(--cc-violet)] opacity-60" aria-hidden="true" />
                       )}
                     </div>
+                    <div className="cc-showcase__meta">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="cc-showcase__name">{binder.name}</p>
+                        <span className="text-xs text-white/55 whitespace-nowrap cc-num">{binder.totalCards} cards</span>
+                      </div>
+                      {binder.category && <p className="text-xs text-[var(--cc-violet)] mt-0.5 capitalize">{binder.category}</p>}
+                      {binder.description && <p className="text-xs text-white/55 mt-1 break-words">{binder.description}</p>}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </ShowroomSection>
+        )}
 
-                    {isOwnProfile && (
-                      <p className="text-center text-xs text-gray-400 max-w-sm mx-auto">
-                        You earn {XP_PER_APPROVED_IMAGE} XP per approved image, plus a one-time {XP_FIRST_APPROVED_IMAGE_BONUS} XP bonus for your first contribution.
-                        Manage whether your name appears on images in the Settings tab.
-                      </p>
-                    )}
-                  </div>
+        {tab === "badges" && panel("badges",
+          <ShowroomSection title="Super Powers" sub={`${earnedBadges.length} earned`}>
+            <SuperPowersAll
+              badges={earnedBadges}
+              loading={badgesLoading}
+              onSelect={setSelectedBadge}
+              emptySub={isOwnProfile ? "Keep collecting and engaging with the community to earn badges." : `${displayName} hasn't earned any badges yet.`}
+            />
+          </ShowroomSection>
+        )}
+
+        {tab === "contributions" && panel("contributions",
+          <ShowroomSection title="Image Contributions">
+            {(contributions?.approved ?? 0) === 0 && (contributions?.pending ?? 0) === 0 ? (
+              <div className="cc-panel cc-panel--quiet">
+                <ShowroomEmpty icon={<Image className="w-12 h-12" />} title="No image contributions yet."
+                  sub={isOwnProfile ? "Submit card images from any card detail page to help build the community's card library — you'll earn XP for every approved image." : `${displayName} hasn't contributed any card images yet.`} />
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <div className={`grid gap-2.5 ${isOwnProfile ? "grid-cols-3" : "grid-cols-2"} max-w-xl`}>
+                  <ContributionStat accent="green" icon={<CheckCircle className="w-6 h-6" />} value={(contributions?.approved ?? 0).toLocaleString()} label="Approved" />
+                  {isOwnProfile && <ContributionStat accent="gold" icon={<Clock className="w-6 h-6" />} value={(contributions?.pending ?? 0).toLocaleString()} label="Pending" />}
+                  <ContributionStat accent="red" icon={<Sparkles className="w-6 h-6" />} value={(contributions?.xpEarned ?? 0).toLocaleString()} label="XP Earned" />
+                </div>
+                <p className="flex items-center gap-2 text-sm">
+                  {contributions?.showAttribution === false ? (
+                    <span className="inline-flex items-center gap-1.5 text-white/60"><EyeOff className="w-4 h-4" aria-hidden="true" /> Contributions shown anonymously</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-[var(--cc-green)]"><UserCircle className="w-4 h-4" aria-hidden="true" /> Credited on contributed images</span>
+                  )}
+                </p>
+                {isOwnProfile && (
+                  <p className="text-xs text-white/50 max-w-xl">
+                    You earn {XP_PER_APPROVED_IMAGE} XP per approved image, plus a one-time {XP_FIRST_APPROVED_IMAGE_BONUS} XP bonus for your first contribution.
+                    Manage whether your name appears on images in the Settings tab.
+                  </p>
                 )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+              </div>
+            )}
+          </ShowroomSection>
+        )}
 
-          {/* ── Trade Ratings ── */}
-          <TabsContent value="ratings">
-            <Card className="border border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-800">
-                  <Star className="w-5 h-5 text-yellow-500" /> Trade Ratings
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <EmptyState
-                  icon={<Star className="w-14 h-14" />}
-                  title="No completed trade ratings yet."
-                  subtitle="Trade ratings will appear here once trades are completed."
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-        </Tabs>
+        {tab === "ratings" && panel("ratings",
+          <ShowroomSection title="Trade Ratings">
+            <div className="cc-panel cc-panel--quiet">
+              <ShowroomEmpty icon={<Star className="w-12 h-12" />} title="No completed trade ratings yet." sub="Trade ratings will appear here once trades are completed." />
+            </div>
+          </ShowroomSection>
+        )}
       </div>
 
       {/* Block Confirmation Modal */}
@@ -1083,7 +670,6 @@ export default function CollectorProfile() {
         </DialogContent>
       </Dialog>
 
-      {/* Report Modal */}
       {/* Badge Detail Modal */}
       <Dialog open={!!selectedBadge} onOpenChange={(open) => !open && setSelectedBadge(null)}>
         <DialogContent className="max-w-md mx-auto" data-testid="badge-detail-modal">
@@ -1170,11 +756,7 @@ export default function CollectorProfile() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Click outside to close overflow menu */}
-      {showOverflowMenu && (
-        <div className="fixed inset-0 z-40" onClick={() => setShowOverflowMenu(false)} />
-      )}
     </div>
+    </EntranceContext.Provider>
   );
 }

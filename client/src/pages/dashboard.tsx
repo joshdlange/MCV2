@@ -49,11 +49,11 @@ export default function Dashboard() {
 
         {/* Welcome */}
         <header className="cc-enter-fade px-4 sm:px-6 pt-4 sm:pt-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="cc-welcome">
             <div className="min-w-0 flex items-stretch gap-3">
               <span className="w-[3px] shrink-0 bg-[var(--cc-red)] -skew-x-12" aria-hidden="true" />
               <div className="min-w-0">
-                <h2 className="cc-title text-[1.9rem] sm:text-[2.4rem] leading-none text-white truncate" data-testid="text-welcome-heading">
+                <h2 className="cc-title text-[1.9rem] sm:text-[2.4rem] leading-none text-white break-words" data-testid="text-welcome-heading">
                   {firstName ? `WELCOME BACK, ${firstName.toUpperCase()}.` : "WELCOME BACK."}
                 </h2>
                 <p className="font-roboto text-[0.95rem] text-white/75 mt-1" data-testid="text-welcome-subline">
@@ -62,7 +62,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="w-full md:w-[26rem] shrink-0">
+            <div className="cc-welcome__search">
               <QuickSearch variant="command" />
             </div>
           </div>

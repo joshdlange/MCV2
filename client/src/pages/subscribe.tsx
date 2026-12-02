@@ -94,7 +94,7 @@ export default function Subscribe() {
               variant="outline"
               onClick={handleRestore}
               disabled={restoring}
-              className="w-full bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white"
+              className="w-full h-auto min-h-10 py-2 whitespace-normal text-center bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white"
             >
               {restoring ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Checking...</>

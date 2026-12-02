@@ -9,8 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 export function MobileHeader() {
   const { toggleMobileMenu } = useAppStore();
   const [location, setLocation] = useLocation();
-  // Dashboard-only dark treatment; all other pages keep the light header.
-  const dark = location === "/";
+  // Dark Command Center header everywhere except Admin Tools.
+  const dark = !(location === "/admin" || location.startsWith("/admin/"));
   const iconBtn = dark ? "text-white/80 hover:text-white" : "text-gray-600 hover:text-gray-900";
   const { user } = useAuth();
   const { data: unreadMessages } = useQuery<{ count: number }>({
@@ -52,8 +52,9 @@ export function MobileHeader() {
               className="w-5 h-5 object-contain"
             />
           </div>
-          <h1 className={`${dark ? "text-white" : "text-gray-900"} font-bebas text-xl tracking-wide font-bold truncate`}>
-            MARVELOUS CARD VAULT
+          {/* Wraps onto two lines on very narrow phones instead of being cut off. */}
+          <h1 className={`${dark ? "text-white" : "text-gray-900"} font-bebas text-xl leading-[0.95] tracking-wide font-bold min-w-0`}>
+            <span className="inline-block">MARVELOUS</span> <span className="inline-block">CARD VAULT</span>
           </h1>
         </div>
       </div>

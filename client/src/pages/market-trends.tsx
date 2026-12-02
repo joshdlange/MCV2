@@ -124,7 +124,7 @@ function ActiveListingCard({ sale }: { sale: ActiveListing }) {
         <img 
           src={sale.imageUrl} 
           alt={sale.title}
-          className="w-12 h-16 object-cover rounded bg-gray-200"
+          className="w-12 h-16 object-cover rounded bg-gray-200 flex-shrink-0"
           onError={(e) => {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
@@ -224,7 +224,7 @@ function ActiveListingsModule({ marketData }: { marketData: MarketTrendsData }) 
 
         {hasSales ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]">
               {sales.map((sale, idx) => (
                 <ActiveListingCard key={idx} sale={sale} />
               ))}

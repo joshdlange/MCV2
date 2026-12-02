@@ -1,27 +1,27 @@
 import { createContext, useContext, useEffect, useRef, useState, type RefObject } from "react";
 
 /**
- * Power-up decision. The sequence plays every time the dashboard is MOUNTED,
- * i.e. when a collector navigates to it. Re-renders, background refetches and
+ * Power-up decision. The sequence plays every time a Command Center page
+ * (dashboard, collector profile) is MOUNTED, i.e. when a collector navigates to it. Re-renders, background refetches and
  * viewport changes never remount the page, so they never replay it. A short
  * debounce stops a double play if the route tree remounts during start-up.
  */
 const REPLAY_DEBOUNCE_MS = 1500;
 /** After this, the page switches to "settled" so late-mounting pieces appear instantly. */
 export const ENTRANCE_WINDOW_MS = 2600;
-let lastPlayedAt = 0;
+const lastPlayedAt = new Map<string, number>();
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-function decide(): boolean {
+function decide(key: string): boolean {
   if (prefersReducedMotion()) return false;
   // Dev preview only (?settled): show the end state for static screenshots.
   if (import.meta.env.DEV && (window as any).__mcvSettledPreview) return false;
   const now = Date.now();
-  if (now - lastPlayedAt < REPLAY_DEBOUNCE_MS) return false;
-  lastPlayedAt = now;
+  if (now - (lastPlayedAt.get(key) ?? 0) < REPLAY_DEBOUNCE_MS) return false;
+  lastPlayedAt.set(key, now);
   return true;
 }
 
@@ -32,8 +32,10 @@ function decide(): boolean {
  * their entrance (data itself is never held back). Hard cap: MAX_WAIT_MS.
  */
 const MAX_WAIT_MS = 6000;
-export function useEntranceDecision(ready: boolean): boolean {
-  const [play, setPlay] = useState(decide);
+export function useEntranceDecision(ready: boolean, key = "dashboard"): boolean {
+  // `key` scopes the debounce per page (e.g. "profile:<username>"), so moving
+  // between two Command Center pages quickly still plays each one.
+  const [play, setPlay] = useState(() => decide(key));
   useEffect(() => {
     if (!play) return;
     const t = window.setTimeout(() => setPlay(false), ready ? ENTRANCE_WINDOW_MS : MAX_WAIT_MS);

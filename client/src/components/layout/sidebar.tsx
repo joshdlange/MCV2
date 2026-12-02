@@ -166,8 +166,11 @@ export function Sidebar() {
                 <p className="text-xs md:text-sm font-medium text-foreground truncate group-hover:text-blue-600">
                   {user.displayName || 'User'}
                 </p>
-                <p className="text-[10px] md:text-xs text-marvel-red group-hover:text-red-700 truncate font-medium">
-                  Collector Profile
+                <p className="flex items-center gap-1.5 min-w-0 text-[10px] md:text-xs text-marvel-red group-hover:text-red-700 font-medium">
+                  <span className="truncate">Collector Profile</span>
+                  <span className="text-[9px] font-bold tracking-wide px-1.5 py-px rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-yellow-950 shadow-sm flex-shrink-0">
+                    NEW
+                  </span>
                 </p>
               </div>
             </Link>
@@ -192,9 +195,9 @@ export function Sidebar() {
             {group.map((item) => (
           <Link key={item.href} href={item.href}>
             <div 
-              className={`flex items-center px-3 md:px-4 py-2 md:py-2.5 rounded-lg transition-colors group cursor-pointer text-sm ${
+              className={`mcv-nav-item flex items-center px-3 md:px-4 py-2 md:py-2.5 rounded-lg transition-colors group cursor-pointer text-sm ${
                 location === item.href 
-                  ? 'bg-marvel-red text-white' 
+                  ? 'mcv-nav-item--active bg-marvel-red text-white' 
                   : 'text-foreground hover:bg-marvel-red hover:text-white'
               }`}
             >
@@ -211,7 +214,7 @@ export function Sidebar() {
               {item.badge && (
                 <span className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
                   location === item.href
-                    ? 'bg-white text-marvel-red'
+                    ? 'mcv-keep-light bg-white text-marvel-red'
                     : 'bg-marvel-red text-white group-hover:bg-white group-hover:text-marvel-red'
                 }`}>
                   {item.badge}

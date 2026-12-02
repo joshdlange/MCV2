@@ -1,0 +1,259 @@
+/*
+ * Social Hub 2.0 — Command Center language applied to Friends, Messages and Powers.
+ * Builds on command-center.css (.cc-root tokens, .cc-panel, .cc-hex, .cc-heading)
+ * and collector-profile.css (.cc-badge-tile). Everything is scoped under .cc-social.
+ * Inputs stay white (app-wide UI rule); only surfaces around them are dark.
+ * Notes: docs/command-center-design.md → "Social Hub".
+ */
+
+/* ── Page heading ───────────────────────────────────────────────── */
+.cc-social__title { font-size: clamp(1.9rem, 4.5vw, 2.6rem); line-height: 0.95; color: #fff; }
+.cc-social__sub { font-family: 'Roboto Condensed', 'Inter', sans-serif; font-size: 0.95rem; color: var(--cc-text-dim); margin-top: 0.2rem; }
+
+/* ── Three destination panels (Friends / Messages / Powers) ─────── */
+.cc-stabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.cc-stab {
+  --c: 11px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 92px;
+  padding: 0.6rem 0.35rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  background: linear-gradient(135deg, rgba(var(--cc-accent-rgb), 0.5), rgba(255, 255, 255, 0.07) 40%, rgba(255, 255, 255, 0.05) 70%, rgba(var(--cc-accent-rgb), 0.3));
+  transition: transform var(--cc-fast) var(--cc-ease-out), filter var(--cc-fast) var(--cc-ease-out), background 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cc-stab::before {
+  --ci: calc(var(--c) - 0.59px);
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: polygon(var(--ci) 0, 100% 0, 100% calc(100% - var(--ci)), calc(100% - var(--ci)) 100%, 0 100%, 0 var(--ci));
+  background: linear-gradient(170deg, #17171e 0%, #101016 55%, #0a0a0e 100%);
+  transition: background 160ms ease;
+}
+.cc-stab .cc-hexwrap { filter: none; opacity: 0.8; transition: filter 160ms ease, opacity 160ms ease; }
+.cc-stab .cc-hex { --s: 32px; }
+.cc-stab__value { font-size: 1.35rem; }
+.cc-stab__label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cc-accent);
+  overflow-wrap: anywhere;
+}
+.cc-stab__unit { display: block; font-size: 0.58rem; letter-spacing: 0.06em; color: var(--cc-text-dim); font-weight: 600; margin-top: 0.15rem; }
+.cc-stab[data-state="active"] {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(var(--cc-accent-rgb), 1) 0%, rgba(var(--cc-accent-rgb), 0.55) 35%, rgba(var(--cc-accent-rgb), 0.25) 60%, rgba(var(--cc-accent-rgb), 0.85) 100%);
+  filter: drop-shadow(0 0 10px rgba(var(--cc-accent-rgb), 0.35));
+}
+.cc-stab[data-state="active"]::before {
+  background:
+    radial-gradient(ellipse 70% 120% at 0% 0%, rgba(var(--cc-accent-rgb), 0.3), transparent 70%),
+    linear-gradient(170deg, #1d1d26 0%, #121218 55%, #0b0b0f 100%);
+}
+.cc-stab[data-state="active"] .cc-hexwrap { opacity: 1; filter: drop-shadow(0 0 7px rgba(var(--cc-accent-rgb), 0.6)); }
+@media (hover: hover) { .cc-stab:hover { filter: brightness(1.15); } }
+.cc-stab:active { transform: scale(0.97); }
+.cc-stab:focus-visible { outline: none; }
+.cc-stab:focus-visible::after { content: ""; position: absolute; inset: 3px; border: 2px solid #fff; pointer-events: none; }
+/* Unread dot: a second, non-colour cue next to the count. */
+.cc-stab__dot { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; background: var(--cc-red); box-shadow: 0 0 0 2px #0b0b0f; margin-left: 0.3rem; vertical-align: 0.2em; }
+
+@container cc (min-width: 600px) {
+  .cc-stabs { gap: 0.75rem; }
+  .cc-stab { flex-direction: row; justify-content: flex-start; gap: 0.85rem; min-height: 84px; padding: 0.75rem 1rem; text-align: left; }
+  .cc-stab .cc-hex { --s: 42px; }
+  .cc-stab__value { font-size: 1.75rem; }
+  .cc-stab__label { font-size: 0.72rem; letter-spacing: 0.12em; }
+}
+
+/* ── Shared dark surfaces ───────────────────────────────────────── */
+.cc-sbox { padding: 0.9rem; }
+@container cc (min-width: 640px) { .cc-sbox { padding: 1.1rem; } }
+
+/* Segmented control (Friends / Followers / Following, conversation filters) */
+.cc-seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cc-seg__btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: background 140ms ease, color 140ms ease;
+}
+.cc-seg__btn:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+.cc-seg__btn[aria-pressed="true"], .cc-seg__btn[aria-selected="true"] {
+  color: #fff;
+  background: rgba(var(--cc-accent-rgb, 34, 211, 238), 0.18);
+  border-color: rgba(var(--cc-accent-rgb, 34, 211, 238), 0.75);
+}
+.cc-seg__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Small angular action buttons (Follow, Following, Message, Refresh, New) */
+.cc-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0.35rem 0.75rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+  white-space: nowrap;
+}
+.cc-act svg { width: 15px; height: 15px; flex: none; }
+.cc-act:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.cc-act:active:not(:disabled) { transform: scale(0.96); }
+.cc-act:disabled { opacity: 0.55; cursor: not-allowed; }
+.cc-act:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cc-act--primary { background: linear-gradient(180deg, #e81e1e, #a30f0f); border-color: rgba(255, 120, 120, 0.6); }
+.cc-act--primary:hover:not(:disabled) { background: linear-gradient(180deg, #f53030, #b31414); }
+.cc-act--friend { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.1); }
+.cc-act--icon { padding: 0.35rem; }
+
+/* ── Friends ────────────────────────────────────────────────────── */
+.cc-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0.6rem; }
+.cc-person { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.8rem; min-width: 0; }
+.cc-person__id { display: flex; align-items: center; gap: 0.7rem; min-width: 0; flex: 1; border-radius: 4px; }
+.cc-person__id:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cc-person__name { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.9rem; color: #fff; overflow-wrap: anywhere; line-height: 1.2; }
+.cc-person__meta { font-size: 0.75rem; color: var(--cc-text-dim); overflow-wrap: anywhere; line-height: 1.3; }
+.cc-person__actions { display: flex; align-items: center; gap: 0.35rem; flex: none; }
+.cc-avatar-ring { box-shadow: 0 0 0 2px rgba(var(--cc-accent-rgb, 34, 211, 238), 0.7), 0 0 10px rgba(var(--cc-accent-rgb, 34, 211, 238), 0.25); }
+@media (hover: hover) { .cc-person:hover { filter: brightness(1.1); } }
+@media (max-width: 379px) {
+  .cc-person { flex-wrap: wrap; }
+  .cc-person__actions { width: 100%; justify-content: flex-end; }
+}
+
+/* ── Messages ───────────────────────────────────────────────────── */
+.cc-inbox { display: flex; flex-direction: column; min-height: 0; }
+.cc-inbox__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.9rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.cc-inbox__title { font-family: 'Bebas Neue', 'Impact', sans-serif; font-size: 1.35rem; letter-spacing: 0.05em; color: #fff; }
+.cc-convo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.9rem 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.cc-convo:hover { background: rgba(255, 255, 255, 0.04); }
+.cc-convo:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.cc-convo[aria-current="true"] { background: rgba(var(--cc-red-rgb), 0.12); }
+.cc-convo[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cc-red); }
+.cc-convo__name { font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; color: rgba(255, 255, 255, 0.9); overflow-wrap: anywhere; line-height: 1.25; }
+.cc-convo__time { font-size: 0.7rem; color: rgba(255, 255, 255, 0.5); flex: none; white-space: nowrap; }
+.cc-convo__preview { font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cc-convo--unread .cc-convo__name { font-weight: 800; color: #fff; }
+.cc-convo--unread .cc-convo__preview { color: rgba(255, 255, 255, 0.88); font-weight: 500; }
+.cc-unread-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35rem; height: 1.35rem; padding: 0 0.35rem;
+  font-size: 0.68rem; font-weight: 800; color: #04161a; background: var(--cc-cyan); border-radius: 9999px;
+}
+
+.cc-chat__head { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(10, 10, 14, 0.92); }
+.cc-chat__who { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.75rem; border-radius: 8px; color: inherit; text-decoration: none; }
+a.cc-chat__who:hover .cc-chat__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cc-red-rgb), 0.8); }
+a.cc-chat__who:focus-visible { outline: 2px solid var(--cc-red); outline-offset: 3px; }
+.cc-chat__name { font-family: 'Inter', sans-serif; font-weight: 700; color: #fff; overflow-wrap: anywhere; line-height: 1.2; }
+.cc-chat__user { font-size: 0.72rem; color: var(--cc-text-dim); overflow-wrap: anywhere; }
+.cc-chat__profile { display: none; }
+@media (min-width: 640px) { .cc-chat__profile { display: inline-flex; } }
+.cc-chat__scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 0.9rem; }
+.cc-chat__composer { padding: 0.65rem 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(10, 10, 14, 0.96); }
+
+/* Message bubbles: readable body type, never the condensed display faces. */
+.cc-bubble {
+  max-width: min(80%, 34rem);
+  padding: 0.55rem 0.85rem 0.45rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  border-radius: 14px;
+}
+.cc-bubble--in { color: #f4f4f6; background: #22222b; border: 1px solid rgba(255, 255, 255, 0.08); border-bottom-left-radius: 4px; }
+.cc-bubble--out { color: #fff; background: linear-gradient(180deg, #d61d1d, #a51212); border-bottom-right-radius: 4px; }
+.cc-bubble__time { font-size: 0.68rem; margin-top: 0.2rem; }
+.cc-bubble--in .cc-bubble__time { color: rgba(255, 255, 255, 0.5); }
+.cc-bubble--out .cc-bubble__time { color: rgba(255, 255, 255, 0.78); text-align: right; }
+
+/* Mobile conversation: full-height layer under the app header, above the page. */
+.cc-chat-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(4rem + var(--safe-area-top));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0f;
+  padding-left: var(--safe-area-left, 0px);
+  padding-right: var(--safe-area-right, 0px);
+  animation: cc-chat-in 180ms var(--cc-ease-out) both;
+}
+.cc-chat-mobile .cc-chat__composer { padding-bottom: calc(0.65rem + var(--safe-area-bottom, 0px)); }
+@keyframes cc-chat-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (min-width: 768px) { .cc-chat-mobile { display: none; } }
+
+/* ── Powers ─────────────────────────────────────────────────────── */
+.cc-powers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+@media (max-width: 559px) { .cc-powers { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } }
+@media (max-width: 359px) { .cc-powers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cc-power__desc { font-size: 0.68rem; line-height: 1.35; color: rgba(255, 255, 255, 0.62); overflow-wrap: anywhere; padding: 0 0.2rem; }
+.cc-power__cat {
+  font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); padding: 0.1rem 0.4rem;
+}
+.cc-locked { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; }
+.cc-locked__tile {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  padding: 0.7rem 0.4rem; text-align: center;
+  background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.14);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: background 140ms ease;
+}
+.cc-locked__tile:hover { background: rgba(255, 255, 255, 0.06); }
+.cc-locked__tile:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.cc-locked__art { filter: grayscale(1) brightness(0.55); }
+.cc-locked__name { font-size: 0.72rem; font-weight: 600; color: rgba(255, 255, 255, 0.7); overflow-wrap: anywhere; line-height: 1.25; }
+.cc-locked__hint { font-size: 0.64rem; color: rgba(255, 255, 255, 0.45); overflow-wrap: anywhere; line-height: 1.3; }
+
+/* Tab switch: short fade only. */
+.cc-social [role="tabpanel"][data-state="active"] { animation: cc-tab-in 150ms ease-out both; }
+/* Opacity only: a transform here would trap the fixed mobile conversation layer. */
+@keyframes cc-tab-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-social [role="tabpanel"][data-state="active"], .cc-chat-mobile { animation: none; }
+  .cc-stab, .cc-act, .cc-convo { transition: none; }
+}

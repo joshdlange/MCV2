@@ -348,11 +348,12 @@ export function CardGrid({
                 </div>
                 
                 <div className="p-2 flex flex-col flex-1 min-w-0">
-                  <div className="flex items-baseline gap-1 min-w-0 mb-1">
-                    <h3 className="font-medium text-gray-900 text-xs truncate flex-1 min-w-0" title={formatCardName(card.name)}>
+                  {/* The number wraps below the name before it can squeeze the name away. */}
+                  <div className="flex flex-wrap items-baseline gap-x-1 min-w-0 mb-1">
+                    <h3 className="font-medium text-gray-900 text-xs truncate flex-1 basis-[4.5rem] min-w-0" title={formatCardName(card.name)}>
                       {formatCardName(card.name)}
                     </h3>
-                    <span className="text-[11px] leading-4 text-gray-600 shrink-0">#{card.cardNumber}</span>
+                    <span className="text-[11px] leading-4 text-gray-600 max-w-full truncate">#{card.cardNumber}</span>
                   </div>
                   {(() => {
                     const setName = card.set?.name || 'Unknown Set';

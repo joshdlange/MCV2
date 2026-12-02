@@ -217,7 +217,7 @@ export default function CardSearch() {
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-2">
               <Button
                 onClick={handleSearch}
                 className="bg-marvel-red hover:bg-red-700 text-white"
