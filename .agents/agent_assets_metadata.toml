@@ -842,3 +842,45 @@ mtime_ms = 1796257267240
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/6405e6c7-5a57-4bbe-ba7f-43348d7f3193/cd0dc567-6e5c-4ded-a887-cdc21f75c1cc"
 storage_version_token = "1796257278622597"
 content_type = "image/png"
+
+[[outputs]]
+id = "0LiQMVrx-8T0Z1D9tKFWq"
+uri = "file://generated-artifacts/vault-updating/vault-updating-phone.mp4"
+type = "video"
+title = "Vault is Updating — phone (video)"
+description = "12-second phone-size recording of the update screen."
+logical_id = "c102d60e-6de6-485c-88c8-d6de0c974681"
+content_hash = "sha256:949498ff91152d56a4c320073b0ac8ff9b11356a590c94aa0a5c1619dd79dfce"
+size = 712080
+mtime_ms = 1796334541979
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c102d60e-6de6-485c-88c8-d6de0c974681/6e616e8e-afa1-4b45-b62f-9df4f5409ab5"
+storage_version_token = "1796334564253684"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "7E-5Fp8EpFccEvJdBcFvX"
+uri = "file://generated-artifacts/vault-updating/vault-updating-desktop.mp4"
+type = "video"
+title = "Vault is Updating — desktop (video)"
+description = "12-second desktop recording of the update screen."
+logical_id = "e2702ebe-2c9c-4f7f-98df-53e441573639"
+content_hash = "sha256:07555410cd579a351779618d3c89cccf9a57fc3cc38efc51a71e8c495bc42e9b"
+size = 1491689
+mtime_ms = 1796334545920
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e2702ebe-2c9c-4f7f-98df-53e441573639/f2659082-4515-4e19-b22a-292f8636a490"
+storage_version_token = "1796334564645245"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "lSGXT4y5Gv8r9jb50OGgQ"
+uri = "file://generated-artifacts/vault-updating/vault-updating-phone.gif"
+type = "image"
+title = "Vault is Updating — phone (GIF)"
+description = "8-second looping GIF, easy to text or drop into chat."
+logical_id = "013a0f8b-a3ee-4d8a-b571-65f4d32b4c36"
+content_hash = "sha256:07c452f60f6fea346b03ab411c9205317511eecca79dec8d9a9bf24e845b0efa"
+size = 2734400
+mtime_ms = 1796334559955
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/013a0f8b-a3ee-4d8a-b571-65f4d32b4c36/f36498d1-df52-4ab2-b4c4-20f738a9f039"
+storage_version_token = "1796334565085727"
+content_type = "image/gif"
