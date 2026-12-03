@@ -742,6 +742,9 @@ server.listen({
       await addNeonSnapVariants2026();
       const { addNeonMagenta2026 } = await import('./seeds/addNeonMagenta2026');
       await addNeonMagenta2026();
+      // Owner checklist: unnumbered 1994 Flair base cards #135–149.
+      const { addFlair1994MissingBase } = await import('./seeds/addFlair1994MissingBase');
+      await addFlair1994MissingBase();
       // Folds duplicate 2016 What If... Autograph/Printing Plate buckets; awaited inside the write gate.
       const { repairMasterpiecesWhatIf2016 } = await import('./seeds/repairMasterpiecesWhatIf2016');
       await repairMasterpiecesWhatIf2016();

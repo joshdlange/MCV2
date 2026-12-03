@@ -69,7 +69,7 @@ export default function BrowseCards() {
   const { isAdminMode } = useAppStore();
   const { user, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const params = useParams<{ mainSetSlug?: string; setSlug?: string }>();
   
 
@@ -106,6 +106,15 @@ export default function BrowseCards() {
     enabled: !isMainSetView || browseMainSetId !== undefined,
     ...catalogQueryOptions,
   });
+  // A subset URL opens that subset once its main set's subsets have loaded.
+  // Runs after the route-change reset above (same location dependency).
+  useEffect(() => {
+    if (!setSlug || !cardSets) return;
+    const match = cardSets.find(set => set.slug === setSlug);
+    if (!match) return;
+    setSelectedSet(match);
+    setFilters({ setId: match.id });
+  }, [setSlug, cardSets, location]);
   const newReleaseSetIds = useMemo(() => getNewReleaseSetIds(mainSets ?? []), [mainSets]);
 
   const [editingMainSet, setEditingMainSet] = useState<MainSet | null>(null);
@@ -518,12 +527,30 @@ export default function BrowseCards() {
     setFilters(prev => ({ ...prev, search: search || undefined }));
   };
 
+  // Opening a subset gets its own URL (/browse/:mainSetSlug/:setSlug) so the
+  // Back button, browser back and Android's hardware back all return to the
+  // main set's subsets instead of jumping out to the master set list.
   const handleSetClick = (set: CardSet) => {
+    const parent = mainSets?.find(ms => ms.id === set.mainSetId);
+    if (parent?.slug && set.slug) {
+      setLocation(`/browse/${parent.slug}/${set.slug}`, { state: { fromBrowse: true } });
+      return;
+    }
     setSelectedSet(set);
     setFilters({ setId: set.id });
   };
 
   const handleBackToSets = () => {
+    if (isSpecificSetView && mainSetSlug) {
+      // Opened from inside the app: step back so history stays tidy.
+      // Opened directly (shared link, refresh): go to the parent main set.
+      if ((window.history.state as { fromBrowse?: boolean } | null)?.fromBrowse) {
+        window.history.back();
+      } else {
+        setLocation(`/browse/${mainSetSlug}`, { replace: true });
+      }
+      return;
+    }
     setSelectedSet(null);
     setFilters({});
   };

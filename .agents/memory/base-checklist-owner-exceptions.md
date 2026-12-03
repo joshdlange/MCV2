@@ -4,7 +4,7 @@ description: Numbering exceptions and explicit catalog corrections confirmed dur
 ---
 The owner confirmed:
 - 1990 Impel Marvel Universe #135 is “Tales of Suspense #39” and #136 is “Avengers #4”. The issue numbers belong in the titles, not the card-number field.
-- 1994 Flair has two printed #8 cards, no #6, and no visible card numbers on #135–149. Keep its existing catalog as is.
+- 1994 Flair has two printed #8 cards and no #6 (keep as is). #135–149 have no printed numbers but ARE real base cards; owner supplied them Dec 2026 and they are stored by checklist position 135–149.
 - 2021 Black Diamond has no #11; do not invent it.
 - The flagged 2024 Masterpieces XL Base gaps (#20, #47, #73, #84) are correct; leave them unchanged.
 - 2015 Retro #25 is Hulk.
