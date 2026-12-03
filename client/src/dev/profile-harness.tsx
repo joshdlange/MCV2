@@ -243,10 +243,30 @@ const appRoutes: Record<string, unknown> = {
 const APP_MODE = !params.has("social") && !window.location.pathname.startsWith("/__dev/profile/social") && (params.has("page") || window.location.pathname.length > "/__dev/profile".length + 1);
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 const realFetch = window.fetch.bind(window);
+// Sample account favorite subsets, kept in localStorage so reloads behave like
+// a real account. ?favfail makes every write fail (error-path checks).
+const FAV_STORE = "__dev_account_favorite_sets";
+const previewFavoriteSets = (url: URL, init?: RequestInit) => {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const read = (): number[] => { try { return JSON.parse(localStorage.getItem(FAV_STORE) || "[]"); } catch { return []; } };
+  const save = (ids: number[]) => localStorage.setItem(FAV_STORE, JSON.stringify(ids));
+  if (method !== "GET" && params.has("favfail")) return new Response(JSON.stringify({ message: "Preview failure" }), { status: 500, headers: { "Content-Type": "application/json" } });
+  const ids = read();
+  if (url.pathname === "/api/favorite-sets/import") {
+    const incoming: number[] = JSON.parse(String(init?.body ?? "{}")).setIds ?? [];
+    save([...ids, ...incoming.filter((id) => !ids.includes(id))]);
+    return json({ imported: incoming.filter((id) => !ids.includes(id)).length, setIds: read() });
+  }
+  const setId = Number(url.pathname.split("/").pop());
+  if (method === "PUT") { if (!ids.includes(setId)) save([...ids, setId]); return json({ setId, isFavorite: true }); }
+  if (method === "DELETE") { save(ids.filter((id) => id !== setId)); return json({ setId, isFavorite: false }); }
+  return json({ setIds: ids });
+};
 const previewFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
   if (url.pathname.endsWith("/top-cards") || url.pathname === "/api/collection/value") return json(valueResponse(url.searchParams));
   if (APP_MODE && url.pathname === "/api/card-sets") return realFetch(input as any, init);
+  if (APP_MODE && url.pathname.startsWith("/api/favorite-sets")) return previewFavoriteSets(url, init);
   if (APP_MODE && !params.has("empty") && url.pathname in appRoutes) return json(appRoutes[url.pathname]);
   if (url.pathname in routes) return json(routes[url.pathname]);
   if (url.pathname.startsWith("/api/") && !APP_MODE) return json({});

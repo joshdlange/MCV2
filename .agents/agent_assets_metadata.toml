@@ -786,3 +786,59 @@ mtime_ms = 1796228867819
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7869765c-db9b-4f38-a9c4-e319e3c82b4b/e82bd52a-0187-4a3b-a064-ad6d182b3982"
 storage_version_token = "1796228890055659"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "VuN0J5q_mVHhO5O3jOWTS"
+uri = "file://generated-artifacts/favorites-qa/fc-390-sets-on.png"
+type = "image"
+title = "Favorites QA: fc-390-sets-on"
+description = "Development screenshot of My Collection Favorites"
+logical_id = "eff9a05e-76e2-46cd-a637-b3915a469318"
+content_hash = "sha256:456f3931424db50e31611ed9f363280a299c69fb091fda559839a36718f3625e"
+size = 127841
+mtime_ms = 1796257267234
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/eff9a05e-76e2-46cd-a637-b3915a469318/122c0abf-69e4-487e-99a1-696f0b0a33e5"
+storage_version_token = "1796257277295400"
+content_type = "image/png"
+
+[[outputs]]
+id = "qp6VhWXD3REIr4Ej1xjQN"
+uri = "file://generated-artifacts/favorites-qa/fc-390-cards-on.png"
+type = "image"
+title = "Favorites QA: fc-390-cards-on"
+description = "Development screenshot of My Collection Favorites"
+logical_id = "3af089e3-5c76-4041-9d74-b116fc28cc38"
+content_hash = "sha256:55640532aee20eee23af2e64ec561e7f2288b9bc84701e94813f3184ba2ca7c6"
+size = 126210
+mtime_ms = 1796257267239
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/3af089e3-5c76-4041-9d74-b116fc28cc38/1f32aff9-b3a4-448c-8d95-69410185887c"
+storage_version_token = "1796257277721316"
+content_type = "image/png"
+
+[[outputs]]
+id = "hPsH5Q2SFOPq_12uTZeEb"
+uri = "file://generated-artifacts/favorites-qa/fc-1280-sets-on.png"
+type = "image"
+title = "Favorites QA: fc-1280-sets-on"
+description = "Development screenshot of My Collection Favorites"
+logical_id = "1ca37e86-715e-4c21-8a16-237f4007d5be"
+content_hash = "sha256:32e720452977fcd4f212f222ec56fd9c0819eb429928c24e8e2ecd42d2c50171"
+size = 183613
+mtime_ms = 1796257267246
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/1ca37e86-715e-4c21-8a16-237f4007d5be/9b6b3b59-51ae-4b37-b66e-c60400998122"
+storage_version_token = "1796257278202288"
+content_type = "image/png"
+
+[[outputs]]
+id = "N3VgflIueon6GVsBPhGX6"
+uri = "file://generated-artifacts/favorites-qa/fc-1280-sets-off.png"
+type = "image"
+title = "Favorites QA: fc-1280-sets-off"
+description = "Development screenshot of My Collection Favorites"
+logical_id = "6405e6c7-5a57-4bbe-ba7f-43348d7f3193"
+content_hash = "sha256:4d50a43af35a9680791571bb04f00a8383e5cfbc08e6e1c24ef081b26bd72ef5"
+size = 705016
+mtime_ms = 1796257267240
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/6405e6c7-5a57-4bbe-ba7f-43348d7f3193/cd0dc567-6e5c-4ded-a887-cdc21f75c1cc"
+storage_version_token = "1796257278622597"
+content_type = "image/png"

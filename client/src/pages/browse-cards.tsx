@@ -1,4 +1,5 @@
 import { optimizedImageUrl } from "@/lib/utils";
+import { useFavoriteSets } from "@/hooks/use-favorite-sets";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,13 +44,7 @@ export default function BrowseCards() {
   const [selectedSet, setSelectedSet] = useState<CardSet | null>(null);
   const [filters, setFilters] = useState<CardFilters>({});
   const { currentUser } = useAppStore();
-  const favStorageKey = currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds';
-  const [favoriteSetIds, setFavoriteSetIds] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem(currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds');
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
-  });
+  const { favoriteSetIds, toggleFavoriteSet } = useFavoriteSets();
   const [setSearchQuery, setSetSearchQuery] = useState("");
   const debouncedSearch = useDebouncedSearch(setSearchQuery.trim());
   const [searchSetsVisible, setSearchSetsVisible] = useState(30);
@@ -77,13 +72,6 @@ export default function BrowseCards() {
   const [location] = useLocation();
   const params = useParams<{ mainSetSlug?: string; setSlug?: string }>();
   
-  useEffect(() => {
-    try {
-      const key = currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds';
-      const saved = localStorage.getItem(key);
-      setFavoriteSetIds(saved ? JSON.parse(saved) : []);
-    } catch { setFavoriteSetIds([]); }
-  }, [currentUser?.id]);
 
   // Route determination
   const isMainSetView = params.mainSetSlug !== undefined;
@@ -552,15 +540,7 @@ export default function BrowseCards() {
     }
   };
 
-  const handleFavoriteSet = (setId: number) => {
-    setFavoriteSetIds(prev => {
-      const newIds = prev.includes(setId) 
-        ? prev.filter(id => id !== setId)
-        : [...prev, setId];
-      localStorage.setItem(favStorageKey, JSON.stringify(newIds));
-      return newIds;
-    });
-  };
+  const handleFavoriteSet = (setId: number) => toggleFavoriteSet(setId);
 
   const convertGoogleDriveUrl = (url: string) => {
     if (url.includes('drive.google.com')) {

@@ -22,6 +22,9 @@ import type { CollectionItem, CardWithSet, CardSet, MainSet } from "@shared/sche
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
 import { useAppStore } from "@/lib/store";
 import { CollectionValueList } from "@/components/collection/collection-value-list";
+import { FavoritesEmptyState } from "@/components/collection/favorites-empty-state";
+import { useFavoriteSets } from "@/hooks/use-favorite-sets";
+import { VALUE_QUERY_KEY } from "@/lib/collectionValue";
 
 export default function MyCollection() {
   const [, setLocation] = useLocation();
@@ -42,23 +45,9 @@ export default function MyCollection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const favStorageKey = currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds';
-  const [favoriteSetIds, setFavoriteSetIds] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem(currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds');
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
-  });
+  const { favoriteSetIdSet, toggleFavoriteSet } = useFavoriteSets();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
-  useEffect(() => {
-    try {
-      const key = currentUser ? `favoriteSetIds_user_${currentUser.id}` : 'favoriteSetIds';
-      const saved = localStorage.getItem(key);
-      setFavoriteSetIds(saved ? JSON.parse(saved) : []);
-    } catch { setFavoriteSetIds([]); }
-  }, [currentUser?.id]);
 
   const { data: collection, isLoading } = useQuery<CollectionItem[]>({
     queryKey: ["/api/collection"],
@@ -109,15 +98,7 @@ export default function MyCollection() {
   });
 
   // Handle favorite set toggle
-  const handleFavoriteSet = (setId: number) => {
-    setFavoriteSetIds(prev => {
-      const newIds = prev.includes(setId) 
-        ? prev.filter(id => id !== setId)
-        : [...prev, setId];
-      localStorage.setItem(favStorageKey, JSON.stringify(newIds));
-      return newIds;
-    });
-  };
+  const handleFavoriteSet = (setId: number) => toggleFavoriteSet(setId);
 
   // Get unique sets from collection with completion data
   const collectionSets = Array.from(new Set(collection?.map(item => item.card?.set?.id) || []))
@@ -139,7 +120,7 @@ export default function MyCollection() {
         totalCards,
         completionPercentage,
         firstCardImage: collectionCard?.card?.frontImageUrl || setFromCardSets?.imageUrl,
-        isFavorite: favoriteSetIds.includes(set.id)
+        isFavorite: favoriteSetIdSet.has(set.id)
       };
     })
     .filter((set): set is NonNullable<typeof set> => set !== null)
@@ -167,16 +148,23 @@ export default function MyCollection() {
         (item.card.set?.name || '').toLowerCase().includes(activeSearch) ||
         (item.card.cardNumber || '').toLowerCase().includes(activeSearch) ||
         (item.card.rarity || '').toLowerCase().includes(activeSearch);
-      const matchesFavorites = !showFavoritesOnly || item.isFavorite;
+      // On the subsets overview, Favorites means favorite subsets.
+      const matchesFavorites = !showFavoritesOnly || favoriteSetIdSet.has(item.card.set?.id);
       return matchesSearch && matchesFavorites;
     });
-  }, [collection, activeSearch, showFavoritesOnly]);
+  }, [collection, activeSearch, showFavoritesOnly, favoriteSetIdSet]);
   const matchingSetIds = useMemo(
     () => new Set(searchMatches.map(item => item.card?.set?.id).filter(Boolean)),
     [searchMatches]
   );
   const isSearchingSetsView = collectionView === "sets" && activeSearch.length > 0;
   const showFilteredSetTiles = isSearchingSetsView && searchResultMode === "sets";
+  const favoriteSetCount = collectionSets.filter(set => set.isFavorite).length;
+  const visibleSets = collectionSets.filter(set =>
+    (!showFavoritesOnly || set.isFavorite) &&
+    (!showFilteredSetTiles || matchingSetIds.has(set.id)));
+  const isSetCardsView = collectionView === "cards" && selectedSet !== "all";
+  const showBinder = binderViewMode === "binder" && !showFavoritesOnly;
   const SEARCH_RESULTS_CAP = 200;
   const cappedSearchMatches = searchMatches.length > SEARCH_RESULTS_CAP
     ? searchMatches.slice(0, SEARCH_RESULTS_CAP)
@@ -285,6 +273,30 @@ export default function MyCollection() {
         toast({ title: errorMessage, variant: "destructive" });
       }
     }
+  });
+
+  // Card favorites: optimistic so the star (and a Favorites-only list) responds
+  // instantly; a failed save restores the previous state and says so.
+  const toggleCardFavoriteMutation = useMutation({
+    mutationFn: async ({ itemId, isFavorite }: { itemId: number; isFavorite: boolean }) => {
+      const response = await apiRequest('PATCH', `/api/collection/${itemId}`, { isFavorite });
+      return response.json();
+    },
+    onMutate: async ({ itemId, isFavorite }) => {
+      await queryClient.cancelQueries({ queryKey: ['/api/collection'] });
+      const previous = queryClient.getQueryData<CollectionItem[]>(['/api/collection']);
+      queryClient.setQueryData<CollectionItem[]>(['/api/collection'], items =>
+        items?.map(item => item.id === itemId ? { ...item, isFavorite } : item));
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(['/api/collection'], context.previous);
+      toast({ title: "Couldn't update favorite", description: "Your change wasn't saved. Please try again.", variant: "destructive" });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/collection'] });
+      queryClient.invalidateQueries({ queryKey: [VALUE_QUERY_KEY] });
+    },
   });
 
   const addToCollectionMutation = useMutation({
@@ -438,10 +450,7 @@ export default function MyCollection() {
   };
 
   const handleToggleFavorite = (item: CollectionItem) => {
-    updateCollectionItemMutation.mutate({
-      itemId: item.id,
-      updates: { isFavorite: !item.isFavorite }
-    });
+    toggleCardFavoriteMutation.mutate({ itemId: item.id, isFavorite: !item.isFavorite });
   };
 
   const handleToggleForSale = (itemId: number, isForSale: boolean) => {
@@ -600,18 +609,22 @@ export default function MyCollection() {
               {collectionView === "cards" && selectedSet !== "all" && (
                 <div className="flex border border-gray-300 rounded-lg overflow-hidden">
                   <Button
-                    variant={binderViewMode === "binder" ? "default" : "ghost"}
+                    variant={showBinder ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setBinderViewMode("binder")}
-                    className={`rounded-none px-2 ${binderViewMode === "binder" ? "text-white" : "text-gray-900"}`}
+                    aria-label="Binder view"
+                    aria-pressed={showBinder}
+                    onClick={() => { setBinderViewMode("binder"); setShowFavoritesOnly(false); }}
+                    className={`rounded-none px-2 ${showBinder ? "text-white" : "text-gray-900"}`}
                   >
                     <BookOpen className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant={binderViewMode === "grid" ? "default" : "ghost"}
+                    variant={!showBinder ? "default" : "ghost"}
                     size="sm"
+                    aria-label="Grid view"
+                    aria-pressed={!showBinder}
                     onClick={() => setBinderViewMode("grid")}
-                    className={`rounded-none px-2 ${binderViewMode === "grid" ? "text-white" : "text-gray-900"}`}
+                    className={`rounded-none px-2 ${!showBinder ? "text-white" : "text-gray-900"}`}
                   >
                     <Grid3X3 className="h-4 w-4" />
                   </Button>
@@ -640,8 +653,8 @@ export default function MyCollection() {
             </div>
           </div>
           
-          {/* Row 2: Search + Favorites */}
-          <div className="flex items-center gap-2">
+          {/* Row 2: Search + Favorites (wraps rather than pushing buttons off narrow screens) */}
+          <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[140px] max-w-[280px]">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
@@ -652,17 +665,23 @@ export default function MyCollection() {
               />
             </div>
             
-            <Button
-              variant={showFavoritesOnly ? "default" : "outline"}
-              size="sm"
-              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-              className={showFavoritesOnly 
-                ? "bg-yellow-500 text-white border-2 border-yellow-600" 
-                : "bg-white text-gray-800 border-2 border-gray-400"}
+            <button
+              type="button"
+              aria-pressed={showFavoritesOnly}
+              title={showFavoritesOnly ? "Showing favorites only. Tap to show everything." : "Show favorites only"}
+              onClick={() => {
+                const next = !showFavoritesOnly;
+                setShowFavoritesOnly(next);
+                // Only owned cards can be favorites.
+                if (next) setCardsViewMode("owned");
+              }}
+              className="mcv-fav-toggle"
+              data-testid="button-favorites-filter"
             >
-              <Star className={`h-4 w-4 mr-1 ${showFavoritesOnly ? 'fill-current' : ''}`} />
-              Favorites
-            </Button>
+              <Star className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Favorites</span>
+              {showFavoritesOnly && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+            </button>
 
             {selectedSet !== "all" && (
               <Button
@@ -692,7 +711,7 @@ export default function MyCollection() {
           </div>
         </div>
         
-        <div className="flex items-center gap-4 mt-1 text-sm text-gray-600">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-sm text-gray-600 [&>span]:whitespace-nowrap [&>span.mcv-wrap]:whitespace-normal">
           {selectedSet !== "all" && collectionView === "cards" ? (
             <>
               {(() => {
@@ -713,15 +732,25 @@ export default function MyCollection() {
           ) : (
             <span>{collection?.length || 0} cards in collection</span>
           )}
+          {showFavoritesOnly && collectionSort === "existing" && !(collectionView === "sets" ? isSearchingSetsView : Boolean(searchQuery.trim())) && (
+            <>
+              <span>•</span>
+              <span className="mcv-fav-summary" data-testid="text-favorites-summary">
+                {isSetCardsView
+                  ? `Showing ${filteredCards.length} favorite card${filteredCards.length === 1 ? '' : 's'}`
+                  : `Showing ${favoriteSetCount} favorite subset${favoriteSetCount === 1 ? '' : 's'}`}
+              </span>
+            </>
+          )}
           {(collectionView === "sets" ? isSearchingSetsView : Boolean(searchQuery.trim())) && (
             <>
               <span>•</span>
-              <span>
+              <span className="mcv-wrap break-words min-w-0">
                 {collectionView === "sets"
                   ? (searchResultMode === "sets"
                       ? `${matchingSetIds.size} set${matchingSetIds.size === 1 ? '' : 's'} with matches`
                       : `${searchMatches.length} matching "${deferredSearchQuery.trim()}"`)
-                  : `${filteredCards.length} matching "${searchQuery.trim()}"`}
+                  : `${filteredCards.length} ${showFavoritesOnly ? 'favorite ' : ''}matching "${searchQuery.trim()}"`}
               </span>
             </>
           )}
@@ -744,7 +773,7 @@ export default function MyCollection() {
         ) : collectionView === "cards" ? (
           <>
             
-            {selectedSet !== "all" && cardsViewMode === "owned" && binderViewMode === "binder" ? (
+            {selectedSet !== "all" && cardsViewMode === "owned" && showBinder ? (
               allSetCardsLoading || !cardSets ? (
                 <div className="relative rounded-2xl p-4 sm:p-6" style={{ background: 'linear-gradient(135deg, #1e1e2f 0%, #141422 50%, #0d0d1a 100%)' }}>
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -788,6 +817,14 @@ export default function MyCollection() {
             <div className="text-center py-12">
               <p className="text-gray-600">No missing cards found for this set.</p>
             </div>
+          ) : showFavoritesOnly && filteredCards.length === 0 ? (
+            <FavoritesEmptyState
+              level="cards"
+              search={searchQuery.trim()}
+              hasFavorites={(collection || []).some(item => item.isFavorite && (selectedSet === "all" || item.card?.set?.id?.toString() === selectedSet))}
+              onShowAll={() => setShowFavoritesOnly(false)}
+              onClearSearch={() => setSearchQuery("")}
+            />
           ) : viewMode === "grid" ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {filteredCards.map((item) => (
@@ -826,6 +863,9 @@ export default function MyCollection() {
                         e.stopPropagation();
                         handleToggleFavorite(item);
                       }}
+                      type="button"
+                      aria-pressed={item.isFavorite}
+                      aria-label={item.isFavorite ? "Remove card from favorites" : "Add card to favorites"}
                       className={`p-1 rounded-full transition-colors ${
                         item.isFavorite 
                           ? 'bg-yellow-500 text-white' 
@@ -871,7 +911,7 @@ export default function MyCollection() {
                   <p className="text-xs text-gray-600">
                     {getSetName(item)} #{getCardNumber(item)}
                   </p>
-                  <div className="flex items-center justify-between mt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1 mt-2">
                     <div className="flex gap-1">
                       {'card' in item ? (
                         <Badge className="bg-blue-100 text-blue-800 text-xs border-blue-200">
@@ -1034,6 +1074,9 @@ export default function MyCollection() {
                                     e.stopPropagation();
                                     handleToggleFavorite(item);
                                   }}
+                                  type="button"
+                                  aria-pressed={item.isFavorite}
+                                  aria-label={item.isFavorite ? "Remove card from favorites" : "Add card to favorites"}
                                   className={`p-1 rounded-full transition-colors ${
                                     item.isFavorite 
                                       ? 'bg-yellow-500 text-white' 
@@ -1103,7 +1146,15 @@ export default function MyCollection() {
             </div>
           )}
           {isSearchingSetsView && searchResultMode === "cards" ? (
-            searchMatches.length === 0 ? (
+            searchMatches.length === 0 && showFavoritesOnly ? (
+              <FavoritesEmptyState
+                level="sets"
+                search={deferredSearchQuery.trim()}
+                hasFavorites={favoriteSetCount > 0}
+                onShowAll={() => setShowFavoritesOnly(false)}
+                onClearSearch={() => setSearchQuery("")}
+              />
+            ) : searchMatches.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-600">No cards in your collection match "{searchQuery}".</p>
                 <p className="text-sm text-gray-500 mt-1">Search checks card name, set name, card number, and rarity.</p>
@@ -1187,6 +1238,14 @@ export default function MyCollection() {
               )}
               </>
             )
+          ) : showFavoritesOnly && visibleSets.length === 0 ? (
+            <FavoritesEmptyState
+              level="sets"
+              search={isSearchingSetsView ? deferredSearchQuery.trim() : ""}
+              hasFavorites={favoriteSetCount > 0}
+              onShowAll={() => setShowFavoritesOnly(false)}
+              onClearSearch={() => setSearchQuery("")}
+            />
           ) : isSearchingSetsView && searchResultMode === "sets" && matchingSetIds.size === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-600">None of your sets contain cards matching "{searchQuery}".</p>
@@ -1204,7 +1263,7 @@ export default function MyCollection() {
           )}
           {viewMode === "grid" ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-              {(showFilteredSetTiles ? collectionSets.filter(s => matchingSetIds.has(s.id)) : collectionSets).map((set) => (
+              {visibleSets.map((set) => (
               <Card 
                 key={set.id} 
                 className="group hover:shadow-lg transition-all duration-200 cursor-pointer"
@@ -1232,6 +1291,9 @@ export default function MyCollection() {
                     
                     {/* Favorite Button */}
                     <button
+                      type="button"
+                      aria-pressed={set.isFavorite}
+                      aria-label={set.isFavorite ? `Remove ${formatSetName(set.name)} from favorite subsets` : `Add ${formatSetName(set.name)} to favorite subsets`}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleFavoriteSet(set.id);
@@ -1320,6 +1382,7 @@ export default function MyCollection() {
                           setCollectionView("cards");
                           setSelectedSet(set.id.toString());
                           setCardsViewMode("missing");
+                          setShowFavoritesOnly(false);
                         }}
                       >
                         Missing
@@ -1333,7 +1396,7 @@ export default function MyCollection() {
           ) : (
             // Sets List View
             <div className="space-y-6">
-              {(showFilteredSetTiles ? collectionSets.filter(s => matchingSetIds.has(s.id)) : collectionSets).map((set) => (
+              {visibleSets.map((set) => (
                 <Card 
                   key={set.id} 
                   className="group hover:shadow-md transition-all duration-200 cursor-pointer"
@@ -1418,6 +1481,8 @@ export default function MyCollection() {
                                   setCollectionView("cards");
                                   setSelectedSet(set.id.toString());
                                   setCardsViewMode("missing");
+                                  setShowFavoritesOnly(false);
+                          setShowFavoritesOnly(false);
                                 }}
                               >
                                 Missing

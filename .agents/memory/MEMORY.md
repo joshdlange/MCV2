@@ -74,3 +74,4 @@
 - [App-wide dark theme](app-wide-dark-theme.md) — collector pages dark via html.mcv-collector remap layer; re-run generator for new light classes; admin stays light.
 - [Vault Updating page](vault-updating-page.md) — polls /health instead of meta refresh; gate serves its images itself (image Accept matches html).
 - [Text overflow rule](text-overflow-rule.md) — owner: text must never spill/clip/squeeze at ANY width; test in-between widths with the dev checker.
+- [Favorites model](favorites-model.md) — card vs subset favorites stay independent; subset favorites on account table with one-time per-device import; never touch users.favorite_sets.

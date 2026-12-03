@@ -491,6 +491,19 @@ export const userCollections = pgTable("user_collections", {
   userCardIdx: uniqueIndex("user_collections_user_card_idx").on(table.userId, table.cardId),
 }));
 
+// Account-level favorite subsets (card sets). One row per collector + subset;
+// the composite primary key makes repeated favorites a no-op. Separate from
+// users.favorite_sets, which holds free-text onboarding answers.
+export const userFavoriteSets = pgTable("user_favorite_sets", {
+  userId: integer("user_id").notNull(),
+  setId: integer("set_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ name: "user_favorite_sets_pkey", columns: [table.userId, table.setId] }),
+  userFk: foreignKey({ name: "user_favorite_sets_user_id_fkey", columns: [table.userId], foreignColumns: [users.id] }).onDelete("cascade"),
+  setFk: foreignKey({ name: "user_favorite_sets_set_id_fkey", columns: [table.setId], foreignColumns: [cardSets.id] }).onDelete("cascade"),
+}));
+
 export const userWishlists = pgTable("user_wishlists", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
