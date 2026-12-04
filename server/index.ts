@@ -745,6 +745,10 @@ server.listen({
       // Owner checklist: unnumbered 1994 Flair base cards #135–149.
       const { addFlair1994MissingBase } = await import('./seeds/addFlair1994MissingBase');
       await addFlair1994MissingBase();
+      // Owner checklist: 2002 Topps Spider-Man base #81–100 (runs before the
+      // Spider-Man checklist repair, which now expects all 100).
+      const { addTopps2002SpiderManBase81to100 } = await import('./seeds/addTopps2002SpiderManBase81to100');
+      await addTopps2002SpiderManBase81to100();
       // Folds duplicate 2016 What If... Autograph/Printing Plate buckets; awaited inside the write gate.
       const { repairMasterpiecesWhatIf2016 } = await import('./seeds/repairMasterpiecesWhatIf2016');
       await repairMasterpiecesWhatIf2016();

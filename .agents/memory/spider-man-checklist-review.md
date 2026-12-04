@@ -2,7 +2,7 @@
 name: Spider-Man owner checklist and review policy
 description: Owner-approved scope and treatment of questionable owned entries for the 1995 Ultra and 2002 Topps repairs.
 ---
-The owner supplied an 80-card 2002 Topps Spider-Man base checklist and specified that 1995 Fleer Ultra Spider-Man Base and Gold Signature must each contain ONLY the supplied 150 cards.
+The owner supplied an 80-card 2002 Topps Spider-Man base checklist, then on Dec 4 2026 extended it to 100 (#81–100 behind-the-scenes/Bugle/checklist cards; the repair seed's checklist JSON and length check now say 100) and specified that 1995 Fleer Ultra Spider-Man Base and Gold Signature must each contain ONLY the supplied 150 cards.
 
 Questionable legacy entries should be separated into clearly labeled review subsets, retaining ownership and images rather than renaming them into unrelated cards or deleting them.
 

@@ -39,7 +39,7 @@ export async function repairSpiderManChecklist(tx: Tx) {
       throw new Error(`Spider-Man checklist: missing/conflicting ${target.slug}`);
     }
     const expected = target.checklist;
-    if (expected.length !== (target.year === 2002 ? 80 : 150) ||
+    if (expected.length !== (target.year === 2002 ? 100 : 150) ||
         expected.some((e, i) => e.number !== String(i + 1))) throw new Error('Invalid supplied checklist');
     const existing = (await tx.select().from(cards).where(eq(cards.setId, set.id)))
       .filter(c => !c.archivedAt).sort((a, b) => a.id - b.id);
