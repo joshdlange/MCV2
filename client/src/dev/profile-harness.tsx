@@ -264,6 +264,9 @@ const previewFavoriteSets = (url: URL, init?: RequestInit) => {
 };
 const previewFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
+  // ?live: no sample data at all; every request reaches the dev server (the
+  // QA script attaches a real collector's token), for functional tests.
+  if (APP_MODE && params.has("live")) return realFetch(input as any, init);
   if (url.pathname.endsWith("/top-cards") || url.pathname === "/api/collection/value") return json(valueResponse(url.searchParams));
   if (APP_MODE && url.pathname === "/api/card-sets") return realFetch(input as any, init);
   if (APP_MODE && url.pathname.startsWith("/api/favorite-sets")) return previewFavoriteSets(url, init);
