@@ -59,6 +59,8 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "silver-surfer", name: "Silver Surfer", description: "A chrome surfer waxing his board at a cosmic sunset.", level: 21, active: true, focal: "40% 50%" },
   { id: "fallen-helmet", name: "Fallen Helmet", description: "A cracked crimson helmet in the rubble.", level: 22, active: true },
   { id: "symbiote-maw", name: "Symbiote Maw", description: "Fangs, drool and a very long tongue.", level: 23, active: true },
+  { id: "vault-chamber", name: "Vault Chamber", description: "A gleaming steel chamber lit in cool blue.", level: 24, active: true },
+  { id: "fireworks", name: "Fireworks", description: "A burst of pink and gold fireworks.", level: 25, active: true, focal: "58% 5%" },
 
   // Color covers — free for every collector after their first card.
   { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },
