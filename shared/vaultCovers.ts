@@ -54,6 +54,11 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "mjolnir-storm", name: "Mjolnir Storm", description: "A legendary hammer calling down the lightning.", level: 16, active: true, focal: "50% 35%" },
   { id: "optic-blast", name: "Optic Blast", description: "A crimson beam tearing through steel.", level: 17, active: true },
   { id: "symbiote", name: "Symbiote", description: "Living black ooze with flashes of red.", level: 18, active: true },
+  { id: "masterpieces-web", name: "Masterpieces", description: "Golden script over a glowing red web.", level: 19, active: true },
+  { id: "fantastic-four", name: "Fantastic Four", description: "The blue 4 set in orange rock.", level: 20, active: true },
+  { id: "silver-surfer", name: "Silver Surfer", description: "A chrome surfer waxing his board at a cosmic sunset.", level: 21, active: true, focal: "40% 50%" },
+  { id: "fallen-helmet", name: "Fallen Helmet", description: "A cracked crimson helmet in the rubble.", level: 22, active: true },
+  { id: "symbiote-maw", name: "Symbiote Maw", description: "Fangs, drool and a very long tongue.", level: 23, active: true },
 
   // Color covers — free for every collector after their first card.
   { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },

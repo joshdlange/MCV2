@@ -103,7 +103,7 @@ const profile = {
     isAdmin: false, plan: scenario === "visitor" || empty ? "SIDE_KICK" : "SUPER_HERO", createdAt: "2025-03-14T00:00:00Z",
     collectorAvatarKey: null, photoURL: undefined,
     collectorFocus: empty ? null : "1990s Marvel inserts and Spider-Man",
-    vaultCoverId: empty ? null : scenario === "visitor" ? "electric-surge" : scenario === "max" ? "cosmic-power" : "crimson-city",
+    vaultCoverId: params.get("cover") ?? (empty ? null : scenario === "visitor" ? "electric-surge" : scenario === "max" ? "cosmic-power" : "crimson-city"),
   },
   stats: { totalCards, totalValue, wishlistItems: wish.length + (empty ? 0 : 27), friendsCount: 4, badgesCount: badges.length },
   xp: computeXpProgress(xpTotal),
