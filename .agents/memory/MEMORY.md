@@ -75,3 +75,4 @@
 - [Vault Updating page](vault-updating-page.md) — polls /health instead of meta refresh; gate serves its images itself (image Accept matches html).
 - [Text overflow rule](text-overflow-rule.md) — owner: text must never spill/clip/squeeze at ANY width; test in-between widths with the dev checker.
 - [Favorites model](favorites-model.md) — card vs subset favorites stay independent; subset favorites on account table with one-time per-device import; never touch users.favorite_sets.
+- [Load event audit](load-event-audit.md) — Google Fonts + apis.google.com are hard dependencies; hung hosts blank the app/stall auth on mobile; audit script exists.
