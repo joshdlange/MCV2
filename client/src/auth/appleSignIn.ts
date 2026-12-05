@@ -1,13 +1,13 @@
 import { SignInWithApple, SignInWithAppleResponse } from "@capacitor-community/apple-sign-in";
 import {
-  getAuth,
   OAuthProvider,
   signInWithPopup,
   signInWithCustomToken,
   UserCredential,
 } from "firebase/auth";
 
-const auth = getAuth();
+import { auth } from "@/lib/firebase";
+import { ensureSignInHelper, signInHelperReady } from "@/lib/signInHelper";
 
 function isIOSNativeApp(): boolean {
   const w = window as any;
@@ -80,5 +80,6 @@ export async function signInWithAppleUnified(): Promise<UserCredential> {
   const provider = new OAuthProvider("apple.com");
   provider.addScope("email");
   provider.addScope("name");
+  if (!signInHelperReady()) await ensureSignInHelper("Apple");
   return await signInWithPopup(auth, provider);
 }

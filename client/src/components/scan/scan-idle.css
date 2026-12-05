@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
-
 /* Deliberately scoped to the DEV visual-v1 idle screen; other scan stages retain their layout. */
 .scan-idle-layout { max-width: 720px; }
 .scan-idle { --idle-red: #dc2626; --idle-ink: #292b31; display: flex; flex: 1; min-height: 0; flex-direction: column; justify-content: flex-start; gap: 18px; padding: 8px 0 24px; color: var(--idle-ink); }

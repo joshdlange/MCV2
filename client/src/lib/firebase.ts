@@ -1,6 +1,9 @@
 import { initializeApp } from "firebase/app";
 import { 
-  getAuth, 
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   signInWithRedirect, 
   signInWithPopup, 
   GoogleAuthProvider, 
@@ -12,6 +15,7 @@ import {
   type Auth,
   type User,
 } from "firebase/auth";
+import { popupRedirectResolver, warmSignInHelper, ensureSignInHelper, signInHelperReady } from "./signInHelper";
 
 // Detect if running in native Capacitor app (Android/iOS)
 function isNativeApp(): boolean {
@@ -41,7 +45,13 @@ const firebaseConfig = {
 
 // Initialize Firebase with error handling
 const app = initializeApp(firebaseConfig);
-const auth: Auth = getAuth(app);
+// Same persistence and popup/redirect support as getAuth(), except that auth start-up no longer
+// waits for Google's optional sign-in helper script (see ./signInHelper).
+const auth: Auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+  popupRedirectResolver,
+});
+warmSignInHelper(auth, isNativeApp());
 
 try {
   console.log('Firebase initialized successfully');
@@ -71,6 +81,7 @@ export const signInWithGoogle = async () => {
     
     // Use web-based authentication for browsers
     try {
+      if (!signInHelperReady()) await ensureSignInHelper('Google');
       const result = await signInWithPopup(auth, provider);
       if (result.user) {
         console.log('User signed in via popup:', result.user.displayName);

@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 
 // Shown while a new instance finishes starting (for example during a publish).
-// Self-contained apart from a few small images in client/public/vault-updating,
+// Self-contained apart from a few small images and fonts in client/public/vault-updating,
 // which the gate itself serves before startup completes. The page polls /health and
 // reloads only once this instance is ready, so the animation never restarts;
 // <noscript> keeps the old 3-second refresh as a fallback.
@@ -22,9 +22,10 @@ export const STARTUP_PAGE = `<!doctype html>
     <noscript><meta http-equiv="refresh" content="3" /></noscript>
     <meta name="theme-color" content="#08080a" />
     <title>Marvelous Card Vault is updating</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
     <style>
+      /* Self-hosted (latin subset, SIL OFL — see /vault-updating/fonts/LICENSE-*.txt); swap keeps text visible meanwhile. */
+      @font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: swap; src: url(/vault-updating/fonts/bebas-neue-latin.woff2) format('woff2'); }
+      @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/vault-updating/fonts/inter-latin.woff2) format('woff2'); }
       :root { color-scheme: dark; --red: #ef2b2b; --gold: #fbbf24; --r: 330px; --cw: 112px; }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -192,7 +193,7 @@ export function installStartupGate(
 ): StartupGate {
   let ready = false;
 
-  // Images for the update page must load while everything else is gated.
+  // Images and fonts for the update page must load while everything else is gated.
   // Production build: dist/public/vault-updating; development: client/public.
   const pageAssets = [
     path.resolve(import.meta.dirname, "public", "vault-updating"),

@@ -1,13 +1,13 @@
 import { SocialLogin } from "@capgo/capacitor-social-login";
 import {
-  getAuth,
   GoogleAuthProvider,
   signInWithCredential,
   signInWithPopup,
   UserCredential,
 } from "firebase/auth";
 
-const auth = getAuth();
+import { auth } from "@/lib/firebase";
+import { ensureSignInHelper, signInHelperReady } from "@/lib/signInHelper";
 
 // iOS OAuth client ID — value of CLIENT_ID in GoogleService-Info.plist.
 // REQUIRED on iOS: the @capgo/capacitor-social-login Swift plugin only calls
@@ -82,6 +82,7 @@ export async function signInWithGoogleUnified(): Promise<UserCredential> {
   if (!isNativeApp()) {
     console.log("[GoogleSignIn] Web path — using signInWithPopup");
     const provider = new GoogleAuthProvider();
+    if (!signInHelperReady()) await ensureSignInHelper("Google");
     return await signInWithPopup(auth, provider);
   }
 

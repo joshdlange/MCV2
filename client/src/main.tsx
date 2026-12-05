@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { NativeVaultLaunch } from "./components/vault-launch/NativeVaultLaunch";
+import "./styles/fonts.css";
 import "./index.css";
 import "./styles/collector-theme.css";
 

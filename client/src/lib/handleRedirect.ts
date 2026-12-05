@@ -1,6 +1,5 @@
-import { getAuth, getRedirectResult, GoogleAuthProvider } from "firebase/auth";
-
-const auth = getAuth();
+import { getRedirectResult, GoogleAuthProvider } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 // Detect if running in native Capacitor app (Android/iOS)
 function isNativeApp(): boolean {
