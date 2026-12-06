@@ -50,7 +50,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--cc-accent);
+  color: color-mix(in srgb, var(--cc-accent) 78%, #fff);
   overflow-wrap: anywhere;
 }
 .cc-stab__unit { display: block; font-size: 0.58rem; letter-spacing: 0.06em; color: var(--cc-text-dim); font-weight: 600; margin-top: 0.15rem; }

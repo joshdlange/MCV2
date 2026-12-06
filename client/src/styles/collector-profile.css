@@ -237,7 +237,7 @@
   font-family: 'Bebas Neue', 'Impact', sans-serif;
   font-size: 1rem;
   letter-spacing: 0.14em;
-  color: var(--cc-red);
+  color: color-mix(in srgb, var(--cc-red) 85%, #fff);
   padding: 0.35rem 0.5rem;
   min-height: 40px;
   white-space: nowrap;
@@ -344,7 +344,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgb(var(--cc-accent-rgb));
+  color: color-mix(in srgb, rgb(var(--cc-accent-rgb)) 78%, #fff);
 }
 @media (hover: hover) { .cc-badge-tile:hover { transform: translateY(-3px); filter: brightness(1.12); } }
 .cc-badge-tile:active { transform: scale(0.97); }

@@ -135,7 +135,7 @@ export function Sidebar() {
           </div>
           <div>
             <h1 className="text-white font-bebas text-lg md:text-xl tracking-wide leading-tight">MARVELOUS</h1>
-            <p className="text-white/80 text-[10px] md:text-xs font-roboto leading-tight">Card Vault</p>
+            <p className="text-white text-[10px] md:text-xs font-roboto font-semibold leading-tight">Card Vault</p>
           </div>
         </div>
       </div>

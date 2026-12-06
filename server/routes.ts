@@ -3319,6 +3319,42 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
+  // Add every card in a set the collector doesn't own yet — one request, one transaction.
+  app.post("/api/collection/add-set", authenticateUser, async (req: any, res) => {
+    const setId = Number(req.body?.setId);
+    if (!Number.isInteger(setId) || setId <= 0) {
+      return res.status(400).json({ message: "Invalid set" });
+    }
+    try {
+      const [userData] = await db.select({ plan: users.plan }).from(users).where(eq(users.id, req.user.id)).limit(1);
+      const result = await storage.addSetToCollection(req.user.id, setId, {
+        distinctCardLimit: userData?.plan !== 'SUPER_HERO' ? SIDE_KICK_CARD_LIMIT : undefined,
+      });
+      if (result.addedCount > 0) {
+        optimizedStorage.invalidateUserStatsCache(req.user.id);
+        badgeService.checkBadgesOnCollectionChange(req.user.id).catch(err =>
+          console.error('Background badge check failed:', err)
+        );
+      }
+      res.json({ addedCount: result.addedCount, alreadyOwned: result.alreadyOwned, totalCards: result.totalCards });
+    } catch (error) {
+      if (error instanceof CollectionLimitExceededError) {
+        const left = Math.max(0, error.limit - error.currentCount);
+        return res.status(403).json({
+          message: `This set needs ${error.requested ?? 'more'} free spots, but your Side Kick plan has ${left} of ${error.limit} left. Upgrade to Super Hero for unlimited cards.`,
+          code: error.code,
+          currentCount: error.currentCount,
+          limit: error.limit,
+        });
+      }
+      if (error instanceof Error && error.message === 'Set not found') {
+        return res.status(404).json({ message: "Set not found" });
+      }
+      console.error('Add set to collection error:', error);
+      res.status(500).json({ message: "Couldn't add this set right now. Please try again." });
+    }
+  });
+
   // Shared guard for collection item updates: ownership + quantity validation.
   // Returns null if OK, otherwise sends the error response and returns res.
   async function guardCollectionUpdate(req: any, res: any, id: number, updates: any) {

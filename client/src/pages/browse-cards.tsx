@@ -262,38 +262,13 @@ export default function BrowseCards() {
 
   const addAllMutation = useMutation({
     mutationFn: async (setId: number) => {
-      // Fetch all cards in batches for large sets
-      let allCards: CardWithSet[] = [];
-      let page = 1;
-      let hasMore = true;
-      
-      while (hasMore) {
-        const cardsResponse = await fetch(`/api/sets/${setId}/cards?page=${page}&limit=100`);
-        const data = await cardsResponse.json();
-        const cards = data.cards || data;
-        allCards = [...allCards, ...cards];
-        hasMore = data.totalPages ? page < data.totalPages : false;
-        page++;
-      }
-      
-      const collectionCardIds = collection?.map(item => item.cardId) || [];
-      const newCards = allCards.filter(card => !collectionCardIds.includes(card.id));
-      
-      if (newCards.length === 0) {
+      // One server request adds every missing card in a single transaction.
+      const res = await apiRequest('POST', '/api/collection/add-set', { setId });
+      const data: { addedCount: number; alreadyOwned: number; totalCards: number } = await res.json();
+      if (data.addedCount === 0) {
         throw new Error('All cards from this set are already in your collection!');
       }
-      
-      const promises = newCards.map(card => {
-        const insertData = {
-          cardId: card.id,
-          condition: 'near_mint',
-          quantity: 1
-        };
-        return apiRequest('POST', '/api/collection', insertData);
-      });
-      
-      await Promise.all(promises);
-      return { addedCount: newCards.length, totalCards: allCards.length };
+      return data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/collection'] });
@@ -309,7 +284,7 @@ export default function BrowseCards() {
     onError: (error: any) => {
       toast({
         title: "Error Adding Cards",
-        description: error.message,
+        description: String(error?.message || "Couldn't add this set. Please try again.").replace(/^COLLECTION_LIMIT_REACHED:\s*/, ""),
         variant: "destructive"
       });
     }

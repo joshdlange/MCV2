@@ -104,7 +104,7 @@ export function RecentCards() {
         <div className="flex-1 min-w-0"><CcHeading>Recent Additions</CcHeading></div>
         <button
           type="button"
-          className="font-bebas text-base tracking-[0.14em] text-[var(--cc-red)] hover:text-white px-2 py-1.5 min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="font-bebas text-base tracking-[0.14em] text-[#f25555] hover:text-white px-2 py-1.5 min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           onClick={() => setLocation('/my-collection')}
         >
           View All

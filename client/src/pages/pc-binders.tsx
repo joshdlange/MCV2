@@ -339,7 +339,7 @@ export default function PcBinders() {
         </div>
 
         <Card className="overflow-hidden">
-          <div className="bg-gradient-to-r from-yellow-400 to-amber-500 px-6 py-4 flex items-center gap-3">
+          <div className="mcv-keep-light bg-gradient-to-r from-yellow-400 to-amber-500 px-6 py-4 flex items-center gap-3">
             <Crown className="w-7 h-7 text-yellow-950 flex-shrink-0" />
             <div>
               <h2 className="text-lg font-bold text-yellow-950">A Super Hero Feature</h2>
@@ -373,7 +373,7 @@ export default function PcBinders() {
 
             <Button
               onClick={() => setShowUpgradeModal(true)}
-              className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-yellow-900 font-bold py-5 rounded-xl shadow-lg transition-all duration-200"
+              className="w-full h-auto min-h-11 whitespace-normal bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-yellow-950 font-bold py-3 rounded-xl shadow-lg transition-all duration-200"
               data-testid="button-upgrade-pc-binders"
             >
               <Crown className="w-5 h-5 mr-2" />

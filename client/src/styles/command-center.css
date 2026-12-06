@@ -420,7 +420,8 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cc-accent);
+  /* Small label: lift the accent slightly toward white so it stays readable on the tinted panel. */
+  color: color-mix(in srgb, var(--cc-accent) 78%, #fff);
   overflow-wrap: anywhere;
   margin-top: 0.35rem;
 }

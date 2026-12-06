@@ -52,7 +52,7 @@ export function BadgeTile({ badge, onClick, showDate = false }: { badge: Showroo
         {f.points > 0 ? ` · +${f.points} XP` : ""}
       </span>
       {showDate && badge.earnedAt && (
-        <span className="text-[0.62rem] text-white/45 -mt-1">{new Date(badge.earnedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+        <span className="text-[0.62rem] text-white/65 -mt-1">{new Date(badge.earnedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
       )}
     </button>
   );

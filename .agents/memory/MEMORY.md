@@ -76,3 +76,4 @@
 - [Text overflow rule](text-overflow-rule.md) — owner: text must never spill/clip/squeeze at ANY width; test in-between widths with the dev checker.
 - [Favorites model](favorites-model.md) — card vs subset favorites stay independent; subset favorites on account table with one-time per-device import; never touch users.favorite_sets.
 - [Load event audit](load-event-audit.md) — fonts now self-hosted; auth no longer waits for Google's sign-in helper; QA/audit scripts exist; recheck after Firebase upgrades.
+- [Bulk client writes](bulk-client-writes.md) — never loop per-card POSTs from the client; use one transactional bulk endpoint (set add is all-or-nothing vs Side Kick limit).

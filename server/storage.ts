@@ -61,8 +61,10 @@ import {
   type UpcomingSet,
   type InsertUpcomingSet,
   upcomingSets,
-  upcomingSetInterests
+  upcomingSetInterests,
+  xpEvents
 } from "../shared/schema";
+import { XP_PER_CARD_ADDED } from "../shared/xp";
 import { db, withDatabaseRetry } from "./db";
 import { awardCardAddedXp } from "./services/xpService";
 import { eq, ilike, and, count, sum, desc, sql, isNull, isNotNull, or, lt, gte, gt, ne, inArray } from "drizzle-orm";
@@ -241,6 +243,8 @@ export class CollectionLimitExceededError extends Error {
   constructor(
     readonly currentCount: number,
     readonly limit: number,
+    /** For whole-set adds: how many new cards the request needed. */
+    readonly requested?: number,
   ) {
     super(`Collection limit of ${limit} reached`);
     this.name = 'CollectionLimitExceededError';
@@ -1111,6 +1115,78 @@ export class DatabaseStorage implements IStorage {
     }
 
     return item;
+  }
+
+  /**
+   * Add every active card in a set that the user doesn't own yet, in ONE transaction.
+   * Replaces the old client loop that fired one request per card in parallel, which
+   * exhausted the database connection pool on large sets (500 "timeout exceeded when
+   * trying to connect"). Serialized per user with the same lock as single adds, so the
+   * Side Kick distinct-card limit can't be overshot. All-or-nothing: if the missing cards
+   * don't fit under the limit, nothing is added. Owned cards are never touched.
+   */
+  async addSetToCollection(
+    userId: number,
+    setId: number,
+    options: { distinctCardLimit?: number } = {},
+  ): Promise<{ addedCount: number; alreadyOwned: number; totalCards: number; addedCardIds: number[] }> {
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(42813, ${userId})`);
+      const setCards = (await tx.execute(sql`
+        SELECT c.id,
+               EXISTS (SELECT 1 FROM user_collections uc WHERE uc.user_id = ${userId} AND uc.card_id = c.id) AS owned
+        FROM cards c
+        JOIN card_sets cs ON cs.id = c.set_id
+        WHERE c.set_id = ${setId} AND c.archived_at IS NULL
+          AND cs.is_active = true AND cs.archived_at IS NULL
+      `)).rows as Array<{ id: number; owned: boolean }>;
+      if (setCards.length === 0) throw new Error('Set not found');
+      const missing = setCards.filter((c) => !c.owned).map((c) => Number(c.id));
+      const alreadyOwned = setCards.length - missing.length;
+      if (missing.length === 0) return { addedCount: 0, alreadyOwned, totalCards: setCards.length, addedCardIds: [] as number[] };
+      if (options.distinctCardLimit != null) {
+        const [countResult] = await tx
+          .select({ count: sql<number>`count(*)::int` })
+          .from(userCollections)
+          .where(eq(userCollections.userId, userId));
+        const currentCount = Number(countResult?.count ?? 0);
+        if (currentCount + missing.length > options.distinctCardLimit) {
+          throw new CollectionLimitExceededError(currentCount, options.distinctCardLimit, missing.length);
+        }
+      }
+      const now = new Date();
+      const inserted = await tx
+        .insert(userCollections)
+        .values(missing.map((cardId) => ({
+          userId, cardId, condition: 'Near Mint', quantity: 1, acquiredDate: now,
+          isForSale: false, isFavorite: false,
+        })))
+        .onConflictDoNothing()
+        .returning({ cardId: userCollections.cardId });
+      const addedCardIds = inserted.map((r) => r.cardId);
+      if (addedCardIds.length) {
+        // +1 XP per first-time card, same farm-proof ledger as single adds.
+        await tx.insert(xpEvents)
+          .values(addedCardIds.map((cardId) => ({ userId, eventType: 'card_added', cardId, points: XP_PER_CARD_ADDED })))
+          .onConflictDoNothing();
+      }
+      return { addedCount: addedCardIds.length, alreadyOwned, totalCards: setCards.length, addedCardIds };
+    });
+
+    if (result.addedCount > 0) {
+      import('./services/feedService')
+        .then(async (feed) => {
+          await feed.checkCollectionMilestones(userId);
+          const { computeUserXp } = await import('./services/xpService');
+          const { totalXp } = await computeUserXp(userId);
+          await feed.checkLevelMilestone(userId, totalXp);
+          const { handleVaultCoverLevelUp } = await import('./services/vaultCoverService');
+          const { computeXpProgress } = await import('../shared/xp');
+          await handleVaultCoverLevelUp(userId, computeXpProgress(totalXp).level);
+        })
+        .catch(() => {});
+    }
+    return result;
   }
 
   async removeFromCollection(id: number, userId: number): Promise<boolean> {
