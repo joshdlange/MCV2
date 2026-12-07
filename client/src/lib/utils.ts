@@ -43,13 +43,18 @@ export function convertGoogleDriveUrl(url: string): string {
  * - Google Drive URLs are normalized via convertGoogleDriveUrl.
  * - All other URLs are returned unchanged.
  */
+/** Default delivery transformation baked into bulk-imported catalog scan URLs (scripts/catalog-images). */
+export const CATALOG_SCAN_DELIVERY = "f_auto,q_auto,c_limit,w_1600";
+
 export function optimizedImageUrl(url: string | null | undefined, width: number): string {
   if (!url) return "";
 
   const marker = "/image/upload/";
   const idx = url.indexOf(marker);
   if (url.includes("res.cloudinary.com") && idx !== -1) {
-    const afterUpload = url.slice(idx + marker.length);
+    let afterUpload = url.slice(idx + marker.length);
+    // Bulk-imported catalog scans store a full-size delivery default; swap it for the size needed here.
+    if (afterUpload.startsWith(CATALOG_SCAN_DELIVERY + "/")) afterUpload = afterUpload.slice(CATALOG_SCAN_DELIVERY.length + 1);
     // Don't double-transform URLs that already carry a transformation segment
     // (e.g. ".../upload/w_400,q_auto/..." or ".../upload/t_thumb/...").
     const firstSegment = afterUpload.split("/")[0];

@@ -1962,6 +1962,34 @@ export const imageMigrationFailures = pgTable("image_migration_failures", {
   pk: primaryKey({ name: "image_migration_failures_pkey", columns: [t.cardId, t.side] }),
 }));
 
+// Journal for the controlled bulk catalog front-image import (scripts/catalog-images/import-images.ts).
+// One row per (card, source image checksum): records the previous image for rollback. Created by the
+// script's `init` step; declared here so publishing never treats it as an unknown table.
+export const catalogImageImports = pgTable("catalog_image_imports", {
+  id: serial("id").primaryKey(),
+  batchId: text("batch_id").notNull(),
+  cardId: integer("card_id").notNull(),
+  masterSetId: integer("master_set_id"),
+  subsetId: integer("subset_id").notNull(),
+  cardNumber: text("card_number").notNull(),
+  action: text("action").notNull(),
+  sourceFile: text("source_file").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  previousFrontUrl: text("previous_front_url"),
+  previousPublicId: text("previous_public_id"),
+  newFrontUrl: text("new_front_url"),
+  newPublicId: text("new_public_id"),
+  status: text("status").notNull(),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  appliedAt: timestamp("applied_at", { withTimezone: true }),
+  rolledBackAt: timestamp("rolled_back_at", { withTimezone: true }),
+}, (t) => ({
+  cardShaUnique: uniqueIndex("catalog_image_imports_card_sha_idx").on(t.cardId, t.sourceSha256),
+  batchIdx: index("catalog_image_imports_batch_idx").on(t.batchId),
+}));
+
 export const mergeImageRepairs = pgTable("merge_image_repairs", {
   cardId: integer("card_id").notNull(),
   side: text("side").notNull(),

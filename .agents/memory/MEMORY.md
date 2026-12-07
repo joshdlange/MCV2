@@ -77,3 +77,4 @@
 - [Favorites model](favorites-model.md) — card vs subset favorites stay independent; subset favorites on account table with one-time per-device import; never touch users.favorite_sets.
 - [Load event audit](load-event-audit.md) — fonts now self-hosted; auth no longer waits for Google's sign-in helper; QA/audit scripts exist; recheck after Firebase upgrades.
 - [Bulk client writes](bulk-client-writes.md) — never loop per-card POSTs from the client; use one transactional bulk endpoint (set add is all-or-nothing vs Side Kick limit).
+- [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
