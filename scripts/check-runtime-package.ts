@@ -15,7 +15,8 @@ for (const dependency of metadata.outputs['dist/index.js'].imports) {
   if (resolved.startsWith('file:')) await access(new URL(resolved));
 }
 const { index } = await loadDevScanFrozenIndex();
-assert.equal(index.indexed, 90415);
+// Sanity floor, not an exact count: the index is refreshed after catalog image imports (scripts/catalog-images/scan-index.ts).
+assert.ok(index.indexed >= 85000, `visual index unexpectedly small (${index.indexed} rows)`);
 readDevScanBadImages();
 assert.ok((await readdir('client/src/assets/avatars')).some(f => f.endsWith('.webp')));
 const image = await sharp({ create: { width: 224, height: 224, channels: 3, background: '#777' } }).png().toBuffer();
@@ -32,4 +33,4 @@ try {
   assert.equal(response.status, 200);
   assert.match(await response.text(), /<html/);
 } finally { server.closeAllConnections(); server.close(); }
-console.log('[publish package] Built homepage, offline DINO inference, 90415 vectors, avatars and reviewed-image data passed.');
+console.log(`[publish package] Built homepage, offline DINO inference, ${index.indexed} vectors, avatars and reviewed-image data passed.`);

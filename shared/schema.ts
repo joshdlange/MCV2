@@ -1981,6 +1981,9 @@ export const catalogImageImports = pgTable("catalog_image_imports", {
   newPublicId: text("new_public_id"),
   status: text("status").notNull(),
   error: text("error"),
+  // Scan to Add: whether the card already had a per-card reference vector, and whether the import wrote one.
+  hadScanReference: boolean("had_scan_reference"),
+  scanReferenceWritten: boolean("scan_reference_written").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   appliedAt: timestamp("applied_at", { withTimezone: true }),

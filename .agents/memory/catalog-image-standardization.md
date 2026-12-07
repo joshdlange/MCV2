@@ -5,7 +5,10 @@ description: Rules and non-obvious findings for importing Claude-matched front s
 - Production writes (journal init, pilot, batches) need explicit owner authorization each time; importer refuses --prod without --authorized.
 - Imported URLs carry a baked `f_auto,q_auto,c_limit,w_1600` delivery segment (originals stored untouched); client optimizedImageUrl strips it. Keep both in sync.
 - Do NOT write bulk imports to card_image_backup (one-row-per-card March 2026 snapshot) or admin_audit_logs card_image_update (feeds per-editor counters). The journal table is the audit trail.
-- Scanner reads ALL dev_scan_reference_overrides rows on every scan (~5 KB each; 7k rows ≈ 34 MB, ~4.5 s). Bulk batches should use --no-embed + incremental packaged-index refresh, not thousands of override rows.
-  **Why:** per-scan cost grows linearly with overrides.
+- Scanner reads ALL dev_scan_reference_overrides rows on every scan (~5 KB each). Prod scan p50 doubled (1.35→2.8 s) as rows grew to 7k. Never grow the row count in bulk: importer default refreshes only existing rows; new images go into the packaged index via the scan-index refresh script (reuses vectors by URL).
+  **Why:** per-scan cost grows linearly with overrides. Once a refreshed index is published, ~6.9k rows become exact duplicates and can be pruned (owner approval).
+- Any override whose image_url ≠ card URL masks the card (drops it from scanning) — a URL swap must refresh an existing override in the same transaction.
+- Admin API resources_by_ids does NOT return etag; verify checksums via a HEAD on secure_url instead.
+- Direct Mac upload = per-row signed params (fixed public_id, overwrite=false, 1 h expiry); Cloudinary keys can't be folder-scoped, so never hand out a key.
 - Cloudinary CDN ETag of an untransformed original = MD5 of the stored file — lets us verify Mac-direct uploads without downloading.
-- Cloudinary Plus plan was 77% of 225 credits used (Dec 2026); storage is the main risk — owner must decide originals vs --max-edge once library size is known.
+- Cloudinary Plus: 225 credits per rolling 30 days shared by storage (charged every period), bandwidth and transformations; ~51 headroom Dec 2026. Spreading batches only spreads one-time costs (derived sizes, scan download), never storage.

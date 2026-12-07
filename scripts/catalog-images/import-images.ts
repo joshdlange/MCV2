@@ -8,6 +8,9 @@
 //   run                        validate, then upload + swap front images for eligible rows (resumable, idempotent)
 //   status   --batch ID        journal counts for a batch
 //   rollback --batch ID | --card ID   restore previous front images (only where our image is still current)
+//   sign     --manifest M --out FILE  direct Mac upload: one-time signed upload parameters per valid row (expire
+//                                     after 1 hour; each only uploads its own fixed public ID, overwrite off).
+//                                     No API secret leaves Replit.
 //
 // Options
 //   --manifest FILE            manifest CSV (see scripts/catalog-images/MANIFEST-SPEC.md)
@@ -19,7 +22,13 @@
 //   --prod                     target PRODUCTION (NEON_DATABASE_URL). Writes also need --authorized.
 //   --retry-conflicts          re-attempt rows held because the image changed mid-import (after review)
 //   --raw-url                  store the plain original URL instead of the ≤1600px delivery URL
-//   --no-embed                 skip writing Scan to Add reference vectors (not recommended)
+//   --scan-refs MODE           Scan to Add per-card references (default "existing"):
+//                                existing = refresh only cards that already have a per-card reference (or a reviewed
+//                                           bad-image flag), so the number of references never grows; every other
+//                                           imported card is picked up by the main index refresh (scan-index.ts)
+//                                all      = write a reference for every imported card (small pilots only)
+//                                none     = write none (cards with an existing reference drop out of scans until refreshed)
+//   --no-embed                 same as --scan-refs none
 //   --authorized               confirms the owner explicitly authorized this production write
 //
 // Guarantees
@@ -72,16 +81,19 @@ const JOURNAL_DDL = `CREATE TABLE IF NOT EXISTS catalog_image_imports (
   subset_id integer NOT NULL, card_number text NOT NULL, action text NOT NULL, source_file text NOT NULL,
   source_sha256 text NOT NULL, previous_front_url text, previous_public_id text, new_front_url text,
   new_public_id text, status text NOT NULL, error text,
+  had_scan_reference boolean, scan_reference_written boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
   applied_at timestamptz, rolled_back_at timestamptz);
 CREATE UNIQUE INDEX IF NOT EXISTS catalog_image_imports_card_sha_idx ON catalog_image_imports (card_id, source_sha256);
-CREATE INDEX IF NOT EXISTS catalog_image_imports_batch_idx ON catalog_image_imports (batch_id);`;
+CREATE INDEX IF NOT EXISTS catalog_image_imports_batch_idx ON catalog_image_imports (batch_id);
+ALTER TABLE catalog_image_imports ADD COLUMN IF NOT EXISTS had_scan_reference boolean;
+ALTER TABLE catalog_image_imports ADD COLUMN IF NOT EXISTS scan_reference_written boolean NOT NULL DEFAULT false;`;
 
 type Row = Record<string, string> & { _line: number };
 type Checked = {
   row: Row; line: number; cardId: number; action: string; result: "ok" | "done" | "hold" | "error";
   messages: string[]; file?: string; sha?: string; current?: string | null; masterSetId?: number | null;
-  subsetId?: number; cardNumber?: string; publicId?: string; bytes?: number; md5?: string;
+  subsetId?: number; cardNumber?: string; publicId?: string; bytes?: number; md5?: string; hostedUrl?: string;
 };
 
 // ---------------------------------------------------------------- validation (read-only)
@@ -151,7 +163,8 @@ async function validate(manifestPath: string, imagesDir: string | undefined): Pr
     // Source: a local file (uploaded by this script) or an asset the Mac uploader already put on Cloudinary.
     const presetId = String(r.cloudinary_public_id ?? "").trim();
     if (presetId) {
-      if (!presetId.startsWith(`${FOLDER}/`)) m.push(`cloudinary_public_id must be under ${FOLDER}/`);
+      const expected = `${FOLDER}/card_${id}_front_${sha.slice(0, 16)}`;
+      if (presetId !== expected) m.push(`cloudinary_public_id must be ${expected}`);
       const bytes = Number(r.file_bytes);
       if (!Number.isSafeInteger(bytes) || bytes <= 0) m.push("file_bytes required with cloudinary_public_id");
       const md5hex = String(r.md5 ?? "").trim().toLowerCase();
@@ -180,7 +193,52 @@ async function validate(manifestPath: string, imagesDir: string | undefined): Pr
     }
     if (m.length) c.result = "error";
   }
+  // Direct uploads: Replit independently reads each stored asset's metadata from Cloudinary (Admin API, 100 per
+  // call) — it must exist, be an image of the declared size and checksum, and be large enough.
+  const preset = out.filter((c) => c.result === "ok" && c.publicId);
+  for (let i = 0; i < preset.length; i += 100) {
+    const chunk = preset.slice(i, i + 100);
+    const res: any = await withRetry(() => cloudinary.api.resources_by_ids(chunk.map((c) => c.publicId!), { resource_type: "image", type: "upload", max_results: 100 }));
+    const found = new Map<string, any>((res.resources ?? []).map((r: any) => [r.public_id, r]));
+    for (const c of chunk) {
+      const r = found.get(c.publicId!);
+      if (!r) c.messages.push("asset not found on Cloudinary");
+      else {
+        if (!["jpg", "png", "webp", "tiff"].includes(r.format)) c.messages.push(`hosted asset format ${r.format} not allowed`);
+        if (Math.min(r.width, r.height) < MIN_SHORT_EDGE) c.messages.push(`hosted image too small (${r.width}x${r.height})`);
+        if (r.bytes !== c.bytes) c.messages.push(`hosted size ${r.bytes} != manifest file_bytes ${c.bytes}`);
+        // The Admin API does not return the checksum; the CDN's ETag for the untransformed original is its MD5.
+        else {
+          const head = await withRetry(() => fetch(r.secure_url, { method: "HEAD" }));
+          if ((head.headers.get("etag") ?? "").replace(/"/g, "") !== c.md5) c.messages.push("hosted checksum (etag) does not match manifest md5");
+          c.hostedUrl = r.secure_url;
+        }
+      }
+      if (c.messages.length) c.result = "error";
+    }
+  }
   return out;
+}
+
+// ---------------------------------------------------------------- signed upload parameters for the Mac
+async function sign() {
+  const manifest = opt("manifest"), outFile = opt("out");
+  if (!manifest || !outFile) throw new Error("sign needs --manifest and --out");
+  const rows = parseCsv(readFileSync(manifest, "utf8"));
+  const cfg = cloudinary.config();
+  if (!cfg.api_key || !cfg.api_secret || !cfg.cloud_name) throw new Error("Cloudinary is not configured");
+  const timestamp = Math.floor(Date.now() / 1000); // Cloudinary rejects signatures older than 1 hour
+  const lines = ["mcv_card_id,upload_url,api_key,timestamp,public_id,overwrite,signature"];
+  let skipped = 0;
+  for (const r of rows) {
+    const id = Number(r.mcv_card_id), sha = String(r.sha256 ?? "").trim().toLowerCase();
+    if (String(r.action).trim().toUpperCase() === "HOLD" || !Number.isSafeInteger(id) || !/^[0-9a-f]{64}$/.test(sha)) { skipped++; continue; }
+    const params = { public_id: `${FOLDER}/card_${id}_front_${sha.slice(0, 16)}`, overwrite: "false", timestamp };
+    const signature = cloudinary.utils.api_sign_request(params, cfg.api_secret);
+    lines.push([id, `https://api.cloudinary.com/v1_1/${cfg.cloud_name}/image/upload`, cfg.api_key, timestamp, params.public_id, "false", signature].map(csvCell).join(","));
+  }
+  writeFileSync(outFile, lines.join("\n") + "\n", { mode: 0o600 });
+  console.log(`Signed ${lines.length - 1} uploads (${skipped} skipped) → ${outFile}. Valid until ${new Date((timestamp + 3600) * 1000).toISOString()}.`);
 }
 
 function writeReport(checked: Checked[], name: string) {
@@ -217,11 +275,15 @@ async function headOk(url: string, expectBytes?: number, expectMd5?: string) {
 async function uploadOne(c: Checked): Promise<{ url: string; publicId: string; bytes: Buffer }> {
   if (c.publicId) {
     // Already uploaded by the Mac uploader: confirm it is live and the right size (no Admin API quota used).
-    const url = cloudinary.url(c.publicId, { secure: true, resource_type: "image", type: "upload", urlAnalytics: false } as any);
+    // Versioned URL from the independent Admin API check (unique per upload, so caches never serve another file).
+    const url = c.hostedUrl ?? cloudinary.url(c.publicId, { secure: true, resource_type: "image", type: "upload", urlAnalytics: false } as any);
     await headOk(url, c.bytes, c.md5);
-    // Embed from the ≤1600px delivery copy (the same derived image collectors load) — no full-size download.
-    const delivered = cloudinary.url(c.publicId, { secure: true, resource_type: "image", type: "upload", urlAnalytics: false, transformation: [{ raw_transformation: DELIVERY }] } as any);
-    const res = await withRetry(async () => { const r = await fetch(delivered, { headers: { accept: "image/jpeg" } }); if (!r.ok) throw Object.assign(new Error(`delivery image returned ${r.status}`), { status: r.status }); return r; });
+    // Scan vector source. Optimized hosting copies (≤ 2 MB) are downloaded as stored: about 0.25 GB of bandwidth
+    // per 1,000 images, cheaper than creating a derived image (1 credit per 1,000). Larger originals use the
+    // ≤1600px delivery copy instead of a full-size download.
+    const small = (c.bytes ?? 0) > 0 && c.bytes! <= 2 * 1024 * 1024;
+    const source = small ? url : cloudinary.url(c.publicId, { secure: true, resource_type: "image", type: "upload", urlAnalytics: false, transformation: [{ raw_transformation: DELIVERY }] } as any);
+    const res = await withRetry(async () => { const r = await fetch(source, { headers: { accept: "image/jpeg" } }); if (!r.ok) throw Object.assign(new Error(`hosted image returned ${r.status}`), { status: r.status }); return r; });
     const bytes = Buffer.from(await res.arrayBuffer());
     return { url: deliveryUrl(url), publicId: c.publicId, bytes };
   }
@@ -253,7 +315,22 @@ async function uploadOne(c: Checked): Promise<{ url: string; publicId: string; b
 // vectors in dev_scan_reference_overrides — the same table Image Admin writes. A replacement vector masks
 // the card's old frozen vector; a stored vector whose image_url no longer matches the card is ignored.
 // So every applied image gets a fresh vector written in the same transaction as the URL swap.
-const EMBED = !flag("no-embed");
+const SCAN_REFS = flag("no-embed") ? "none" : (opt("scan-refs") ?? "existing");
+if (!["existing", "all", "none"].includes(SCAN_REFS)) throw new Error("--scan-refs must be existing, all or none");
+const EMBED = SCAN_REFS !== "none";
+// Cards whose reviewed bad-image flag suppresses them in scans: a fresh reference is what lifts the suppression.
+const FLAGGED = new Set<number>();
+if (existsSync("docs/scan-bad-images.md")) for (const line of readFileSync("docs/scan-bad-images.md", "utf8").split("\n")) {
+  const id = line.split("|").map((c) => c.trim())[2];
+  if (/^\d+$/.test(id ?? "")) FLAGGED.add(Number(id));
+}
+// Every applied image's vector is also kept locally (keyed by URL) so the main index refresh reuses it instead
+// of downloading the image again. Lines: {card_id,url,model,v: base64 float32}.
+const VECTOR_DIR = path.join(OUT_DIR, "vectors", PROD ? "production" : "development");
+mkdirSync(VECTOR_DIR, { recursive: true });
+const storeVector = (batch: string, cardId: number, url: string, ref: { vector: number[]; model: string }) =>
+  appendFileSync(path.join(VECTOR_DIR, `${batch}.jsonl`), JSON.stringify({ card_id: cardId, url, model: ref.model,
+    v: Buffer.from(Float32Array.from(ref.vector).buffer).toString("base64") }) + "\n");
 let overridesTable: boolean | undefined;
 async function hasOverridesTable() {
   overridesTable ??= Boolean((await db.query(`SELECT to_regclass('dev_scan_reference_overrides') AS t`)).rows[0].t);
@@ -340,10 +417,17 @@ async function run() {
           const upd = await client.query(`UPDATE cards SET front_image_url=$2, updated_at=now()
             WHERE id=$1 AND archived_at IS NULL AND front_image_url IS NOT DISTINCT FROM $3 RETURNING id`, [c.cardId, up.url, current]);
           const status = upd.rowCount ? "applied" : "conflict";
-          if (upd.rowCount) await writeOverride(client, c.cardId, up.url, ref);
-          await client.query(`UPDATE catalog_image_imports SET status=$3, error=$4, applied_at=CASE WHEN $3='applied' THEN now() END, updated_at=now()
-            WHERE card_id=$1 AND source_sha256=$2`, [c.cardId, c.sha, status, upd.rowCount ? null : "card image changed during upload; held (new asset kept, unused)"]);
+          let had: boolean | null = null, wrote = false;
+          if (upd.rowCount && await hasOverridesTable()) {
+            had = (await client.query(`SELECT 1 FROM dev_scan_reference_overrides WHERE card_id=$1 FOR UPDATE`, [c.cardId])).rowCount! > 0;
+            wrote = Boolean(ref) && (SCAN_REFS === "all" || had || FLAGGED.has(c.cardId));
+            if (wrote) await writeOverride(client, c.cardId, up.url, ref);
+          }
+          await client.query(`UPDATE catalog_image_imports SET status=$3, error=$4, applied_at=CASE WHEN $3='applied' THEN now() END,
+              had_scan_reference=$5, scan_reference_written=$6, updated_at=now()
+            WHERE card_id=$1 AND source_sha256=$2`, [c.cardId, c.sha, status, upd.rowCount ? null : "card image changed during upload; held (new asset kept, unused)", had, wrote]);
           await client.query("COMMIT");
+          if (upd.rowCount && ref) storeVector(batch, c.cardId, up.url, ref);
           tally[status]++; log({ ...key, result: status, url: up.url, previous: current });
         } catch (e) { await client.query("ROLLBACK").catch(() => {}); throw e; }
         finally { client.release(); }
@@ -370,18 +454,25 @@ async function rollback() {
   if (!locked) { lockClient.release(); throw new Error("another import or rollback is running"); }
   const tally = { restored: 0, skipped_changed_since: 0, failed: 0 };
   try {
-    const rows = (await db.query(`SELECT id, card_id, previous_front_url, new_front_url FROM catalog_image_imports
+    const rows = (await db.query(`SELECT id, card_id, previous_front_url, new_front_url, had_scan_reference, scan_reference_written FROM catalog_image_imports
       WHERE status='applied' AND ${batch ? "batch_id=$1" : "card_id=$1"} ORDER BY id`, [batch ?? Number(card)])).rows;
     for (const r of rows) {
       const client = await db.connect();
       try {
+        // Never point a card back at an image that no longer loads.
+        if (r.previous_front_url && !isMissingImage(r.previous_front_url)) {
+          const head = await withRetry(() => fetch(r.previous_front_url, { method: "HEAD" }));
+          if (!head.ok) throw new Error(`previous image unreachable (${head.status}); card ${r.card_id} left on imported image`);
+        }
         await client.query("BEGIN");
         // Only restore if our imported image is still the current one — never clobber a later change.
         const upd = await client.query(`UPDATE cards SET front_image_url=$2, updated_at=now() WHERE id=$1 AND front_image_url=$3 RETURNING id`,
           [r.card_id, r.previous_front_url, r.new_front_url]);
-        if (upd.rowCount && EMBED && await hasOverridesTable()) {
-          // Point Scan to Add back at the previous image (or drop our vector so the card's packaged vector applies again).
-          if (r.previous_front_url && !isMissingImage(r.previous_front_url)) {
+        // Scan to Add: put the per-card references back the way they were before the import. A card that had one
+        // gets a vector of its restored image (count unchanged); one the import added is removed, so the card's
+        // main-index vector applies again (that vector shows the same card, so identification stays correct).
+        if (upd.rowCount && r.scan_reference_written && await hasOverridesTable()) {
+          if (r.had_scan_reference && r.previous_front_url && !isMissingImage(r.previous_front_url)) {
             const res = await withRetry(() => fetch(r.previous_front_url));
             if (!res.ok) throw new Error(`previous image unreachable (${res.status}); card ${r.card_id} left on imported image`);
             await writeOverride(client, r.card_id, r.previous_front_url, await embed(Buffer.from(await res.arrayBuffer())));
@@ -425,6 +516,7 @@ try {
   else if (command === "run") await run();
   else if (command === "rollback") await rollback();
   else if (command === "status") await status();
+  else if (command === "sign") await sign();
   else { console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(0, 32).join("\n")); process.exitCode = 1; }
 } catch (error) {
   console.error("ERROR:", errorText(error));

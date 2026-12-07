@@ -11,6 +11,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { WishlistItem, CardWithSet } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
+import { catalogScanImageUrl } from "@/lib/utils";
 
 export default function Wishlist() {
   const [, setLocation] = useLocation();
@@ -194,7 +195,7 @@ export default function Wishlist() {
                   <div className="relative aspect-[2.5/3.5] bg-gray-100 rounded-t-lg overflow-hidden">
                     {item.card.frontImageUrl ? (
                       <img
-                        src={item.card.frontImageUrl}
+                        src={catalogScanImageUrl(item.card.frontImageUrl, 280)}
                         alt={formatCardName(item.card.name)}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       />
@@ -278,7 +279,7 @@ export default function Wishlist() {
                     <div className="w-16 h-20 md:w-20 md:h-28 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                       {item.card.frontImageUrl ? (
                         <img
-                          src={item.card.frontImageUrl}
+                          src={catalogScanImageUrl(item.card.frontImageUrl, 80)}
                           alt={formatCardName(item.card.name)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />

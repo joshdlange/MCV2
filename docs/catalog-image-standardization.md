@@ -33,140 +33,182 @@ Status, 7 Dec 2026:
 
 XP, badges and notifications are only raised by collector actions (adds, approvals, reactions). The importer updates only `cards.front_image_url`, its journal and the scan vector. Card backs, collections, wishlists, binders, pricing and XP are never touched. Development QA confirmed this; see section 8.
 
-## 3. Recommended transfer mechanism
+## 3. Transfer mechanism
 
-**Pilot (about 50 images): through Replit.** Drop the files and the manifest into the workspace and run the importer. This needs no new credentials.
+**Pilot (about 50 images): through Replit.** Drop the files and the manifest into the workspace and run the importer.
 
-**Full library: upload directly from the Mac to Cloudinary, then run a verify-and-swap step on Replit.**
-1. In the Cloudinary console, create a separate API key for this migration. This does not change the existing key, and it can be revoked when the project ends.
-2. Keep the key only in an environment variable on the Mac.
-3. Claude uploads each original with `overwrite:false` to `marvel-cards/catalog-standard/…`.
-4. Claude adds `cloudinary_public_id`, `file_bytes` and `md5` to the manifest.
-5. The Replit importer:
-   - checks Cloudinary's stored-file checksum (the ETag) and the file size against the manifest, without downloading the original;
-   - fetches the 1,600 px copy to build the scan vector;
-   - then swaps the card URL.
+**Full library: direct Mac → Cloudinary upload with one-time signatures. No credential leaves Replit.**
+1. Replit runs `sign --manifest M --out signed.csv`. Each row gets its own upload signature. The signature:
+   - works for one fixed public ID only: `marvel-cards/catalog-standard/card_<card id>_front_<first 16 of sha256>`;
+   - has overwrite off;
+   - is rejected by Cloudinary 1 hour after signing.
+   The file holds the cloud's public API key but never the secret.
+2. The Mac posts each file with its row's parameters (a plain HTTPS form upload, any tool).
+3. Claude adds `cloudinary_public_id`, `file_bytes` and `md5` to the manifest.
+4. Replit validates each uploaded asset independently before any card changes:
+   - the asset must exist (read through Cloudinary's Admin API, 100 assets per call);
+   - format must be JPG, PNG, WebP or TIFF;
+   - the short edge must be at least 300 px;
+   - the size must equal `file_bytes`;
+   - the stored-file checksum (CDN ETag) must equal `md5`;
+   - the public ID must be exactly the expected name.
+   Any mismatch rejects the row.
 
-Why direct upload: the library goes up once, at the Mac's speed, and does not have to be copied into Replit storage first. Replit only handles small delivery copies and database writes.
+Tested in development:
+- the signed uploads worked;
+- changing the public ID, turning overwrite on, or using an expired timestamp were all rejected by Cloudinary;
+- a wrong checksum, a wrong size and a wrong name were all rejected by validation;
+- the scan vector built from the hosted copy was identical to one built from the local file.
 
-Rejected options:
-- **Unsigned upload presets:** anyone who learns the preset name could upload to the account.
-- **Putting the existing key on the Mac:** the key could not be revoked separately.
+Revocation: there is nothing to revoke. Signatures expire within 1 hour. Rotating the Cloudinary secret, which needs owner approval, would cancel any unexpired ones immediately. Rejected alternatives: unsigned presets (anyone with the name can upload) and a key on the Mac (Cloudinary keys are not scoped to a folder).
 
 ## 4. The importer
 
-Files:
-- Importer: `scripts/catalog-images/import-images.ts`.
-- Manifest format: `scripts/catalog-images/MANIFEST-SPEC.md`.
-- Journal table: `catalog_image_imports`, declared in `shared/schema.ts` so that publishing treats it as known. It is created by the importer's `init` step.
+Files: `scripts/catalog-images/import-images.ts`, `scripts/catalog-images/MANIFEST-SPEC.md`, journal table `catalog_image_imports` (declared in `shared/schema.ts`).
 
 ```
-validate  --manifest M --images DIR                 # dry run: report only
-run       --manifest M --images DIR --batch pilot-1 [--limit N] [--concurrency 3] [--max-edge PX] [--no-embed]
+validate  --manifest M [--images DIR]
+run       --manifest M [--images DIR] --batch pilot-1 [--limit N] [--concurrency 3] [--max-edge PX] [--scan-refs existing|all|none]
+sign      --manifest M --out FILE        # direct Mac upload parameters
 status    --batch pilot-1
 rollback  --batch pilot-1 | --card 12345
 add --prod --authorized to target production (refused without both)
 ```
 
-How it works:
-- **Validation:** see MANIFEST-SPEC. Cards are identified by card ID together with subset, master set and number, never by file name. No cards are created. Reports are written to `generated-artifacts/catalog-images/<batch>-validation.csv`.
-- **Per row:**
-  1. Re-read the card's live image, so the export is never assumed to be current.
-  2. Record the previous URL and asset ID in the journal.
-  3. Upload with public ID `card_<id>_front_<sha16>` and overwrite off, then check Cloudinary's MD5 and that the image is reachable.
-  4. Compute the scan vector.
-  5. In one transaction: update the card *only if its image is still the one read in step 1*, mark the journal row applied, and write the scan vector.
-- **Concurrent edit:** if the image changed during the upload, the row is held as `conflict`. The newer image stays, and the conflict stays held on later runs until `--retry-conflicts` is used.
-- **Failures:**
-  - Transient errors are retried 5 times with backoff.
-  - A failed upload never touches the card.
-  - Cloudinary errors (plain objects) are converted to readable messages.
-- **Resume and idempotency:**
-  - Already-applied card-and-checksum pairs show as "already imported" and are skipped.
-  - A re-upload of an interrupted row reuses the stored asset (same public ID), so nothing is uploaded twice.
-  - An advisory lock stops two imports or rollbacks from running at once.
-  - The importer runs as a script, so no server startup or background jobs are involved.
-- **Rollback:**
-  - It restores the previous URL only where the card *still shows the imported image*.
-  - Cards changed after the import are reported as `rollback_conflict` and left alone.
-  - It also points Scan to Add back to the previous image.
-  - Old Cloudinary assets are never deleted or overwritten.
-- **Logs:** one JSON line per row in `generated-artifacts/catalog-images/logs/<batch>.jsonl`, plus the journal table.
+Per row:
+1. Re-read the card's live image.
+2. Journal the previous URL.
+3. Upload (or verify the Mac upload).
+4. Compute the scan vector.
+5. In one transaction, swap the URL *only if the image is unchanged*, mark the journal row applied and write the scan reference (see §6).
 
-## 5. Cloudinary capacity and cost (live usage as of 6 Dec 2026)
+A concurrent edit is held as `conflict`. Re-runs skip finished rows. An advisory lock prevents parallel runs.
 
-**Plus plan:** 225 credits a month, of which **173.7 (77 %) are used**.
+Rollback:
+- restores the previous URL only where the imported image is still current;
+- refuses when the previous image no longer loads;
+- puts scan references back exactly as they were;
+- never deletes or overwrites old Cloudinary assets.
 
-| Usage | Amount | Credits |
-|---|---|---|
-| Storage | 50.3 GB | 46.8 |
-| Bandwidth | 96.1 GB/month | 89.5 |
-| Transformations | 37.4k | 37.4 |
+Logs: `generated-artifacts/catalog-images/logs/<batch>.jsonl`, plus the journal.
 
-There are 189,565 stored images and 172,337 derived sizes. Per-file limits are 20 MB and 25 MP.
+## 5. Cloudinary capacity and cost (live usage, 6 Dec 2026)
 
-One credit is roughly 1 GB stored, 1 GB delivered or 1,000 new derived sizes.
+**What the 77 % means.** The Plus plan gives 225 credits per rolling 30 days. 173.8 are used:
 
-**What adds cost:**
-- **Storage:** about 1 credit a month for every extra GB, and it is ongoing. Old assets are kept until cleanup is approved, so replaced images are stored twice during the migration.
-- **Derived sizes:** every new image creates new resized versions the first time each size is viewed (about 1–4 per image). The 1,600 px copy used for scan vectors on direct uploads counts as one of them.
-- **Bandwidth:** about the same as today. Screens show sized versions, not originals.
+| Usage | Amount | Credits | How it is counted |
+|---|---|---|---|
+| Bandwidth | 96.1 GB | 89.5 | delivered in the last 30 days |
+| Storage | 50.3 GB | 46.8 | everything stored now, counted again every period |
+| Transformations | 37.5k | 37.5 | new derived sizes created in the last 30 days |
 
-Worked example: 50,000 scans.
+There is **no separate storage allowance**: the remaining ≈ 51 credits a month are shared by storage, bandwidth and new derived images. That is about 51 GB if spent only on storage.
 
-| Average stored file size | Extra storage | Credits per month |
-|---|---|---|
-| 1.5 MB (originals) | about 75 GB | about +70 |
-| 0.6 MB (stored at 2,000 px with `--max-edge 2000`) | about 30 GB | about +28 |
+Trend, 2 Nov – 6 Dec:
+- storage grew from 49.0 to 50.2 GB;
+- bandwidth runs at about 3 GB/day (range 0.7–7);
+- transformations run at 100–3,900 a day.
 
-Derived sizes add up to 50–150 credits spread over the months in which cards get viewed.
+**Does spreading uploads across months help?**
+- *Storage: no.* Stored files are charged every period for as long as they exist. REPLACE also keeps the old file until a cleanup is approved, so replaced images are stored twice in the meantime.
+- *Transformations and the one-time scan download: yes.* These are one-time costs and fall in the month they happen. Spreading batches keeps each month under the plan.
 
-**Remaining headroom is about 50 credits a month.** A library larger than about 30 GB, or a fast rollout, will exceed the plan. Options:
-- reduce the stored size (`--max-edge`), at the cost of original quality;
-- spread batches across billing months;
-- approve a plan change. Nothing is upgraded without approval.
+**Cost per 10,000 imported images**, with an average stored size of S MB (optimized WebP hosting copies are typically 0.15–0.4 MB):
 
-The real numbers are worked out once Claude reports the file count and total size.
+| Item | Credits |
+|---|---|
+| Storage | 10 × S per month, ongoing (+ the old file for REPLACE until cleanup, about 2.6) |
+| Derived sizes (1–3 per image, created when first viewed) | 10–30, one-time |
+| Scan-vector download | 10 × S, one-time. Files ≤ 2 MB are downloaded as stored; larger ones use the 1,600 px copy at 10 credits per 10k |
+
+Example: 50,000 images at 0.25 MB:
+- about **+12.5 credits/month ongoing**;
+- about 60–160 credits one-time.
+
+At about 15,000 images a month, the one-time part stays within the plan. Exact figures need Claude's file count and total size.
+
+**WebP sources:** fully supported and tested end to end in development. WebP files were uploaded, validated, embedded, delivered as `f_auto` and rolled back.
 
 **Replit resources:**
-- **Disk:** 242 GB free.
-- **Scan vectors:** about 0.11 s of CPU per image, one at a time.
-- **Upload speed:** about 2–3 images per second at concurrency 4 for small files; to be measured in the pilot with real files.
-- **Database:** 1 card update and 2–3 small journal writes per image, plus one scan vector of about 5 KB.
-- **Pricing jobs:** unaffected. The importer uses its own small connection pool and no eBay calls.
+- 242 GB disk free;
+- about 0.11 s of CPU per scan vector;
+- 1 card update plus 2–3 journal writes per image;
+- no eBay calls; pricing jobs are unaffected.
 
-## 6. Scan to Add (DINO) impact and refresh strategy
+## 6. Scan to Add (DINO): main index refresh
 
-How production recognition works today:
-- A packaged index of 90,415 card vectors built on 3 Oct 2026, keyed by card ID.
-- Plus per-card replacement vectors in `dev_scan_reference_overrides`: 6,984 rows in production, written by Image Admin.
-- A replacement vector hides the card's packaged vector. A stored vector whose image URL no longer matches the card is ignored.
+Today Scan to Add uses two sources of card vectors:
+- the packaged index: 90,415 vectors from 3 Oct;
+- per-card references: 6,984 rows in production. The server reads all of these from the database **on every scan**.
 
-What goes stale:
-- **REPLACE:** the card's packaged vector shows the old image. The artwork is usually the same, so recognition mostly still works, but crop and lighting differ.
-- **ADD:** the card has no vector, so it cannot be recognized by image today.
-- **A card with an Image Admin vector:** after a URL change, that vector no longer matches, and **the card drops out of image matching until it gets a new vector**.
+Production scan time has doubled as those rows grew. Weekly median server time was 1.35 s in late September and is about 2.8 s now; p90 is up to 5.9 s. Adding tens of thousands more rows would make this much worse.
 
-What the importer does: it writes the new vector in the same transaction as the URL swap, so there is no gap. Rollback restores the vector of the previous image. Cost is about 0.11 s of CPU per image; there are no paid services and the server does nothing extra.
+**New approach.** Reference rows are no longer added in bulk; imported images go into the main index instead.
 
-**Scaling limit found during the audit:**
-- The scanner reads *all* replacement vectors from the database on **every scan**.
-- With today's 6,984 rows that is about 34 MB, and the read took about 4.5 s from the workspace.
-- Adding tens of thousands of rows through bulk import would make scans much slower.
+- Importer default `--scan-refs existing`:
+  - only cards that *already* have a reference row (or a reviewed bad-image flag) get theirs refreshed, so they never drop out of scanning and the row count never grows;
+  - every imported image's vector is also saved locally for reuse in the index refresh.
+- `scripts/catalog-images/scan-index.ts`:
+  - `build [--prod]`: takes a read-only catalog snapshot. It reuses vectors by image URL from earlier indexes, the importer's saved vectors and valid reference rows, and only downloads and embeds images it has no vector for. If a download fails, the card keeps its previous vector (same card, older photo), so a card never maps to the wrong vector. Re-embedding a random sample must match the reused vectors exactly.
+  - `evaluate`: ranks labeled phone photos and test scans against the current index and the new one, and times the search.
+  - `check --prod`: confirms every indexed card still exists (otherwise scan startup would fail) and counts the reference rows the new index makes redundant.
+  - `install` / `restore`: swap the packaged index files, with an automatic backup. This only reaches production by publishing; the live server is never modified directly.
+- Publish check: the exact-count check (90,415) is now a minimum of 85,000.
 
-Recommendation:
-- Pilot and small batches (up to about 1,000): use the default per-card vectors.
-- Bulk batches:
-  1. Run with `--no-embed`.
-  2. Refresh the packaged index with the existing indexer (`scripts/dev-phase-c0-index.ts --run=prod`). It reuses vectors for unchanged URLs, so only new images are embedded: about 0.11 s each, roughly 1.5 h per 50k on this machine.
-  3. Publish.
-- Between steps 1 and 3, replaced cards match on their old artwork and ADD cards stay unmatched, which is how they behave today.
-- Separately, the per-scan read should be cached; this is suggested as a follow-up.
+**Production dry run (read-only, 7 Dec):**
+- 97,655 catalog images → 97,080 vectors.
+- 96,782 vectors were reused, of which 6,901 came from reference rows; 298 were newly embedded.
+- 575 could not be embedded (493 return 404, 82 are corrupt JPEGs), about the same as the 576 the current index already lacks.
+- Took 1.3 minutes; vectors valid; sample parity 7e-9.
+- `check`: 0 indexed cards missing from the catalog. 6,901 of the 6,984 reference rows become redundant.
+- Phone-photo accuracy was unchanged (top-1 14/30 both). Search time went from 172 to 200 ms per scan for 7% more rows, and the index grows from 139 to 149 MB.
+
+**Development test with imported scans** (13 cards, queried as tilted, darkened, recompressed copies):
+
+| Index | Correct card in top 5 | Notes |
+|---|---|---|
+| Old index | 4 of 13 | ADD cards were not indexed |
+| Refreshed index | 13 of 13 | 8 at rank 1; the rest lost only to the other test images of the same fixture |
+
+**Timing, effect and rollback:**
+- No temporary misidentification. Between import and publish, replaced cards match on their previous artwork and ADD cards stay unmatched, as today. Cards with reference rows switch at the moment of the swap.
+- The refresh runs as a one-off script (about 1.3 min plus about 0.11 s per new image) with no server or database writes. It does not interfere with production jobs.
+- Rollback: `restore` puts the previous index back, then publish. Image rollbacks restore reference rows exactly. Development test: 13 images imported and rolled back; every card URL, back, collection, wishlist, XP row and reference vector matched the before snapshot byte for byte.
+- Measure scan time before and after with the existing `dev_scan_events.server_ms` telemetry: weekly p50 and p90 before publishing, then 7 days after.
+- **Biggest speed gain (needs approval):** after the refreshed index is published, remove the 6,901 redundant reference rows. Each one is an exact duplicate of its new index vector, so results stay identical and the per-scan database read shrinks from about 34 MB to almost nothing.
 
 ## 7. Production prerequisites (owner authorization required)
 
-1. `init --prod --authorized`: creates the empty journal table in production. Publishing would also create it.
-2. Publishing the small resize-helper change. This is optional for the pilot: without it, grids load the 1,600 px version of imported images, which works but costs more bandwidth.
+1. **Database (additive only).** `init --prod --authorized` runs:
+   ```sql
+   CREATE TABLE IF NOT EXISTS catalog_image_imports (id serial PRIMARY KEY, batch_id text NOT NULL, card_id integer NOT NULL,
+     master_set_id integer, subset_id integer NOT NULL, card_number text NOT NULL, action text NOT NULL, source_file text NOT NULL,
+     source_sha256 text NOT NULL, previous_front_url text, previous_public_id text, new_front_url text, new_public_id text,
+     status text NOT NULL, error text, had_scan_reference boolean, scan_reference_written boolean NOT NULL DEFAULT false,
+     created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+     applied_at timestamptz, rolled_back_at timestamptz);
+   CREATE UNIQUE INDEX IF NOT EXISTS catalog_image_imports_card_sha_idx ON catalog_image_imports (card_id, source_sha256);
+   CREATE INDEX IF NOT EXISTS catalog_image_imports_batch_idx ON catalog_image_imports (batch_id);
+   ```
+   - It creates a new, empty table, so no existing rows are locked or rewritten.
+   - Nothing runs at app startup.
+   - The table is declared in `shared/schema.ts`, so publishing keeps it.
+2. **Publish the grid sizing change** (ready; development build and type check are clean).
+   - The resize helpers (`optimizedImageUrl`, grid `SimpleImage`) replace the 1,600 px default with the tile size.
+   - Five more screens are now routed through it: wishlist, quick search, scan search results, friend profile and scan home thumbnails.
+   - Only imported URLs are affected, so existing images keep their current URLs and cached sizes and need no new transformations.
+   - The card detail view keeps the 1,600 px copy so zoomed scans stay sharp.
+   - Measured on a real 3024 px scan:
+
+     | Version | Size |
+     |---|---|
+     | 1,600 px | 739 KB |
+     | grid tile (w_200) | 11 KB |
+     | 2× DPR 200 px tile | 30 KB |
+     | 64 px thumbnail at 2× | 5–7 KB |
+
+     That is about 25–100× less per tile than without the change. The tiles are still requested at 2× the displayed size, so they stay sharp on high-density phone screens.
+3. **Index refresh:** after the pilot, run `build --prod`, `check --prod` and `evaluate`, then `install` and publish.
 
 ## 8. Development QA (7 Dec 2026)
 
@@ -210,4 +252,4 @@ Steps:
 - The manifest and image files from Claude: needed for real validation and the cost numbers.
 - Owner authorization: the production `init`, the pilot, and any publish.
 - The decision on original versus reduced (`--max-edge`) storage, once the library size is known, because of plan headroom.
-- If direct Mac upload is chosen: the owner creates a separate Cloudinary API key for the Mac.
+- Direct Mac upload needs no new key (signed uploads); only approval to use it.

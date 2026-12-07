@@ -40,6 +40,7 @@ import {
   Lightbulb,
   Zap,
 } from "lucide-react";
+import { catalogScanImageUrl } from "@/lib/utils";
 
 // ── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -1989,7 +1990,7 @@ export default function ScanToAdd() {
                   >
                     <div className="w-10 h-14 flex-shrink-0 rounded overflow-hidden bg-gray-100 dark:bg-gray-800">
                       {card.frontImageUrl ? (
-                        <img src={card.frontImageUrl} alt={card.name} className="w-full h-full object-contain" />
+                        <img src={catalogScanImageUrl(card.frontImageUrl, 40)} alt={card.name} className="w-full h-full object-contain" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <ImageOff className="w-3 h-3 text-gray-400" />

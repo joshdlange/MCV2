@@ -32,8 +32,17 @@ The importer rejects a row (the card is left unchanged) when any of these is tru
 
 ## Uploading directly from the Mac (optional)
 
-Upload each original with `overwrite: false` to the public ID
-`marvel-cards/catalog-standard/<anything unique, e.g. the first 16 characters of the sha256>`.
-Do not apply any upload transformation, so the original is stored unchanged. Then fill in
-`cloudinary_public_id`, `file_bytes` and `md5`. Use a dedicated Cloudinary API key held only in a local
-environment variable on the Mac. Never put a key in the manifest, a file name or a log.
+1. Replit generates `signed.csv` (`import-images.ts sign --manifest M --out signed.csv`). It has one row per card,
+   with `upload_url, api_key, timestamp, public_id, overwrite, signature`. No API secret is included.
+2. For each row, POST the file as `multipart/form-data` to `upload_url` with the fields `file`, `api_key`,
+   `timestamp`, `public_id`, `overwrite=false` and `signature`. Example:
+   `curl -F file=@front.webp -F api_key=… -F timestamp=… -F public_id=… -F overwrite=false -F signature=… <upload_url>`
+3. Signatures expire 1 hour after signing. Sign again in chunks if a run takes longer. A signature only works
+   for its own public ID (`marvel-cards/catalog-standard/card_<mcv_card_id>_front_<first 16 chars of sha256>`).
+4. Do not apply any transformation; the file is stored unchanged. Then fill in `cloudinary_public_id`,
+   `file_bytes` and `md5`.
+
+Replit checks each uploaded asset on Cloudinary before any card changes: it must exist, the name must be exact,
+the format must be allowed, the image must be large enough, and the size and checksum must match.
+
+Optimized hosting copies (for example WebP, about 1,600–2,000 px on the long edge) are fully supported.

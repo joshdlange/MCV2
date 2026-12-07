@@ -7,13 +7,14 @@ import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { CollectionItem } from "@shared/schema";
+import { catalogScanImageUrl } from "@/lib/utils";
 import "./scan-idle.css";
 
 function OwnedThumbnail({ row }: { row: CollectionItem }) {
   const [failed, setFailed] = useState(false);
   return <span className="scan-idle-thumb">
     {row.card.frontImageUrl && !failed
-      ? <img src={row.card.frontImageUrl} alt="" onError={() => setFailed(true)} />
+      ? <img src={catalogScanImageUrl(row.card.frontImageUrl, 64)} alt="" onError={() => setFailed(true)} />
       : <ImageOff aria-label="Card image unavailable" />}
   </span>;
 }

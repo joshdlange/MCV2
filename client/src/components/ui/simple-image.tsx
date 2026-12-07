@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { cn, convertGoogleDriveUrl } from "@/lib/utils";
+import { cn, convertGoogleDriveUrl, CATALOG_SCAN_DELIVERY } from "@/lib/utils";
 
 interface SimpleImageProps {
   src: string;
@@ -20,7 +20,9 @@ function getOptimizedCloudinaryUrl(src: string, width: number): string {
   if (src.includes('res.cloudinary.com')) {
     const parts = src.split('/upload/');
     if (parts.length === 2) {
-      return `${parts[0]}/upload/w_${width},q_auto,f_auto/${parts[1]}`;
+      // Bulk-imported catalog scans carry a 1600px delivery default; replace it rather than chaining.
+      const rest = parts[1].startsWith(`${CATALOG_SCAN_DELIVERY}/`) ? parts[1].slice(CATALOG_SCAN_DELIVERY.length + 1) : parts[1];
+      return `${parts[0]}/upload/w_${width},q_auto,f_auto/${rest}`;
     }
   }
   

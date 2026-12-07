@@ -46,6 +46,13 @@ export function convertGoogleDriveUrl(url: string): string {
 /** Default delivery transformation baked into bulk-imported catalog scan URLs (scripts/catalog-images). */
 export const CATALOG_SCAN_DELIVERY = "f_auto,q_auto,c_limit,w_1600";
 
+/** Sizes bulk-imported catalog scans (which default to a 1600px delivery) for small tiles. Every other
+ * URL is returned unchanged, so existing images do not trigger new Cloudinary transformations. */
+export function catalogScanImageUrl(url: string | null | undefined, width: number): string {
+  if (!url) return "";
+  return url.includes(`/image/upload/${CATALOG_SCAN_DELIVERY}/`) ? optimizedImageUrl(url, width) : url;
+}
+
 export function optimizedImageUrl(url: string | null | undefined, width: number): string {
   if (!url) return "";
 

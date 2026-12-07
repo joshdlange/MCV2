@@ -8,6 +8,7 @@ import { useLocation } from "wouter";
 import type { CardWithSet, CardSet } from "@shared/schema";
 import { formatSetName } from "@/lib/formatTitle";
 import { apiRequest } from "@/lib/queryClient";
+import { catalogScanImageUrl } from "@/lib/utils";
 
 // /api/v2/search intentionally returns lightweight rows, not CardWithSet.
 export interface QuickSearchSelection {
@@ -188,7 +189,7 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
             >
               <div className="w-12 h-16 flex-shrink-0 rounded overflow-hidden bg-gray-100 dark:bg-gray-800">
                 {card.frontImageUrl
-                  ? <img src={card.frontImageUrl} alt={card.name} className="w-full h-full object-contain" />
+                  ? <img src={catalogScanImageUrl(card.frontImageUrl, 48)} alt={card.name} className="w-full h-full object-contain" />
                   : <div className="w-full h-full flex items-center justify-center"><ImageOff className="w-4 h-4 text-gray-400" /></div>}
               </div>
               <div className="min-w-0">
