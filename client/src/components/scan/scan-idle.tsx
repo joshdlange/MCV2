@@ -14,7 +14,7 @@ function OwnedThumbnail({ row }: { row: CollectionItem }) {
   const [failed, setFailed] = useState(false);
   return <span className="scan-idle-thumb">
     {row.card.frontImageUrl && !failed
-      ? <img src={catalogScanImageUrl(row.card.frontImageUrl, 64)} alt="" onError={() => setFailed(true)} />
+      ? <img src={catalogScanImageUrl(row.card.frontImageUrl, 120)} alt="" onError={() => setFailed(true)} />
       : <ImageOff aria-label="Card image unavailable" />}
   </span>;
 }

@@ -598,7 +598,7 @@ export default function FriendProfile() {
                             <div className="flex items-center space-x-3">
                               <div className="w-16 h-20 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                                 {item.frontImageUrl ? (
-                                  <img src={catalogScanImageUrl(item.frontImageUrl, 64)} alt={item.cardName} className="w-full h-full object-cover rounded" />
+                                  <img src={catalogScanImageUrl(item.frontImageUrl, 96)} alt={item.cardName} className="w-full h-full object-cover rounded" />
                                 ) : (
                                   <span className="text-xs text-gray-500">No Image</span>
                                 )}
@@ -634,7 +634,7 @@ export default function FriendProfile() {
                             <div className="flex items-center space-x-4">
                               <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                                 {item.frontImageUrl ? (
-                                  <img src={catalogScanImageUrl(item.frontImageUrl, 64)} alt={item.cardName} className="w-full h-full object-cover rounded" />
+                                  <img src={catalogScanImageUrl(item.frontImageUrl, 96)} alt={item.cardName} className="w-full h-full object-cover rounded" />
                                 ) : (
                                   <span className="text-xs text-gray-500">No Image</span>
                                 )}
@@ -703,7 +703,7 @@ export default function FriendProfile() {
                         <div className="flex items-center space-x-3">
                           <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
                             {item.frontImageUrl ? (
-                              <img src={catalogScanImageUrl(item.frontImageUrl, 64)} alt={item.cardName} className="w-full h-full object-cover rounded" />
+                              <img src={catalogScanImageUrl(item.frontImageUrl, 96)} alt={item.cardName} className="w-full h-full object-cover rounded" />
                             ) : (
                               <span className="text-xs text-gray-500">No Image</span>
                             )}

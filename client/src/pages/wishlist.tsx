@@ -279,7 +279,7 @@ export default function Wishlist() {
                     <div className="w-16 h-20 md:w-20 md:h-28 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                       {item.card.frontImageUrl ? (
                         <img
-                          src={catalogScanImageUrl(item.card.frontImageUrl, 80)}
+                          src={catalogScanImageUrl(item.card.frontImageUrl, 120)}
                           alt={formatCardName(item.card.name)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
