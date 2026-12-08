@@ -10,6 +10,8 @@ The owner also confirms Snap Gold, Snap Orange, Snap Black, and Snap Red each ha
 
 The owner confirms Magenta (Costco exclusive) has the same 200-card checklist as BASE and supplied its Carnage #97 photo. Treat it as distinct from Pink.
 
+The owner added Sparkle (Dec 2026) as a full 200-card base parallel, with a photo of Warlock #126 (Technarch Warlock, not Adam Warlock #69).
+
 **Why:** The owner explicitly supplied these catalog corrections.
 
 **How to apply:** Preserve existing card identities, images, and collector references when consolidating the split subsets. Do not infer serial-number limits or copy base images/prices to new parallels.

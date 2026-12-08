@@ -742,6 +742,9 @@ server.listen({
       await addNeonSnapVariants2026();
       const { addNeonMagenta2026 } = await import('./seeds/addNeonMagenta2026');
       await addNeonMagenta2026();
+      // Owner checklist: Sparkle parallel of the 200-card base, with the owner's Warlock #126 photo.
+      const { addNeonSparkle2026 } = await import('./seeds/addNeonSparkle2026');
+      await addNeonSparkle2026();
       // Owner checklist: unnumbered 1994 Flair base cards #135–149.
       const { addFlair1994MissingBase } = await import('./seeds/addFlair1994MissingBase');
       await addFlair1994MissingBase();
