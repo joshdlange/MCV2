@@ -76,6 +76,7 @@ const Activity = lazy(() => import("@/pages/Activity"));
 const Feed = lazy(() => import("@/pages/Feed"));
 const SharedBinder = lazy(() => import("@/pages/shared-binder"));
 const SharedPcBinder = lazy(() => import("@/pages/shared-pc-binder"));
+const SharedWishlist = lazy(() => import("@/pages/shared-wishlist"));
 const ScanToAdd = lazy(() => import("@/pages/scan"));
 const CollectorProfile = lazy(() => import("@/pages/CollectorProfile"));
 const CollectorBinder = lazy(() => import("@/pages/collector-binder"));
@@ -432,7 +433,7 @@ function App() {
     return () => { listenerPromise.then(l => l.remove()); };
   }, []);
 
-  if (location.startsWith('/share/') || location.startsWith('/pc-share/')) {
+  if (location.startsWith('/share/') || location.startsWith('/pc-share/') || location.startsWith('/wishlist-share/')) {
     return (
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
@@ -442,6 +443,7 @@ function App() {
               <Switch>
                 <Route path="/share/:token" component={SharedBinder} />
                 <Route path="/pc-share/:token" component={SharedPcBinder} />
+                <Route path="/wishlist-share/:token" component={SharedWishlist} />
               </Switch>
             </Suspense>
           </ErrorBoundary>

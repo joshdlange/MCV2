@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CardDetailModal } from "@/components/cards/card-detail-modal";
-import { Star, Heart, Plus, Trash2, Search, Grid3X3, List } from "lucide-react";
+import { Star, Heart, Plus, Trash2, Search, Grid3X3, List, Share2 } from "lucide-react";
+import { WishlistShareModal } from "@/components/collection/wishlist-share-modal";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { WishlistItem, CardWithSet } from "@shared/schema";
@@ -19,6 +20,7 @@ export default function Wishlist() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [showShareModal, setShowShareModal] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -115,7 +117,17 @@ export default function Wishlist() {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
-          <h2 className="text-2xl font-bebas text-gray-900 tracking-wide">MY WISHLIST</h2>
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-2xl font-bebas text-gray-900 tracking-wide">MY WISHLIST</h2>
+            <Button
+              variant="outline"
+              onClick={() => setShowShareModal(true)}
+              data-testid="button-share-wishlist"
+            >
+              <Share2 className="w-4 h-4 mr-1" />
+              Share
+            </Button>
+          </div>
         </div>
         <div className="flex flex-col items-center justify-center p-12 text-center">
           <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mb-6">
@@ -132,6 +144,7 @@ export default function Wishlist() {
             Browse Cards
           </Button>
         </div>
+        <WishlistShareModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} />
       </div>
     );
   }
@@ -142,6 +155,15 @@ export default function Wishlist() {
       <div className="sticky top-[calc(4rem_+_var(--safe-area-top))] lg:top-0 z-10 bg-white shadow-sm border-b border-gray-200 px-6 py-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <h2 className="text-2xl font-bebas text-gray-900 tracking-wide">MY WISHLIST</h2>
+          <Button
+            variant="outline"
+            className="self-start sm:self-auto"
+            onClick={() => setShowShareModal(true)}
+            data-testid="button-share-wishlist"
+          >
+            <Share2 className="w-4 h-4 mr-1" />
+            Share
+          </Button>
         </div>
         
         <div className="flex flex-wrap items-center gap-2">
@@ -390,6 +412,7 @@ export default function Wishlist() {
         }}
         onCardUpdate={(updatedCard) => setSelectedCard(updatedCard)}
       />
+      <WishlistShareModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} />
     </div>
   );
 }

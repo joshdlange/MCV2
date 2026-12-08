@@ -78,3 +78,4 @@
 - [Load event audit](load-event-audit.md) — fonts now self-hosted; auth no longer waits for Google's sign-in helper; QA/audit scripts exist; recheck after Firebase upgrades.
 - [Bulk client writes](bulk-client-writes.md) — never loop per-card POSTs from the client; use one transactional bulk endpoint (set add is all-or-nothing vs Side Kick limit).
 - [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
+- [Wishlist sharing](wishlist-sharing.md) — mirrors PC Binder links; both plans; no XP/feed/discovery; keep owner routes off /api/wishlist/:id; not in signup attribution.

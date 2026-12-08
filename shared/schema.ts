@@ -1672,6 +1672,27 @@ export const pcBinderShareLinks = pgTable("pc_binder_share_links", {
   binderIdx: index("pc_binder_share_links_binder_idx").on(table.binderId),
 }));
 
+// Public share links for a collector's Wishlist. Mirrors pc_binder_share_links
+// (token, revoke via is_active, raw view/share counters). Owner is user_id;
+// cascade removes links when the account is deleted. Never discoverable —
+// only reachable by someone holding the token.
+export const wishlistShareLinks = pgTable("wishlist_share_links", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  token: text("token").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  revokedAt: timestamp("revoked_at"),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  viewCount: integer("view_count").default(0).notNull(),
+  shareCount: integer("share_count").default(0).notNull(),
+}, (table) => ({
+  tokenIdx: uniqueIndex("wishlist_share_links_token_idx").on(table.token),
+  userIdx: index("wishlist_share_links_user_idx").on(table.userId),
+}));
+
+export type WishlistShareLink = typeof wishlistShareLinks.$inferSelect;
+
 export const PC_BINDER_CATEGORIES = ["Character", "Artist", "Theme", "Chase List", "Other"] as const;
 
 export const insertPcBinderSchema = createInsertSchema(pcBinders).omit({

@@ -301,6 +301,20 @@ server.listen({
     // PC binder share analytics (views / share taps / signup attribution)
     await runStartupDdl(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS view_count integer NOT NULL DEFAULT 0`);
     await runStartupDdl(sql`ALTER TABLE pc_binder_share_links ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`);
+    // Wishlist share links (mirrors pc_binder_share_links)
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS wishlist_share_links (
+      id serial PRIMARY KEY,
+      user_id integer NOT NULL CONSTRAINT wishlist_share_links_user_id_users_id_fk REFERENCES users(id) ON DELETE CASCADE,
+      token text NOT NULL,
+      is_active boolean NOT NULL DEFAULT true,
+      created_at timestamp NOT NULL DEFAULT now(),
+      revoked_at timestamp,
+      last_accessed_at timestamp,
+      view_count integer NOT NULL DEFAULT 0,
+      share_count integer NOT NULL DEFAULT 0
+    )`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS wishlist_share_links_token_idx ON wishlist_share_links (token)`);
+    await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS wishlist_share_links_user_idx ON wishlist_share_links (user_id)`);
     // Pricing method marker: NULL rows stay labelled as legacy estimates.
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);

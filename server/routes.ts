@@ -30,7 +30,7 @@ import { SoldgraphCache, soldgraphEnabled, ebayCacheLabel } from "./pricing/sold
 import { awardValueScout } from "./pricing/value-scout";
 import { allowPriceRefresh } from "./pricing/refresh-throttle";
 const soldPricing = new SoldgraphCache(pool);
-import { cards, cardSets, mainSets, emailLogs, pendingCardImages, insertPendingCardImageSchema, userCollections, userWishlists, badges, userBadges, migrationLogs, migrationLogCards, adminAuditLogs, users, shareLinks, blocks, friends, userScanLogs, pcBinders, pcBinderCards, pcBinderShareLinks, PC_BINDER_CATEGORIES, SIDE_KICK_CARD_LIMIT, upcomingSetCandidates, upcomingSets as upcomingSetsTable } from "../shared/schema";
+import { cards, cardSets, mainSets, emailLogs, pendingCardImages, insertPendingCardImageSchema, userCollections, userWishlists, badges, userBadges, migrationLogs, migrationLogCards, adminAuditLogs, users, shareLinks, blocks, friends, userScanLogs, pcBinders, pcBinderCards, pcBinderShareLinks, wishlistShareLinks, PC_BINDER_CATEGORIES, SIDE_KICK_CARD_LIMIT, upcomingSetCandidates, upcomingSets as upcomingSetsTable } from "../shared/schema";
 import { imageContributionXp, computeXpProgress } from "../shared/xp";
 import { getInitialUsernameSeed, resolveFirebaseUserForSync } from "./services/firebaseUserSync";
 import {
@@ -13108,6 +13108,200 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     } catch (error) {
       console.error("Error fetching shared PC binder:", error);
       res.status(500).json({ message: "Failed to load shared binder" });
+    }
+  });
+
+  // ---- Wishlist share links (same model as PC Binder share links) ----
+  // Owner routes live at /api/wishlist-share-link (NOT /api/wishlist/...,
+  // which would collide with DELETE /api/wishlist/:id). Available to every
+  // signed-in collector (SIDE_KICK and SUPER_HERO). The public page is live:
+  // it always shows the owner's current Wishlist, with no prices.
+
+  const wishlistShareUrl = (token: string) => `https://app.marvelcardvault.com/wishlist-share/${token}`;
+
+  const createWishlistShareLink = async (userId: number) => {
+    let token: string;
+    let attempts = 0;
+    do {
+      token = generateShortToken();
+      const [dup] = await db
+        .select({ id: wishlistShareLinks.id })
+        .from(wishlistShareLinks)
+        .where(eq(wishlistShareLinks.token, token))
+        .limit(1);
+      if (!dup) break;
+      attempts++;
+    } while (attempts < 5);
+    const [newLink] = await db
+      .insert(wishlistShareLinks)
+      .values({ userId, token, isActive: true })
+      .returning();
+    return newLink;
+  };
+
+  // GET current active Wishlist share link (owner only)
+  app.get("/api/wishlist-share-link", authenticateUser, async (req: any, res) => {
+    try {
+      const [link] = await db
+        .select()
+        .from(wishlistShareLinks)
+        .where(and(eq(wishlistShareLinks.userId, req.user.id), eq(wishlistShareLinks.isActive, true)))
+        .limit(1);
+      res.json({
+        shareLink: link
+          ? {
+              id: link.id,
+              token: link.token,
+              url: wishlistShareUrl(link.token),
+              createdAt: link.createdAt,
+              viewCount: link.viewCount ?? 0,
+              shareCount: link.shareCount ?? 0,
+              lastAccessedAt: link.lastAccessedAt,
+            }
+          : null,
+      });
+    } catch (error) {
+      console.error("Error fetching wishlist share link:", error);
+      res.status(500).json({ message: "Failed to fetch share link" });
+    }
+  });
+
+  // POST create (or return existing) Wishlist share link
+  app.post("/api/wishlist-share-link", authenticateUser, async (req: any, res) => {
+    try {
+      const [existing] = await db
+        .select()
+        .from(wishlistShareLinks)
+        .where(and(eq(wishlistShareLinks.userId, req.user.id), eq(wishlistShareLinks.isActive, true)))
+        .limit(1);
+      if (existing) {
+        return res.json({ id: existing.id, token: existing.token, url: wishlistShareUrl(existing.token) });
+      }
+      const newLink = await createWishlistShareLink(req.user.id);
+      res.json({ id: newLink.id, token: newLink.token, url: wishlistShareUrl(newLink.token) });
+    } catch (error) {
+      console.error("Error creating wishlist share link:", error);
+      res.status(500).json({ message: "Failed to create share link" });
+    }
+  });
+
+  // POST regenerate — revoke old + create new
+  app.post("/api/wishlist-share-link/regenerate", authenticateUser, async (req: any, res) => {
+    try {
+      await db
+        .update(wishlistShareLinks)
+        .set({ isActive: false, revokedAt: new Date() })
+        .where(and(eq(wishlistShareLinks.userId, req.user.id), eq(wishlistShareLinks.isActive, true)));
+      const newLink = await createWishlistShareLink(req.user.id);
+      res.json({ id: newLink.id, token: newLink.token, url: wishlistShareUrl(newLink.token) });
+    } catch (error) {
+      console.error("Error regenerating wishlist share link:", error);
+      res.status(500).json({ message: "Failed to regenerate share link" });
+    }
+  });
+
+  // DELETE — revoke active Wishlist share link
+  app.delete("/api/wishlist-share-link", authenticateUser, async (req: any, res) => {
+    try {
+      await db
+        .update(wishlistShareLinks)
+        .set({ isActive: false, revokedAt: new Date() })
+        .where(and(eq(wishlistShareLinks.userId, req.user.id), eq(wishlistShareLinks.isActive, true)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error revoking wishlist share link:", error);
+      res.status(500).json({ message: "Failed to revoke share link" });
+    }
+  });
+
+  // POST /api/wishlist-share/:token/share-click — PUBLIC share-tap counter.
+  // Same raw-counter + in-memory throttle approach as PC Binder links.
+  const wishlistShareClickHits = new Map<string, { count: number; resetAt: number }>();
+  app.post("/api/wishlist-share/:token/share-click", async (req, res) => {
+    try {
+      const { token } = req.params;
+      if (!token || token.length > 64) return res.status(400).json({ message: "Invalid token" });
+
+      const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "?";
+      const key = `${ip}:${token}`;
+      const now = Date.now();
+      const hit = wishlistShareClickHits.get(key);
+      if (!hit || now > hit.resetAt) {
+        wishlistShareClickHits.set(key, { count: 1, resetAt: now + 60 * 60 * 1000 });
+      } else if (hit.count >= 20) {
+        return res.json({ success: true });
+      } else {
+        hit.count++;
+      }
+      if (wishlistShareClickHits.size > 10000) wishlistShareClickHits.clear();
+      const result = await db
+        .update(wishlistShareLinks)
+        .set({ shareCount: sql`${wishlistShareLinks.shareCount} + 1` })
+        .where(and(eq(wishlistShareLinks.token, token), eq(wishlistShareLinks.isActive, true)))
+        .returning({ id: wishlistShareLinks.id });
+      if (result.length === 0) return res.status(404).json({ message: "Share link not found" });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error recording wishlist share click:", error);
+      res.status(500).json({ message: "Failed to record share" });
+    }
+  });
+
+  // GET /api/wishlist-share/:token — PUBLIC, read-only shared Wishlist.
+  // Privacy-scoped: sharer display name only (no email/userId), no prices,
+  // priorities or max prices. 404 unknown, 410 revoked.
+  app.get("/api/wishlist-share/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      if (!token || token.length > 64) return res.status(404).json({ message: "Share link not found" });
+
+      const [link] = await db
+        .select()
+        .from(wishlistShareLinks)
+        .where(eq(wishlistShareLinks.token, token))
+        .limit(1);
+      if (!link) return res.status(404).json({ message: "Share link not found" });
+      if (!link.isActive) return res.status(410).json({ message: "This share link has been revoked" });
+
+      db.update(wishlistShareLinks)
+        .set({
+          lastAccessedAt: new Date(),
+          viewCount: sql`${wishlistShareLinks.viewCount} + 1`,
+        })
+        .where(eq(wishlistShareLinks.id, link.id))
+        .then(() => {})
+        .catch(() => {});
+
+      const [sharer] = await db
+        .select({ displayName: users.displayName, username: users.username })
+        .from(users)
+        .where(eq(users.id, link.userId))
+        .limit(1);
+      if (!sharer) return res.status(404).json({ message: "Share link not found" });
+
+      const wishlistCards = await db
+        .select({
+          id: cards.id,
+          name: cards.name,
+          cardNumber: cards.cardNumber,
+          frontImageUrl: cards.frontImageUrl,
+          isInsert: cards.isInsert,
+          setName: cardSets.name,
+        })
+        .from(userWishlists)
+        .innerJoin(cards, eq(cards.id, userWishlists.cardId))
+        .leftJoin(cardSets, eq(cardSets.id, cards.setId))
+        .where(eq(userWishlists.userId, link.userId))
+        .orderBy(desc(userWishlists.addedDate), desc(userWishlists.id));
+
+      res.json({
+        sharerName: sharer.displayName || sharer.username || "A collector",
+        cards: wishlistCards,
+        stats: { totalCards: wishlistCards.length },
+      });
+    } catch (error) {
+      console.error("Error fetching shared wishlist:", error);
+      res.status(500).json({ message: "Failed to load shared wishlist" });
     }
   });
 
