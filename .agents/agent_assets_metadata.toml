@@ -954,3 +954,31 @@ mtime_ms = 1796747818690
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/5c36fbd9-efc8-458c-80de-f16aa898f2b3/4f70bdd1-e21d-492b-ab80-d7b472457650"
 storage_version_token = "1796747838238457"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "doTkK6dwnQ-grls6eXieT"
+uri = "file://generated-artifacts/catalog-images/batch-2-import-results.csv"
+type = "table"
+title = "Image import batch-2 results (293 rows)"
+description = "One row per manifest record with import status, previous/new image URL, Cloudinary ID, batch and timestamp. Includes card name and set link."
+logical_id = "d8854d2a-31b9-4cfd-8e13-b7a45abd1c68"
+content_hash = "sha256:b8270f0c43944285e612661d4b906f263f5c3a23316730887e6b244627c95964"
+size = 174625
+mtime_ms = 1796761175485
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/d8854d2a-31b9-4cfd-8e13-b7a45abd1c68/aba6c2ae-5704-46b1-a3c5-27411df90d96"
+storage_version_token = "1796761189473070"
+content_type = "text/csv"
+
+[[outputs]]
+id = "zll89XFHzLLfKuzXaJJwv"
+uri = "file://generated-artifacts/catalog-images/batch-2-affected-cards.md"
+type = "text"
+title = "Batch-2 affected cards for visual check"
+description = "All 293 cards with set links (open the set, then click the card)."
+logical_id = "f2e44f75-6636-4808-8e28-586b8b6ee3bb"
+content_hash = "sha256:784e1b66b159e4b0f346be748959dfdb3d110c5aa2183849da93e2ad20b4602b"
+size = 72527
+mtime_ms = 1796761175485
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/f2e44f75-6636-4808-8e28-586b8b6ee3bb/5715fcd0-42a7-4922-b0a1-2b4f8050e5f2"
+storage_version_token = "1796761189915227"
+content_type = "text/markdown"
