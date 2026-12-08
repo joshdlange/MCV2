@@ -926,3 +926,17 @@ mtime_ms = 1796681582742
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/4996e3f1-cde5-4a33-ba0c-af74ad316aad/d3f0b9f8-1090-476a-ab83-218d1d9fd3ac"
 storage_version_token = "1796681659148294"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "ZxbtA3L9sa84r7cw3685j"
+uri = "file://generated-artifacts/catalog-images/backups/pilot-1-imported-cards.csv"
+type = "table"
+title = "Pilot-1 imported cards"
+description = "All 49 imported cards: MCV card ID, action, set, number, previous and new image URLs, and live set-page links."
+logical_id = "a9090d85-0dfd-4656-841f-97ec8823fa5c"
+content_hash = "sha256:4fe5db77217df73237dc8cfbf1b4a59bedc13565b19cc1a9aa0686d6f5471057"
+size = 24874
+mtime_ms = 1796745288929
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a9090d85-0dfd-4656-841f-97ec8823fa5c/f79b7fa0-b05b-40b7-99e7-d6d0e29dd5b5"
+storage_version_token = "1796745304387092"
+content_type = "text/csv"

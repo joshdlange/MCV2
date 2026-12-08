@@ -12,3 +12,5 @@ description: Rules and non-obvious findings for importing Claude-matched front s
 - Direct Mac upload = per-row signed params (fixed public_id, overwrite=false, 1 h expiry); Cloudinary keys can't be folder-scoped, so never hand out a key.
 - Cloudinary CDN ETag of an untransformed original = MD5 of the stored file — lets us verify Mac-direct uploads without downloading.
 - Cloudinary Plus: 225 credits per rolling 30 days shared by storage (charged every period), bandwidth and transformations; ~51 headroom Dec 2026. Spreading batches only spreads one-time costs (derived sizes, scan download), never storage.
+- Production journal table exists since the Dec 2026 pilot (owner-approved). Pilot batch `pilot-1`: 49 applied, 0 scan refs written (none of the cards had one). Backups + before/after snapshots in generated-artifacts/catalog-images/backups (not in git).
+- The site has no per-card URL; link to the set page /browse/<main slug>/<set slug> (card opens in a modal).
