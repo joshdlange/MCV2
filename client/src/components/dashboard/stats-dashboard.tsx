@@ -5,6 +5,7 @@ import type { CollectionStats } from "@shared/schema";
 import { useLocation } from "wouter";
 import { XpPowerMeter } from "./xp-power-meter";
 import { MissionCard } from "./mission-control";
+import { VaultIntel } from "./vault-intel";
 import { useAppStore } from "@/lib/store";
 import { accentStyle, CcHeading, CcHex, type CcAccent } from "@/components/command-center/primitives";
 import { trackDashboardClick, useDashboardViewId, type DashboardElement } from "@/lib/dashboardAnalytics";
@@ -215,7 +216,12 @@ export function StatsDashboard() {
       )}
 
       {/* ── Today's Mission (compact, below the quick actions) ── */}
-      <MissionCard stats={stats} isLoading={false} />
+      {import.meta.env.DEV && (window as any).__mcvVaultIntelPreview ? (
+        // DEV-ONLY design preview (/__dev/dashboard?intel=…); stripped from the published build.
+        <VaultIntel insights={(window as any).__mcvVaultIntelPreview} />
+      ) : (
+        <MissionCard stats={stats} isLoading={false} />
+      )}
     </div>
   );
 }

@@ -1150,3 +1150,101 @@ mtime_ms = 1796844881565
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e9b380d7-813e-40d9-befe-165463b9f4b8/54dc3434-849a-4a0d-a69c-c7ddebdd15e8"
 storage_version_token = "1796844896991718"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "SARHX5dBuQOYZHj02WMqK"
+uri = "file://screenshots/vault-intel/ctx-desktop-set.png"
+type = "image"
+title = "Vault Intel · desktop · set progress"
+description = "Full desktop dashboard with the near-complete set insight in place of Today's Mission."
+logical_id = "8d591148-a986-4515-9c27-df536c70e5d4"
+content_hash = "sha256:ad4cc8173cc2d406978c212287cd8db17fb308a6be76c44b7c41f28e1fa21a13"
+size = 1601642
+mtime_ms = 1796853398044
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/8d591148-a986-4515-9c27-df536c70e5d4/6c5a1426-d681-469b-85f8-191f29cb678c"
+storage_version_token = "1796853453620349"
+content_type = "image/png"
+
+[[outputs]]
+id = "TB3YC7a_briYIShwI7RMR"
+uri = "file://screenshots/vault-intel/ctx-desktop-rare.png"
+type = "image"
+title = "Vault Intel · desktop · seldom-seen card"
+description = "Ownership count qualified as MCV-only."
+logical_id = "67ff2bd4-0f3b-45a8-bf77-5e0a0ecb00c2"
+content_hash = "sha256:82ac7f23d948f3427349afb25d266248c4c6e90d645f6a9a3ab2e22d3461d82b"
+size = 1555567
+mtime_ms = 1796853405700
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/67ff2bd4-0f3b-45a8-bf77-5e0a0ecb00c2/db1eff0c-ef8d-4fe4-a185-3dfe146d59a9"
+storage_version_token = "1796853454040318"
+content_type = "image/png"
+
+[[outputs]]
+id = "Q19aJXEgRhHEccYaVUzxp"
+uri = "file://screenshots/vault-intel/ctx-desktop-new.png"
+type = "image"
+title = "Vault Intel · desktop · catalog update"
+description = "New cards added to a release the collector owns."
+logical_id = "5c84aa8e-476e-4860-a31e-1b8d6184a2b7"
+content_hash = "sha256:e317b77486fdbc560246470ea3eb500592af24044fcc805a657a27b50a7c2f53"
+size = 1558353
+mtime_ms = 1796853413092
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/5c84aa8e-476e-4860-a31e-1b8d6184a2b7/b62ff151-6724-4179-9956-32fb6da91a4d"
+storage_version_token = "1796853454485017"
+content_type = "image/png"
+
+[[outputs]]
+id = "pXpXKqTxBWqiMBY7HpvgJ"
+uri = "file://screenshots/vault-intel/ctx-mobile-set.png"
+type = "image"
+title = "Vault Intel · phone · set progress"
+description = "390px phone layout."
+logical_id = "7d804258-0d3c-4381-8a38-c503acfe2e79"
+content_hash = "sha256:a0e92938919dc7e5da57bd2aa4ff4d8ace66538dbce8250ad35c4cb225be5ccf"
+size = 647807
+mtime_ms = 1796853437620
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7d804258-0d3c-4381-8a38-c503acfe2e79/3c87721a-00c3-44b3-82fb-95cae4bbc010"
+storage_version_token = "1796853454884376"
+content_type = "image/png"
+
+[[outputs]]
+id = "_txtaDAeMIwaUeoV6Z03I"
+uri = "file://screenshots/vault-intel/ctx-mobile-value.png"
+type = "image"
+title = "Vault Intel · phone · top card"
+description = "Price labelled as a cached estimate."
+logical_id = "e52f65c0-c9d8-46bd-83a3-397307871386"
+content_hash = "sha256:051956c8bba61d4139eefa00847d619d42dabc9421924806220b0a832640256c"
+size = 641408
+mtime_ms = 1796853419284
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e52f65c0-c9d8-46bd-83a3-397307871386/f70ccc44-8abc-4e5b-9b7c-1799a2d03338"
+storage_version_token = "1796853455292517"
+content_type = "image/png"
+
+[[outputs]]
+id = "i9V0eU96HAO0qasjwiIGA"
+uri = "file://screenshots/vault-intel/ctx-mobile-images.png"
+type = "image"
+title = "Vault Intel · phone · missing photos"
+description = "Statistic used as the visual when no card image applies."
+logical_id = "bc42298e-f687-4dec-a5f3-53b828bae31d"
+content_hash = "sha256:1c4e1219a5790bacd7fe9a9aed71136006ba27b5cf8d49f2b57bf6e11f1115e9"
+size = 617392
+mtime_ms = 1796853431656
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/bc42298e-f687-4dec-a5f3-53b828bae31d/55c0f34a-11f3-45ac-868a-c50d00c2a6e2"
+storage_version_token = "1796853455716698"
+content_type = "image/png"
+
+[[outputs]]
+id = "Tq29Mz0qcC3pQD6iFWpPX"
+uri = "file://screenshots/vault-intel/ctx-mobile-starter-milestone.png"
+type = "image"
+title = "Vault Intel · phone · 94-card collector"
+description = "Smaller collector still eligible; milestone insight."
+logical_id = "bcaa7eab-e593-4fff-a9db-e01c5897cb65"
+content_hash = "sha256:583b2a3c5c104c3cdb0f6e0b6bff06278085add077810c37c53850bb9d95dd76"
+size = 663317
+mtime_ms = 1796853425396
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/bcaa7eab-e593-4fff-a9db-e01c5897cb65/4a507274-ffad-4413-a669-1a28889ed558"
+storage_version_token = "1796853456153988"
+content_type = "image/png"

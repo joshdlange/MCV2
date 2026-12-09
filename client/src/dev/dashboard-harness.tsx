@@ -10,6 +10,7 @@ import { queryClient } from "@/lib/queryClient";
 import { useAppStore } from "@/lib/store";
 import { computeXpProgress } from "@shared/xp";
 import trending from "./dashboard-fixtures.json";
+import { vaultIntelPreview } from "./vault-intel-fixtures";
 
 // DEV-ONLY preview mounted from main.tsx at /__dev/dashboard (eliminated from
 // the published build, like /__dev/vault). Renders the REAL dashboard components with
@@ -20,7 +21,7 @@ import trending from "./dashboard-fixtures.json";
 const params = new URLSearchParams(window.location.search);
 const scenario = params.get("scenario") ?? "default";
 
-const xpTotal = scenario === "max" ? 70_000 : scenario === "empty" ? 0 : scenario === "huge" ? 41_250 : 8_782;
+const xpTotal = scenario === "max" ? 70_000 : scenario === "empty" ? 0 : scenario === "huge" ? 41_250 : scenario === "starter" ? 1_140 : 8_782;
 const xp = {
   ...computeXpProgress(xpTotal),
   breakdown: { badgeXp: Math.round(xpTotal * 0.3), imageXp: Math.round(xpTotal * 0.2), cardXp: Math.round(xpTotal * 0.45), shareXp: Math.round(xpTotal * 0.05), totalXp: xpTotal },
@@ -29,8 +30,9 @@ const xp = {
 const stats =
   scenario === "empty" ? { totalCards: 0, totalValue: 0, wishlistCount: 0 }
   : scenario === "huge" ? { totalCards: 184_532, totalValue: 2_486_913.4, wishlistCount: 12_408 }
+  : scenario === "starter" ? { totalCards: 94, totalValue: 412.6, wishlistCount: 3 }
   : { totalCards: 2922, totalValue: 34548.83, wishlistCount: 36 };
-const badges = Array.from({ length: scenario === "empty" ? 0 : scenario === "huge" ? 142 : 29 }, (_, i) => ({ id: i }));
+const badges = Array.from({ length: scenario === "empty" ? 0 : scenario === "huge" ? 142 : scenario === "starter" ? 6 : 29 }, (_, i) => ({ id: i }));
 const recent = (trending as any[]).slice(0, 6).map((c, i) => ({ id: i + 1, cardId: c.id, cardName: c.name, cardNumber: c.cardNumber, frontImageUrl: c.frontImageUrl, setName: c.setName, isInsert: c.isInsert }));
 
 const routes: Record<string, unknown> = {
@@ -60,6 +62,8 @@ export function mountDashboardPreview() {
   window.fetch = previewFetch as typeof window.fetch;
   // The power-up plays on every mount; ?settled shows the end state at once.
   if (params.has("settled")) (window as any).__mcvSettledPreview = true;
+  // ?intel=<insight type>|single swaps Today's Mission for the Vault Intel design preview.
+  if (params.get("intel")) (window as any).__mcvVaultIntelPreview = vaultIntelPreview(params.get("intel")!, scenario);
   const { hook } = memoryLocation({ path: params.get("path") ?? "/" });
   useAppStore.setState({ currentUser: { id: 1, name: "Josh Sample", username: "sample-collector", email: "", avatar: "", isAdmin: false, imageAdmin: false, plan: "SUPER_HERO", subscriptionStatus: "active", onboardingComplete: false, totalLogins: 6 } as any });
   createRoot(document.getElementById("root")!).render(
