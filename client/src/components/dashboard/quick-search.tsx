@@ -9,6 +9,7 @@ import type { CardWithSet, CardSet } from "@shared/schema";
 import { formatSetName } from "@/lib/formatTitle";
 import { apiRequest } from "@/lib/queryClient";
 import { catalogScanImageUrl } from "@/lib/utils";
+import { trackDashboardClick, useDashboardViewId } from "@/lib/dashboardAnalytics";
 
 // /api/v2/search intentionally returns lightweight rows, not CardWithSet.
 export interface QuickSearchSelection {
@@ -60,8 +61,11 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
 
   const cardAspectRatio = "aspect-[2.5/3.5]";
 
+  const viewId = useDashboardViewId();
   const submitSearch = () => {
     if (!onSelect && searchQuery.trim().length >= 2) {
+      // Only that a search was submitted — never the search text.
+      trackDashboardClick(viewId, "search_submit");
       setLocation(`/card-search?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
@@ -86,7 +90,7 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
           </div>
         </div>
         <div className="cc-field cc-field--neutral w-[6.5rem] min-[400px]:w-[7.5rem] sm:w-36 shrink-0">
-          <Select value={selectedSet} onValueChange={setSelectedSet}>
+          <Select value={selectedSet} onValueChange={(v) => { trackDashboardClick(viewId, "search_set_filter"); setSelectedSet(v); }}>
             <SelectTrigger aria-label="Filter by set" className="cc-field__control h-11 focus:ring-0 focus:ring-offset-0 [&>svg]:text-white/80 [&>svg]:opacity-100">
               <SelectValue placeholder="Set" />
             </SelectTrigger>

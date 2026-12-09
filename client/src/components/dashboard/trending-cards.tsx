@@ -10,6 +10,7 @@ import { convertGoogleDriveUrl } from "@/lib/utils";
 import { useCardPricing } from "@/hooks/useCardPricing";
 import type { CardWithSet, CollectionItem, InsertUserCollection, InsertUserWishlist, WishlistItem } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
+import { trackDashboardClick, useDashboardViewId } from "@/lib/dashboardAnalytics";
 
 interface TrendingCardProps {
   card: CardWithSet;
@@ -144,6 +145,7 @@ export function TrendingCards() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [failedImageIds, setFailedImageIds] = useState<Set<number>>(new Set());
   const { toast } = useToast();
+  const viewId = useDashboardViewId();
 
   const { data: trendingCards, isLoading } = useQuery<CardWithSet[]>({
     queryKey: ["/api/trending-cards"],
@@ -173,6 +175,7 @@ export function TrendingCards() {
 
   // Handle card click to open modal
   const handleCardClick = (card: CardWithSet) => {
+    trackDashboardClick(viewId, "trending_card");
     setSelectedCard(card);
     setIsModalOpen(true);
   };

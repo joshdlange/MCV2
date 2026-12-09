@@ -13,6 +13,7 @@ import { Users, X, Eye, MousePointer, ChevronRight, ShieldCheck, RefreshCw, Aler
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import LifecycleIntelligence from "@/components/admin/LifecycleIntelligence";
+import DashboardEngagement from "@/components/admin/DashboardEngagement";
 
 interface ModalStats {
   shown: number;
@@ -281,6 +282,9 @@ export default function AdminAnalytics() {
           </CardContent>
         </Card>
       </div>
+
+      {/* ── Dashboard Engagement (first-party dashboard click tracking) ───────── */}
+      <DashboardEngagement />
 
       {/* ── Conversion Funnel ──────────────────────────────────────────────────── */}
       <div>

@@ -1,4 +1,13 @@
+export type MissionVariant =
+  | "build_your_vault"
+  | "show_off_your_pc"
+  | "power_the_archive"
+  | "start_your_wishlist"
+  | "level_up";
+
 export type Mission = {
+  /** Stable analytics identifier; never shown to collectors. */
+  id: MissionVariant;
   headline: string;
   copy: string;
   cta: string;
@@ -21,12 +30,14 @@ interface MissionXp {
 }
 
 const BUILD_YOUR_VAULT: Mission = {
+  id: "build_your_vault",
   headline: "Build Your Vault",
   copy: "Every card you add grows your collection value, earns XP, and helps complete your binders.",
   cta: "Add Cards",
 };
 
 const SHOW_OFF_YOUR_PC: Mission = {
+  id: "show_off_your_pc",
   headline: "Show Off Your PC",
   copy: "Build a PC binder of your favorite cards and share it — every view shows off your collection to the community.",
   cta: "Open PC Binders",
@@ -34,6 +45,7 @@ const SHOW_OFF_YOUR_PC: Mission = {
 };
 
 const POWER_THE_ARCHIVE: Mission = {
+  id: "power_the_archive",
   headline: "Power the Archive",
   copy: "Spot a card missing its image? Upload yours to earn XP and help every collector who owns it.",
   cta: "Browse Cards",
@@ -70,6 +82,7 @@ export function pickMission(
 
   if (wishlistRaw === 0) {
     return {
+      id: "start_your_wishlist",
       headline: "Start Your Wishlist",
       copy: "Track the cards you're chasing and get ready for future trades.",
       cta: "Browse Cards",
@@ -79,6 +92,7 @@ export function pickMission(
   if (xp && !xp.isMaxLevel && xp.progressPct >= 60) {
     const remaining = Math.max(0, xp.xpForNextLevel - xp.xpIntoLevel);
     return {
+      id: "level_up",
       headline: "Level Up",
       copy: `You're ${remaining.toLocaleString()} XP from Level ${xp.level + 1}. Add cards, earn Super Powers, or contribute images to power up.`,
       cta: "Continue Building",

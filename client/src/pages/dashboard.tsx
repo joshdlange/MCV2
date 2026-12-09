@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { StatsDashboard } from "@/components/dashboard/stats-dashboard";
 import { RecentCards } from "@/components/dashboard/recent-cards";
 import { QuickSearch } from "@/components/dashboard/quick-search";
 import { TrendingCards } from "@/components/dashboard/trending-cards";
 import { EntranceContext, useEntranceDecision } from "@/components/command-center/entrance";
 import { useAppStore } from "@/lib/store";
+import { DashboardViewContext, newDashboardViewId, trackDashboardView } from "@/lib/dashboardAnalytics";
 import type { XpProgress } from "@shared/xp";
 import heroMark from "@/assets/dashboard/mcv-hero-mark.webp";
 import "@/styles/command-center.css";
@@ -23,6 +24,9 @@ function useStatsReady() {
 export default function Dashboard() {
   const { currentUser } = useAppStore();
   const playEntrance = useEntranceDecision(useStatsReady());
+  // One id per dashboard visit; stable across rerenders so the view is counted once.
+  const [viewId] = useState(newDashboardViewId);
+  useEffect(() => { trackDashboardView(viewId); }, [viewId]);
 
   // Same key + cache options as XpPowerMeter — reads the shared cache entry,
   // never fires an extra request. Fails gracefully to the generic subline.
@@ -43,6 +47,7 @@ export default function Dashboard() {
         : "Keep building your Marvel card vault.";
 
   return (
+    <DashboardViewContext.Provider value={viewId}>
     <EntranceContext.Provider value={playEntrance}>
       <div className="cc-root min-h-screen" data-entrance={playEntrance ? "play" : "settled"} data-testid="dashboard-command-center">
         <img src={heroMark} alt="" aria-hidden="true" className="cc-watermark" decoding="async" />
@@ -82,5 +87,6 @@ export default function Dashboard() {
         </div>
       </div>
     </EntranceContext.Provider>
+    </DashboardViewContext.Provider>
   );
 }

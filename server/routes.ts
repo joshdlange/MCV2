@@ -95,6 +95,7 @@ import { registerScanReviewRoutes } from "./scan-review-routes";
 import { registerDevScanRoutes } from "./devScanRoutes";
 import { registerVaultCoverRoutes } from "./vaultCoverRoutes";
 import { registerFavoriteSetRoutes } from "./favoriteSetRoutes";
+import { registerDashboardAnalyticsRoutes } from "./dashboardAnalytics";
 import { publicVaultCoverId } from "./services/vaultCoverService";
 import { registerDevImageReviewRoutes } from "./devImageReviewRoutes";
 import { isDevScanVisualEnabled } from "./services/devScanVisual";
@@ -6113,6 +6114,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   registerCollectionValueRoutes(app, authenticateUser, resolveCollectorAccess);
   registerVaultCoverRoutes(app, authenticateUser);
   registerFavoriteSetRoutes(app, authenticateUser);
+  registerDashboardAnalyticsRoutes(app, authenticateUser);
   const { canViewTopCards } = await import('./services/collectionValue');
 
   // GET /api/collectors/:username — public profile by username

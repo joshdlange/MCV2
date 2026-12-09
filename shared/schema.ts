@@ -1747,6 +1747,28 @@ export const analyticsEvents = pgTable("analytics_events", {
 });
 
 export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
+
+// ── Dashboard interaction analytics (first-party, signed-in collectors) ──────
+// Kept separate from analytics_events so upgrade-funnel stats and the admin
+// Activity chart are unaffected. view_id groups one dashboard visit; views and
+// mission impressions are unique per (user, view) so rerenders/retries can't
+// double count. Outcomes are only stored when a matching recent click exists.
+export const dashboardEvents = pgTable("dashboard_events", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  viewId: text("view_id").notNull(),
+  eventType: text("event_type").notNull(), // view | mission_impression | click | outcome
+  element: text("element"),
+  missionVariant: text("mission_variant"),
+  outcome: text("outcome"), // card_added | scan_completed | share_completed
+  platform: text("platform"), // web | ios | android
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("dashboard_events_created_at_idx").on(table.createdAt),
+  uniqueIndex("dashboard_events_view_once_idx")
+    .on(table.userId, table.viewId, table.eventType)
+    .where(sql`event_type IN ('view', 'mission_impression')`),
+]);
 export type InsertAnalyticsEvent = typeof analyticsEvents.$inferInsert;
 
 // ── User Platforms (which app surface each user has been seen on) ────────────

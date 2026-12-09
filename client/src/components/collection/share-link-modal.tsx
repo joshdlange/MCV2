@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { recordDashboardOutcome } from "@/lib/dashboardAnalytics";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -133,6 +134,7 @@ export function ShareLinkModal({ isOpen, onClose, config }: ShareLinkModalProps)
   const recordShare = () => {
     if (!shareLink?.token) return;
     fetch(config.shareClickPath(shareLink.token), { method: "POST" }).catch(() => {});
+    recordDashboardOutcome("share_completed");
   };
 
   const buildShareMessage = () =>

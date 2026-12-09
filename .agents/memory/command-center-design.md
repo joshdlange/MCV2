@@ -23,4 +23,4 @@ Profile refinement (Dec 2026): owner wants Overview as a short highlight reel â€
 
 ## Dashboard audit (Dec 9 2026)
 - MissionCard also hosts useNativeReview (native review prompt + returning-collector milestone badge). Any mission shrink/removal must keep that hook mounted on the dashboard.
-- No dashboard click tracking exists; Replit-hosted analytics is authorized but had zero events (not enabled/published). analytics_events only covers upgrade-modal events.
+- Dashboard click tracking now exists (see dashboard-analytics.md). Replit-hosted analytics had zero events as of Dec 9 2026 (not enabled).

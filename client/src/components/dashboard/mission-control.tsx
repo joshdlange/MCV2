@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import missionArt from "@/assets/dashboard/mission-hero.webp";
 import { ChevronRight, Target } from "lucide-react";
@@ -6,6 +7,7 @@ import { useAppStore } from "@/lib/store";
 import { pickMission } from "@/lib/dailyMission";
 import { useNativeReview } from "@/hooks/useNativeReview";
 import { useAmbient } from "@/components/command-center/entrance";
+import { trackDashboardClick, trackMissionImpression, useDashboardViewId } from "@/lib/dashboardAnalytics";
 import type { CollectionStats } from "@shared/schema";
 import type { XpProgress } from "@shared/xp";
 
@@ -31,10 +33,20 @@ export function MissionCard({
   isLoading: boolean;
 }) {
   const [, setLocation] = useLocation();
-  const { data: xp } = useXpSummary();
+  const { data: xp, isFetched: xpSettled } = useXpSummary();
   const totalLogins = useAppStore((state) => state.currentUser?.totalLogins ?? 0);
   useNativeReview(!isLoading && !!stats);
   const ambientRef = useAmbient<HTMLElement>();
+  const viewId = useDashboardViewId();
+
+  // Same rule as the render below; computed before any early return so the
+  // impression effect is unconditional. Sent once per dashboard visit.
+  const mission = stats ? pickMission(stats as any, xp, totalLogins) : null;
+  const shown = !isLoading && !!mission && ((stats?.totalCards || 0) > 0 || !!mission.review);
+  // Wait for XP to settle: it can switch the variant to "Level Up".
+  useEffect(() => {
+    if (shown && mission && xpSettled) trackMissionImpression(viewId, mission.id);
+  }, [shown, mission?.id, viewId, xpSettled]);
 
   if (isLoading) {
     return (
@@ -50,10 +62,7 @@ export function MissionCard({
 
   // Fail silently — never block the dashboard. When the collection is empty,
   // the onboarding banner below already IS the mission.
-  if (!stats) return null;
-
-  const mission = pickMission(stats as any, xp, totalLogins);
-  if ((stats.totalCards || 0) === 0 && !mission.review) return null;
+  if (!stats || !mission || !shown) return null;
 
   return (
     <section ref={ambientRef} className="cc-panel cc-mission cc-enter-rise" data-testid="card-mission" aria-labelledby="mission-headline">
@@ -82,7 +91,10 @@ export function MissionCard({
         <div className="shrink-0 flex flex-col items-stretch sm:items-end gap-1.5 sm:ml-auto">
           <button
             type="button"
-            onClick={() => setLocation(mission.href ?? "/browse")}
+            onClick={() => {
+              trackDashboardClick(viewId, "mission_cta", mission.id);
+              setLocation(mission.href ?? "/browse");
+            }}
             data-testid="button-mission-cta"
             className="cc-btn cc-btn--primary cc-focus w-full sm:w-auto sm:min-w-[12rem]"
           >

@@ -7,6 +7,7 @@ import { XpPowerMeter } from "./xp-power-meter";
 import { MissionCard } from "./mission-control";
 import { useAppStore } from "@/lib/store";
 import { accentStyle, CcHeading, CcHex, type CcAccent } from "@/components/command-center/primitives";
+import { trackDashboardClick, useDashboardViewId, type DashboardElement } from "@/lib/dashboardAnalytics";
 
 type TileKey = "cards" | "value" | "wishlist" | "powers";
 
@@ -91,6 +92,11 @@ function SnapshotSkeleton() {
 export function StatsDashboard() {
   const [, setLocation] = useLocation();
   const { currentUser } = useAppStore();
+  const viewId = useDashboardViewId();
+  const go = (element: DashboardElement, path: string) => {
+    trackDashboardClick(viewId, element);
+    setLocation(path);
+  };
   const { data: stats, isLoading } = useQuery<CollectionStats>({
     queryKey: ["/api/stats"],
     staleTime: 0,
@@ -136,17 +142,17 @@ export function StatsDashboard() {
   const valueKnown = Number.isFinite(totalValue);
 
   const tileData = [
-    { tile: TILES[0], shown: formatCount(totalCards), aria: totalCards.toLocaleString(), onClick: () => setLocation("/my-collection") },
-    { tile: TILES[1], shown: valueKnown ? formatValue(totalValue) : "—", aria: valueKnown ? `${totalValue.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}` : "unavailable", onClick: () => setLocation("/collection/value") },
-    { tile: TILES[2], shown: formatCount(wishlistItems), aria: Number.isFinite(wishlistItems) ? wishlistItems.toLocaleString() : "unavailable", onClick: () => setLocation("/wishlist") },
-    { tile: TILES[3], shown: formatCount(superpowersCount), aria: Number.isFinite(superpowersCount) ? superpowersCount.toLocaleString() : "loading", onClick: () => setLocation("/social?tab=superpowers") },
+    { tile: TILES[0], shown: formatCount(totalCards), aria: totalCards.toLocaleString(), onClick: () => go("tile_cards", "/my-collection") },
+    { tile: TILES[1], shown: valueKnown ? formatValue(totalValue) : "—", aria: valueKnown ? `${totalValue.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}` : "unavailable", onClick: () => go("tile_value", "/collection/value") },
+    { tile: TILES[2], shown: formatCount(wishlistItems), aria: Number.isFinite(wishlistItems) ? wishlistItems.toLocaleString() : "unavailable", onClick: () => go("tile_wishlist", "/wishlist") },
+    { tile: TILES[3], shown: formatCount(superpowersCount), aria: Number.isFinite(superpowersCount) ? superpowersCount.toLocaleString() : "loading", onClick: () => go("tile_powers", "/social?tab=superpowers") },
   ];
 
   const actions: Array<{ label: string; icon: any; accent: CcAccent; testId: string; primary: boolean; onClick: () => void }> = [
-    { label: "Add Cards", icon: Plus, accent: "red", testId: "button-action-add-cards", primary: true, onClick: () => setLocation("/browse") },
-    { label: "Scan to Add", icon: ScanLine, accent: "gold", testId: "button-action-scan", primary: false, onClick: () => setLocation("/scan") },
-    { label: "My Collection", icon: Layers, accent: "cyan", testId: "button-action-collection", primary: false, onClick: () => setLocation("/my-collection") },
-    { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => setLocation(currentUser?.username ? `/collectors/${currentUser.username}` : "/my-collection") },
+    { label: "Add Cards", icon: Plus, accent: "red", testId: "button-action-add-cards", primary: true, onClick: () => go("add_cards", "/browse") },
+    { label: "Scan to Add", icon: ScanLine, accent: "gold", testId: "button-action-scan", primary: false, onClick: () => go("scan", "/scan") },
+    { label: "My Collection", icon: Layers, accent: "cyan", testId: "button-action-collection", primary: false, onClick: () => go("my_collection", "/my-collection") },
+    { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => go("share_vault", currentUser?.username ? `/collectors/${currentUser.username}` : "/my-collection") },
   ];
 
   return (
@@ -178,11 +184,11 @@ export function StatsDashboard() {
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onClick={() => setLocation("/browse")} className="cc-btn cc-btn--primary cc-focus" data-testid="button-add-first-cards">
+              <button type="button" onClick={() => go("onboarding_add_cards", "/browse")} className="cc-btn cc-btn--primary cc-focus" data-testid="button-add-first-cards">
                 <Plus className="w-5 h-5" aria-hidden="true" />
                 <span>Add Your First Cards</span>
               </button>
-              <button type="button" onClick={() => setLocation("/browse")} className="cc-btn cc-focus" data-testid="link-explore-sets">
+              <button type="button" onClick={() => go("onboarding_explore_sets", "/browse")} className="cc-btn cc-focus" data-testid="link-explore-sets">
                 <span>Explore sets first</span>
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </button>

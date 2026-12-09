@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { recordDashboardOutcome } from "@/lib/dashboardAnalytics";
 import { DevScanWorkspace, type ScanBrowseHint } from "@/components/scan/dev-scan-workspace";
 import { ScanIdle } from "@/components/scan/scan-idle";
 import { RapidScanWorkspace } from "@/components/scan/rapid-scan-workspace";
@@ -552,6 +553,7 @@ export default function ScanToAdd() {
     onSuccess: ({ result: data, epoch }) => {
       if (epoch !== scanEpoch.current) return;
       refetchUsage();
+      recordDashboardOutcome("scan_completed");
       setScanResult(data);
       recordClientPhase("results_ready");
       if (visualV1 && data.mode === "visual-v1") {

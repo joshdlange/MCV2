@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { XpProgress } from "@shared/xp";
+import { trackDashboardClick, useDashboardViewId } from "@/lib/dashboardAnalytics";
 
 interface XpSummary extends XpProgress {
   breakdown: { badgeXp: number; imageXp: number; cardXp: number; shareXp?: number; totalXp: number };
@@ -81,8 +82,9 @@ export function XpPowerMeter() {
 }
 
 function XpDetails({ data }: { data: XpSummary }) {
+  const viewId = useDashboardViewId();
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => { if (open) trackDashboardClick(viewId, "xp_details"); }}>
       <PopoverTrigger asChild>
         <button
           type="button"
