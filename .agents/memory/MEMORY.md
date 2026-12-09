@@ -81,3 +81,4 @@
 - [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
 - [Wishlist sharing](wishlist-sharing.md) — mirrors PC Binder links; both plans; no XP/feed/discovery; keep owner routes off /api/wishlist/:id; not in signup attribution.
 - [Scan reference growth](scan-reference-growth.md) — Image Admin edits + photo approvals add per-card scan refs in prod; imports don't; full-table read per scan.
+- [Vault Intel direction](vault-intel-direction.md) — owner rejected illustrated/comic mission panels; one editorial insight with real card image; no price history exists.
