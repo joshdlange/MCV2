@@ -20,3 +20,7 @@ Profile refinement (Dec 2026): owner wants Overview as a short highlight reel â€
 - Fixed-position layers (phone conversation) break inside `clip-path` panels or transformed ancestors â€” keep them outside, and keep tab animations opacity-only.
 - Notification panel lives in a body portal; opening must never auto-mark read.
 **Why:** both bugs (cut-off phone chat, clipped dropdown) came from ancestor clipping/positioning.
+
+## Dashboard audit (Dec 9 2026)
+- MissionCard also hosts useNativeReview (native review prompt + returning-collector milestone badge). Any mission shrink/removal must keep that hook mounted on the dashboard.
+- No dashboard click tracking exists; Replit-hosted analytics is authorized but had zero events (not enabled/published). analytics_events only covers upgrade-modal events.
