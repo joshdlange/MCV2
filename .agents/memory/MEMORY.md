@@ -79,3 +79,4 @@
 - [Bulk client writes](bulk-client-writes.md) — never loop per-card POSTs from the client; use one transactional bulk endpoint (set add is all-or-nothing vs Side Kick limit).
 - [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
 - [Wishlist sharing](wishlist-sharing.md) — mirrors PC Binder links; both plans; no XP/feed/discovery; keep owner routes off /api/wishlist/:id; not in signup attribution.
+- [Scan reference growth](scan-reference-growth.md) — Image Admin edits + photo approvals add per-card scan refs in prod; imports don't; full-table read per scan.
