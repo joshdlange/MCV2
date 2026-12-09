@@ -19,3 +19,4 @@ description: Rules and non-obvious findings for importing Claude-matched front s
 - Batch `batch-5` (359 = 32 ADD + 327 REPLACE, Dec 9 2026): 4 chunks, 0 failures, ~+0.4 credits. Temp verify/snapshot scripts are recreated per batch under scripts/.*-tmp.mjs and deleted after.
 - Catalog export (export-catalog.ts --prod) does NOT rebuild mcv-catalog-export.zip — re-zip the 3 files manually; keep the prior export in a dated sibling folder for diffing.
 - The site has no per-card URL; link to the set page /browse/<main slug>/<set slug> (card opens in a modal).
+- Batch `batch-6` (1,750 = 871 ADD + 879 REPLACE, Dec 9 2026): 18 chunks in ~22 min, 0 failures/conflicts; 47 existing refs refreshed, override total unchanged; ~+1.7 credits during run (usage API lags a day). Results CSV URLs contain commas (f_auto,q_auto) — parse with a CSV reader, not awk.
