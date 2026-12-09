@@ -17,3 +17,7 @@ The owner approved Google Alerts as a trial discovery source for a few months, w
 
 **Why:** The owner wants customers to get an accurate heads-up about upcoming products.
 **How to apply:** Preserve the approval boundary and evaluate usefulness before making the trial permanent.
+## 2026 Topps Chrome Marvel Studios early release (Dec 9, 2026)
+The owner approved publishing the full checklist before the Dec 23 street date, "as if released". A dedicated startup seed publishes it and retires the upcoming announcement under the same publication locks. Owner rule for this set: only Base is base; every other subset (including the base parallels) is an insert.
+**Why:** the owner explicitly asked for it to appear in Browse Cards ahead of release.
+**How to apply:** the spreadsheet clean-ups (Daredevil "Season 3–26" → Season 2, merged Actor's Notes pairs, TA- rows under Dual Autographs omitted) were inferred; if the owner corrects them, ship an add/repair seed matched by slug.

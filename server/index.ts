@@ -762,6 +762,11 @@ server.listen({
       // Owner checklist: unnumbered 1994 Flair base cards #135–149.
       const { addFlair1994MissingBase } = await import('./seeds/addFlair1994MissingBase');
       await addFlair1994MissingBase();
+      // Owner-approved early release: full 2026 Topps Chrome Marvel Studios checklist
+      // (retires its upcoming announcement) with Cyclops and Doctor Doom starter images.
+      const { releaseToppsChromeMarvelStudios2026 } = await import('./seeds/releaseToppsChromeMarvelStudios2026');
+      const { retryCatalogTransaction } = await import('./seeds/retryCatalogTransaction');
+      await retryCatalogTransaction(async () => { await releaseToppsChromeMarvelStudios2026(); });
       // Owner checklist: 2002 Topps Spider-Man base #81–100 (runs before the
       // Spider-Man checklist repair, which now expects all 100).
       const { addTopps2002SpiderManBase81to100 } = await import('./seeds/addTopps2002SpiderManBase81to100');
