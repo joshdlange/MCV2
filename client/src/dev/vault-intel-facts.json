@@ -1,0 +1,182 @@
+{
+ "large": {
+  "day": "2026-12-09",
+  "insights": [
+   {
+    "type": "valuable_card",
+    "key": "valuable_card:44174",
+    "card": {
+     "id": 44174,
+     "name": "Thor",
+     "number": "AP-89",
+     "image": null,
+     "setId": 4441,
+     "setName": "2022 SkyBox Marvel Masterpieces - Preliminary Art",
+     "mainSetName": "2022 SkyBox Marvel Masterpieces"
+    },
+    "price": 98.7,
+    "basis": "asking",
+    "priceUpdatedAt": "2026-12-09T11:33:15.012Z",
+    "rank": 4,
+    "isTop": false
+   },
+   {
+    "type": "set_completion",
+    "key": "set_completion:5493",
+    "set": {
+     "id": 5493,
+     "name": "2023 Upper Deck Marvel What If…? - Medallion",
+     "slug": "2023-2023-upper-deck-marvel-what-if-medallion",
+     "mainSetName": "2023 Upper Deck Marvel What If…?",
+     "mainSetSlug": "2023-upper-deck-marvel-what-if"
+    },
+    "owned": 30,
+    "total": 31,
+    "missingCount": 1,
+    "missing": [
+     {
+      "id": 136163,
+      "name": "Gamora, Daughter of Thanos",
+      "number": "M17",
+      "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/mcv/sets/2023 Upper Deck Marvel What If…?/Marvel_Studios_What_If_Medallions_M17.jpg",
+      "setId": 5493,
+      "setName": "2023 Upper Deck Marvel What If…? - Medallion",
+      "mainSetName": "2023 Upper Deck Marvel What If…?"
+     }
+    ]
+   },
+   {
+    "type": "new_catalog_cards",
+    "key": "new_catalog_cards:2661",
+    "set": {
+     "id": 2661,
+     "name": "1994 Flair Marvel Annual - 1994 Flair Marvel Annual",
+     "slug": "1994-1994-flair-marvel-annual-base",
+     "mainSetName": "1994 Flair Marvel Annual",
+     "mainSetSlug": "1994-flair-marvel-annual"
+    },
+    "newCount": 15,
+    "newest": [
+     {
+      "id": 569328,
+      "name": "Havok",
+      "number": "149",
+      "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1796333556/user_uploads/3051/569328/front-837a1e96-2bd1-4a18-b705-0f76d07bcee7.jpg",
+      "setId": 2661,
+      "setName": "1994 Flair Marvel Annual - 1994 Flair Marvel Annual",
+      "mainSetName": "1994 Flair Marvel Annual"
+     },
+     {
+      "id": 569327,
+      "name": "Wolverine",
+      "number": "148",
+      "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1796333495/user_uploads/3051/569327/front-6c480b86-56d6-4512-aa4f-beacdb2b3c7c.jpg",
+      "setId": 2661,
+      "setName": "1994 Flair Marvel Annual - 1994 Flair Marvel Annual",
+      "mainSetName": "1994 Flair Marvel Annual"
+     },
+     {
+      "id": 569326,
+      "name": "Boom Boom",
+      "number": "147",
+      "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1796333391/user_uploads/3051/569326/front-3b69d986-bf6d-469f-8598-460195f8d4e2.jpg",
+      "setId": 2661,
+      "setName": "1994 Flair Marvel Annual - 1994 Flair Marvel Annual",
+      "mainSetName": "1994 Flair Marvel Annual"
+     }
+    ]
+   },
+   {
+    "type": "rare_owned",
+    "key": "rare_owned:11888",
+    "card": {
+     "id": 11888,
+     "name": "Ant-Man",
+     "number": "AW-13",
+     "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/f_auto,q_auto,c_limit,w_1600/v1796770932/marvel-cards/catalog-standard/card_11888_front_59e717d86355bcc0.webp",
+     "setId": 5660,
+     "setName": "2024 SkyBox Metal Universe Marvel Avengers - Arc Weld",
+     "mainSetName": "2024 SkyBox Metal Universe Marvel Avengers"
+    },
+    "owners": 1
+   },
+   {
+    "type": "missing_images",
+    "key": "missing_images:12777",
+    "card": {
+     "id": 12777,
+     "name": "Falcon",
+     "number": "24",
+     "image": null,
+     "setId": 5668,
+     "setName": "2024 SkyBox Metal Universe Marvel Avengers - Gold FX",
+     "mainSetName": "2024 SkyBox Metal Universe Marvel Avengers"
+    },
+    "count": 251
+   }
+  ]
+ },
+ "milestone": {
+  "day": "2026-12-09",
+  "insights": [
+   {
+    "type": "milestone",
+    "key": "milestone:50",
+    "count": 48,
+    "threshold": 50,
+    "badgeName": "Round 50"
+   },
+   {
+    "type": "valuable_card",
+    "key": "valuable_card:15581",
+    "card": {
+     "id": 15581,
+     "name": "Spider-Man",
+     "number": "2",
+     "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1772510333/mcv/sets/1990%20Impel%20Marvel%20Universe/Marvel_Universe_1990_Base_2.jpg",
+     "setId": 2614,
+     "setName": "1990 Impel Marvel Universe - 1990 Impel Marvel Universe",
+     "mainSetName": "1990 Impel Marvel Universe"
+    },
+    "price": 12.99,
+    "basis": "sold",
+    "priceUpdatedAt": "2026-12-09T11:43:08.689Z",
+    "rank": 1,
+    "isTop": false
+   },
+   {
+    "type": "rare_owned",
+    "key": "rare_owned:216552",
+    "card": {
+     "id": 216552,
+     "name": "Venom",
+     "number": "116",
+     "image": "https://res.cloudinary.com/dgu7hjfvn/image/upload/v1785221531/marvel-cards/comc-migration/card_216552_front.jpg",
+     "setId": 4084,
+     "setName": "2020 Upper Deck Marvel Ages - Mid-Series Photo Variants",
+     "mainSetName": "2020 Upper Deck Marvel Ages"
+    },
+    "owners": 1
+   }
+  ]
+ },
+ "single": {
+  "day": "2026-12-09",
+  "insights": [
+   {
+    "type": "missing_images",
+    "key": "missing_images:567098",
+    "card": {
+     "id": 567098,
+     "name": "Captain America",
+     "number": "3",
+     "image": null,
+     "setId": 13031,
+     "setName": "Orange Diamante",
+     "mainSetName": "2026 Topps Marvel Neon"
+    },
+    "count": 1
+   }
+  ]
+ }
+}

@@ -11,6 +11,7 @@ import { useAppStore } from "@/lib/store";
 import { computeXpProgress } from "@shared/xp";
 import trending from "./dashboard-fixtures.json";
 import { vaultIntelPreview } from "./vault-intel-fixtures";
+import intelFacts from "./vault-intel-facts.json";
 
 // DEV-ONLY preview mounted from main.tsx at /__dev/dashboard (eliminated from
 // the published build, like /__dev/vault). Renders the REAL dashboard components with
@@ -18,6 +19,8 @@ import { vaultIntelPreview } from "./vault-intel-fixtures";
 //   ?scenario=default | empty | max | huge | slow   (+ &settled)
 //   &path=/browse renders the same page under another route to show the
 //   regular (light) header is unchanged outside the dashboard.
+//   &facts=large | milestone | single | none   real Vault Intel facts (catalog
+//   data captured read-only from production) served as /api/vault-intel.
 const params = new URLSearchParams(window.location.search);
 const scenario = params.get("scenario") ?? "default";
 
@@ -43,6 +46,7 @@ const routes: Record<string, unknown> = {
   "/api/recent-cards": scenario === "empty" ? [] : recent,
   "/api/collection": [],
   "/api/wishlist": [],
+  "/api/vault-intel": (intelFacts as any)[params.get("facts") ?? "large"] ?? { day: "2026-12-09", insights: [] },
   "/api/card-sets": [{ id: 1, name: "1992 Marvel Masterpieces" }, { id: 2, name: "1995 Flair Marvel Annual" }],
 };
 

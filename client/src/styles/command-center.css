@@ -864,12 +864,17 @@
 }
 @media (hover: hover) { .cc-intel__navbtn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.28); } }
 
-.cc-intel__body {
-  display: flex; align-items: center; gap: 1.1rem; margin-top: 0.75rem;
-  animation: cc-intel-in 220ms ease-out both;
-}
-@keyframes cc-intel-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cc-intel__body { animation: none; } }
+/* All insights share one grid cell: the panel takes the tallest one's height,
+   so browsing never moves the rest of the dashboard. No transitions. */
+.cc-intel__stage { display: grid; margin-top: 0.75rem; }
+.cc-intel__body { grid-area: 1 / 1; display: flex; align-items: center; gap: 1.1rem; }
+.cc-intel__body:not([data-active]) { visibility: hidden; }
+
+.cc-intel--loading .cc-intel__stage { min-height: 89px; }
+.cc-intel__skeleton { display: flex; align-items: center; gap: 1.1rem; }
+.cc-intel__skeleton > span:first-child { width: 64px; height: 89px; flex: none; border-radius: 4px; background: rgba(255, 255, 255, 0.06); }
+.cc-intel__skeleton > span:last-child { flex: 1; display: grid; gap: 0.5rem; }
+.cc-intel__skeleton i { display: block; height: 0.8rem; background: rgba(255, 255, 255, 0.06); }
 
 .cc-intel__cards { --w: 64px; position: relative; flex: none; height: calc(var(--w) * 1.39); width: var(--w); }
 .cc-intel__cards[data-count="2"] { width: calc(var(--w) + 20px); }
@@ -907,7 +912,8 @@
 
 @media (max-width: 639px) {
   .cc-intel { padding: 0.75rem 0.85rem 0.85rem; }
-  .cc-intel__body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.85rem; row-gap: 0.55rem; align-items: start; margin-top: 0.65rem; }
+  .cc-intel__stage { margin-top: 0.65rem; }
+  .cc-intel__body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.85rem; row-gap: 0.55rem; align-items: start; align-content: start; }
   .cc-intel__cards { --w: 54px; }
   .cc-intel__cards img { left: calc(var(--i) * 14px); }
   .cc-intel__cards[data-count="2"] { width: calc(var(--w) + 14px); }

@@ -4,8 +4,9 @@ import { ComicBolt } from "@/components/ui/comic-bolt";
 import type { CollectionStats } from "@shared/schema";
 import { useLocation } from "wouter";
 import { XpPowerMeter } from "./xp-power-meter";
-import { MissionCard } from "./mission-control";
 import { VaultIntel } from "./vault-intel";
+import { VaultIntelPanel } from "./vault-intel-panel";
+import { useNativeReview } from "@/hooks/useNativeReview";
 import { useAppStore } from "@/lib/store";
 import { accentStyle, CcHeading, CcHex, type CcAccent } from "@/components/command-center/primitives";
 import { trackDashboardClick, useDashboardViewId, type DashboardElement } from "@/lib/dashboardAnalytics";
@@ -103,6 +104,8 @@ export function StatsDashboard() {
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
+  // Returning Collector badge + native store-review prompt, once the dashboard is ready.
+  useNativeReview(!isLoading && !!stats);
 
   const { data: userBadges } = useQuery<any[]>({
     queryKey: ["/api/social/user-badges"],
@@ -123,7 +126,6 @@ export function StatsDashboard() {
           {heading}
           <SnapshotSkeleton />
         </section>
-        <MissionCard stats={undefined} isLoading />
       </div>
     );
   }
@@ -156,7 +158,7 @@ export function StatsDashboard() {
     { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => go("share_vault", currentUser?.username ? `/collectors/${currentUser.username}` : "/my-collection") },
   ];
 
-  // Hierarchy: collector progression → snapshot → quick actions → mission.
+  // Hierarchy: collector progression → snapshot → quick actions → Vault Intel.
   return (
     <div className="cc-dash-stack">
       {/* ── Collector Progress (focal point) ── */}
@@ -215,13 +217,13 @@ export function StatsDashboard() {
         </section>
       )}
 
-      {/* ── Today's Mission (compact, below the quick actions) ── */}
+      {/* ── Vault Intel (loads on its own; hidden for empty vaults, where onboarding shows) ── */}
       {import.meta.env.DEV && (window as any).__mcvVaultIntelPreview ? (
         // DEV-ONLY design preview (/__dev/dashboard?intel=…); stripped from the published build.
         <VaultIntel insights={(window as any).__mcvVaultIntelPreview} />
-      ) : (
-        <MissionCard stats={stats} isLoading={false} />
-      )}
+      ) : totalCards > 0 ? (
+        <VaultIntelPanel />
+      ) : null}
     </div>
   );
 }

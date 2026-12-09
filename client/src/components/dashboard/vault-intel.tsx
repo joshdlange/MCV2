@@ -6,7 +6,9 @@ import { optimizedImageUrl } from "@/lib/utils";
  * Vault Intel — one personalized, factual insight about the collector's own
  * vault, with discreet manual browsing. Presentational only: the caller
  * supplies eligible insights (already ordered with today's featured one first)
- * and receives analytics callbacks. No timers, no auto-advance.
+ * and receives analytics callbacks. No timers, no auto-advance, no animation.
+ * Every insight is laid out in the same grid cell, so the panel keeps the
+ * height of its tallest insight and never jumps while browsing.
  */
 export type VaultIntelType =
   | "set_completion"
@@ -31,7 +33,8 @@ export type VaultIntelInsight = {
   /** Used as the visual when no card image applies. */
   stat?: { value: string; caption: string };
   progress?: { owned: number; total: number };
-  action: { label: string; href: string };
+  /** Navigates to `href`, or opens the card's details when `cardId` is set. */
+  action: { label: string; href?: string; cardId?: number };
 };
 
 type Props = {
@@ -63,9 +66,46 @@ function Visual({ insight }: { insight: VaultIntelInsight }) {
   return null;
 }
 
+function InsightBody({ insight, active, onAction }: { insight: VaultIntelInsight; active: boolean; onAction?: (insight: VaultIntelInsight) => void }) {
+  const pct = insight.progress ? Math.min(100, (insight.progress.owned / Math.max(1, insight.progress.total)) * 100) : null;
+  return (
+    <div
+      className="cc-intel__body"
+      data-active={active || undefined}
+      aria-hidden={active ? undefined : true}
+      {...(active ? {} : { inert: "" })}
+      data-testid={active ? "vault-intel-active" : undefined}
+    >
+      <Visual insight={insight} />
+      <div className="cc-intel__text">
+        <p className="cc-intel__headline" data-testid={active ? "text-intel-headline" : undefined}>{insight.headline}</p>
+        <p className="cc-intel__detail">{insight.detail}</p>
+        {pct !== null && (
+          <div className="cc-intel__progress" role="img" aria-label={`${insight.progress!.owned} of ${insight.progress!.total}`}>
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        )}
+        {insight.note && <p className="cc-intel__note">{insight.note}</p>}
+      </div>
+      <a
+        href={insight.action.href ?? "#"}
+        className="cc-intel__action cc-focus"
+        tabIndex={active ? undefined : -1}
+        onClick={(e) => { e.preventDefault(); onAction?.(insight); }}
+        data-testid={active ? "link-intel-action" : undefined}
+      >
+        {insight.action.label}
+        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
 export function VaultIntel({ insights, onImpression, onBrowse, onAction }: Props) {
-  const [index, setIndex] = useState(0);
+  const [rawIndex, setIndex] = useState(0);
+  const [browsed, setBrowsed] = useState(false);
   const seen = useRef(new Set<string>());
+  const index = rawIndex < insights.length ? rawIndex : 0;
   const insight = insights[index];
 
   useEffect(() => {
@@ -80,9 +120,8 @@ export function VaultIntel({ insights, onImpression, onBrowse, onAction }: Props
     const next = (index + (direction === "next" ? 1 : -1) + insights.length) % insights.length;
     onBrowse?.(insights[next], direction);
     setIndex(next);
+    setBrowsed(true);
   };
-  const pct = insight.progress ? Math.min(100, (insight.progress.owned / Math.max(1, insight.progress.total)) * 100) : null;
-
   return (
     <section className="cc-intel" aria-labelledby="vault-intel-label" data-testid="vault-intel" data-insight={insight.type}>
       <header className="cc-intel__head">
@@ -101,28 +140,12 @@ export function VaultIntel({ insights, onImpression, onBrowse, onAction }: Props
         )}
       </header>
 
-      <div className="cc-intel__body" key={insight.key} aria-live="polite">
-        <Visual insight={insight} />
-        <div className="cc-intel__text">
-          <p className="cc-intel__headline" data-testid="text-intel-headline">{insight.headline}</p>
-          <p className="cc-intel__detail">{insight.detail}</p>
-          {pct !== null && (
-            <div className="cc-intel__progress" role="img" aria-label={`${insight.progress!.owned} of ${insight.progress!.total} owned`}>
-              <span style={{ width: `${pct}%` }} />
-            </div>
-          )}
-          {insight.note && <p className="cc-intel__note">{insight.note}</p>}
-        </div>
-        <a
-          href={insight.action.href}
-          className="cc-intel__action cc-focus"
-          onClick={(e) => { e.preventDefault(); onAction?.(insight); }}
-          data-testid="link-intel-action"
-        >
-          {insight.action.label}
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </a>
+      <div className="cc-intel__stage">
+        {insights.map((item, i) => (
+          <InsightBody key={item.key} insight={item} active={i === index} onAction={onAction} />
+        ))}
       </div>
+      <p className="sr-only" aria-live="polite">{browsed ? `${index + 1} of ${insights.length}: ${insight.headline}` : ""}</p>
     </section>
   );
 }

@@ -26,20 +26,37 @@ import { FavoritesEmptyState } from "@/components/collection/favorites-empty-sta
 import { useFavoriteSets } from "@/hooks/use-favorite-sets";
 import { VALUE_QUERY_KEY } from "@/lib/collectionValue";
 
+/** Deep link from Vault Intel etc.: /my-collection?set=<id>&view=missing|owned. Read once. */
+function readSetDeepLink(): { setId: string; view: "owned" | "missing" } | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const setId = params.get("set");
+    if (!setId || !/^\d{1,9}$/.test(setId)) return null;
+    return { setId, view: params.get("view") === "missing" ? "missing" : "owned" };
+  } catch {
+    return null;
+  }
+}
+
 export default function MyCollection() {
   const [, setLocation] = useLocation();
+  const [deepLink] = useState(readSetDeepLink);
+  // Drop the one-time deep-link params so a refresh shows the normal page.
+  useEffect(() => {
+    if (deepLink) window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   const { currentUser } = useAppStore();
   const [selectedCard, setSelectedCard] = useState<CardWithSet | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSet, setSelectedSet] = useState<string>("all");
+  const [selectedSet, setSelectedSet] = useState<string>(deepLink?.setId ?? "all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [collectionSort, setCollectionSort] = useState<"existing" | "desc" | "asc">("existing");
-  const [collectionView, setCollectionView] = useState<"cards" | "sets">("sets");
+  const [collectionView, setCollectionView] = useState<"cards" | "sets">(deepLink ? "cards" : "sets");
   // When searching from the sets overview: show matching cards (default) or the sets containing them
   const [searchResultMode, setSearchResultMode] = useState<"cards" | "sets">("cards");
-  const [cardsViewMode, setCardsViewMode] = useState<"owned" | "missing">("owned");
+  const [cardsViewMode, setCardsViewMode] = useState<"owned" | "missing">(deepLink?.view ?? "owned");
   const [binderViewMode, setBinderViewMode] = useState<"binder" | "grid">("binder");
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);

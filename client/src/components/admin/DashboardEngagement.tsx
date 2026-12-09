@@ -14,6 +14,11 @@ interface DashboardReport {
   missions: Array<{ variant: string; impressions: number; viewers: number; clicks: number; clickers: number; ctr: number | null }>;
   elements: Array<{ element: string; clicks: number; clickers: number; denominator: string; ctr: number | null }>;
   outcomes: Array<{ element: string; outcome: string; count: number; users: number }>;
+  intel?: {
+    viewsWithIntel: number; viewsBrowsed: number; prevClicks: number; nextClicks: number;
+    browseRate: number | null; ctaRate: number | null;
+    byType: Array<{ type: string; featured: number; browsed: number; viewers: number; navigatedTo: number; ctaClicks: number; clickers: number; ctr: number | null }>;
+  };
 }
 
 const ELEMENT_LABELS: Record<string, string> = {
@@ -32,6 +37,19 @@ const ELEMENT_LABELS: Record<string, string> = {
   search_set_filter: "Search set filter changed",
   onboarding_add_cards: "Empty vault · Add Your First Cards",
   onboarding_explore_sets: "Empty vault · Explore sets first",
+  intel_cta: "Vault Intel · action link",
+  intel_prev: "Vault Intel · previous",
+  intel_next: "Vault Intel · next",
+};
+
+const INTEL_LABELS: Record<string, string> = {
+  set_completion: "Near-complete set",
+  valuable_card: "Higher-valued card",
+  rare_owned: "Seldom owned in MCV",
+  missing_images: "Missing catalog photo",
+  milestone: "Approaching milestone",
+  new_catalog_cards: "New catalog cards",
+  latest_addition: "Latest addition (fallback)",
 };
 
 const MISSION_LABELS: Record<string, string> = {
@@ -201,6 +219,48 @@ export default function DashboardEngagement() {
               </CardContent>
             </Card>
           </div>
+
+          {data.intel && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Vault Intel by insight type</CardTitle>
+                <p className="text-xs text-gray-500">
+                  {data.intel.viewsWithIntel.toLocaleString()} visits showed Vault Intel · browsed in {pct(data.intel.browseRate)}
+                  {" "}({data.intel.prevClicks.toLocaleString()} previous / {data.intel.nextClicks.toLocaleString()} next) · action used in {pct(data.intel.ctaRate)}.
+                </p>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                {data.intel.byType.length === 0 ? (
+                  <p className="text-xs text-gray-400">No Vault Intel impressions yet</p>
+                ) : (
+                  <table className="w-full min-w-[560px] text-sm">
+                    <thead>
+                      <tr className="text-left text-xs text-gray-500 border-b">
+                        <th className="py-1.5 pr-3 font-medium">Insight</th>
+                        <th className="py-1.5 pr-3 font-medium text-right">Featured</th>
+                        <th className="py-1.5 pr-3 font-medium text-right">Browsed to</th>
+                        <th className="py-1.5 pr-3 font-medium text-right">Collectors</th>
+                        <th className="py-1.5 pr-3 font-medium text-right">Action clicks</th>
+                        <th className="py-1.5 font-medium text-right">Action rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.intel.byType.map((t) => (
+                        <tr key={t.type} className="border-b last:border-0">
+                          <td className="py-1.5 pr-3 text-gray-900">{INTEL_LABELS[t.type] ?? t.type}</td>
+                          <td className="py-1.5 pr-3 text-right text-gray-900">{t.featured.toLocaleString()}</td>
+                          <td className="py-1.5 pr-3 text-right text-gray-900">{t.browsed.toLocaleString()}</td>
+                          <td className="py-1.5 pr-3 text-right text-gray-900">{t.viewers.toLocaleString()}</td>
+                          <td className="py-1.5 pr-3 text-right text-gray-900">{t.ctaClicks.toLocaleString()}</td>
+                          <td className="py-1.5 text-right font-semibold text-gray-900">{pct(t.ctr)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {(data.byLayout?.length ?? 0) > 0 && (
             <p className="text-xs text-gray-500">

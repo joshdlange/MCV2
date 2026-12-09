@@ -27,6 +27,9 @@ export const DASHBOARD_ELEMENTS = [
   "search_set_filter",
   "onboarding_add_cards",
   "onboarding_explore_sets",
+  "intel_cta",
+  "intel_prev",
+  "intel_next",
 ] as const;
 
 export const MISSION_VARIANTS = [
@@ -37,9 +40,23 @@ export const MISSION_VARIANTS = [
   "level_up",
 ] as const;
 
+/** Vault Intel insight types; stored in mission_variant for intel events. */
+export const INTEL_TYPES = [
+  "set_completion",
+  "valuable_card",
+  "rare_owned",
+  "missing_images",
+  "milestone",
+  "new_catalog_cards",
+  "latest_addition",
+] as const;
+const INTEL_ELEMENTS = ["intel_cta", "intel_prev", "intel_next"] as const;
+/** How an insight came into view: today's featured pick or manual browsing. */
+const INTEL_SOURCES = ["intel_featured", "intel_browse"] as const;
+
 export const DASHBOARD_OUTCOMES = ["card_added", "scan_completed", "share_completed"] as const;
 
-const EVENT_TYPES = ["view", "mission_impression", "click", "outcome"] as const;
+const EVENT_TYPES = ["view", "mission_impression", "intel_impression", "click", "outcome"] as const;
 const PLATFORMS = ["web", "ios", "android"];
 
 /** Outcomes count only when they follow a click from the same view within this window. */
@@ -71,8 +88,14 @@ export function parseDashboardEvent(raw: unknown): DashboardEventInput | null {
   const r = raw as Record<string, unknown>;
   if (!isOneOf(EVENT_TYPES, r.type)) return null;
   if (typeof r.viewId !== "string" || !VIEW_ID.test(r.viewId)) return null;
-  const missionVariant = r.missionVariant == null ? null : isOneOf(MISSION_VARIANTS, r.missionVariant) ? r.missionVariant : undefined;
-  if (missionVariant === undefined) return null;
+  const variant = r.missionVariant;
+  const missionVariant = variant == null ? null : isOneOf(MISSION_VARIANTS, variant) ? variant : undefined;
+  const intelType = variant == null ? null : isOneOf(INTEL_TYPES, variant) ? variant : undefined;
+  if (missionVariant === undefined && intelType === undefined) return null;
+  const isIntelElement = isOneOf(INTEL_ELEMENTS, r.element);
+  // Variant belonging to the element's family (Mission CTA or Vault Intel), else null.
+  const variantFor = (element: unknown) =>
+    element === "mission_cta" ? missionVariant ?? null : isOneOf(INTEL_ELEMENTS, element) ? intelType ?? null : null;
 
   switch (r.type) {
     case "view":
@@ -80,13 +103,16 @@ export function parseDashboardEvent(raw: unknown): DashboardEventInput | null {
     case "mission_impression":
       if (!missionVariant) return null;
       return { type: "mission_impression", viewId: r.viewId, element: null, missionVariant, outcome: null };
+    case "intel_impression":
+      if (!intelType || !isOneOf(INTEL_SOURCES, r.element)) return null;
+      return { type: "intel_impression", viewId: r.viewId, element: r.element, missionVariant: intelType, outcome: null };
     case "click":
       if (!isOneOf(DASHBOARD_ELEMENTS, r.element)) return null;
-      if (r.element === "mission_cta" && !missionVariant) return null;
-      return { type: "click", viewId: r.viewId, element: r.element, missionVariant: r.element === "mission_cta" ? missionVariant : null, outcome: null };
+      if ((r.element === "mission_cta" || isIntelElement) && !variantFor(r.element)) return null;
+      return { type: "click", viewId: r.viewId, element: r.element, missionVariant: variantFor(r.element), outcome: null };
     case "outcome":
       if (!isOneOf(DASHBOARD_ELEMENTS, r.element) || !isOneOf(DASHBOARD_OUTCOMES, r.outcome)) return null;
-      return { type: "outcome", viewId: r.viewId, element: r.element, missionVariant: r.element === "mission_cta" ? missionVariant : null, outcome: r.outcome };
+      return { type: "outcome", viewId: r.viewId, element: r.element, missionVariant: variantFor(r.element), outcome: r.outcome };
   }
   return null;
 }
@@ -179,7 +205,8 @@ export async function getDashboardAnalyticsReport(days: number) {
   await ensureDashboardEventsTable();
   const since = sql`now() - make_interval(days => ${days})`;
 
-  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR, layoutR] = await Promise.all([
+  const intelTypes = sql.join(INTEL_TYPES.map((t) => sql`${t}`), sql`, `);
+  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR, layoutR, intelR, intelTotalsR] = await Promise.all([
     db.execute(sql`
       SELECT count(*) FILTER (WHERE event_type = 'view') AS views,
              count(DISTINCT user_id) FILTER (WHERE event_type = 'view') AS viewers,
@@ -223,6 +250,28 @@ export async function getDashboardAnalyticsReport(days: number) {
       SELECT coalesce(layout_version, 'original') AS layout, count(*) AS views, count(DISTINCT user_id) AS viewers
       FROM dashboard_events WHERE event_type = 'view' AND created_at >= ${since}
       GROUP BY 1 ORDER BY 2 DESC`),
+    db.execute(sql`
+      SELECT mission_variant AS type,
+             count(*) FILTER (WHERE event_type = 'intel_impression' AND element = 'intel_featured') AS featured,
+             count(*) FILTER (WHERE event_type = 'intel_impression' AND element = 'intel_browse') AS browsed,
+             count(DISTINCT view_id) FILTER (WHERE event_type = 'intel_impression') AS seen_views,
+             count(DISTINCT user_id) FILTER (WHERE event_type = 'intel_impression') AS viewers,
+             count(*) FILTER (WHERE event_type = 'click' AND element IN ('intel_prev', 'intel_next')) AS navigated_to,
+             count(*) FILTER (WHERE event_type = 'click' AND element = 'intel_cta') AS cta_clicks,
+             count(DISTINCT user_id) FILTER (WHERE event_type = 'click' AND element = 'intel_cta') AS clickers,
+             count(DISTINCT view_id) FILTER (WHERE event_type = 'click' AND element = 'intel_cta') AS clicked_views
+      FROM dashboard_events
+      WHERE created_at >= ${since} AND mission_variant IN (${intelTypes})
+        AND (event_type = 'intel_impression' OR (event_type = 'click' AND element IN ('intel_cta', 'intel_prev', 'intel_next')))
+      GROUP BY 1 ORDER BY 2 DESC, 3 DESC`),
+    db.execute(sql`
+      SELECT count(DISTINCT view_id) FILTER (WHERE event_type = 'intel_impression') AS views_with_intel,
+             count(DISTINCT view_id) FILTER (WHERE event_type = 'click' AND element IN ('intel_prev', 'intel_next')) AS views_browsed,
+             count(*) FILTER (WHERE event_type = 'click' AND element = 'intel_prev') AS prev_clicks,
+             count(*) FILTER (WHERE event_type = 'click' AND element = 'intel_next') AS next_clicks,
+             count(DISTINCT view_id) FILTER (WHERE event_type = 'click' AND element = 'intel_cta') AS views_with_cta
+      FROM dashboard_events
+      WHERE created_at >= ${since} AND (event_type = 'intel_impression' OR element IN ('intel_cta', 'intel_prev', 'intel_next'))`),
   ]);
 
   const t = totalsR.rows[0] as any;
@@ -260,6 +309,30 @@ export async function getDashboardAnalyticsReport(days: number) {
       };
     }),
     outcomes: (outcomesR.rows as any[]).map((r) => ({ element: r.element, outcome: r.outcome, count: num(r.outcomes), users: num(r.users) })),
+    intel: (() => {
+      const it = intelTotalsR.rows[0] as any;
+      const viewsWithIntel = num(it?.views_with_intel);
+      return {
+        viewsWithIntel,
+        viewsBrowsed: num(it?.views_browsed),
+        prevClicks: num(it?.prev_clicks),
+        nextClicks: num(it?.next_clicks),
+        // Share of dashboard visits showing Vault Intel that used prev/next, or its action.
+        browseRate: rate(num(it?.views_browsed), viewsWithIntel),
+        ctaRate: rate(num(it?.views_with_cta), viewsWithIntel),
+        byType: (intelR.rows as any[]).map((r) => ({
+          type: r.type,
+          featured: num(r.featured),
+          browsed: num(r.browsed),
+          viewers: num(r.viewers),
+          navigatedTo: num(r.navigated_to),
+          ctaClicks: num(r.cta_clicks),
+          clickers: num(r.clickers),
+          // Share of visits where this insight was seen that led to its action.
+          ctr: rate(num(r.clicked_views), num(r.seen_views)),
+        })),
+      };
+    })(),
   };
 }
 

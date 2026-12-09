@@ -2,9 +2,6 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/error-pages/NotFound404.tsx": () => import("../components/mockups/error-pages/NotFound404.tsx"),
-  "./components/mockups/mission-panel/CoverCorner.tsx": () => import("../components/mockups/mission-panel/CoverCorner.tsx"),
-  "./components/mockups/mission-panel/SpeechBalloon.tsx": () => import("../components/mockups/mission-panel/SpeechBalloon.tsx"),
-  "./components/mockups/mission-panel/SplashPanel.tsx": () => import("../components/mockups/mission-panel/SplashPanel.tsx"),
   "./components/mockups/vault-covers/Announcement.tsx": () => import("../components/mockups/vault-covers/Announcement.tsx"),
   "./components/mockups/vault-covers/GalleryColors.tsx": () => import("../components/mockups/vault-covers/GalleryColors.tsx"),
   "./components/mockups/vault-covers/GalleryLevel6.tsx": () => import("../components/mockups/vault-covers/GalleryLevel6.tsx"),

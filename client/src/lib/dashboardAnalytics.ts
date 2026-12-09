@@ -34,15 +34,30 @@ export type DashboardElement =
   | "search_submit"
   | "search_set_filter"
   | "onboarding_add_cards"
-  | "onboarding_explore_sets";
+  | "onboarding_explore_sets"
+  | "intel_cta"
+  | "intel_prev"
+  | "intel_next";
+
+/** Vault Intel insight types (must match the server allowlist). */
+export type IntelType =
+  | "set_completion"
+  | "valuable_card"
+  | "rare_owned"
+  | "missing_images"
+  | "milestone"
+  | "new_catalog_cards"
+  | "latest_addition";
+
+type Variant = MissionVariant | IntelType;
 
 export type DashboardOutcome = "card_added" | "scan_completed" | "share_completed";
 
 type QueuedEvent = {
-  type: "view" | "mission_impression" | "click" | "outcome";
+  type: "view" | "mission_impression" | "intel_impression" | "click" | "outcome";
   viewId: string;
-  element?: DashboardElement;
-  missionVariant?: MissionVariant;
+  element?: DashboardElement | "intel_featured" | "intel_browse";
+  missionVariant?: Variant;
   outcome?: DashboardOutcome;
 };
 
@@ -51,10 +66,11 @@ const NAVIGATIONAL: ReadonlySet<DashboardElement> = new Set<DashboardElement>([
   "mission_cta", "add_cards", "scan", "my_collection", "share_vault",
   "tile_cards", "tile_value", "tile_wishlist", "tile_powers",
   "trending_card", "search_submit", "onboarding_add_cards", "onboarding_explore_sets",
+  "intel_cta",
 ]);
 
 /** Bump when the dashboard layout changes so engagement can be compared by layout. */
-export const DASHBOARD_LAYOUT_VERSION = "2026-12-compact";
+export const DASHBOARD_LAYOUT_VERSION = "2026-12-vault-intel";
 
 const SOURCE_KEY = "mcv.dashboardSource";
 const ATTRIBUTION_MS = 30 * 60 * 1000;
@@ -141,7 +157,19 @@ export function trackMissionImpression(viewId: string | null, missionVariant: Mi
   enqueue({ type: "mission_impression", viewId, missionVariant });
 }
 
-export function trackDashboardClick(viewId: string | null, element: DashboardElement, missionVariant?: MissionVariant): void {
+/**
+ * A Vault Intel insight came into view: today's featured pick, or one reached
+ * with previous/next. Sent at most once per insight type per dashboard visit.
+ */
+export function trackIntelImpression(viewId: string | null, type: IntelType, source: "featured" | "browse"): void {
+  if (!viewId) return;
+  const key = `${viewId}:intel:${type}`;
+  if (sentOnce.has(key)) return;
+  sentOnce.add(key);
+  enqueue({ type: "intel_impression", viewId, element: source === "featured" ? "intel_featured" : "intel_browse", missionVariant: type });
+}
+
+export function trackDashboardClick(viewId: string | null, element: DashboardElement, missionVariant?: Variant): void {
   if (!viewId) return;
   try {
     if (NAVIGATIONAL.has(element)) {
@@ -157,7 +185,7 @@ export function recordDashboardOutcome(outcome: DashboardOutcome): void {
   try {
     const raw = storage()?.getItem(SOURCE_KEY);
     if (!raw) return;
-    const src = JSON.parse(raw) as { viewId?: string; element?: DashboardElement; missionVariant?: MissionVariant; at?: number };
+    const src = JSON.parse(raw) as { viewId?: string; element?: DashboardElement; missionVariant?: Variant; at?: number };
     if (!src.viewId || !src.element || typeof src.at !== "number" || Date.now() - src.at > ATTRIBUTION_MS) {
       storage()?.removeItem(SOURCE_KEY);
       return;

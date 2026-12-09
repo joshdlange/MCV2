@@ -3511,6 +3511,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         FROM cards
         JOIN card_sets ON cards.set_id = card_sets.id
         WHERE cards.set_id = ${setId}
+        AND cards.archived_at IS NULL
         AND cards.id NOT IN (
           SELECT card_id FROM user_collections WHERE user_id = ${userId}
         )
@@ -3525,6 +3526,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         SELECT COUNT(*)::int as total
         FROM cards
         WHERE cards.set_id = ${setId}
+        AND cards.archived_at IS NULL
         AND cards.id NOT IN (
           SELECT card_id FROM user_collections WHERE user_id = ${userId}
         )
@@ -6115,6 +6117,8 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   registerVaultCoverRoutes(app, authenticateUser);
   registerFavoriteSetRoutes(app, authenticateUser);
   registerDashboardAnalyticsRoutes(app, authenticateUser);
+  const { registerVaultIntelRoutes } = await import('./vault-intel-routes');
+  registerVaultIntelRoutes(app, authenticateUser);
   const { canViewTopCards } = await import('./services/collectionValue');
 
   // GET /api/collectors/:username — public profile by username
