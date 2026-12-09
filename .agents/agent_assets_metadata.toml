@@ -889,14 +889,14 @@ content_type = "image/gif"
 id = "y-NJdHHWNOW9JoR_OJcb4"
 uri = "file://generated-artifacts/catalog-export/mcv-catalog-export.zip"
 type = "unspecified"
-title = "MCV canonical catalog export (production, read-only)"
-description = "229,776 cards (one row per card ID), 5,885 subsets + master set summary, and a data dictionary. No collector personal info."
+title = "MCV canonical catalog export (Dec 9, 2026)"
+description = "Same format as before: mcv-catalog-cards.csv (229,976 cards), mcv-catalog-sets.csv (409 master sets + 5,886 subsets) and DATA-DICTIONARY.md, from production in a read-only transaction."
 logical_id = "8fb272ba-f696-46e5-bfc4-813a377d4c8a"
-content_hash = "sha256:912546e11b623c15182952d286d91dc34ba8e9e3746d9a3cc380f2e6b60a01ee"
-size = 5073816
-mtime_ms = 1796680752385
-storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/8fb272ba-f696-46e5-bfc4-813a377d4c8a/980ce6b1-1f95-404f-baae-400c9366bdfe"
-storage_version_token = "1796680757924599"
+content_hash = "sha256:cafe7611f0bf77cec13dbf762978ec49b35bdddb1e7f26678da3a3fb4b4d705e"
+size = 5470197
+mtime_ms = 1796778130879
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/8fb272ba-f696-46e5-bfc4-813a377d4c8a/823d9b8a-3ef1-4727-8f0b-131d80eb0616"
+storage_version_token = "1796778162258751"
 content_type = "application/octet-stream"
 
 [[outputs]]
@@ -1010,3 +1010,31 @@ mtime_ms = 1796771652417
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/822c3673-41f8-4497-944a-56adc5b18b7f/d227781d-8297-43b6-87ca-1fa890d3fb95"
 storage_version_token = "1796771657616503"
 content_type = "text/csv"
+
+[[outputs]]
+id = "A23io8ax4_PnZ-SB38TGQ"
+uri = "file://generated-artifacts/catalog-export/mcv-catalog-sets.csv"
+type = "table"
+title = "Master set & subset image coverage"
+description = "Per master set and subset: active card count, cards with front image, cards with back image, status."
+logical_id = "b9e28278-447d-47cb-a769-37c29e82306e"
+content_hash = "sha256:c12f3a301ad44bf00055313c8f80dada60be941348051cc2a184ab1c18efc9f8"
+size = 1567224
+mtime_ms = 1796778119851
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b9e28278-447d-47cb-a769-37c29e82306e/00de93f4-d0f7-44d0-a572-4fbc9ab03a3e"
+storage_version_token = "1796778162723257"
+content_type = "text/csv"
+
+[[outputs]]
+id = "rka4u1igYl_nvbK345oIN"
+uri = "file://generated-artifacts/catalog-export/DATA-DICTIONARY.md"
+type = "text"
+title = "Catalog export data dictionary"
+description = "Column definitions for both CSVs (unchanged apart from the export date and counts)."
+logical_id = "45bde27c-21fa-4634-8ef8-54b543e7e08d"
+content_hash = "sha256:6f450525bb461e75c08e095603df9b111eadf769557e0d9fba7c745dbb598294"
+size = 3351
+mtime_ms = 1796778119855
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/45bde27c-21fa-4634-8ef8-54b543e7e08d/c90c687a-d1a4-453a-b563-dc6703dcb892"
+storage_version_token = "1796778163122137"
+content_type = "text/markdown"
