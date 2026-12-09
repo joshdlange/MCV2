@@ -53,6 +53,9 @@ const NAVIGATIONAL: ReadonlySet<DashboardElement> = new Set<DashboardElement>([
   "trending_card", "search_submit", "onboarding_add_cards", "onboarding_explore_sets",
 ]);
 
+/** Bump when the dashboard layout changes so engagement can be compared by layout. */
+export const DASHBOARD_LAYOUT_VERSION = "2026-12-compact";
+
 const SOURCE_KEY = "mcv.dashboardSource";
 const ATTRIBUTION_MS = 30 * 60 * 1000;
 const FLUSH_DELAY_MS = 1500;
@@ -100,7 +103,7 @@ export function flushDashboardEvents(): void {
       await fetch("/api/dashboard-events", {
         method: "POST",
         headers: createApiHeaders(token, PLATFORM),
-        body: JSON.stringify({ events: batch }),
+        body: JSON.stringify({ events: batch, layoutVersion: DASHBOARD_LAYOUT_VERSION }),
         credentials: "include",
         keepalive: true,
       });

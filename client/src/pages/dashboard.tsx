@@ -49,7 +49,7 @@ export default function Dashboard() {
   return (
     <DashboardViewContext.Provider value={viewId}>
     <EntranceContext.Provider value={playEntrance}>
-      <div className="cc-root min-h-screen" data-entrance={playEntrance ? "play" : "settled"} data-testid="dashboard-command-center">
+      <div className="cc-root cc-dash min-h-screen" data-entrance={playEntrance ? "play" : "settled"} data-testid="dashboard-command-center">
         <img src={heroMark} alt="" aria-hidden="true" className="cc-watermark" decoding="async" />
 
         {/* Welcome */}
@@ -74,7 +74,7 @@ export default function Dashboard() {
         </header>
 
         {/* Dashboard Content */}
-        <div className="px-4 sm:px-6 pt-5 pb-8 space-y-7">
+        <div className="px-4 sm:px-6 pt-4 pb-8 space-y-7">
           <StatsDashboard />
 
           <section className="scroll-mt-[calc(10rem_+_var(--safe-area-top))] lg:scroll-mt-24" id="trending-cards">

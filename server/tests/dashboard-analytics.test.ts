@@ -7,6 +7,7 @@ import {
   recordDashboardEvents,
   getDashboardAnalyticsReport,
   ensureDashboardEventsTable,
+  parseLayoutVersion,
 } from "../dashboardAnalytics";
 
 const tag = `t${Date.now().toString(36)}`;
@@ -58,10 +59,10 @@ test("views and impressions are stored once; outcomes need a matching click", as
     P({ type: "view", viewId: viewB }),
     P({ type: "click", viewId: viewB, element: "add_cards" }),
     P({ type: "outcome", viewId: viewB, element: "add_cards", outcome: "card_added" }),
-  ]);
+  ], parseLayoutVersion("2026-12-compact"));
 
   const rows = (await db.execute(sql`
-    SELECT event_type, element, mission_variant, outcome, platform
+    SELECT event_type, element, mission_variant, outcome, platform, layout_version
     FROM dashboard_events WHERE view_id LIKE ${tag + "%"} ORDER BY id`)).rows as any[];
   const count = (pred: (r: any) => boolean) => rows.filter(pred).length;
   assert.equal(count((r) => r.event_type === "view"), 2);
@@ -70,6 +71,8 @@ test("views and impressions are stored once; outcomes need a matching click", as
   assert.equal(count((r) => r.event_type === "outcome" && r.element === "mission_cta" && r.mission_variant === "level_up"), 1);
   assert.equal(count((r) => r.event_type === "outcome" && r.element === "add_cards"), 1);
   assert.deepEqual([...new Set(rows.map((r) => r.platform))].sort(), ["android", "ios", "web"]);
+  assert.equal(count((r) => r.layout_version === "2026-12-compact"), 3);
+  assert.equal(parseLayoutVersion("<script>"), null);
 
   const report = await getDashboardAnalyticsReport(1);
   const mission = report.elements.find((e) => e.element === "mission_cta");

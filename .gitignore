@@ -25,3 +25,4 @@ __pycache__/
 *.keystore
 *.jks
 AuthKey_*
+/screenshots/

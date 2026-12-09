@@ -1,15 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import missionArt from "@/assets/dashboard/mission-hero.webp";
-import { ChevronRight, Target } from "lucide-react";
+import { ChevronRight, Target, Layers, BookOpen, ImagePlus, Heart, Zap } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { pickMission } from "@/lib/dailyMission";
 import { useNativeReview } from "@/hooks/useNativeReview";
-import { useAmbient } from "@/components/command-center/entrance";
+import { accentStyle, CcHex, type CcAccent } from "@/components/command-center/primitives";
 import { trackDashboardClick, trackMissionImpression, useDashboardViewId } from "@/lib/dashboardAnalytics";
 import type { CollectionStats } from "@shared/schema";
 import type { XpProgress } from "@shared/xp";
+import type { MissionVariant } from "@/lib/dailyMission";
+
+/** Per-mission emblem: accent + icon, so the panel changes with the daily rotation. */
+const MISSION_LOOK: Record<MissionVariant, { accent: CcAccent; icon: typeof Layers }> = {
+  build_your_vault: { accent: "red", icon: Layers },
+  show_off_your_pc: { accent: "violet", icon: BookOpen },
+  power_the_archive: { accent: "cyan", icon: ImagePlus },
+  start_your_wishlist: { accent: "pink", icon: Heart },
+  level_up: { accent: "gold", icon: Zap },
+};
 
 
 /**
@@ -36,7 +45,6 @@ export function MissionCard({
   const { data: xp, isFetched: xpSettled } = useXpSummary();
   const totalLogins = useAppStore((state) => state.currentUser?.totalLogins ?? 0);
   useNativeReview(!isLoading && !!stats);
-  const ambientRef = useAmbient<HTMLElement>();
   const viewId = useDashboardViewId();
 
   // Same rule as the render below; computed before any early return so the
@@ -50,11 +58,14 @@ export function MissionCard({
 
   if (isLoading) {
     return (
-      <div className="cc-panel cc-mission p-4 sm:p-5" data-testid="loading-mission-card" aria-busy="true">
-        <div className="animate-pulse">
-          <div className="h-4 w-32 bg-white/10 mb-3" />
-          <div className="h-7 w-56 bg-white/10 mb-2" />
-          <div className="h-3.5 w-full max-w-md bg-white/10" />
+      <div className="cc-panel cc-panel--quiet cc-mission p-4" data-testid="loading-mission-card" aria-busy="true">
+        <div className="animate-pulse flex items-center gap-4">
+          <div className="h-14 w-12 bg-white/10 shrink-0" />
+          <div className="flex-1">
+            <div className="h-3 w-28 bg-white/10 mb-2" />
+            <div className="h-5 w-48 bg-white/10 mb-2" />
+            <div className="h-3 w-full max-w-md bg-white/10" />
+          </div>
         </div>
       </div>
     );
@@ -64,47 +75,56 @@ export function MissionCard({
   // the onboarding banner below already IS the mission.
   if (!stats || !mission || !shown) return null;
 
+  const look = MISSION_LOOK[mission.id];
+  const Icon = look.icon;
+
   return (
-    <section ref={ambientRef} className="cc-panel cc-mission cc-enter-rise" data-testid="card-mission" aria-labelledby="mission-headline">
-      {/* Decorative artwork only — all text and the CTA are live elements. */}
-      <div className="cc-mission__art" aria-hidden="true">
-        <img src={missionArt} alt="" decoding="async" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
-      </div>
-      <span className="cc-sweep" aria-hidden="true" />
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 p-4 sm:p-6">
-        <div className="flex-1 min-w-0 max-w-2xl">
-          <span className="cc-chip mb-2">
-            <Target className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
-            Today's Mission
+    <section
+      className="cc-panel cc-panel--quiet cc-mission cc-enter-rise"
+      style={accentStyle(look.accent, { ["--cc-base" as any]: "420ms" })}
+      data-testid="card-mission"
+      data-mission={mission.id}
+      aria-labelledby="mission-headline"
+    >
+      <span className="cc-mission__dots" aria-hidden="true" />
+      <div className="relative flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 p-4 sm:px-5">
+        <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
+          {/* Comic emblem: accent starburst behind the mission's icon */}
+          <span className="cc-mission__emblem" aria-hidden="true">
+            <span className="cc-mission__burst" />
+            <CcHex accent={look.accent} size={44}>
+              <Icon className="w-5 h-5" strokeWidth={2.4} />
+            </CcHex>
           </span>
-          <h3
-            id="mission-headline"
-            className="cc-mission-title uppercase text-[2rem] sm:text-[2.75rem] leading-[0.95]"
-            data-testid="text-mission-headline"
-          >
-            {mission.headline}
-          </h3>
-          <p className="text-white/90 text-sm sm:text-base leading-snug mt-2 max-w-xl drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-            {mission.copy}
-          </p>
+          <div className="min-w-0 flex-1">
+            <span className="cc-mission__kicker">
+              <Target className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />
+              Today's Mission
+            </span>
+            <h3
+              id="mission-headline"
+              className="cc-mission-title uppercase text-[1.45rem] sm:text-[1.7rem] leading-none mt-1"
+              data-testid="text-mission-headline"
+            >
+              {mission.headline}
+            </h3>
+            <p className="text-white/75 text-[0.85rem] sm:text-sm leading-snug mt-1 max-w-2xl">
+              {mission.copy}
+            </p>
+          </div>
         </div>
-        <div className="shrink-0 flex flex-col items-stretch sm:items-end gap-1.5 sm:ml-auto">
-          <button
-            type="button"
-            onClick={() => {
-              trackDashboardClick(viewId, "mission_cta", mission.id);
-              setLocation(mission.href ?? "/browse");
-            }}
-            data-testid="button-mission-cta"
-            className="cc-btn cc-btn--primary cc-focus w-full sm:w-auto sm:min-w-[12rem]"
-          >
-            <span>{mission.cta}</span>
-            <ChevronRight className="w-5 h-5" aria-hidden="true" />
-          </button>
-          <span className="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-white/65 text-center sm:text-right">
-            Earn XP as you build
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            trackDashboardClick(viewId, "mission_cta", mission.id);
+            setLocation(mission.href ?? "/browse");
+          }}
+          data-testid="button-mission-cta"
+          className="cc-btn cc-btn--mission cc-focus shrink-0 w-full sm:w-auto"
+        >
+          <span>{mission.cta}</span>
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

@@ -116,13 +116,13 @@ export function StatsDashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-5">
-        <MissionCard stats={undefined} isLoading />
-        <section className="space-y-3">
+      <div className="cc-dash-stack">
+        <XpPowerMeter />
+        <section className="space-y-2.5">
           {heading}
           <SnapshotSkeleton />
         </section>
-        <XpPowerMeter />
+        <MissionCard stats={undefined} isLoading />
       </div>
     );
   }
@@ -155,13 +155,14 @@ export function StatsDashboard() {
     { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => go("share_vault", currentUser?.username ? `/collectors/${currentUser.username}` : "/my-collection") },
   ];
 
+  // Hierarchy: collector progression → snapshot → quick actions → mission.
   return (
-    <div className="space-y-6">
-      {/* ── Today's Mission ── */}
-      <MissionCard stats={stats} isLoading={false} />
+    <div className="cc-dash-stack">
+      {/* ── Collector Progress (focal point) ── */}
+      <XpPowerMeter />
 
       {/* ── Collection Snapshot ── */}
-      <section className="space-y-3" aria-label="Collection Snapshot">
+      <section className="space-y-2.5" aria-label="Collection Snapshot">
         {heading}
         <div className="cc-grid4">
           {tileData.map(({ tile, shown, aria, onClick }, i) => (
@@ -169,9 +170,6 @@ export function StatsDashboard() {
           ))}
         </div>
       </section>
-
-      {/* ── Collector Progress ── */}
-      <XpPowerMeter />
 
       {/* ── Onboarding (empty state) OR Continue Building ── */}
       {totalCards === 0 ? (
@@ -196,7 +194,7 @@ export function StatsDashboard() {
           </div>
         </section>
       ) : (
-        <section className="space-y-3" aria-label="Continue Building">
+        <section className="space-y-2.5" aria-label="Continue Building">
           <CcHeading sub="Add cards, complete sets, and grow your collector power.">Continue Building</CcHeading>
           <div className="cc-grid4">
             {actions.map((a, i) => (
@@ -205,8 +203,8 @@ export function StatsDashboard() {
                 type="button"
                 onClick={a.onClick}
                 data-testid={a.testId}
-                className={`cc-btn cc-focus cc-enter-rise w-full${a.primary ? " cc-btn--primary" : ""}`}
-                style={accentStyle(a.accent, { ["--cc-i" as any]: i, ["--cc-base" as any]: "550ms" })}
+                className={`cc-btn cc-btn--action cc-focus cc-enter-rise w-full${a.primary ? " is-lead" : ""}`}
+                style={accentStyle(a.accent, { ["--cc-i" as any]: i, ["--cc-base" as any]: "380ms" })}
               >
                 <a.icon className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
                 <span>{a.label}</span>
@@ -215,6 +213,9 @@ export function StatsDashboard() {
           </div>
         </section>
       )}
+
+      {/* ── Today's Mission (compact, below the quick actions) ── */}
+      <MissionCard stats={stats} isLoading={false} />
     </div>
   );
 }

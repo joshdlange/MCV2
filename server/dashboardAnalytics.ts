@@ -47,6 +47,12 @@ export const ATTRIBUTION_WINDOW_MINUTES = 30;
 const MAX_EVENTS_PER_REQUEST = 20;
 const MAX_EVENTS_PER_USER_PER_HOUR = 600;
 const VIEW_ID = /^[A-Za-z0-9-]{8,64}$/;
+const LAYOUT_VERSION = /^[a-z0-9][a-z0-9.-]{0,31}$/;
+
+/** Short layout tag sent by the client (e.g. "2026-12-compact"); anything else → null. */
+export function parseLayoutVersion(raw: unknown): string | null {
+  return typeof raw === "string" && LAYOUT_VERSION.test(raw) ? raw : null;
+}
 
 export interface DashboardEventInput {
   type: (typeof EVENT_TYPES)[number];
@@ -100,10 +106,15 @@ export function ensureDashboardEventsTable(): Promise<void> {
           mission_variant text,
           outcome text,
           platform text,
+          layout_version text,
           created_at timestamp NOT NULL DEFAULT now()
         )
       `);
     }
+    const col = await db.execute(sql`
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'dashboard_events' AND column_name = 'layout_version'`);
+    if (!col.rows.length) await db.execute(sql`ALTER TABLE dashboard_events ADD COLUMN IF NOT EXISTS layout_version text`);
     const idx = await db.execute(sql`
       SELECT to_regclass('dashboard_events_created_at_idx') IS NOT NULL AS a,
              to_regclass('dashboard_events_view_once_idx') IS NOT NULL AS b`);
@@ -123,15 +134,15 @@ export function ensureDashboardEventsTable(): Promise<void> {
 }
 
 /** Insert validated events. Duplicate views/impressions and unbacked outcomes are dropped. */
-export async function recordDashboardEvents(userId: number, platform: string | null, events: DashboardEventInput[]): Promise<void> {
+export async function recordDashboardEvents(userId: number, platform: string | null, events: DashboardEventInput[], layoutVersion: string | null = null): Promise<void> {
   await ensureDashboardEventsTable();
   for (const e of events) {
     if (e.type === "outcome") {
       // Only keep an outcome when this user really clicked that element in
       // that dashboard view within the attribution window.
       await db.execute(sql`
-        INSERT INTO dashboard_events (user_id, view_id, event_type, element, mission_variant, outcome, platform)
-        SELECT ${userId}, ${e.viewId}, 'outcome', ${e.element}, ${e.missionVariant}, ${e.outcome}, ${platform}
+        INSERT INTO dashboard_events (user_id, view_id, event_type, element, mission_variant, outcome, platform, layout_version)
+        SELECT ${userId}, ${e.viewId}, 'outcome', ${e.element}, ${e.missionVariant}, ${e.outcome}, ${platform}, ${layoutVersion}
         WHERE EXISTS (
           SELECT 1 FROM dashboard_events c
           WHERE c.user_id = ${userId} AND c.view_id = ${e.viewId}
@@ -140,8 +151,8 @@ export async function recordDashboardEvents(userId: number, platform: string | n
         )`);
     } else {
       await db.execute(sql`
-        INSERT INTO dashboard_events (user_id, view_id, event_type, element, mission_variant, outcome, platform)
-        VALUES (${userId}, ${e.viewId}, ${e.type}, ${e.element}, ${e.missionVariant}, null, ${platform})
+        INSERT INTO dashboard_events (user_id, view_id, event_type, element, mission_variant, outcome, platform, layout_version)
+        VALUES (${userId}, ${e.viewId}, ${e.type}, ${e.element}, ${e.missionVariant}, null, ${platform}, ${layoutVersion})
         ON CONFLICT DO NOTHING`);
     }
   }
@@ -168,7 +179,7 @@ export async function getDashboardAnalyticsReport(days: number) {
   await ensureDashboardEventsTable();
   const since = sql`now() - make_interval(days => ${days})`;
 
-  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR] = await Promise.all([
+  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR, layoutR] = await Promise.all([
     db.execute(sql`
       SELECT count(*) FILTER (WHERE event_type = 'view') AS views,
              count(DISTINCT user_id) FILTER (WHERE event_type = 'view') AS viewers,
@@ -208,6 +219,10 @@ export async function getDashboardAnalyticsReport(days: number) {
       FROM dashboard_events WHERE event_type = 'outcome' AND created_at >= ${since}
       GROUP BY 1, 2 ORDER BY 3 DESC`),
     db.execute(sql`SELECT min(created_at) AS first FROM dashboard_events`),
+    db.execute(sql`
+      SELECT coalesce(layout_version, 'original') AS layout, count(*) AS views, count(DISTINCT user_id) AS viewers
+      FROM dashboard_events WHERE event_type = 'view' AND created_at >= ${since}
+      GROUP BY 1 ORDER BY 2 DESC`),
   ]);
 
   const t = totalsR.rows[0] as any;
@@ -223,6 +238,7 @@ export async function getDashboardAnalyticsReport(days: number) {
     uniqueViewers: { last1Day: num(w?.d1), last7Days: num(w?.d7), last30Days: num(w?.d30) },
     daily: (dailyR.rows as any[]).map((r) => ({ day: r.day, views: num(r.views), viewers: num(r.viewers) })),
     byPlatform: (platformR.rows as any[]).map((r) => ({ platform: r.platform, views: num(r.views), viewers: num(r.viewers) })),
+    byLayout: (layoutR.rows as any[]).map((r) => ({ layout: r.layout, views: num(r.views), viewers: num(r.viewers) })),
     missions: (missionR.rows as any[]).map((r) => ({
       variant: r.variant,
       impressions: num(r.impressions),
@@ -259,7 +275,7 @@ export function registerDashboardAnalyticsRoutes(app: Express, authenticateUser:
     if (events.length && req.user?.id && allowEvents(req.user.id, events.length)) {
       const header = req.headers["x-app-platform"];
       const platform = typeof header === "string" && PLATFORMS.includes(header) ? header : null;
-      await recordDashboardEvents(req.user.id, platform, events).catch((err) =>
+      await recordDashboardEvents(req.user.id, platform, events, parseLayoutVersion(req.body?.layoutVersion)).catch((err) =>
         console.error("[DashboardAnalytics] record failed:", err?.message ?? err));
     }
     res.status(204).end();

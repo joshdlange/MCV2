@@ -696,3 +696,130 @@
   .cc-welcome__search { width: 26rem; flex: none; }
   .cc-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ── Dashboard hierarchy refinement (Dec 2026) ─────────────────────
+   Scoped to .cc-dash (dashboard root only) so the collector profile and
+   Social Hub, which share these primitives, are unchanged.
+   Order: collector progress (focal) → snapshot → quick actions → mission. */
+.cc-dash-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+@container cc (min-width: 640px) { .cc-dash-stack { gap: 1.4rem; } }
+
+/* Collector progress: the focal point — larger shield, brighter gold edge. */
+.cc-dash .cc-progress-panel {
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent) -40% 0 / 35% 100% no-repeat,
+    linear-gradient(135deg, rgba(var(--cc-gold-rgb), 1) 0%, rgba(var(--cc-gold-rgb), 0.6) 35%, rgba(var(--cc-gold-rgb), 0.3) 65%, rgba(var(--cc-gold-rgb), 0.9) 100%);
+}
+.cc-dash .cc-progress-panel::before {
+  background:
+    radial-gradient(ellipse 34% 130% at 8% 50%, rgba(var(--cc-gold-rgb), 0.22), transparent 70%),
+    linear-gradient(170deg, #1d1a12 0%, #121015 50%, #09090c 100%);
+}
+.cc-dash .cc-progress-panel .cc-shield { width: 78px; height: 92px; }
+.cc-dash .cc-progress-panel .cc-shield__num { font-size: 2.6rem; }
+.cc-dash .cc-progress-panel .cc-progress { height: 18px; }
+@media (max-width: 639px) {
+  .cc-dash .cc-progress-panel .cc-shield { width: 66px; height: 78px; }
+  .cc-dash .cc-progress-panel .cc-shield__num { font-size: 2.2rem; }
+  .cc-dash .cc-progress-panel .cc-progress { height: 15px; }
+}
+
+/* Snapshot tiles: same layout and colours, calmer effects. */
+.cc-dash .cc-stat {
+  min-height: 84px;
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent) -40% 0 / 35% 100% no-repeat,
+    linear-gradient(135deg, rgba(var(--cc-accent-rgb), 0.75), rgba(var(--cc-accent-rgb), 0.22) 45%, rgba(255, 255, 255, 0.06) 70%, rgba(var(--cc-accent-rgb), 0.4));
+}
+.cc-dash .cc-stat::before {
+  background:
+    radial-gradient(ellipse 55% 110% at 0% 0%, rgba(var(--cc-accent-rgb), 0.12), transparent 70%),
+    linear-gradient(170deg, #18181f 0%, #111116 50%, #0a0a0d 100%);
+}
+.cc-dash .cc-stat .cc-hexwrap { filter: drop-shadow(0 0 3px rgba(var(--cc-accent-rgb), 0.35)); }
+.cc-dash .cc-stat .cc-hex { --s: 44px; }
+.cc-dash .cc-stat__value { text-shadow: none; }
+.cc-dash .cc-stat .cc-sheen { opacity: 0.55; }
+@media (max-width: 639px) {
+  .cc-dash .cc-stat { min-height: 68px; }
+  .cc-dash .cc-stat .cc-hex { --s: 36px; }
+}
+@media (max-width: 359px) { .cc-dash .cc-stat .cc-hex { --s: 30px; } }
+.cc-root[data-entrance="play"].cc-dash .cc-stat .cc-hexwrap { animation: none; }
+
+/* Quick actions: compact, outlined, still ≥44px touch targets. */
+.cc-dash .cc-btn--action {
+  --c: 9px;
+  min-height: 46px;
+  padding: 0.5rem 0.75rem;
+  font-size: 1.15rem;
+  gap: 0.45rem;
+  background: linear-gradient(135deg, rgba(var(--cc-accent-rgb), 0.7), rgba(var(--cc-accent-rgb), 0.2) 50%, rgba(var(--cc-accent-rgb), 0.5));
+}
+.cc-dash .cc-btn--action::before {
+  --ci: calc(var(--c) - 0.59px);
+  background: linear-gradient(180deg, rgba(var(--cc-accent-rgb), 0.08), transparent 70%), linear-gradient(180deg, #16161c, #0c0c10);
+}
+.cc-dash .cc-btn--action svg { width: 1.1rem; height: 1.1rem; }
+.cc-dash .cc-btn--action.is-lead::before {
+  background: linear-gradient(180deg, rgba(var(--cc-red-rgb), 0.32), rgba(var(--cc-red-rgb), 0.14)), linear-gradient(180deg, #1c1114, #0f0a0c);
+}
+@media (hover: hover) { .cc-dash .cc-btn--action:hover { transform: translateY(-1px); filter: brightness(1.15); } }
+@media (max-width: 639px) { .cc-dash .cc-btn--action { min-height: 44px; font-size: 1.05rem; padding: 0.45rem 0.5rem; } }
+@media (max-width: 379px) { .cc-dash .cc-btn--action { font-size: 0.98rem; padding: 0.4rem 0.35rem; gap: 0.3rem; } }
+
+/* Today's Mission: compact comic panel with a per-mission emblem. */
+.cc-dash .cc-mission { min-height: 0; }
+.cc-dash .cc-mission::before {
+  background:
+    radial-gradient(ellipse 40% 140% at 0% 50%, rgba(var(--cc-accent-rgb), 0.16), transparent 70%),
+    linear-gradient(170deg, #17171d 0%, #101014 55%, #0a0a0d 100%);
+}
+.cc-mission__dots {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(var(--cc-accent-rgb), 0.16) 1px, transparent 1.4px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(100deg, transparent 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(100deg, transparent 45%, #000 100%);
+}
+.cc-mission__emblem { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; }
+.cc-mission__burst {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--cc-accent-rgb), 0.22);
+  clip-path: polygon(50% 0, 61% 30%, 93% 25%, 72% 50%, 93% 75%, 61% 70%, 50% 100%, 39% 70%, 7% 75%, 28% 50%, 7% 25%, 39% 30%);
+}
+.cc-mission__emblem .cc-hexwrap { filter: drop-shadow(0 0 4px rgba(var(--cc-accent-rgb), 0.45)); }
+.cc-mission__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cc-accent) 70%, #fff);
+}
+.cc-dash .cc-mission .cc-mission-title { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+.cc-btn--mission {
+  --c: 9px;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  font-size: 1.1rem;
+  gap: 0.35rem;
+  background: linear-gradient(135deg, rgba(var(--cc-accent-rgb), 0.8), rgba(var(--cc-accent-rgb), 0.3) 55%, rgba(var(--cc-accent-rgb), 0.6));
+}
+.cc-btn--mission::before { background: linear-gradient(180deg, #17171d, #0c0c10); }
+.cc-btn--mission svg { color: var(--cc-accent); }
+@media (max-width: 639px) {
+  .cc-mission__emblem { width: 54px; height: 54px; }
+  .cc-mission__emblem .cc-hex { --s: 38px !important; }
+}
+.cc-root[data-entrance="play"].cc-dash .cc-mission.cc-enter-rise {
+  animation: cc-rise var(--cc-enter) var(--cc-ease-out) both;
+  animation-delay: 480ms;
+}

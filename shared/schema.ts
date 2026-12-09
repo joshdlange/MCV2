@@ -1762,6 +1762,7 @@ export const dashboardEvents = pgTable("dashboard_events", {
   missionVariant: text("mission_variant"),
   outcome: text("outcome"), // card_added | scan_completed | share_completed
   platform: text("platform"), // web | ios | android
+  layoutVersion: text("layout_version"), // dashboard layout the event came from
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [
   index("dashboard_events_created_at_idx").on(table.createdAt),

@@ -24,3 +24,10 @@ Profile refinement (Dec 2026): owner wants Overview as a short highlight reel �
 ## Dashboard audit (Dec 9 2026)
 - MissionCard also hosts useNativeReview (native review prompt + returning-collector milestone badge). Any mission shrink/removal must keep that hook mounted on the dashboard.
 - Dashboard click tracking now exists (see dashboard-analytics.md). Replit-hosted analytics had zero events as of Dec 9 2026 (not enabled).
+
+## Dashboard hierarchy (owner request, Dec 9 2026)
+- Order: welcome/search → Collector Progress (focal) → Snapshot → Continue Building → compact Today's Mission → Trending → Recent. Mission skyline art removed; per-variant emblem instead.
+- Dashboard-only tweaks are scoped under `.cc-dash` so profile/Social Hub (shared cc-* classes) don't change.
+- Analytics events carry a layout version; bump it whenever the dashboard layout changes.
+**Why:** owner wanted progression first and less visual competition; layout tag lets engagement be compared before/after.
+- Running a second vite on 5173 re-adds `exposeLocalhost = true` to .replit; remove it afterwards.

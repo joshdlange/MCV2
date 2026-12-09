@@ -10,6 +10,7 @@ interface DashboardReport {
   totals: { views: number; uniqueViewers: number; missionImpressions: number };
   uniqueViewers: { last1Day: number; last7Days: number; last30Days: number };
   byPlatform: Array<{ platform: string; views: number; viewers: number }>;
+  byLayout?: Array<{ layout: string; views: number; viewers: number }>;
   missions: Array<{ variant: string; impressions: number; viewers: number; clicks: number; clickers: number; ctr: number | null }>;
   elements: Array<{ element: string; clicks: number; clickers: number; denominator: string; ctr: number | null }>;
   outcomes: Array<{ element: string; outcome: string; count: number; users: number }>;
@@ -201,6 +202,12 @@ export default function DashboardEngagement() {
             </Card>
           </div>
 
+          {(data.byLayout?.length ?? 0) > 0 && (
+            <p className="text-xs text-gray-500">
+              Views by dashboard layout:{" "}
+              {data.byLayout!.map((l) => `${l.layout} ${l.views.toLocaleString()} (${l.viewers.toLocaleString()} collectors)`).join(" · ")}
+            </p>
+          )}
           {data.byPlatform.length > 0 && (
             <p className="text-xs text-gray-500">
               Views by platform:{" "}

@@ -10,7 +10,13 @@ Files:
 - `client/src/components/command-center/entrance.ts`: power-up decision (`useEntranceDecision(ready, key)`, debounced per page key) and ambient gate (`useAmbient`)
 - `client/src/components/command-center/collector-progress.tsx`: presentational gold Collector Progress panel (dashboard + profile)
 - `client/src/components/command-center/preview-grid.ts`: complete-row preview grids (see below)
-- `client/src/assets/dashboard/mission-hero.webp` (wide 1024×330 banner, ~80 KB), `mcv-hero-mark.webp` (15 KB)
+- `client/src/assets/dashboard/mcv-hero-mark.webp` (15 KB). `mission-hero.webp` is no longer used by the dashboard (Dec 2026 refinement).
+
+## Dashboard hierarchy (Dec 2026 refinement, layout version `2026-12-compact`)
+Order: welcome + search → Collector Progress (focal point) → Collection Snapshot → Continue Building → Today's Mission → Trending → Recent.
+Dashboard-only overrides live under `.cc-dash` at the end of `command-center.css` (profile and Social Hub are unaffected).
+Today's Mission is a compact panel: per-mission accent + icon emblem (starburst + hex), halftone dots, secondary CTA (`.cc-btn--mission`).
+Quick actions use `.cc-btn--action` (outlined, ≥44px). Bump `DASHBOARD_LAYOUT_VERSION` in `client/src/lib/dashboardAnalytics.ts` whenever the layout changes.
 
 ## Principles (refinement pass)
 - Premium rather than decorated: depth, gradients and edge light do the work; textures are background seasoning.

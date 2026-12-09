@@ -1052,3 +1052,45 @@ mtime_ms = 1796834109720
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/50d1ece5-d903-4b31-bdb6-4d7a2e5a6179/62504b7c-740c-42c5-9516-990f10b7d27a"
 storage_version_token = "1796834122025226"
 content_type = "text/csv"
+
+[[outputs]]
+id = "TkULwCqKzz9tZen-gID7t"
+uri = "file://screenshots/dashboard-desktop.jpg"
+type = "image"
+title = "Refined dashboard — desktop"
+description = "Development preview with sample data: XP panel first, then Snapshot, compact Continue Building, compact mission."
+logical_id = "aacdd240-51bf-42d5-b324-c2c07b5bee94"
+content_hash = "sha256:a1cd9bf6da35723a95226a1d1942eb1c23c66932d0c5d256a92b3408af395aab"
+size = 326156
+mtime_ms = 1796843808035
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/aacdd240-51bf-42d5-b324-c2c07b5bee94/1a39b045-bdad-4b29-be90-bca587578efd"
+storage_version_token = "1796843972651500"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "QEgdKunZ_L5nZMa2_mT-Y"
+uri = "file://screenshots/dashboard-mobile.jpg"
+type = "image"
+title = "Refined dashboard — phone (first screen)"
+description = "402×874 phone view: level, stats and all four quick actions fit on the first screen."
+logical_id = "2b91db89-364b-480d-9c79-e6b6a316d0d6"
+content_hash = "sha256:21d0e975425e948a29454f9734cd1df8788fcf86a5fdf49ffa3a3416fb4ea610"
+size = 64487
+mtime_ms = 1796843825435
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2b91db89-364b-480d-9c79-e6b6a316d0d6/f173e45f-fa2c-42da-bb2d-b2fd8923aeed"
+storage_version_token = "1796843973077573"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "14Cjkmh1Vc4TLV1IkqLm2"
+uri = "file://screenshots/dashboard-mobile-full.jpg"
+type = "image"
+title = "Refined dashboard — phone (full page)"
+description = "Full scroll of the phone layout including mission and trending cards."
+logical_id = "4ec2e2bd-4dc7-4c1c-8671-ee4d884f8ebc"
+content_hash = "sha256:e3e9ccc54b63810146dad5a915ca46c259cb6a7fe04b3a387cd84d3e12ed0f1a"
+size = 198355
+mtime_ms = 1796843825991
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/4ec2e2bd-4dc7-4c1c-8671-ee4d884f8ebc/d0b0c5d7-63bc-40c5-b363-795cdc41d0f6"
+storage_version_token = "1796843973479533"
+content_type = "image/jpeg"

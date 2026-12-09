@@ -76,6 +76,7 @@ export function XpPowerMeter() {
       xp={data}
       loading={isLoading || !data}
       levelUp={levelUp}
+      base="60ms"
       details={() => <XpDetails data={data!} />}
     />
   );
