@@ -1038,3 +1038,17 @@ mtime_ms = 1796778119855
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/45bde27c-21fa-4634-8ef8-54b543e7e08d/c90c687a-d1a4-453a-b563-dc6703dcb892"
 storage_version_token = "1796778163122137"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "RPCavfqZCGjElw7LMS6s6"
+uri = "file://generated-artifacts/catalog-images/batch-5-import-results.csv"
+type = "table"
+title = "Image import batch-5 results (359 rows)"
+description = "Established format: one row per manifest record with status, previous/new image URL, Cloudinary ID, batch, timestamp, card name and set link."
+logical_id = "50d1ece5-d903-4b31-bdb6-4d7a2e5a6179"
+content_hash = "sha256:1a96a71a41f57b1c9c90501e169476efe5734395c00a5f10fcc41cf34f31bb53"
+size = 217227
+mtime_ms = 1796834109720
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/50d1ece5-d903-4b31-bdb6-4d7a2e5a6179/62504b7c-740c-42c5-9516-990f10b7d27a"
+storage_version_token = "1796834122025226"
+content_type = "text/csv"
