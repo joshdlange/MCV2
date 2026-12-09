@@ -1094,3 +1094,59 @@ mtime_ms = 1796843825991
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/4ec2e2bd-4dc7-4c1c-8671-ee4d884f8ebc/d0b0c5d7-63bc-40c5-b363-795cdc41d0f6"
 storage_version_token = "1796843973479533"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "1qp8AQkOzhcn6ACu-MZfd"
+uri = "file://screenshots/mission-SplashPanel.jpg"
+type = "image"
+title = "Concept A — Splash Panel"
+description = "Printed comic panel: slanted inset art, sound effect, yellow narrator caption, text-link CTA. All five missions, desktop + phone."
+logical_id = "935c7133-8e9a-4ddc-b777-53d085b6b9f8"
+content_hash = "sha256:eb3609ebdf5e30d936ad4d4557fb7888909df9d76de91a0fc3312abc59dbef1e"
+size = 347271
+mtime_ms = 1796844822339
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/935c7133-8e9a-4ddc-b777-53d085b6b9f8/52dcc5dc-56e5-48ab-9fd8-90a3bfc4c873"
+storage_version_token = "1796844895703516"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "-EAjpFrNnzYFfi2qW8UET"
+uri = "file://screenshots/mission-SpeechBalloon.jpg"
+type = "image"
+title = "Concept B — Speech Balloon"
+description = "Round spot illustration with sound effect; mission spoken in a cream newsprint balloon. All five missions, desktop + phone."
+logical_id = "dca8fa26-df2b-4920-9fef-3c8eb4d48064"
+content_hash = "sha256:0234734760cc1508e4f0ac37ad3fee796d7e6f802a22de7441a1400eca8f626a"
+size = 339675
+mtime_ms = 1796844825855
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/dca8fa26-df2b-4920-9fef-3c8eb4d48064/55f9149a-5ad4-47b2-b537-1dcf4da7b3eb"
+storage_version_token = "1796844896140741"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "yqiHmvJbB_CkUFtcQSoOt"
+uri = "file://screenshots/mission-CoverCorner.jpg"
+type = "image"
+title = "Concept C — Cover Corner"
+description = "Vintage comic-cover strip: coloured masthead per mission, corner-box art, big cover-line headline. All five missions, desktop + phone."
+logical_id = "4c03397a-0901-43bf-8575-d18d0e30c1a9"
+content_hash = "sha256:5644fafa95f5b9926b988b5fead9988c5d12848f5f590e6c35541a5f79a9e1e5"
+size = 350547
+mtime_ms = 1796844829419
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/4c03397a-0901-43bf-8575-d18d0e30c1a9/3e99b6aa-e988-4b82-aafd-5197ccb87547"
+storage_version_token = "1796844896570857"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "YVk92FVpgE7PyOhkgliIS"
+uri = "file://screenshots/dashboard-recent-scrolled.jpg"
+type = "image"
+title = "Recent Additions with images loaded"
+description = "Same development preview scrolled down: the Recent Additions images load once the section is on screen."
+logical_id = "e9b380d7-813e-40d9-befe-165463b9f4b8"
+content_hash = "sha256:e1aff4533e40b8697c88e185e4077e4738f7052a39ddb1f3c595ce0dfc76a941"
+size = 214391
+mtime_ms = 1796844881565
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e9b380d7-813e-40d9-befe-165463b9f4b8/54dc3434-849a-4a0d-a69c-c7ddebdd15e8"
+storage_version_token = "1796844896991718"
+content_type = "image/jpeg"
