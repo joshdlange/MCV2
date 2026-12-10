@@ -69,6 +69,7 @@ test('startup catalog imports and image worker are guarded; badge/feed and readi
     './seeds/repairMasterpiecesWhatIf2016',
     './seeds/mergeDuplicateLegacySets',
     './seeds/restoreTwinMergeImages',
+    './seeds/restoreOverwrittenApprovedImages',
     './seeds/fixTcms2025Checklist',
     './seeds/fixTcms2025Inserts',
     './seeds/fixParallelLeaks',

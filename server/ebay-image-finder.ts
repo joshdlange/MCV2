@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import { reserveBrowseRequest } from './pricing/ebay-budget';
 import { v2 as cloudinary } from 'cloudinary';
 import { storage } from './storage';
-import { assertAutomaticImageAllowed, saveAutomaticImage } from './services/automaticImagePolicy';
+import { assertAutomaticImageAllowed, saveAutomaticImage, IMAGE_NO_LONGER_MISSING } from './services/automaticImagePolicy';
 import fs from 'fs';
 import path from 'path';
 
@@ -338,7 +338,8 @@ export async function findAndUpdateCardImage(
   setName: string,
   cardName: string,
   cardNumber: string,
-  description?: string
+  description?: string,
+  opts: { onlyIfMissing?: boolean } = {},
 ): Promise<CardImageUpdate> {
   const result: CardImageUpdate = {
     cardId,
@@ -383,7 +384,11 @@ export async function findAndUpdateCardImage(
 
     // Step 3: Update database
     console.log(`💾 Step 3: Updating database with new image URL...`);
-    if (!await saveAutomaticImage(cardId, cloudinaryUrl)) {
+    if (!await saveAutomaticImage(cardId, cloudinaryUrl, opts)) {
+      if (opts.onlyIfMissing) {
+        result.error = IMAGE_NO_LONGER_MISSING;
+        return result;
+      }
       throw new Error("Automatic image assignment blocked");
     }
 

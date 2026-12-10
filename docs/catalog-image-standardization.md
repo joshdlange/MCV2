@@ -92,6 +92,19 @@ Rollback:
 
 Logs: `generated-artifacts/catalog-images/logs/<batch>.jsonl`, plus the journal.
 
+## 4a. Required final step after every successful import batch: rebuild the recognition supplement
+
+Imported images are not recognised by Scan to Add until the supplement (Stage 2) is rebuilt, because the importer only refreshes per-card references that already exist. After **every** successful batch (and after any batch or card rollback):
+
+1. Wait until the batch's `Done:` line shows no failed rows you still intend to retry.
+2. `npx tsx scripts/catalog-images/scan-index.ts supplement --prod` (read-only; reuses the importer's saved vectors, so it downloads very little; about 1 minute). Check the printed report: `badNorm` must be 0.
+3. `npx tsx scripts/catalog-images/scan-index.ts supplement-install --supplement <build dir from step 2>` (the previous supplement is moved aside automatically).
+4. Publish. The new supplement only reaches production with the publish.
+
+Rollback: `scan-index.ts supplement-remove` (frozen Oct 3 index alone) or reinstall a previous build/removed folder from `generated-artifacts/scan-supplement/`; or set `SCAN_INDEX_SUPPLEMENT=off`.
+
+Single-card changes through Image Admin and collector photo approval do **not** need this step: they write their own per-card reference at save time.
+
 ## 5. Cloudinary capacity and cost (live usage, 6 Dec 2026)
 
 **What the 77 % means.** The Plus plan gives 225 credits per rolling 30 days. 173.8 are used:

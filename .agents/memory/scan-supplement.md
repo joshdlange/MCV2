@@ -9,3 +9,4 @@ description: How the scan recognition supplement works, its limits, and Cloudina
 - All 2023 Upper Deck What If…? images under mcv/sets/ are missing from Cloudinary (never uploaded); 493 live cards show broken images. Owner decides the fix.
 - Image Admin and photo approvals write a per-card scan reference at save time, so single-card image changes need no rebuild; only bulk import batches (importer refreshes existing refs only) need a supplement rebuild afterwards.
 - Importer vectors (upload bytes) vs the delivered Cloudinary copy: cosine ≈0.97–0.99; top-3 results unchanged in tests, exact rank can shift by one among near-identical parallels.
+- When a pending prod restore will change a card's image at publish, a supplement entry can be swapped to the post-restore URL using the importer vector (done for 48146, Dec 10 2026); the previous supplement is kept under generated-artifacts/scan-supplement/removed-*.

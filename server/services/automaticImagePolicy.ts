@@ -15,11 +15,35 @@ export async function assertAutomaticImageAllowed(cardId: number) {
   }
 }
 
-/** Recheck protection at write time, including requests started before a repair. */
-export async function saveAutomaticImage(cardId: number, url: string): Promise<boolean> {
+/** Front image values that count as "no image yet" for the missing-image jobs (NULL also qualifies). */
+export const MISSING_FRONT_IMAGE_VALUES = [
+  '',
+  '/images/image-coming-soon.png',
+  '/images/placeholder.png',
+  'https://res.cloudinary.com/dlwfuryyz/image/upload/v1748442577/card-placeholder_ysozlo.png',
+] as const;
+
+/** Missing-image jobs: the card received an image (approval/import) while the search ran; nothing saved. */
+export const IMAGE_NO_LONGER_MISSING = 'Card already has an image; automatic image not saved';
+
+/**
+ * Recheck protection at write time, including requests started before a repair.
+ * `onlyIfMissing` (missing-image jobs): the same UPDATE also requires the card to
+ * still have no image or a placeholder, so an image approved or imported while
+ * the job was searching is never overwritten.
+ */
+export async function saveAutomaticImage(
+  cardId: number,
+  url: string,
+  opts: { onlyIfMissing?: boolean } = {},
+): Promise<boolean> {
+  const stillMissing = opts.onlyIfMissing
+    ? sql`AND (c.front_image_url IS NULL OR c.front_image_url IN (${sql.join(MISSING_FRONT_IMAGE_VALUES.map(v => sql`${v}`), sql`, `)}))`
+    : sql``;
   const result = await db.execute(sql`UPDATE cards c SET front_image_url=${url}
     FROM card_sets s WHERE s.id=c.set_id AND c.id=${cardId}
       AND s.slug NOT IN (${sql.join(manualImageOnlySlugs.map(slug => sql`${slug}`), sql`, `)})
+      ${stillMissing}
     RETURNING c.id`);
   return result.rows.length === 1;
 }

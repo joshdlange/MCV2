@@ -3,6 +3,7 @@ import { cards, cardSets } from "../shared/schema";
 import { eq, isNull, or, and, ne, desc, sql, not, ilike } from "drizzle-orm";
 import { findAndUpdateCardImage } from "./ebay-image-finder";
 import { searchCOMCForCard } from './comc-image-finder';
+import { MISSING_FRONT_IMAGE_VALUES, IMAGE_NO_LONGER_MISSING } from './services/automaticImagePolicy';
 
 interface BulkUpdateResult {
   totalProcessed: number;
@@ -63,7 +64,6 @@ export async function findCardsNeedingImages(
   console.log('🔍 Finding cards that need image updates...');
   
   try {
-    const PLACEHOLDER_URL = 'https://res.cloudinary.com/dlwfuryyz/image/upload/v1748442577/card-placeholder_ysozlo.png';
     const RETRY_INTERVAL_DAYS = 30;
     
     // Smart ordering strategy:
@@ -71,12 +71,10 @@ export async function findCardsNeedingImages(
     // 2. Cards searched but failed long ago (>30 days) - ordered by oldest attempt first
     // This ensures newly imported cards are processed first, and old failures are retried eventually
     
+    // Same "missing" definition the save re-checks atomically (saveAutomaticImage onlyIfMissing).
     const baseCondition = or(
       isNull(cards.frontImageUrl),
-      eq(cards.frontImageUrl, ''),
-      eq(cards.frontImageUrl, '/images/image-coming-soon.png'),
-      eq(cards.frontImageUrl, '/images/placeholder.png'),
-      eq(cards.frontImageUrl, PLACEHOLDER_URL)
+      ...MISSING_FRONT_IMAGE_VALUES.map((value) => eq(cards.frontImageUrl, value))
     );
     
     let whereCondition;
@@ -164,7 +162,8 @@ async function processCard(card: {
       card.id,
       card.setName,
       card.name,
-      card.cardNumber
+      card.cardNumber,
+      { onlyIfMissing: true }
     );
     
     if (comcResult.success && comcResult.newImageUrl) {
@@ -176,6 +175,11 @@ async function processCard(card: {
       };
     }
     
+    // The card received an image (approval/import) while COMC was searched: stop, never overwrite it.
+    if (comcResult.error === IMAGE_NO_LONGER_MISSING) {
+      return { success: false, error: IMAGE_NO_LONGER_MISSING };
+    }
+
     // STRATEGY 2: Fallback to original eBay search
     console.log(`🔍 COMC failed, trying general eBay search for card ${card.id}`);
     const ebayResult = await findAndUpdateCardImage(
@@ -183,7 +187,8 @@ async function processCard(card: {
       card.setName,
       card.name,
       card.cardNumber,
-      card.description || undefined
+      card.description || undefined,
+      { onlyIfMissing: true }
     );
     
     if (ebayResult.success && ebayResult.newImageUrl) {

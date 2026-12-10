@@ -820,6 +820,16 @@ server.listen({
         console.error('Startup repair (merge image restore) failed:', error);
       }
 
+      // One-time owner-approved restore (Dec 2026) of the 27 imported / Image
+      // Admin images the merge image repair overwrote before its protection fix.
+      // Ledger-matched and only while the card still shows the wrong image.
+      try {
+        const { restoreOverwrittenApprovedImages } = await import('./seeds/restoreOverwrittenApprovedImages');
+        await restoreOverwrittenApprovedImages();
+      } catch (error) {
+        console.error('Startup repair (approved image restore) failed:', error);
+      }
+
       // Idempotent startup fix: 2025 Topps Chrome Marvel Studios checklist —
       // completes the 200-card base + parallels, relocates mislabeled parallel
       // strays, dedupes The Snap Variations (slug-matched, safe in dev and prod).

@@ -39,6 +39,8 @@
 //     holds the exact image seen just before upload; otherwise the row is held as a conflict.
 //   - Back images, collections, wishlists, XP and contribution history are never touched. No XP or notifications.
 //   - Old Cloudinary assets are never deleted or overwritten. Rollback only restores where our image is still current.
+//   - REQUIRED final step after every successful batch (and after a rollback): rebuild + install the Scan to Add
+//     supplement (scan-index.ts supplement [--prod], then supplement-install), then publish. See the doc §4a.
 import pg from "pg";
 import { v2 as cloudinary } from "cloudinary";
 import sharp from "sharp";
@@ -440,6 +442,10 @@ async function run() {
       if (++n % 25 === 0 || n === eligible.length) console.log(`  ${n}/${eligible.length}`, JSON.stringify(tally));
     });
     console.log(`Done: ${JSON.stringify(tally)}. Log: ${logFile}`);
+    console.log(`REQUIRED FINAL STEP after a successful batch: rebuild the Scan to Add supplement so the new images are recognised:\n`
+      + `  npx tsx scripts/catalog-images/scan-index.ts supplement${PROD ? " --prod" : ""}\n`
+      + `  npx tsx scripts/catalog-images/scan-index.ts supplement-install --supplement <build dir printed above>\n`
+      + `  then publish (docs/catalog-image-standardization.md §4a).`);
   } finally {
     await lockClient.query("SELECT pg_advisory_unlock($1,$2)", LOCK_KEY).catch(() => {});
     lockClient.release();
@@ -493,6 +499,7 @@ async function rollback() {
       finally { client.release(); }
     }
     console.log(`Rollback ${batch ? `batch ${batch}` : `card ${card}`}: ${JSON.stringify(tally)}`);
+    console.log(`After a rollback, rebuild the Scan to Add supplement the same way (docs/catalog-image-standardization.md §4a).`);
   } finally {
     await lockClient.query("SELECT pg_advisory_unlock($1,$2)", LOCK_KEY).catch(() => {});
     lockClient.release();

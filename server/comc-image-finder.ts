@@ -3,7 +3,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { db } from './db';
 import { cards } from '../shared/schema';
 import { eq } from 'drizzle-orm';
-import { assertAutomaticImageAllowed, saveAutomaticImage } from './services/automaticImagePolicy';
+import { assertAutomaticImageAllowed, saveAutomaticImage, IMAGE_NO_LONGER_MISSING } from './services/automaticImagePolicy';
 
 // Configure Cloudinary
 cloudinary.config({
@@ -174,9 +174,9 @@ async function uploadToCloudinary(imageUrl: string, cardId: number): Promise<str
 /**
  * Update card in database with new image URL
  */
-async function updateCardImage(cardId: number, imageUrl: string): Promise<boolean> {
+async function updateCardImage(cardId: number, imageUrl: string, onlyIfMissing = false): Promise<boolean> {
   try {
-    if (!await saveAutomaticImage(cardId, imageUrl)) return false;
+    if (!await saveAutomaticImage(cardId, imageUrl, { onlyIfMissing })) return false;
 
     console.log(`✅ Database updated for card ${cardId}`);
     return true;
@@ -194,7 +194,8 @@ export async function searchCOMCForCard(
   cardId: number,
   setName: string,
   cardName: string,
-  cardNumber: string
+  cardNumber: string,
+  opts: { onlyIfMissing?: boolean } = {},
 ): Promise<COMCSearchResult> {
   try {
     await assertAutomaticImageAllowed(cardId);
@@ -217,9 +218,9 @@ export async function searchCOMCForCard(
     }
 
     // Update database
-    const updated = await updateCardImage(cardId, cloudinaryUrl);
+    const updated = await updateCardImage(cardId, cloudinaryUrl, opts.onlyIfMissing === true);
     if (!updated) {
-      return { success: false, error: 'Failed to update database' };
+      return { success: false, error: opts.onlyIfMissing ? IMAGE_NO_LONGER_MISSING : 'Failed to update database' };
     }
 
     console.log(`🎉 SUCCESS: Card ${cardId} updated with COMC image`);
