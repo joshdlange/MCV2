@@ -11,6 +11,7 @@ import { useCardPricing } from "@/hooks/useCardPricing";
 import type { CardWithSet, CollectionItem, InsertUserCollection, InsertUserWishlist, WishlistItem } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
 import { trackDashboardClick, useDashboardViewId } from "@/lib/dashboardAnalytics";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 interface TrendingCardProps {
   card: CardWithSet;
@@ -90,7 +91,7 @@ function TrendingCard({ card, isInCollection, onClick, onImageError }: TrendingC
             <div className="space-y-1 md:space-y-3 text-xs md:text-sm">
               <div>
                 <span className="text-gray-300">Set:</span>
-                <span className="ml-1 md:ml-2 text-xs">{formatSetName((card as any).setName || card.set?.name)}</span>
+                <span className="ml-1 md:ml-2 text-xs">{formatSetName(cardSetLabel((card as any).setName || card.set?.name))}</span>
               </div>
 
               <div>

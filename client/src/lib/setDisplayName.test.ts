@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { extractMainSetName, getCardSetDisplayName, getCardSetIdentity } from "./setDisplayName";
+import { cardSetLabel, extractMainSetName, getCardSetDisplayName, getCardSetIdentity } from "./setDisplayName";
 
 test("bare subsets do not become their own parent or Base Set", () => {
   for (const cardSetName of ["Astonishing", "Canvas", "Gold Foil Parallel", "Unknown Set"]) {
@@ -62,4 +62,14 @@ test("identity preserves named parallels and ambiguous standalone subsets", () =
   assert.deepEqual(getCardSetIdentity("Release - Part Two - Gold", "Release - Part Two"), {
     masterName: "Release - Part Two", subsetName: "Gold",
   });
+});
+
+test("compact card rows show the master set once, then Base or the subset", () => {
+  const m = "2024 Upper Deck Marvel Masterpieces Nahuel Grego";
+  assert.equal(cardSetLabel(`${m} - ${m}`), `${m} · Base`);
+  assert.equal(cardSetLabel(`${m} - Base Set`), `${m} · Base`);
+  assert.equal(cardSetLabel(`${m} - Variant Cover`), `${m} · Variant Cover`);
+  assert.equal(cardSetLabel(`${m} - ${m}`, m), `${m} · Base`);
+  assert.equal(cardSetLabel("Astonishing"), "Astonishing");
+  assert.equal(cardSetLabel(null), "");
 });

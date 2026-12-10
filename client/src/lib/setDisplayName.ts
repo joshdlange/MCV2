@@ -60,3 +60,13 @@ export function getCardSetIdentity(cardSetName: string, mainSetName?: string | n
   });
   return { masterName, subsetName: displayName };
 }
+
+/** One-line card context for compact card rows: "Master Set · Subset", with "Base" for base subsets.
+ * Presentation only; names without master-set context are shown unchanged. */
+export function cardSetLabel(cardSetName: string | null | undefined, mainSetName?: string | null): string {
+  const name = (cardSetName ?? "").trim();
+  if (!name) return "";
+  const { masterName, subsetName } = getCardSetIdentity(name, mainSetName);
+  if (!masterName || subsetName === name) return name;
+  return `${masterName} · ${subsetName === "Base Cards" ? "Base" : subsetName}`;
+}

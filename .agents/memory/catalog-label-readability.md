@@ -27,3 +27,5 @@ For owned cards, keep an explicit Remove action, visible minus/count/plus contro
 **Why:** The owner reported collectors could not discover removal and approved replacing the ambiguous owned-status button without expanding the details panel.
 
 **How to apply:** Do not hide removal behind an ownership label or quantity adjustment behind a badge. Confirm removal of the last copy or all copies; keep ordinary quantity changes direct.
+
+Compact card rows (My Collection, Wishlist, PC Binders, dashboard, profiles, quick search) show "Master Set · Base" (or "· Subset") via one shared label helper, never the raw "Master - Master" stored name. **Why:** owner reported Dec 10 2026 that rows still showed the doubled name after Browse was fixed. **How to apply:** any new card row that shows a set name must use the shared helper.

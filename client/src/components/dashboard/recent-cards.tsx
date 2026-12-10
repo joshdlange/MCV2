@@ -20,6 +20,7 @@ interface RecentCardItem {
   condition: string;
 }
 import { useLocation } from "wouter";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 /**
  * Preview-grid convention (docs/command-center-design.md): complete rows only.
@@ -145,7 +146,7 @@ export function RecentCards() {
                   {item.cardName}
                 </p>
                 <p className="text-xs text-white/55 leading-snug break-words">
-                  {item.setName}
+                  {cardSetLabel(item.setName)}
                 </p>
               </div>
             </div>

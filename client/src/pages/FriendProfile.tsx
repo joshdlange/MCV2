@@ -19,6 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { CardWithSet } from "@/types/database";
 import { normalizeExternalProfileUrl } from "@shared/externalProfileUrl";
 import { catalogScanImageUrl } from "@/lib/utils";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 interface FriendProfileData {
   user: {
@@ -606,7 +607,7 @@ export default function FriendProfile() {
                               <div className="flex-1 min-w-0">
                                 <h4 className="font-semibold text-sm text-gray-900 truncate">{item.cardName}</h4>
                                 <p className="text-xs text-gray-600">#{item.cardNumber}</p>
-                                <p className="text-xs text-gray-500 truncate">{item.setName}</p>
+                                <p className="text-xs text-gray-500 truncate">{cardSetLabel(item.setName)}</p>
                                 <div className="flex items-center justify-between mt-2">
                                   <Badge variant="secondary" className="text-xs">
                                     {item.rarity}
@@ -647,7 +648,7 @@ export default function FriendProfile() {
                                   )}
                                 </div>
                                 <p className="text-sm text-gray-600">#{item.cardNumber}</p>
-                                <p className="text-sm text-gray-500 truncate">{item.setName}</p>
+                                <p className="text-sm text-gray-500 truncate">{cardSetLabel(item.setName)}</p>
                                 <div className="flex items-center space-x-3 mt-2">
                                   <Badge variant="secondary" className="text-xs">
                                     {item.rarity}
@@ -711,7 +712,7 @@ export default function FriendProfile() {
                           <div className="flex-1">
                             <h4 className="font-semibold text-sm text-gray-900">{item.cardName}</h4>
                             <p className="text-xs text-gray-600">#{item.cardNumber}</p>
-                            <p className="text-xs text-gray-500">{item.setName}</p>
+                            <p className="text-xs text-gray-500">{cardSetLabel(item.setName)}</p>
                             <Badge variant="secondary" className="text-xs mt-1">
                               {item.rarity}
                             </Badge>

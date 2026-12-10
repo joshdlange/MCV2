@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { WishlistItem, CardWithSet } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
 import { catalogScanImageUrl } from "@/lib/utils";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 export default function Wishlist() {
   const [, setLocation] = useLocation();
@@ -245,7 +246,7 @@ export default function Wishlist() {
                       {formatCardName(item.card.name)}
                     </h3>
                     <p className="text-xs text-gray-600">
-                      {formatSetName(item.card.set.name)} #{item.card.cardNumber}
+                      {formatSetName(cardSetLabel(item.card.set.name))} #{item.card.cardNumber}
                     </p>
                     
                     {item.maxPrice && (
@@ -322,7 +323,7 @@ export default function Wishlist() {
                             {formatCardName(item.card.name)}
                           </h3>
                           <p className="text-sm text-gray-600 mt-1">
-                            {formatSetName(item.card.set.name)} #{item.card.cardNumber}
+                            {formatSetName(cardSetLabel(item.card.set.name))} #{item.card.cardNumber}
                           </p>
                           <p className="text-xs text-gray-500 mt-1">
                             {item.card.rarity}

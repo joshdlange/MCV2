@@ -32,6 +32,7 @@ import { ShowcaseCard } from "@/components/profile/showroom/ShowcaseCard";
 import { ShowroomEmpty, ShowroomSection, ShowroomSpinner } from "@/components/profile/showroom/Section";
 import "@/styles/command-center.css";
 import "@/styles/collector-profile.css";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 interface CollectorUser {
   id: number;
@@ -539,7 +540,7 @@ function CollectorProfileView({ username }: { username: string }) {
                     accent="pink"
                     imageUrl={c.frontImageUrl}
                     name={c.cardName}
-                    sub={`#${c.cardNumber} · ${c.setName}`}
+                    sub={`#${c.cardNumber} · ${cardSetLabel(c.setName)}`}
                     price={c.estimatedValue ? `$${Number(c.estimatedValue).toFixed(2)}` : undefined}
                     corner={c.priority === "high" ? <span className="cc-tag cc-tag--red !text-[0.6rem]">High</span> : undefined}
                     testId={`wishlist-card-${c.id}`}

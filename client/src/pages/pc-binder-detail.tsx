@@ -49,6 +49,7 @@ import {
   Target,
   Layers,
 } from "lucide-react";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 interface BinderCard {
   id: number;
@@ -424,7 +425,7 @@ function AddCardsDialog({
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">{card.name}</p>
                       <p className="text-xs text-gray-500 truncate">
-                        {card.set?.name} #{card.cardNumber}
+                        {cardSetLabel(card.set?.name)} #{card.cardNumber}
                       </p>
                     </div>
                     <Button
@@ -1032,7 +1033,7 @@ export default function PcBinderDetail() {
                     {card.name}
                   </h3>
                   <p className="text-[11px] text-gray-500 truncate mt-0.5">
-                    {card.setName} #{card.cardNumber}
+                    {cardSetLabel(card.setName)} #{card.cardNumber}
                   </p>
                 </div>
               </CardContent>

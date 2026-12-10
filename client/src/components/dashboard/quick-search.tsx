@@ -10,6 +10,7 @@ import { formatSetName } from "@/lib/formatTitle";
 import { apiRequest } from "@/lib/queryClient";
 import { catalogScanImageUrl } from "@/lib/utils";
 import { trackDashboardClick, useDashboardViewId } from "@/lib/dashboardAnalytics";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 // /api/v2/search intentionally returns lightweight rows, not CardWithSet.
 export interface QuickSearchSelection {
@@ -198,7 +199,7 @@ export function QuickSearch({ onSelect, variant = "default" }: { onSelect?: (car
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-sm text-gray-900 dark:text-white">{card.name}</p>
-                <p className="text-xs text-gray-500">{card.setName}</p>
+                <p className="text-xs text-gray-500">{cardSetLabel(card.setName)}</p>
                 <p className="text-xs text-gray-500">#{card.cardNumber}{card.setYear ? ` · ${card.setYear}` : ""}</p>
               </div>
             </button>

@@ -1248,3 +1248,17 @@ mtime_ms = 1796853425396
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/bcaa7eab-e593-4fff-a9db-e01c5897cb65/4a507274-ffad-4413-a669-1a28889ed558"
 storage_version_token = "1796853456153988"
 content_type = "image/png"
+
+[[outputs]]
+id = "uqUqP8wrXdyHSz43cuqp7"
+uri = "file://generated-artifacts/image-recon/approved-image-reconciliation-2026-12-10.csv"
+type = "table"
+title = "Approved image reconciliation (6,534 cards)"
+description = "Every imported card with its batch, set, subset, number, name, live image and status."
+logical_id = "2340b8a0-1315-4639-93fa-d65358a8f056"
+content_hash = "sha256:9db115c0308cc1e039fbaef261840c973755287c6ef99bdbb7babd1406d1d6c0"
+size = 2331145
+mtime_ms = 1796930716887
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2340b8a0-1315-4639-93fa-d65358a8f056/cfac3c5a-b31a-4560-a6e5-5bd9c823573e"
+storage_version_token = "1796930723228913"
+content_type = "text/csv"

@@ -25,6 +25,7 @@ import { CollectionValueList } from "@/components/collection/collection-value-li
 import { FavoritesEmptyState } from "@/components/collection/favorites-empty-state";
 import { useFavoriteSets } from "@/hooks/use-favorite-sets";
 import { VALUE_QUERY_KEY } from "@/lib/collectionValue";
+import { cardSetLabel } from "@/lib/setDisplayName";
 
 /** Deep link from Vault Intel etc.: /my-collection?set=<id>&view=missing|owned. Read once. */
 function readSetDeepLink(): { setId: string; view: "owned" | "missing" } | null {
@@ -932,7 +933,7 @@ export default function MyCollection() {
                     {getCardName(item)}
                   </h3>
                   <p className="text-xs text-gray-600">
-                    {getSetName(item)} #{getCardNumber(item)}
+                    {cardSetLabel(getSetName(item))} #{getCardNumber(item)}
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-1 mt-2">
                     <div className="flex gap-1">
@@ -1244,7 +1245,7 @@ export default function MyCollection() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-gray-900 truncate">{item.card?.name}</h3>
-                          <p className="text-sm text-gray-600 truncate">{formatSetName(item.card?.set?.name || '')} • #{item.card?.cardNumber}</p>
+                          <p className="text-sm text-gray-600 truncate">{formatSetName(cardSetLabel(item.card?.set?.name))} • #{item.card?.cardNumber}</p>
                         </div>
                         {(item.quantity || 1) > 1 && (
                           <Badge className="bg-gray-900/80 text-white flex-shrink-0">x{item.quantity}</Badge>
