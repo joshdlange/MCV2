@@ -84,3 +84,4 @@
 - [Scan transfer package](scan-transfer-package.md) — what the Claude migration ZIP offers Scan to Add: name match, print-run table, border sig, two-signal rule; not DINO replacement.
 - [Vault Intel](vault-intel-direction.md) — editorial insight panel replacing Mission; honest price-basis wording, archived-card exclusion, badge-matched milestones.
 - [Scan index supplement](scan-supplement.md) — Stage 2 per-image supplement beside frozen index; rebuild/rollback; What If assets missing; merge seed overwrites imports.
+- [Protected card images](protected-card-images.md) — automated repairs must skip approved/imported images by URL AND by recorded approval; 27 cards were overwritten pre-fix.

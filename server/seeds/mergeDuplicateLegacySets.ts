@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { mainSets, cardSets, cards, adminAuditLogs } from '../../shared/schema';
 import { eq, and, inArray, sql, isNull } from 'drizzle-orm';
+import { isProtectedImageUrl, protectedImageSql } from './protectedCardImages';
 // Reference transfer is done set-based below (a batched version of
 // dataQualityAudit's transferReferencesAndArchive) so ~1,100 card merges
 // commit in seconds instead of minutes of per-card round trips.
@@ -265,11 +266,8 @@ export function buildExactDuplicateCardPairs(
   return pairs;
 }
 
-/** Curated (hand-picked) image paths: direct card uploads, user uploads, Drive set imports. */
-function isCuratedImage(url: string | null | undefined): boolean {
-  if (!url) return false;
-  return /\/marvel-cards\/card_|\/user_uploads\/|\/mcv\/sets\//.test(url);
-}
+/** Curated (hand-picked / approved) image paths — shared with the merge image repair. */
+const isCuratedImage = isProtectedImageUrl;
 
 // Applied only as a fallback when the exact normalized name does not match.
 const NAME_ALIASES: Record<string, string> = {
@@ -580,10 +578,7 @@ async function applyPairBatch(
   // also prefer a curated duplicate image over a non-curated survivor image,
   // but selected-card relocations can explicitly preserve every existing
   // target image by requesting missing-only transfer.
-  const curated = (col: string) => sql.raw(`(
-    ${col} LIKE '%/marvel-cards/card\\_%' OR
-    ${col} LIKE '%/user_uploads/%' OR
-    ${col} LIKE '%/mcv/sets/%')`);
+  const curated = (col: string) => sql.raw(protectedImageSql(col));
   const frontCanReplace = imageTransferMode === 'missing-only'
     ? sql`NULLIF(s.front_image_url, '') IS NULL`
     : sql`(s.front_image_url IS NULL
