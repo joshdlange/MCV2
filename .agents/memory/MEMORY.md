@@ -81,7 +81,7 @@
 - [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
 - [Wishlist sharing](wishlist-sharing.md) — mirrors PC Binder links; both plans; no XP/feed/discovery; keep owner routes off /api/wishlist/:id; not in signup attribution.
 - [Scan reference growth & cache](scan-reference-growth.md) — prod ref sources; per-scan fingerprint cache design; Stage 2 inputs (f_auto not byte-stable, What If 404s).
-- [Scan transfer package](scan-transfer-package.md) — what the Claude migration ZIP offers Scan to Add: name match, print-run table, border sig, two-signal rule; not DINO replacement.
+- [Scan transfer package](scan-transfer-package.md) — transfer ZIP reuse; Stage 3 findings: hubs=holder photos, grouping too broad at 0.85, refs not tweaks drive exact accuracy.
 - [Vault Intel](vault-intel-direction.md) — editorial insight panel replacing Mission; honest price-basis wording, archived-card exclusion, badge-matched milestones.
 - [Scan index supplement](scan-supplement.md) — Stage 2 per-image supplement beside frozen index; rebuild/rollback; What If assets missing; rebuild after every import batch.
 - [Protected card images](protected-card-images.md) — automated repairs must skip approved/imported images by URL AND by recorded approval; 27 cards were overwritten pre-fix.

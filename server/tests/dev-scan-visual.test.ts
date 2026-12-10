@@ -210,7 +210,7 @@ test('startup import remains behind strict guard; changed TypeScript parses', ()
     assert.deepEqual(parsed.diagnostics?.filter(d => d.category === ts.DiagnosticCategory.Error), []);
   }
   assert.match(readFileSync('server/index.ts', 'utf8'),
-    /if \(isVisualScanEnabled\(\)\) \{\s*const \{ initializeScanSchema \} = await import\("\.\/scanSchema"\);\s*await initializeScanSchema\(\);\s*const \{ initializeDevScanTelemetry \} = await import\("\.\/services\/devScanTelemetry"\);\s*await initializeDevScanTelemetry\(\);\s*const \{ initializeDevScanVisual \} = await import\("\.\/services\/devScanVisual"\);\s*await initializeDevScanVisual\(\);/);
+    /if \(isVisualScanEnabled\(\)\) \{\s*const \{ initializeScanSchema \} = await import\("\.\/scanSchema"\);\s*await retryStartupDatabase\(\(\) => initializeScanSchema\(\)\);\s*const \{ initializeDevScanTelemetry \} = await import\("\.\/services\/devScanTelemetry"\);\s*await retryStartupDatabase\(\(\) => initializeDevScanTelemetry\(\)\);\s*const \{ initializeDevScanVisual \} = await import\("\.\/services\/devScanVisual"\);\s*await retryStartupDatabase\(\(\) => initializeDevScanVisual\(\)\);/);
 });
 
 const localParityAvailable = existsSync(devDataPath('phase-c0', 'results', 'runs.json'))
@@ -269,4 +269,24 @@ test('one local frozen photo: real offline C0 arm-C score and top-five family pa
       new Set(catalog.filter((c: DevScanCatalogCard) => c.active && scanFamilyKey(c) === family.familyKey)
         .map((c: DevScanCatalogCard) => c.id)));
   }
+});
+test('Stage 3 shadow evidence: version gap, reference kind and best-of-both never change ranking', () => {
+  const f = fixture(4);
+  f.catalog[0] = { ...card(1, 'Hero'), setName: 'Test set - Gold' };
+  f.catalog[1] = { ...card(2, 'Hero'), setName: 'Test set - Red' };
+  const service = new DevScanVisualService(f.index, f.matrix, f.catalog, undefined, 4, enabled);
+  const mix = (a: number, b: number) => vector(0).map((v, i) => v * a + vector(1)[i] * b);
+  const clear = service.rankVectors([mix(0.8, 0.6)]);
+  assert.equal(clear.shadow!.versionAmbiguous, false);
+  assert.equal(clear.shadow!.versionCandidates, 1);
+  assert.equal(clear.shadow!.topRef, 'index');
+  const tie = service.rankVectors([mix(Math.SQRT1_2, Math.SQRT1_2 - 0.001)]);
+  assert.equal(tie.shadow!.versionAmbiguous, true);
+  assert.equal(tie.shadow!.versionCandidates, 2);
+  assert.equal(tie.rankedCardIds![0], 1, 'shadow never reorders');
+  service.setReferenceOverride(3, 'https://res.cloudinary.com/x/image/upload/user_uploads/9/3/front.jpg', vector(3));
+  const before = service.rankVectors([vector(2)]);
+  assert.notEqual(before.rankedCardIds![0], 3, 'collector photo masks the old catalog vector in live ranking');
+  assert.equal(before.shadow!.bothRefTopCardId, 3, 'best-of-both would have put card 3 first');
+  assert.equal(service.rankVectors([vector(3)]).shadow!.topRef, 'user-photo');
 });

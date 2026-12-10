@@ -32,11 +32,29 @@ export interface DevScanVisualResult {
   /** Difference between the best two distinct families; null if fewer than two. */
   margin: number | null;
   rankedCardIds?: number[];
+  /** Stage 3 shadow evidence: logged only, never sent to the client or used for ranking. */
+  shadow?: DevScanShadow;
   browseHint?: { year: number | null; mainSetId: number | null; setId: number; setName: string };
   /** referenceMs: reference freshness check (outside the queue); queueMs: wait for the single inference slot. */
   timings: { referenceMs: number; queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
 }
 type Embed = (buffer: Buffer) => Promise<number[]>;
+/** Below this score gap between the two best directly-scored versions of the top group, the
+ * version is treated as undecided ("which version?"). Benchmarked Dec 2026 on 49 real photos. */
+export const DEV_SCAN_VERSION_GAP = 0.03;
+export interface DevScanShadow {
+  v: 1;
+  /** Score gap between the two best directly-scored options in the top group; null if fewer than two. */
+  versionGap: number | null;
+  /** Directly-scored options within DEV_SCAN_VERSION_GAP of the top option (1 = clear). */
+  versionCandidates: number;
+  versionAmbiguous: boolean;
+  /** Reference kind behind the first suggestion. */
+  topRef: 'user-photo' | 'replacement' | 'supplement' | 'index' | null;
+  /** Top card if a collector-photo reference were scored together with the card's catalog vector
+   * (best of both). Null when that would not change the first suggestion. */
+  bothRefTopCardId: number | null;
+}
 /** Stage 2 supplemental index: one vector per distinct image (url = source image identity) with every
  * canonical card that showed that image when it was built. Applied per card only while the card's current
  * image URL equals the entry URL; the frozen index is never modified. */
@@ -211,6 +229,13 @@ export class DevScanVisualService {
     return this.liveActive.get(id) === true && this.liveUrl.get(id) === this.supplement!.entries[row].url;
   }
   private isLive(id: number) { return this.liveActive.get(id) !== false; }
+  /** A card's catalog vector regardless of its live reference (shadow comparison only). */
+  private catalogVector(id: number): Float32Array | null {
+    const supp = this.supplementRowById.get(id);
+    if (supp !== undefined && this.supplement) return this.supplement.matrix.subarray(supp * VECTOR_DIMENSIONS, (supp + 1) * VECTOR_DIMENSIONS);
+    const row = this.rowById.get(id);
+    return row === undefined ? null : this.matrix.subarray(row * VECTOR_DIMENSIONS, (row + 1) * VECTOR_DIMENSIONS);
+  }
 
   /** Cards in entries that are absent from the catalog (deleted since the build) are ignored. */
   setSupplement(supplement: DevScanSupplement | null): { entries: number; cards: number; ignoredMissing: number } {
@@ -414,6 +439,9 @@ export class DevScanVisualService {
         }
       });
     }
+    // Shadow only: best-of-both score for cards whose live reference is a collector photo but which
+    // also have a catalog vector (previous image in the frozen index or supplement). Never ranks.
+    let bothRefBest: { id: number; score: number } | null = null;
     for (const [id, override] of this.overrides) {
       const key = this.familyById.get(id);
       if (!key || !override.vector || this.suppressed(id) || !this.isLive(id)) continue;
@@ -421,6 +449,13 @@ export class DevScanVisualService {
       direct.set(id, score);
       const best = bestByFamily.get(key);
       if (!best || score > best.score || (score === best.score && id < best.id)) bestByFamily.set(key, { score, id });
+      if (override.url.includes('/user_uploads/')) {
+        const catalog = this.catalogVector(id);
+        if (catalog) {
+          const both = Math.max(score, Math.fround(Math.max(...vectors.map(q => { let t = 0; for (let i = 0; i < VECTOR_DIMENSIONS; i++) t += q[i] * catalog[i]; return t; }))));
+          if (!bothRefBest || both > bothRefBest.score) bothRefBest = { id, score: both };
+        }
+      }
     }
     const rankedCardIds = [...direct.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([id]) => id);
     // Start browse at the highest-ranked reference's year, not whichever set
@@ -452,9 +487,23 @@ export class DevScanVisualService {
         families.push({ familyKey, score: best.score, representativeCardId: best.id, options });
         if (families.length === 5) break;
     }
+    const scored = (families[0]?.options ?? []).filter(o => o.retrievalSource === 'image');
+    const topId = rankedCardIds[0];
+    const topScore = topId === undefined ? null : direct.get(topId)!;
+    const topOverride = topId === undefined ? undefined : this.overrides.get(topId);
+    const shadow: DevScanShadow = {
+      v: 1,
+      versionGap: scored.length > 1 ? +(scored[0].imageSimilarity! - scored[1].imageSimilarity!).toFixed(4) : null,
+      versionCandidates: scored.filter(o => scored[0].imageSimilarity! - o.imageSimilarity! < DEV_SCAN_VERSION_GAP).length,
+      versionAmbiguous: scored.length > 1 && scored[0].imageSimilarity! - scored[1].imageSimilarity! < DEV_SCAN_VERSION_GAP,
+      topRef: topId === undefined ? null : topOverride?.vector
+        ? (topOverride.url.includes('/user_uploads/') ? 'user-photo' : 'replacement')
+        : this.supplementApplies(topId) ? 'supplement' : 'index',
+      bothRefTopCardId: bothRefBest && topScore !== null && bothRefBest.id !== topId && bothRefBest.score > topScore ? bothRefBest.id : null,
+    };
     return {
       families, matches: families.flatMap(family => family.options),
-      rankedCardIds: rankedCardIds.slice(0, 100),
+      rankedCardIds: rankedCardIds.slice(0, 100), shadow,
       browseHint: hinted?.setId ? { year: hinted.setYear, mainSetId: hinted.mainSetId ?? null, setId: hinted.setId, setName: hinted.mainSetName || hinted.setName } : undefined,
       topScore: families[0]?.score ?? null,
       margin: families.length > 1 ? families[0].score - families[1].score : null,

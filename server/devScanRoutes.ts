@@ -227,7 +227,7 @@ export function registerDevScanRoutes(
         phase = 'telemetry';
         await telemetry.finish(scanEventId, user.id, {
           status: 'success', topScore: result.topScore, margin: result.margin,
-          rankedCardIds: result.rankedCardIds,
+          rankedCardIds: result.rankedCardIds, shadow: result.shadow,
           serverMs: performance.now() - serverStarted,
         });
         // Stage timings only (no identity, image or result data) for before/after latency tracking.

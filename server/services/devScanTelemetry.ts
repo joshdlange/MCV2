@@ -14,6 +14,8 @@ export interface DevScanEventOutcome {
   margin: number | null;
   serverMs: number;
   rankedCardIds?: number[];
+  /** Stage 3 shadow ranking evidence (scores and card IDs only). */
+  shadow?: unknown;
 }
 /** Only scalar metadata crosses this boundary, never an image or request. */
 export interface DevScanTelemetry {
@@ -91,6 +93,10 @@ export class DevScanTelemetryWriter implements DevScanTelemetry {
       ranked_card_ids jsonb,
       created_at timestamptz NOT NULL DEFAULT now()
     )`);
+    // Additive Stage 3 column; checked first so a no-op ALTER never takes a table lock.
+    const shadowColumn = await db.query(`SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'dev_scan_events' AND column_name = 'shadow'`);
+    if (!shadowColumn.rows.length) await db.query('ALTER TABLE dev_scan_events ADD COLUMN IF NOT EXISTS shadow jsonb');
   }
   async begin(userId: number): Promise<string> {
     const db = await this.connection();
@@ -105,9 +111,10 @@ export class DevScanTelemetryWriter implements DevScanTelemetry {
   async finish(id: string, userId: number, outcome: DevScanEventOutcome): Promise<void> {
     const db = await this.connection();
     const result = await db.query(
-      `UPDATE dev_scan_events SET status = $3, top_score = $4, margin = $5, server_ms = $6, ranked_card_ids = $7::jsonb
+      `UPDATE dev_scan_events SET status = $3, top_score = $4, margin = $5, server_ms = $6, ranked_card_ids = $7::jsonb, shadow = $8::jsonb
        WHERE id = $1 AND user_id = $2 RETURNING id`,
-      [id, userId, outcome.status, outcome.topScore, outcome.margin, outcome.serverMs, JSON.stringify(outcome.rankedCardIds ?? null)],
+      [id, userId, outcome.status, outcome.topScore, outcome.margin, outcome.serverMs, JSON.stringify(outcome.rankedCardIds ?? null),
+        JSON.stringify(outcome.shadow ?? null)],
     );
     if (!result.rows.length) throw new Error('Development scan event is missing');
   }

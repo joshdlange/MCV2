@@ -179,6 +179,7 @@ test('success uses the injected service and preserves families without storing t
     ...result, matches: [match],
     families: [{ familyKey: 'family', representativeCardId: 12, score: 0.7, options: [match] }],
     topScore: 0.7, margin: 0.1,
+    shadow: { v: 1, versionGap: 0.01, versionCandidates: 2, versionAmbiguous: true, topRef: 'index', bothRefTopCardId: null },
   };
   const sequence: string[] = [];
   const f = await fixture({
@@ -206,6 +207,7 @@ test('success uses the injected service and preserves families without storing t
     assert.deepEqual(data.timings, result.timings);
     assert.equal(data.topScore, 0.7);
     assert.equal(data.margin, 0.1);
+    assert.equal('shadow' in data, false, 'shadow evidence is logged only, never sent to the collector');
     assert.deepEqual(data.parsed, {
       characterName: null, setName: null, subsetName: null, cardNumber: null,
       normalizedCardNumber: null, year: null, brand: null, variant: null,

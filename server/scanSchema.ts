@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS dev_scan_events (
   total_ms double precision CHECK (total_ms >= 0 AND total_ms <= 1800000),
   server_ms double precision CHECK (server_ms >= 0),
   ranked_card_ids jsonb,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  shadow jsonb
 );
 CREATE TABLE IF NOT EXISTS dev_scan_reference_overrides (
   card_id integer PRIMARY KEY REFERENCES cards(id) ON DELETE CASCADE,

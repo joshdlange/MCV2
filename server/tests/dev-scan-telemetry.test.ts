@@ -46,14 +46,15 @@ test('photo-free DDL is separate from shared schema, and request writes never la
   await writer.initialize();
   assert.match(queries[0].text, /CREATE TABLE IF NOT EXISTS dev_scan_events/);
   assert.doesNotMatch(queries[0].text, /image|url|filename|ocr|base64|request/i);
-  assert.doesNotMatch(readFileSync('shared/schema.ts', 'utf8'), /dev_scan_events/);
+  // Declared in shared/schema.ts (Dec 2026) so schema sync never treats the runtime table as obsolete.
+  assert.match(readFileSync('shared/schema.ts', 'utf8'), /pgTable\("dev_scan_events"[\s\S]*?shadow: jsonb\("shadow"\)/);
   queries.length = 0;
   const created = await writer.begin(42);
   assert.match(created, /^[0-9a-f-]{36}$/);
   await writer.finish(created, 42, { status: 'success', topScore: 0.8, margin: 0.2, serverMs: 100, rankedCardIds: [31, 22] });
   assert.equal(queries.length, 2);
   assert.deepEqual(queries[0].values, [created, 42]);
-  assert.deepEqual(queries[1].values, [created, 42, 'success', 0.8, 0.2, 100, '[31,22]']);
+  assert.deepEqual(queries[1].values, [created, 42, 'success', 0.8, 0.2, 100, '[31,22]', 'null']);
   assert.match(queries[1].text, /WHERE id = \$1 AND user_id = \$2/);
   assert.ok(queries.every(q => !q.text.includes('CREATE')));
 });

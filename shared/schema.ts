@@ -1945,6 +1945,7 @@ export const devScanEvents = pgTable("dev_scan_events", {
   serverMs: doublePrecision("server_ms"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   rankedCardIds: jsonb("ranked_card_ids"),
+  shadow: jsonb("shadow"),
 }, (t) => ({
   userFk: foreignKey({ name: "dev_scan_events_user_id_fkey", columns: [t.userId], foreignColumns: [users.id] }).onDelete("cascade"),
   statusCheck: check("dev_scan_events_status_check", sql`status = ANY (ARRAY['processing'::text, 'success'::text, 'error'::text])`),

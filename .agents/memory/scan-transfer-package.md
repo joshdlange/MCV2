@@ -20,3 +20,12 @@ description: What in the Dec 2026 image-migration transfer ZIP is reusable for S
 - The useful signal is the within-group parallel score gap: gap <0.03 between the top two scored options catches 8/12 wrong-parallel cases; "confident" wrong suggestions drop 12→5 of 23→14. Zero added time.
 - Most wrong-parallel labels sit deep in the option list (only 3/12 in the top 3), so parallels are a reference-image problem, not a ranking tweak.
 **Why:** avoids re-running the same dead ends. **How to apply:** Stage 3 should start from the parallel-gap "ask which version" rule, benchmarked in shadow.
+
+## Stage 3 follow-up findings (Dec 10 2026)
+- Hub references (match every photo) are collector photos in holders/toploaders, dark backgrounds, glare, often chrome. Background trimming and center-cropping do NOT fix it (crop lowers all groups equally); reference preprocessing is fine (re-embed ~0.99).
+- Hub penalty (score − α·mean top-10 similarity to collector photos) left exact top-1 unchanged (23/49) at α≤0.5; only lifts label-in-top-10 31→33. Not worth shipping alone.
+- Only 213/1,718 collector-photo cards also have a catalog vector; their photo-vs-catalog cosine is median 0.655 (119 below 0.7), so the two "agree" weakly. Best-of-both changed 0/49 benchmark results.
+- Family grouping: the 0.85 sibling-cosine rule merges cover variants/other checklist slots that reuse the same painting (Mr. Fantastic #55 + VI68 + WI55 = 49 options). Same-slot-only grouping keeps top-3 at 32/49, shrinks p90 group 49→30 and p90 position 5→3.
+- Some references are the wrong picture (e.g. a "Variant Covers Autographs" card showing base art). Bad references cap exact accuracy regardless of ranking.
+- Shadow logging (dev_scan_events.shadow) records version gap, top reference kind and best-of-both; read with scripts/scan-shadow-report.ts. Collector response is unchanged.
+**How to apply:** exact-card gains come from references (more/better per card) and tighter design grouping, not score tweaks.
