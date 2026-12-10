@@ -80,6 +80,6 @@
 - [Bulk client writes](bulk-client-writes.md) — never loop per-card POSTs from the client; use one transactional bulk endpoint (set add is all-or-nothing vs Side Kick limit).
 - [Bulk catalog image import](catalog-image-standardization.md) — auth per prod step; baked w_1600 delivery URL; don't use card_image_backup; scan overrides don't scale.
 - [Wishlist sharing](wishlist-sharing.md) — mirrors PC Binder links; both plans; no XP/feed/discovery; keep owner routes off /api/wishlist/:id; not in signup attribution.
-- [Scan reference growth](scan-reference-growth.md) — Image Admin edits + photo approvals add per-card scan refs in prod; imports don't; full-table read per scan.
+- [Scan reference growth & cache](scan-reference-growth.md) — prod ref sources; per-scan fingerprint cache design; Stage 2 inputs (f_auto not byte-stable, What If 404s).
 - [Scan transfer package](scan-transfer-package.md) — what the Claude migration ZIP offers Scan to Add: name match, print-run table, border sig, two-signal rule; not DINO replacement.
 - [Vault Intel](vault-intel-direction.md) — editorial insight panel replacing Mission; honest price-basis wording, archived-card exclusion, badge-matched milestones.

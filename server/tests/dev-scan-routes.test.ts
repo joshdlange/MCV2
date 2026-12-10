@@ -23,7 +23,7 @@ const noopTelemetry: DevScanTelemetry = {
 const result: DevScanVisualResult = {
   matches: [],
   families: [], topScore: null, margin: null,
-  timings: { queueMs: 1, cropMs: 2, embeddingMs: 3, searchMs: 4, totalMs: 10 },
+  timings: { referenceMs: 0, queueMs: 1, cropMs: 2, embeddingMs: 3, searchMs: 4, totalMs: 10 },
 };
 const auth: RequestHandler = (req, res, next) => {
   if (req.headers.authorization !== 'Bearer valid') {

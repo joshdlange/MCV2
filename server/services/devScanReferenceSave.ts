@@ -34,12 +34,4 @@ export async function saveDevScanReference(tx: { execute: Function }, cardId: nu
       model_version=excluded.model_version,embedding=excluded.embedding,updated_at=now()`);
 }
 
-export async function readDevScanReferences() {
-  assertDevScanTelemetryDatabase();
-  const { pool } = await import("../db");
-  return (await pool.query(`SELECT r.card_id, coalesce(c.front_image_url,'') AS image_url,
-    CASE WHEN r.image_url=c.front_image_url AND r.model_version=$1
-      THEN r.embedding ELSE NULL END AS embedding
-    FROM dev_scan_reference_overrides r JOIN cards c ON c.id=r.card_id`,
-    [MODEL_VERSION])).rows;
-}
+// Scan-time reads live in devScanReferenceCache.ts (verified per scan, fetched incrementally).

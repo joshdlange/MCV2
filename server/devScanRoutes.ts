@@ -230,6 +230,9 @@ export function registerDevScanRoutes(
           rankedCardIds: result.rankedCardIds,
           serverMs: performance.now() - serverStarted,
         });
+        // Stage timings only (no identity, image or result data) for before/after latency tracking.
+        const t = result.timings;
+        if (t) console.log(`[scan] ms ref=${Math.round(t.referenceMs ?? 0)} queue=${Math.round(t.queueMs)} embed=${Math.round(t.cropMs + t.embeddingMs)} search=${Math.round(t.searchMs)} total=${Math.round(t.totalMs)}`);
         res.json({ ...devScanResponse(result), scanEventId });
       } catch {
         let telemetryFailed = phase === 'telemetry';

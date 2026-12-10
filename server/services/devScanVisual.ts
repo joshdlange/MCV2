@@ -33,7 +33,8 @@ export interface DevScanVisualResult {
   margin: number | null;
   rankedCardIds?: number[];
   browseHint?: { year: number | null; mainSetId: number | null; setId: number; setName: string };
-  timings: { queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
+  /** referenceMs: reference freshness check (outside the queue); queueMs: wait for the single inference slot. */
+  timings: { referenceMs: number; queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
 }
 type Embed = (buffer: Buffer) => Promise<number[]>;
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -229,8 +230,12 @@ export class DevScanVisualService {
     }));
   }
 
+  private referenceSync?: { ensureFresh(): Promise<void> };
+  /** Reference freshness is verified per scan OUTSIDE the inference queue. */
+  attachReferenceSync(sync: { ensureFresh(): Promise<void> }) { this.referenceSync = sync; }
+
   /** One active whole 3-crop request plus at most maxWaiting queued requests.
-   * No disk, database, OCR, network, image upload, or photo retention on this path.
+   * No disk, database, OCR, network, image upload, or photo retention inside the queue.
    */
   scan(buffer: Buffer): Promise<DevScanVisualResult> {
     if (!isDevScanVisualEnabled(this.env)) return Promise.reject(new Error('Development visual retrieval is disabled'));
@@ -238,33 +243,33 @@ export class DevScanVisualService {
     if (this.pending >= this.maxWaiting + 1) return Promise.reject(new Error('Development visual retrieval busy; retry shortly'));
     const started = performance.now();
     this.pending++;
-    const work = this.tail.then(async () => {
-      if (this === service) {
-        const { readDevScanReferences } = await import("./devScanReferenceSave");
-        for (const row of await readDevScanReferences()) {
-          this.setReferenceOverride(row.card_id, row.image_url, row.embedding);
-        }
-      }
-      const ready = performance.now();
-      const crops = [buffer, await devScanCenterCrop(buffer, 0.85), await devScanCenterCrop(buffer, 0.7)];
-      const cropped = performance.now();
-      const vectors: number[][] = [];
-      // Sequential calls avoid filling the shared per-image inference scheduler.
-      for (const crop of crops) vectors.push(await this.embed(crop));
-      const embedded = performance.now();
-      const ranked = this.rankVectors(vectors);
-      const finished = performance.now();
-      return {
-        ...ranked,
-        timings: {
-          queueMs: ready - started, cropMs: cropped - ready, embeddingMs: embedded - cropped,
-          searchMs: finished - embedded, totalMs: finished - started,
-        },
-      };
+    // A failed freshness check rejects this scan rather than ranking against
+    // references that might be stale.
+    const fresh = this.referenceSync ? this.referenceSync.ensureFresh() : Promise.resolve();
+    const work = fresh.then(() => {
+      const enqueued = performance.now();
+      const job = this.tail.then(async () => {
+        const ready = performance.now();
+        const crops = [buffer, await devScanCenterCrop(buffer, 0.85), await devScanCenterCrop(buffer, 0.7)];
+        const cropped = performance.now();
+        const vectors: number[][] = [];
+        // Sequential calls avoid filling the shared per-image inference scheduler.
+        for (const crop of crops) vectors.push(await this.embed(crop));
+        const embedded = performance.now();
+        const ranked = this.rankVectors(vectors);
+        const finished = performance.now();
+        return {
+          ...ranked,
+          timings: {
+            referenceMs: enqueued - started, queueMs: ready - enqueued, cropMs: cropped - ready,
+            embeddingMs: embedded - cropped, searchMs: finished - embedded, totalMs: finished - started,
+          },
+        };
+      });
+      this.tail = job.catch(() => undefined);
+      return job;
     });
-    const settled = work.finally(() => { this.pending--; });
-    this.tail = settled.catch(() => undefined);
-    return settled;
+    return work.finally(() => { this.pending--; });
   }
 
   /** Also permits deterministic offline parity tests with injected embeddings. */
@@ -361,6 +366,19 @@ export async function initializeDevScanVisual(): Promise<DevScanVisualService | 
       .leftJoin(mainSets, eq(cardSets.mainSetId, mainSets.id));
     const next = new DevScanVisualService(index, matrix, catalog as DevScanCatalogCard[]);
     next.setBadImages(readDevScanBadImages());
+    const { pool } = await import('../db');
+    const { DevScanReferenceCache, postgresReferenceSource } = await import('./devScanReferenceCache');
+    const references = new DevScanReferenceCache(postgresReferenceSource(pool),
+      (id, url, vector) => next.setReferenceOverride(id, url, vector));
+    next.attachReferenceSync(references);
+    // Warm in the background: startup is not delayed, and the first scan waits
+    // for (or retries) this load rather than ranking without references.
+    references.ensureFresh().then(
+      () => console.log(`[scan] references loaded: ${references.stats.size} in ${Math.round(references.stats.lastCheckMs ?? 0)}ms`),
+      error => console.warn('[scan] reference preload failed; next scan retries:', error?.code ?? error?.message));
+    // Background reconcile keeps admin bulk edits off the scan path. Never
+    // touches the inference queue; failures surface on the next scan's check.
+    setInterval(() => { references.ensureFresh().catch(() => undefined); }, 60_000).unref();
     await preloadBundledCatalogVisualModel();
     service = next;
     return next;

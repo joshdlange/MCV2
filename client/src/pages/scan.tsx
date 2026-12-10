@@ -79,7 +79,7 @@ interface ScanResult {
   families?: ScanFamily[];
   topScore?: number | null;
   margin?: number | null;
-  timings?: { queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
+  timings?: { referenceMs?: number; queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
   imageUrl: string | null;
   scanUploadId: number | null;
   ocrText: string;
