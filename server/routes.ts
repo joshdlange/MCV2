@@ -13291,12 +13291,19 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           name: cards.name,
           cardNumber: cards.cardNumber,
           frontImageUrl: cards.frontImageUrl,
+          backImageUrl: cards.backImageUrl,
+          variation: cards.variation,
+          rarity: cards.rarity,
+          description: cards.description,
           isInsert: cards.isInsert,
           setName: cardSets.name,
+          year: cardSets.year,
+          mainSetName: mainSets.name,
         })
         .from(userWishlists)
         .innerJoin(cards, eq(cards.id, userWishlists.cardId))
         .leftJoin(cardSets, eq(cardSets.id, cards.setId))
+        .leftJoin(mainSets, eq(mainSets.id, cardSets.mainSetId))
         .where(eq(userWishlists.userId, link.userId))
         .orderBy(desc(userWishlists.addedDate), desc(userWishlists.id));
 

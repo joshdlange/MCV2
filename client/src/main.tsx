@@ -14,6 +14,8 @@ if (import.meta.env.DEV && window.location.pathname === '/__dev/vault') {
   import('./dev/dashboard-harness').then(({ mountDashboardPreview }) => mountDashboardPreview());
 } else if (import.meta.env.DEV && window.location.pathname.startsWith('/__dev/profile')) {
   import('./dev/profile-harness').then(({ mountProfilePreview }) => mountProfilePreview());
+} else if (import.meta.env.DEV && window.location.pathname === '/__dev/wishlist-share') {
+  import('./dev/wishlist-share-harness').then(({ mountWishlistSharePreview }) => mountWishlistSharePreview());
 } else {
   // Stable root sibling: auth providers, route switches and redirects cannot
   // unmount the launch sequence before its black-to-app handoff completes.

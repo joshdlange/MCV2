@@ -1262,3 +1262,73 @@ mtime_ms = 1796930716887
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2340b8a0-1315-4639-93fa-d65358a8f056/cfac3c5a-b31a-4560-a6e5-5bd9c823573e"
 storage_version_token = "1796930723228913"
 content_type = "text/csv"
+
+[[outputs]]
+id = "NYr1e19FoPphGmgHCG-sD"
+uri = "file://generated-artifacts/wishlist-share/desktop-top.jpg"
+type = "image"
+title = "Shared wishlist – desktop"
+description = "Your real wishlist (81 cards, 7 releases), oldest release first."
+logical_id = "43a34f6d-4e67-4e05-bc71-415a849097e8"
+content_hash = "sha256:ae6f49ecf3cf2afe2e492170778585364f0e34f574a23a95e34c1cb9de1f8fde"
+size = 66002
+mtime_ms = 1796932614884
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/43a34f6d-4e67-4e05-bc71-415a849097e8/1b0147b1-9677-4b8b-be69-a0d7c099c86a"
+storage_version_token = "1796932745562995"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "TqhODEUBpzyuMc2iVt33k"
+uri = "file://generated-artifacts/wishlist-share/mobile-top.jpg"
+type = "image"
+title = "Shared wishlist – phone"
+description = "Same wishlist at phone width with search and order toggle."
+logical_id = "d0b7f315-0d98-4c0e-afd8-3e97b02ac7c4"
+content_hash = "sha256:cfb3dd79c0cde3fafcfd85fae427cf54db0eb2370c8c3fadb87cb8ef57dedff3"
+size = 35943
+mtime_ms = 1796932620480
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/d0b7f315-0d98-4c0e-afd8-3e97b02ac7c4/4ebc0cd0-44ac-4eb3-a22e-7a23a5573ac9"
+storage_version_token = "1796932745962640"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "GhdOGe4TIrCB4GKfxMcpx"
+uri = "file://generated-artifacts/wishlist-share/desktop-detail.jpg"
+type = "image"
+title = "Card details – desktop"
+description = "Tapping a card opens read-only details."
+logical_id = "7a96e222-f11e-445c-beda-ffd699a930aa"
+content_hash = "sha256:eefb222e292889bf5d1200c0bd83c45ed30726ee1de07f4decbb6202947179b1"
+size = 56363
+mtime_ms = 1796932650776
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7a96e222-f11e-445c-beda-ffd699a930aa/a40b1285-7d8d-4629-a88d-e01c28f43d44"
+storage_version_token = "1796932746364523"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "KukdxvsdLJ-xQB0n_uXn9"
+uri = "file://generated-artifacts/wishlist-share/mobile-detail.jpg"
+type = "image"
+title = "Card details – phone"
+description = "Read-only card details on a phone."
+logical_id = "0682e629-4191-4763-a872-89e0d3c798cd"
+content_hash = "sha256:49cdc72f8eea9a971060b8d7c0e46433d70ea7c5802b29b0e178a3c29de8cf4b"
+size = 35890
+mtime_ms = 1796932655864
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/0682e629-4191-4763-a872-89e0d3c798cd/83683622-47c4-4887-afe7-5fab6e3754d7"
+storage_version_token = "1796932746773679"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "4TKj___v-w4Q_wRSFQgbm"
+uri = "file://generated-artifacts/wishlist-share/desktop-real.jpg"
+type = "image"
+title = "Full page – desktop"
+description = "All releases and subsets on one page."
+logical_id = "c8566419-8ed4-467f-b51d-6be41ea5798d"
+content_hash = "sha256:ff1e1ae604cca2a0cc9355e8d53383166a48828b4654f6b8d0832fa8fd4e937e"
+size = 550943
+mtime_ms = 1796932633312
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c8566419-8ed4-467f-b51d-6be41ea5798d/9a9293de-6d9e-4ca5-bf7a-790e6a31e6c1"
+storage_version_token = "1796932747195118"
+content_type = "image/jpeg"

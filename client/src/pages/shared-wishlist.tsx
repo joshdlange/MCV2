@@ -1,9 +1,15 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { Heart } from "lucide-react";
-import { formatCardName } from "@/lib/formatTitle";
+import { ArrowDownUp, Heart, Search, X } from "lucide-react";
 import marvelCardVaultLogo from "@assets/Marvelous_Card_Valut_-_Trans_1772678671637.png";
-import { SharedPcCardTile, SocialShareButtons, type SharedPcCard } from "@/components/sharing/shared-page-parts";
+import { SocialShareButtons } from "@/components/sharing/shared-page-parts";
+import { SharedWishlistCardDialog } from "@/components/sharing/shared-wishlist-card-dialog";
+import { WishlistReleaseSection } from "@/components/sharing/shared-wishlist-sections";
+import {
+  groupSharedWishlist, matchesWishlistSearch, wishlistCardIdentity,
+  type ReleaseOrder, type SharedWishlistCard,
+} from "@/lib/sharedWishlistGroups";
 
 // Public, read-only view of a collector's shared Wishlist. Mirrors the
 // shared PC Binder page; the list is live (always the owner's current
@@ -11,7 +17,7 @@ import { SharedPcCardTile, SocialShareButtons, type SharedPcCard } from "@/compo
 
 interface SharedWishlistData {
   sharerName: string;
-  cards: SharedPcCard[];
+  cards: SharedWishlistCard[];
   stats: { totalCards: number };
 }
 
@@ -24,6 +30,20 @@ export default function SharedWishlist() {
     enabled: !!token,
     retry: false,
   });
+  const [order, setOrder] = useState<ReleaseOrder>("oldest");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<SharedWishlistCard | null>(null);
+
+  const allCards = data?.cards ?? [];
+  const releaseCount = useMemo(
+    () => new Set(allCards.map((c) => { const id = wishlistCardIdentity(c); return `${id.year ?? ""}|${id.masterName}`; })).size,
+    [allCards],
+  );
+  const releases = useMemo(
+    () => groupSharedWishlist(allCards.filter((c) => matchesWishlistSearch(c, query)), order),
+    [allCards, query, order],
+  );
+  const shownCount = releases.reduce((n, r) => n + r.count, 0);
 
   // Count share taps from the public page against the same link
   const recordShare = () => {
@@ -75,7 +95,7 @@ export default function SharedWishlist() {
   const shareUrl = `https://app.marvelcardvault.com/wishlist-share/${token}`;
 
   return (
-    <div className="min-h-screen bg-black flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-black flex flex-col relative overflow-x-clip">
       <div className="absolute inset-0 bg-gradient-to-br from-red-900/10 via-black to-red-950/5 pointer-events-none" />
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent" />
 
@@ -94,10 +114,10 @@ export default function SharedWishlist() {
             Cards I'm Hunting
           </h1>
 
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <span className="text-amber-400 font-bold text-lg">{stats.totalCards}</span>
-            <span className="text-gray-500 text-sm">{stats.totalCards === 1 ? "card wanted" : "cards wanted"}</span>
-          </div>
+          <p className="mt-3 text-sm text-gray-400" data-testid="shared-wishlist-summary">
+            <span className="text-amber-400 font-bold">{stats.totalCards}</span> {stats.totalCards === 1 ? "card" : "cards"} wanted
+            {releaseCount > 0 && <> from <span className="text-white font-semibold">{releaseCount}</span> {releaseCount === 1 ? "release" : "releases"}</>}
+          </p>
 
           <a
             href="https://app.marvelcardvault.com"
@@ -108,23 +128,59 @@ export default function SharedWishlist() {
         </div>
       </div>
 
-      <div className="relative z-10 flex-1 max-w-3xl mx-auto w-full px-4 py-4">
+      <div className="relative z-10 flex-1 max-w-4xl mx-auto w-full px-4 py-4">
         {data.cards.length === 0 ? (
           <div className="text-center py-12">
             <Heart className="w-12 h-12 text-gray-600 mx-auto mb-4" />
             <p className="text-gray-400 text-lg">This wishlist is empty for now.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5" data-testid="shared-wishlist-grid">
-            {data.cards.map((card, i) => (
-              <div key={card.id}>
-                <SharedPcCardTile card={card} owned={false} wanted index={i} />
-                <p className="text-gray-500 text-[10px] mt-1 text-center truncate px-0.5">
-                  {formatCardName(card.name)}
-                </p>
+          <>
+            <div className="sticky top-0 z-20 -mx-4 px-4 py-2.5 bg-black/85 backdrop-blur border-b border-white/5 flex items-center gap-2">
+              <label className="relative flex-1 min-w-0">
+                <span className="sr-only">Search this wishlist</span>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search cards"
+                  title="Search by card name, set, subset or card number"
+                  className="w-full h-10 rounded-lg bg-zinc-900 border border-zinc-700 pl-9 pr-9 text-sm text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  data-testid="shared-wishlist-search"
+                />
+                {query && (
+                  <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </label>
+              <button
+                onClick={() => setOrder(order === "oldest" ? "newest" : "oldest")}
+                className="shrink-0 h-10 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-xs font-semibold text-gray-200 hover:border-red-500/60"
+                aria-label={`Sorted ${order} first. Switch order.`}
+                data-testid="shared-wishlist-order"
+              >
+                <ArrowDownUp className="w-3.5 h-3.5 text-red-400" />
+                <span>{order === "oldest" ? "Oldest" : "Newest"}<span className="hidden sm:inline"> first</span></span>
+              </button>
+            </div>
+
+            {query && (
+              <p className="mt-3 text-xs text-gray-500" data-testid="shared-wishlist-results">
+                {shownCount} of {stats.totalCards} cards match
+              </p>
+            )}
+
+            {releases.length === 0 ? (
+              <p className="text-center text-gray-400 py-12">No cards match "{query}".</p>
+            ) : (
+              <div className="mt-2" data-testid="shared-wishlist-grid">
+                {releases.map((release) => (
+                  <WishlistReleaseSection key={release.key} release={release} onSelect={setSelected} />
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
 
         <div className="mt-8 text-center">
@@ -132,6 +188,8 @@ export default function SharedWishlist() {
           <SocialShareButtons shareUrl={shareUrl} title={`BEHOLD ${sharerName}'s MCV Wishlist!`} onShare={recordShare} />
         </div>
       </div>
+
+      <SharedWishlistCardDialog card={selected} onClose={() => setSelected(null)} />
 
       <div className="relative z-10 mt-auto">
         <div className="border-t border-red-900/30">
