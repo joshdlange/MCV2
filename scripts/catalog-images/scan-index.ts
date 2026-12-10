@@ -15,6 +15,12 @@
 //              redundant (they could later be removed, with approval, to speed up scans).
 //   install  --index DIR    back up runtime/scanner/index, then copy DIR in (goes live only when published)
 //   restore  --backup DIR   put a backed-up index back
+//   supplement [--prod] [--out DIR] [--concurrency N] [--max-gb 1.56] [--max-minutes 75]
+//              Stage 2: build a small supplemental index for cards whose current image has no current vector, without
+//              touching the packaged index. Downloads are checkpointed (rerun resumes) and pause when the projection
+//              exceeds the limits.
+//   supplement-install --supplement DIR   copy a built supplement into runtime/scanner/index/supplement
+//   supplement-remove                     rollback: move the installed supplement aside (frozen index alone)
 //
 // The live server is never touched: the packaged index only changes when the app is published.
 import fs from "node:fs/promises";
@@ -25,7 +31,7 @@ import pg from "pg";
 import { MODEL_VERSION, VECTOR_DIMENSIONS, embedCatalogVisualImage } from "../../server/services/catalogVisualModel";
 import { downloadCatalogReference } from "../../server/services/catalogVisualFetch";
 import { CATALOG, ELIGIBLE } from "../../server/services/catalogVisual";
-import { loadDevScanFrozenIndex, scoreDevScanRows, devScanCenterCrop } from "../../server/services/devScanVisual";
+import { loadDevScanFrozenIndex, loadDevScanSupplement, scoreDevScanRows, devScanCenterCrop } from "../../server/services/devScanVisual";
 import { pool as runPool, withRetry, errorText } from "./lib";
 
 process.env.CATALOG_VISUAL_OFFLINE = "true";
@@ -198,6 +204,200 @@ async function build() {
   if (badNorm || (parityChecked && parityMax > 1e-5)) { console.error("Build failed verification — do not install."); process.exitCode = 1; }
 }
 
+// ---------------------------------------------------------------- supplement (Stage 2)
+// A small extra index for cards whose CURRENT image has no current vector in the packaged (frozen) index:
+// new cards, cards whose image changed since the frozen build, and cards whose per-card reference is outdated.
+// The frozen index is read, never rewritten. Each distinct image is embedded once; every entry carries the image URL
+// (source image identity) and every live card ID currently showing that image. The server applies an entry to a card
+// only while the card's current image URL equals the entry URL.
+const SUPP_ROOT = path.resolve("generated-artifacts/scan-supplement");
+const SUPP_RUNTIME = path.join(RUNTIME, "supplement");
+const SUPP_FILES = ["supplement.json", "supplement.f32", "verify.json"];
+const CHECKPOINT = path.join(SUPP_ROOT, "vectors.jsonl");
+// Investigated Dec 2026: every image under this Cloudinary folder is missing (no assets exist; all URLs 404).
+const REDERIVE = "c_limit,w_1600,f_jpg,q_90";
+const KNOWN_MISSING = /\/image\/upload\/mcv\/sets\/2023 Upper Deck Marvel What If…\?\//;
+
+async function supplement() {
+  const out = path.resolve(opt("out") ?? path.join(SUPP_ROOT, `build-${new Date().toISOString().replace(/[:.]/g, "-")}`));
+  if (existsSync(path.join(out, "supplement.json"))) throw new Error(`${out} already holds a supplement`);
+  await fs.mkdir(out, { recursive: true });
+  const maxGB = Number(opt("max-gb") ?? 1.56), maxMinutes = Number(opt("max-minutes") ?? 75);
+  const started = Date.now();
+
+  // Frozen index: card → URL of the image its vector was built from.
+  const frozenDir = RUNTIME;
+  const frozen = await loadDevScanFrozenIndex(frozenDir);
+  const frozenIndexJson = readFileSync(path.join(frozenDir, "index.json"));
+  const manifest = manifestsByHash().get(JSON.parse(frozenIndexJson.toString("utf8")).manifestHash);
+  if (!manifest) throw new Error("No URL manifest for the packaged index");
+  const frozenUrl = new Map<number, string>();
+  frozen.index.rows.forEach((r) => r.cardIds.forEach((id) => frozenUrl.set(id, manifest[r.k].url)));
+
+  const db = await readOnlyClient();
+  const snapshotAt = new Date().toISOString();
+  const live = (await db.query(`SELECT c.id, c.front_image_url AS url ${CATALOG} WHERE ${ELIGIBLE} ORDER BY c.id`)).rows as { id: number; url: string }[];
+  const refs = (await db.query(`SELECT r.card_id, r.image_url, (r.image_url=c.front_image_url AND r.model_version=$1) AS valid,
+      CASE WHEN r.image_url=c.front_image_url AND r.model_version=$1 THEN r.embedding END AS embedding
+    FROM dev_scan_reference_overrides r JOIN cards c ON c.id=r.card_id`, [MODEL_VERSION])).rows;
+  await db.end();
+  const validRef = new Set<number>(refs.filter((r) => r.valid).map((r) => r.card_id));
+  const staleRef = new Set<number>(refs.filter((r) => !r.valid).map((r) => r.card_id));
+
+  // Cards needing work: no valid per-card reference and no frozen vector of their current image.
+  const reason = new Map<number, string>();
+  for (const c of live) {
+    if (validRef.has(c.id) || frozenUrl.get(c.id) === c.url) continue;
+    reason.set(c.id, staleRef.has(c.id) ? "outdated-reference" : frozenUrl.has(c.id) ? "image-changed" : "no-vector");
+  }
+  // One entry per distinct image; it lists every live card showing that image (exact image identity),
+  // so shared artwork stays one piece of evidence for all its parallels.
+  const cardsByUrl = new Map<string, number[]>();
+  for (const c of live) { const a = cardsByUrl.get(c.url) ?? []; a.push(c.id); cardsByUrl.set(c.url, a); }
+  const urlOf = new Map(live.map((c) => [c.id, c.url] as const));
+  const wanted = new Set<string>([...reason.keys()].map((id) => urlOf.get(id)!));
+  console.log(`Catalog (${PROD ? "production" : "development"}, read-only ${snapshotAt}): ${live.length} live cards; `
+    + `${reason.size} need new recognition data across ${wanted.size} distinct images`);
+
+  // Vector sources, cheapest first: importer upload bytes, packaged/earlier indexes, valid per-card references,
+  // then this tool's own checkpoint (earlier interrupted runs). Only the rest is downloaded.
+  const vectors = new Map<string, { v: Float32Array; source: string; bytes?: number; sha256?: string }>();
+  importerVectors(wanted, vectors);
+  await indexedVectors(wanted, vectors);
+  for (const r of refs) if (r.valid && wanted.has(r.image_url) && !vectors.has(r.image_url) && Array.isArray(r.embedding))
+    vectors.set(r.image_url, { v: Float32Array.from(r.embedding), source: "reference" });
+  const reusedBySource: Record<string, number> = {};
+  for (const hit of vectors.values()) reusedBySource[hit.source] = (reusedBySource[hit.source] ?? 0) + 1;
+  await fs.mkdir(SUPP_ROOT, { recursive: true });
+  const priorFailures = new Map<string, string>();
+  if (existsSync(CHECKPOINT)) for (const line of readFileSync(CHECKPOINT, "utf8").split("\n")) {
+    if (!line) continue;
+    const r = JSON.parse(line);
+    if (!wanted.has(r.url) || vectors.has(r.url) || r.model !== MODEL_VERSION) continue;
+    if (r.error) { priorFailures.set(r.url, r.error); continue; }
+    const b = Buffer.from(r.v, "base64");
+    vectors.set(r.url, { v: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), source: r.source ?? "downloaded", bytes: r.bytes, sha256: r.sha256 });
+    reusedBySource.checkpoint = (reusedBySource.checkpoint ?? 0) + 1;
+  }
+
+  const skipped: { url: string; reason: string; cardIds: number[] }[] = [];
+  const todo: string[] = [];
+  for (const url of wanted) {
+    if (vectors.has(url)) continue;
+    if (KNOWN_MISSING.test(url)) skipped.push({ url, reason: "missing-asset: 2023 What If…? images do not exist in Cloudinary", cardIds: cardsByUrl.get(url)! });
+    else if (priorFailures.has(url) && /HTTP 4\d\d/.test(priorFailures.get(url)!)) skipped.push({ url, reason: priorFailures.get(url)!, cardIds: cardsByUrl.get(url)! });
+    else todo.push(url);
+  }
+  console.log(`Reused ${JSON.stringify(reusedBySource)}; pre-skipped ${skipped.length}; downloading ${todo.length}`);
+
+  // Deterministic delivery: automatic-format URLs are requested as JPEG explicitly, so the bytes do not depend on
+  // which formats the requesting client advertises. Other URLs are stored assets delivered as-is.
+  let downloadedBytes = 0, downloaded = 0, processed = 0, paused: string | null = null;
+  const dlStart = Date.now();
+  await runPool(todo, Math.min(8, Math.max(1, Number(opt("concurrency") ?? 4))), async (url) => {
+    if (paused) return;
+    const fetchEmbed = async (from: string) => {
+      const bytes = await withRetry(() => downloadCatalogReference(from, /\/f_auto[,/]/.test(from) ? { accept: "image/jpeg" } : {}), 4);
+      downloadedBytes += bytes.length; downloaded++;
+      return { bytes, v: Float32Array.from(await embedQueued(bytes, "background")) };
+    };
+    try {
+      let source = "downloaded", got;
+      try { got = await fetchEmbed(url); }
+      catch (error) {
+        // A stored original the image decoder rejects (e.g. corrupt JPEG markers): use Cloudinary's re-encoded
+        // ≤1600px JPEG of the SAME asset, a fixed (deterministic) transformation.
+        if (!/Vips|corrupt/i.test(errorText(error)) || !url.includes("res.cloudinary.com/") || !url.includes("/image/upload/v")) throw error;
+        got = await fetchEmbed(url.replace("/image/upload/", `/image/upload/${REDERIVE}/`));
+        source = "rederived";
+      }
+      const rec = { url, model: MODEL_VERSION, source, bytes: got.bytes.length, sha256: sha(got.bytes), v: Buffer.from(got.v.buffer).toString("base64") };
+      await fs.appendFile(CHECKPOINT, JSON.stringify(rec) + "\n");
+      vectors.set(url, { v: got.v, source, bytes: got.bytes.length, sha256: rec.sha256 });
+    } catch (error) {
+      const msg = errorText(error).replace(/https?:\/\/\S+/g, "[url]");
+      await fs.appendFile(CHECKPOINT, JSON.stringify({ url, model: MODEL_VERSION, error: msg }) + "\n");
+      skipped.push({ url, reason: msg, cardIds: cardsByUrl.get(url)! });
+    }
+    processed++;
+    if (processed % 100 === 0 || processed === todo.length) {
+      const minutes = (Date.now() - dlStart) / 60000;
+      const projGB = (downloadedBytes / Math.max(1, downloaded)) * todo.length / 1e9;
+      const projMin = minutes / processed * todo.length;
+      console.log(`  ${processed}/${todo.length}  ${(downloadedBytes / 1e6).toFixed(0)} MB  ${minutes.toFixed(1)} min  projected ${projGB.toFixed(2)} GB / ${projMin.toFixed(0)} min`);
+      if (processed >= 200 && !paused && (projGB > maxGB || projMin > maxMinutes))
+        paused = `projected ${projGB.toFixed(2)} GB / ${projMin.toFixed(0)} min exceeds limit ${maxGB} GB / ${maxMinutes} min`;
+    }
+  });
+  if (paused) {
+    console.error(`PAUSED: ${paused}. Progress is checkpointed in ${path.relative(".", CHECKPOINT)}; rerun to resume.`);
+    process.exitCode = 2;
+    return;
+  }
+
+  // Assemble: one row per distinct image with a vector, rows in URL-first-card order.
+  const entries: { url: string; cardIds: number[]; source: string; imageSha256?: string }[] = [];
+  const parts: Buffer[] = [];
+  const ordered = [...wanted].sort((a, b) => cardsByUrl.get(a)![0] - cardsByUrl.get(b)![0]);
+  let badNorm = 0;
+  for (const url of ordered) {
+    const hit = vectors.get(url);
+    if (!hit) continue;
+    if (!hit.v.every(Number.isFinite) || Math.abs(Math.sqrt(dot(hit.v, hit.v)) - 1) > 1e-3) { badNorm++; continue; }
+    entries.push({ url, cardIds: cardsByUrl.get(url)!, source: hit.source, ...(hit.sha256 ? { imageSha256: hit.sha256 } : {}) });
+    parts.push(Buffer.from(hit.v.buffer, hit.v.byteOffset, BYTES));
+  }
+  const f32 = Buffer.concat(parts);
+  const json = Buffer.from(JSON.stringify({ model: MODEL_VERSION, dimensions: DIM, createdAt: new Date().toISOString(),
+    catalogSnapshotAt: snapshotAt, source: PROD ? "production catalog (read-only)" : "development catalog",
+    baseIndex: { indexJsonSha256: sha(frozenIndexJson), rows: frozen.index.rows.length }, entries }));
+  const verify = { rows: entries.length, f32Sha256: sha(f32), jsonSha256: sha(json), badNorm };
+  await fs.writeFile(path.join(out, "supplement.f32"), f32);
+  await fs.writeFile(path.join(out, "supplement.json"), json);
+  await fs.writeFile(path.join(out, "verify.json"), JSON.stringify(verify, null, 2));
+  await loadDevScanSupplement(out); // same validation the server runs at startup
+
+  const covered = new Set(entries.flatMap((e) => e.cardIds));
+  const needCovered = [...reason.keys()].filter((id) => covered.has(id));
+  const byReason = (ids: number[]) => ids.reduce((m: Record<string, number>, id) => (m[reason.get(id)!] = (m[reason.get(id)!] ?? 0) + 1, m), {});
+  const sources: Record<string, number> = {};
+  for (const e of entries) sources[e.source] = (sources[e.source] ?? 0) + 1;
+  const report = {
+    out: path.relative(".", out), catalogSnapshotAt: snapshotAt, liveCards: live.length,
+    cardsNeedingWork: reason.size, needByReason: byReason([...reason.keys()]), distinctImagesNeeded: wanted.size,
+    imagesInSupplement: entries.length, vectorSources: sources, cardsInSupplement: covered.size,
+    needingWorkCovered: needCovered.length, needingWorkCoveredByReason: byReason(needCovered),
+    skippedImages: skipped.length, skippedCards: skipped.reduce((n, s) => n + s.cardIds.length, 0),
+    downloads: { images: downloaded, bytes: downloadedBytes, MB: +(downloadedBytes / 1e6).toFixed(1), minutes: +((Date.now() - dlStart) / 60000).toFixed(1) },
+    output: { supplementF32Bytes: f32.length, supplementJsonBytes: json.length }, badNorm,
+    minutes: +((Date.now() - started) / 60000).toFixed(1),
+  };
+  await fs.writeFile(path.join(out, "skipped.json"), JSON.stringify(skipped, null, 1));
+  await fs.writeFile(path.join(out, "report.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 1));
+  if (badNorm) { console.error("Supplement failed verification — do not install."); process.exitCode = 1; }
+}
+
+async function supplementInstall() {
+  const from = path.resolve(opt("supplement") ?? "");
+  if (!opt("supplement")) throw new Error("supplement-install needs --supplement DIR");
+  await loadDevScanSupplement(from);
+  if (existsSync(path.join(SUPP_RUNTIME, "supplement.json"))) await supplementRemove();
+  await fs.mkdir(SUPP_RUNTIME, { recursive: true });
+  for (const f of SUPP_FILES) await fs.copyFile(path.join(from, f), path.join(SUPP_RUNTIME, f));
+  const s = await loadDevScanSupplement(SUPP_RUNTIME);
+  console.log(`Installed supplement (${s.entries.length} images) into ${path.relative(".", SUPP_RUNTIME)}. Goes live only when published; restart the app to use it in development.`);
+}
+/** Rollback: moves the installed supplement aside. The packaged frozen index is untouched. */
+async function supplementRemove() {
+  if (!existsSync(path.join(SUPP_RUNTIME, "supplement.json"))) { console.log("No supplement installed."); return; }
+  const backup = path.join(SUPP_ROOT, `removed-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  await fs.mkdir(backup, { recursive: true });
+  for (const f of SUPP_FILES) await fs.rename(path.join(SUPP_RUNTIME, f), path.join(backup, f));
+  await fs.rmdir(SUPP_RUNTIME).catch(() => undefined);
+  console.log(`Supplement removed (moved to ${path.relative(".", backup)}). Restart the app; scans use the frozen index alone.`);
+}
+
 // ---------------------------------------------------------------- evaluate
 async function evaluate() {
   const dirs = [path.resolve(opt("against") ?? RUNTIME), path.resolve(opt("index") ?? "")];
@@ -305,7 +505,10 @@ try {
   else if (command === "check") await check();
   else if (command === "install") await install();
   else if (command === "restore") await restore();
-  else { console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(0, 22).join("\n")); process.exitCode = 1; }
+  else if (command === "supplement") await supplement();
+  else if (command === "supplement-install") await supplementInstall();
+  else if (command === "supplement-remove") await supplementRemove();
+  else { console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(0, 28).join("\n")); process.exitCode = 1; }
 } catch (error) {
   console.error("ERROR:", errorText(error));
   process.exitCode = 1;

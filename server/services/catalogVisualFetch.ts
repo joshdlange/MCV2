@@ -16,7 +16,7 @@ export function isCatalogReferenceUrl(raw: string): boolean {
 
 // Reuses the existing public-address policy, pins DNS, validates every redirect,
 // and adds a TOTAL deadline (including DNS), not only an idle-socket timeout.
-export async function downloadCatalogReference(raw: string): Promise<Buffer> {
+export async function downloadCatalogReference(raw: string, options: { accept?: string } = {}): Promise<Buffer> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20_000);
   const aborted = new Promise<never>((_, reject) => {
@@ -34,7 +34,7 @@ export async function downloadCatalogReference(raw: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       const request = (url.protocol === 'https:' ? https : http).get(url, {
         signal: controller.signal, family: 4,
-        headers: { Accept: 'image/*', 'Accept-Encoding': 'identity' },
+        headers: { Accept: options.accept ?? 'image/*', 'Accept-Encoding': 'identity' },
         lookup: (_host, options, callback) => {
           if (typeof options === 'object' && options.all) callback(null, [{ address: ipv4[0].address, family: 4 }]);
           else callback(null, ipv4[0].address, 4);

@@ -37,6 +37,11 @@ export interface DevScanVisualResult {
   timings: { referenceMs: number; queueMs: number; cropMs: number; embeddingMs: number; searchMs: number; totalMs: number };
 }
 type Embed = (buffer: Buffer) => Promise<number[]>;
+/** Stage 2 supplemental index: one vector per distinct image (url = source image identity) with every
+ * canonical card that showed that image when it was built. Applied per card only while the card's current
+ * image URL equals the entry URL; the frozen index is never modified. */
+export interface DevScanSupplementEntry { url: string; cardIds: number[]; source?: string; imageSha256?: string }
+export interface DevScanSupplement { model: string; entries: DevScanSupplementEntry[]; matrix: Float32Array; createdAt?: string }
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 export function validateDevScanIndex(index: DevScanFrozenIndex, matrix: Float32Array): void {
@@ -96,6 +101,49 @@ export async function loadDevScanFrozenIndex(directory = visualScanIndexPath()) 
   return { index, matrix };
 }
 
+export const devScanSupplementPath = () => path.join(visualScanIndexPath(), 'supplement');
+/** Optional at runtime: returns null when no supplement is installed or SCAN_INDEX_SUPPLEMENT=off.
+ * An installed but invalid supplement throws (never served half-checked). */
+export async function loadDevScanSupplement(directory = devScanSupplementPath(), env: NodeJS.ProcessEnv = process.env): Promise<DevScanSupplement | null> {
+  if (env.SCAN_INDEX_SUPPLEMENT === 'off') return null;
+  let json: Buffer;
+  try { json = await fs.readFile(path.join(directory, 'supplement.json')); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
+  const [bytes, verifyBytes] = await Promise.all([
+    fs.readFile(path.join(directory, 'supplement.f32')), fs.readFile(path.join(directory, 'verify.json')),
+  ]);
+  const meta = JSON.parse(json.toString('utf8'));
+  const verify = JSON.parse(verifyBytes.toString('utf8'));
+  if (meta.model !== MODEL_VERSION) throw new Error('Scan supplement model mismatch');
+  if (verify.f32Sha256 !== sha256(bytes) || verify.jsonSha256 !== sha256(json) || verify.badNorm !== 0) {
+    throw new Error('Scan supplement verification/checksum mismatch');
+  }
+  const entries: DevScanSupplementEntry[] = meta.entries;
+  if (!Array.isArray(entries) || bytes.byteLength !== entries.length * VECTOR_DIMENSIONS * 4 || verify.rows !== entries.length) {
+    throw new Error('Scan supplement length/count mismatch');
+  }
+  const matrix = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const ids = new Set<number>(), urls = new Set<string>();
+  entries.forEach((entry, i) => {
+    if (typeof entry.url !== 'string' || !entry.url || urls.has(entry.url) || !Array.isArray(entry.cardIds) || !entry.cardIds.length) {
+      throw new Error(`Invalid scan supplement entry ${i}`);
+    }
+    urls.add(entry.url);
+    for (const id of entry.cardIds) {
+      if (!Number.isSafeInteger(id) || id <= 0 || ids.has(id)) throw new Error(`Invalid or duplicate scan supplement card ID ${id}`);
+      ids.add(id);
+    }
+    let norm = 0;
+    for (let d = 0; d < VECTOR_DIMENSIONS; d++) {
+      const value = matrix[i * VECTOR_DIMENSIONS + d];
+      if (!Number.isFinite(value)) throw new Error(`Non-finite scan supplement vector at row ${i}`);
+      norm += value * value;
+    }
+    if (Math.abs(Math.sqrt(norm) - 1) > 0.001) throw new Error(`Invalid scan supplement vector norm at row ${i}`);
+  });
+  return { model: meta.model, entries, matrix, createdAt: meta.createdAt };
+}
+
 /** C0 arm C verbatim rounding/encoding; only EXIF orientation, never inferred rotation. */
 export async function devScanCenterCrop(buffer: Buffer, fraction: number): Promise<Buffer> {
   const img = sharp(await sharp(buffer, { limitInputPixels: 24_000_000 }).rotate().toBuffer());
@@ -137,13 +185,61 @@ export class DevScanVisualService {
   private overrides = new Map<number, { url: string; vector: number[] | null }>();
   private badImages = new Map<number, string>();
 
+  // Stage 2 supplement. liveUrl/liveActive track each supplement card's CURRENT image and status
+  // (startup catalog, then reference-cache and background supplement checks).
+  private supplement: { entries: DevScanSupplementEntry[]; matrix: Float32Array; idsByRow: number[][] } | null = null;
+  private readonly supplementRowById = new Map<number, number>();
+  private readonly liveUrl = new Map<number, string>();
+  private readonly liveActive = new Map<number, boolean>();
+
   setBadImages(flags: Map<number, string>) { this.badImages = new Map(flags); }
   private suppressed(id: number) {
     const flagged = this.badImages.get(id);
     if (!flagged) return false;
     const replacement = this.overrides.get(id);
-    return !replacement?.vector || replacement.url === flagged;
+    if (replacement?.vector) return replacement.url === flagged;
+    // A supplement vector of a DIFFERENT image than the flagged one lifts the flag, like a replacement does.
+    if (this.supplementApplies(id)) return this.supplement!.entries[this.supplementRowById.get(id)!].url === flagged;
+    return true;
   }
+
+  /** Valid per-card references win; an outdated one (null vector) never blocks the supplement.
+   * Applies only to a live card whose current image URL is the entry's image. */
+  private supplementApplies(id: number): boolean {
+    const row = this.supplementRowById.get(id);
+    if (row === undefined || this.overrides.get(id)?.vector) return false;
+    return this.liveActive.get(id) === true && this.liveUrl.get(id) === this.supplement!.entries[row].url;
+  }
+  private isLive(id: number) { return this.liveActive.get(id) !== false; }
+
+  /** Cards in entries that are absent from the catalog (deleted since the build) are ignored. */
+  setSupplement(supplement: DevScanSupplement | null): { entries: number; cards: number; ignoredMissing: number } {
+    this.supplement = null; this.supplementRowById.clear();
+    if (!supplement) return { entries: 0, cards: 0, ignoredMissing: 0 };
+    if (supplement.model !== MODEL_VERSION || supplement.matrix.length !== supplement.entries.length * VECTOR_DIMENSIONS) {
+      throw new Error('Scan supplement does not match the visual model');
+    }
+    let ignoredMissing = 0;
+    const idsByRow = supplement.entries.map((entry, row) => entry.cardIds.filter(id => {
+      const card = this.cards.get(id);
+      if (!card) { ignoredMissing++; return false; }
+      this.supplementRowById.set(id, row);
+      if (!this.liveUrl.has(id)) this.liveUrl.set(id, card.frontImageUrl ?? '');
+      if (!this.liveActive.has(id)) this.liveActive.set(id, card.active);
+      return true;
+    }));
+    this.supplement = { entries: supplement.entries, matrix: supplement.matrix, idsByRow };
+    return { entries: supplement.entries.length, cards: this.supplementRowById.size, ignoredMissing };
+  }
+  supplementCardIds(): number[] { return [...this.supplementRowById.keys()].sort((a, b) => a - b); }
+  /** Background check results: current image and live status for supplement cards (missing = deleted). */
+  updateSupplementCards(rows: { id: number; url: string | null; active: boolean }[], checkedIds: number[]) {
+    const seen = new Set<number>();
+    for (const row of rows) { seen.add(row.id); this.liveUrl.set(row.id, row.url ?? ''); this.liveActive.set(row.id, row.active); }
+    for (const id of checkedIds) if (!seen.has(id)) { this.liveUrl.set(id, ''); this.liveActive.set(id, false); }
+  }
+  /** Cards covered by the supplement right now (diagnostics/tests). */
+  supplementCoverage(): number { let n = 0; for (const id of this.supplementRowById.keys()) if (this.supplementApplies(id)) n++; return n; }
 
   /** A replacement masks only its card's old vector, not shared-image siblings. */
   setReferenceOverride(cardId: number, url: string, vector: number[] | null) {
@@ -152,6 +248,9 @@ export class DevScanVisualService {
       throw new Error("Invalid replacement visual vector");
     }
     this.overrides.set(cardId, { url, vector });
+    // The reference cache passes the card's CURRENT image URL; "" means the card was deleted.
+    if (url === '') this.liveActive.set(cardId, false);
+    else if (this.supplementRowById.has(cardId)) this.liveUrl.set(cardId, url);
   }
 
   constructor(
@@ -196,25 +295,40 @@ export class DevScanVisualService {
    * No card number restriction: reprints can renumber the same artwork.
    * Only direct seed matches join (no similarity-chain drift). */
   private artworkSiblings(key: string): string[] {
-    const seed = this.optionsByFamily.get(key)!.filter(c => !this.suppressed(c.id));
+    const seed = this.optionsByFamily.get(key)!.filter(c => !this.suppressed(c.id) && this.isLive(c.id));
     const names = new Set(seed.map(c => c.name.toLowerCase().replace(/[^a-z0-9]/g, "")));
     const candidates = new Set([...names].flatMap(name => [...(this.familiesByName.get(name) ?? [])]));
     // A shared frozen reference is exact image identity even when catalog names
     // disagree (a reason to offer a choice, never to silently repair metadata).
     const exact = new Set<string>();
     for (const card of seed) {
+      if (this.supplementApplies(card.id)) {
+        // Same supplement entry = same source image.
+        for (const id of this.supplement!.idsByRow[this.supplementRowById.get(card.id)!]) {
+          if (!this.supplementApplies(id) || this.suppressed(id) || !this.familyById.has(id)) continue;
+          const sibling = this.familyById.get(id)!;
+          candidates.add(sibling); exact.add(sibling);
+        }
+        continue;
+      }
       if (this.overrides.has(card.id)) continue;
       const row = this.rowById.get(card.id);
       if (row === undefined) continue;
       for (const id of this.activeIdsByRow[row]) {
-        if (this.overrides.has(id) || this.suppressed(id)) continue;
+        if (this.overrides.has(id) || this.supplementApplies(id) || this.suppressed(id) || !this.isLive(id)) continue;
         const sibling = this.familyById.get(id)!;
         candidates.add(sibling); exact.add(sibling);
       }
     }
     const vectorFor = (card: DevScanCatalogCard) => {
-      if (this.suppressed(card.id)) return null;
-      if (this.overrides.has(card.id)) return this.overrides.get(card.id)!.vector;
+      if (this.suppressed(card.id) || !this.isLive(card.id)) return null;
+      const override = this.overrides.get(card.id);
+      if (override?.vector) return override.vector;
+      if (this.supplementApplies(card.id)) {
+        const row = this.supplementRowById.get(card.id)!;
+        return this.supplement!.matrix.subarray(row * VECTOR_DIMENSIONS, (row + 1) * VECTOR_DIMENSIONS);
+      }
+      if (override) return null;
       const row = this.rowById.get(card.id);
       return row === undefined ? null : this.matrix.subarray(row * VECTOR_DIMENSIONS, (row + 1) * VECTOR_DIMENSIONS);
     };
@@ -280,16 +394,29 @@ export class DevScanVisualService {
     const bestByFamily = new Map<string, { score: number; id: number }>();
     this.activeIdsByRow.forEach((ids, r) => {
       for (const id of ids) {
-        if (this.overrides.has(id) || this.suppressed(id)) continue;
+        if (this.overrides.has(id) || this.supplementApplies(id) || this.suppressed(id) || !this.isLive(id)) continue;
         const score = scores[r], key = this.familyById.get(id)!;
         direct.set(id, score);
         const best = bestByFamily.get(key);
         if (!best || score > best.score || (score === best.score && id < best.id)) bestByFamily.set(key, { score, id });
       }
     });
+    if (this.supplement) {
+      const supplementScores = scoreDevScanRows(vectors, this.supplement.matrix, this.supplement.entries.length);
+      this.supplement.idsByRow.forEach((ids, r) => {
+        for (const id of ids) {
+          const key = this.familyById.get(id);
+          if (!key || !this.supplementApplies(id) || this.suppressed(id)) continue;
+          const score = supplementScores[r];
+          direct.set(id, score);
+          const best = bestByFamily.get(key);
+          if (!best || score > best.score || (score === best.score && id < best.id)) bestByFamily.set(key, { score, id });
+        }
+      });
+    }
     for (const [id, override] of this.overrides) {
       const key = this.familyById.get(id);
-      if (!key || !override.vector || this.suppressed(id)) continue;
+      if (!key || !override.vector || this.suppressed(id) || !this.isLive(id)) continue;
       const score = Math.fround(Math.max(...vectors.map(q => q.reduce((sum, value, i) => sum + value * override.vector![i], 0))));
       direct.set(id, score);
       const best = bestByFamily.get(key);
@@ -305,14 +432,14 @@ export class DevScanVisualService {
         if (consumed.has(familyKey)) continue;
         const siblings = this.artworkSiblings(familyKey).filter(key => !consumed.has(key));
         siblings.forEach(key => consumed.add(key));
-        const options = siblings.flatMap(key => this.optionsByFamily.get(key)!).filter(row => !this.suppressed(row.id)).map((row): ScoredMatch => {
+        const options = siblings.flatMap(key => this.optionsByFamily.get(key)!).filter(row => !this.suppressed(row.id) && this.isLive(row.id)).map((row): ScoredMatch => {
           const similarity = direct.get(row.id);
           return {
             cardId: row.id, name: row.name, cardNumber: row.cardNumber, setName: row.setName,
             setId: row.setId, mainSetId: row.mainSetId, mainSetName: row.mainSetName,
             subsetName: row.variation || (row.mainSetName && row.setName.startsWith(row.mainSetName + " - ")
               ? row.setName.slice(row.mainSetName.length + 3) : row.isInsertSubset ? row.setName : "Base"),
-            year: row.setYear, imageUrl: this.overrides.get(row.id)?.url ?? row.frontImageUrl,
+            year: row.setYear, imageUrl: this.overrides.get(row.id)?.url ?? this.liveUrl.get(row.id) ?? row.frontImageUrl,
             confidence: (similarity ?? best.score) * 100,
             confidenceLevel: (similarity ?? best.score) >= 0.65 ? 'medium' : 'low',
             imageSimilarity: similarity ?? best.score, familyKey,
@@ -334,6 +461,14 @@ export class DevScanVisualService {
     };
   }
 }
+
+const SUPPLEMENT_ROWS = `SELECT c.id, c.front_image_url AS url,
+    (c.archived_at IS NULL AND s.archived_at IS NULL AND s.is_active AND (m.id IS NULL OR (m.archived_at IS NULL AND m.is_active))) AS active
+  FROM cards c JOIN card_sets s ON s.id = c.set_id LEFT JOIN main_sets m ON m.id = s.main_set_id
+  WHERE c.id = ANY($1::int[])`;
+const SUPPLEMENT_FINGERPRINT_SQL = `SELECT md5(coalesce(string_agg(t.id || '|' || coalesce(t.url, '') || '|' || t.active::text, ',' ORDER BY t.id), '')) AS fp
+  FROM (${SUPPLEMENT_ROWS}) t`;
+const SUPPLEMENT_LIST_SQL = SUPPLEMENT_ROWS;
 
 let startup: Promise<DevScanVisualService> | undefined;
 let service: DevScanVisualService | undefined;
@@ -366,6 +501,8 @@ export async function initializeDevScanVisual(): Promise<DevScanVisualService | 
       .leftJoin(mainSets, eq(cardSets.mainSetId, mainSets.id));
     const next = new DevScanVisualService(index, matrix, catalog as DevScanCatalogCard[]);
     next.setBadImages(readDevScanBadImages());
+    const supplement = next.setSupplement(await loadDevScanSupplement());
+    if (supplement.entries) console.log(`[scan] supplement loaded: ${supplement.entries} images, ${supplement.cards} cards (${next.supplementCoverage()} current; ${supplement.ignoredMissing} no longer in catalog)`);
     const { pool } = await import('../db');
     const { DevScanReferenceCache, postgresReferenceSource } = await import('./devScanReferenceCache');
     const references = new DevScanReferenceCache(postgresReferenceSource(pool),
@@ -379,6 +516,26 @@ export async function initializeDevScanVisual(): Promise<DevScanVisualService | 
     // Background reconcile keeps admin bulk edits off the scan path. Never
     // touches the inference queue; failures surface on the next scan's check.
     setInterval(() => { references.ensureFresh().catch(() => undefined); }, 60_000).unref();
+    // Supplement cards: re-check current image and live status in the background (never on the scan path), so
+    // an image change or archive made while the server runs takes the card off its supplement entry.
+    const supplementIds = next.supplementCardIds();
+    if (supplementIds.length) {
+      let fingerprint: string | null = null;
+      let checking = false;
+      setInterval(async () => {
+        if (checking) return;
+        checking = true;
+        try {
+          const fp = (await pool.query(SUPPLEMENT_FINGERPRINT_SQL, [supplementIds])).rows[0].fp;
+          if (fp !== fingerprint) {
+            next.updateSupplementCards((await pool.query(SUPPLEMENT_LIST_SQL, [supplementIds])).rows, supplementIds);
+            fingerprint = fp;
+          }
+        } catch (error: any) {
+          console.warn('[scan] supplement status check failed; retrying next minute:', error?.code ?? error?.message);
+        } finally { checking = false; }
+      }, 60_000).unref();
+    }
     await preloadBundledCatalogVisualModel();
     service = next;
     return next;
