@@ -32,8 +32,8 @@ function WishlistCardTile({ card, onSelect }: { card: SharedWishlistCard; onSele
           </div>
         )}
       </div>
-      <p className="mt-1 text-[11px] leading-tight text-zinc-300 break-words">
-        <span className="font-semibold text-amber-400">#{card.cardNumber}</span> {name}
+      <p className="mt-1 text-[11px] leading-tight text-zinc-100 break-words">
+        <span className="font-bold text-amber-300">#{card.cardNumber}</span> {name}
       </p>
     </button>
   );

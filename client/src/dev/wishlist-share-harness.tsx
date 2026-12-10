@@ -30,7 +30,7 @@ function build(): Fixture | null {
     return { ...realWishlist, cards: all, stats: { totalCards: all.length } };
   }
   if (scenario === "large") {
-    const all = Array.from({ length: 6 }, (_, k) => cards.map((c) => ({ ...c, id: c.id * 10 + k, year: (c.year ?? 2000) - k * 3, mainSetName: `${c.mainSetName} ${k ? `Vol ${k}` : ""}`.trim() }))).flat();
+    const all = Array.from({ length: 9 }, (_, k) => cards.map((c) => ({ ...c, id: c.id * 10 + k, year: (c.year ?? 2000) - k * 3, mainSetName: `${c.mainSetName} ${k ? `Vol ${k}` : ""}`.trim() }))).flat();
     return { ...realWishlist, cards: all, stats: { totalCards: all.length } };
   }
   return realWishlist;
