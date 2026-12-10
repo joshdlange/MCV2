@@ -87,12 +87,13 @@ export default function MyCollection() {
     let hasMore = true;
     
     while (hasMore) {
-      const response = await fetch(`${baseUrl}${baseUrl.includes('?') ? '&' : '?'}page=${page}&limit=100`);
+      // Signed request: these endpoints require the collector's auth token, and
+      // failures must surface as errors rather than an empty "nothing missing".
+      const response = await apiRequest("GET", `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}page=${page}&limit=100`);
       const data = await response.json();
       const cards = data.cards || data;
-      if (Array.isArray(cards)) {
-        allCards = [...allCards, ...cards];
-      }
+      if (!Array.isArray(cards)) throw new Error("Unexpected card list response");
+      allCards = [...allCards, ...cards];
       hasMore = data.totalPages ? page < data.totalPages : false;
       page++;
     }
@@ -100,7 +101,7 @@ export default function MyCollection() {
   };
 
   // Query for missing cards when in missing view mode (fetch all pages)
-  const { data: missingCards, isLoading: missingCardsLoading } = useQuery<CardWithSet[]>({
+  const { data: missingCards, isLoading: missingCardsLoading, isError: missingCardsError, refetch: refetchMissingCards } = useQuery<CardWithSet[]>({
     queryKey: [`/api/missing-cards/${selectedSet}`, 'all-pages'],
     queryFn: () => fetchAllPages(`/api/missing-cards/${selectedSet}`),
     enabled: collectionView === "cards" && cardsViewMode === "missing" && selectedSet !== "all",
@@ -830,9 +831,14 @@ export default function MyCollection() {
                 </Card>
               ))}
             </div>
+          ) : cardsViewMode === "missing" && missingCardsError ? (
+            <div className="text-center py-12 space-y-3">
+              <p className="text-gray-300">We couldn't load the missing cards for this set.</p>
+              <Button variant="outline" onClick={() => refetchMissingCards()}>Try again</Button>
+            </div>
           ) : cardsViewMode === "missing" && (!missingCards || missingCards.length === 0) ? (
             <div className="text-center py-12">
-              <p className="text-gray-600">No missing cards found for this set.</p>
+              <p className="text-gray-300">You own every card in this set.</p>
             </div>
           ) : showFavoritesOnly && filteredCards.length === 0 ? (
             <FavoritesEmptyState
