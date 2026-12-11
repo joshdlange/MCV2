@@ -184,7 +184,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 function shell(title: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(title)} | Marvel Card Vault</title>
+<meta name="robots" content="noindex"><title>${esc(title)} | Marvelous Card Vault</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
 .wrap{max-width:560px;margin:0 auto;padding:32px 16px 48px}.card{background:#14171e;border:1px solid #2a2d34;border-radius:14px;padding:28px 22px}
@@ -199,10 +199,10 @@ textarea{width:100%;min-height:110px;padding:12px;border-radius:10px;border:1px 
 textarea::placeholder{color:#8a919c}textarea:focus,label.opt:focus-within{outline:2px solid #ED1D24;outline-offset:2px}
 button{margin-top:18px;width:100%;padding:14px 18px;border:0;border-radius:10px;background:#ED1D24;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}.err{background:#3a1416;border:1px solid #7f1d1d;color:#fecaca;padding:10px 12px;border-radius:8px;margin-bottom:16px;font-size:14px}
-.brand{text-align:center;margin-bottom:18px;font-weight:800;letter-spacing:1px;color:#ED1D24}.foot{text-align:center;font-size:12px;color:#6b7280;margin-top:18px}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px;font-weight:800;letter-spacing:1.5px;color:#fff;font-size:18px}.brand img{border-radius:6px}.foot{text-align:center;font-size:12px;color:#6b7280;margin-top:18px}
 a.btn{display:inline-block;padding:12px 20px;border-radius:10px;background:#ED1D24;color:#fff;text-decoration:none;font-weight:700}
-</style></head><body><div class="wrap"><div class="brand">MARVEL CARD VAULT</div><div class="card">${body}</div>
-<p class="foot">Marvel Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p></div></body></html>`;
+</style></head><body><div class="wrap"><div class="brand"><img src="/email-assets/brand-mark.png" alt="" width="28" height="28"> MARVELOUS CARD VAULT</div><div class="card">${body}</div>
+<p class="foot">Marvelous Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p></div></body></html>`;
 }
 
 export function renderFeedbackForm(token: string, opts: { selected?: string | null; details?: string | null; error?: string | null; updating?: boolean } = {}): string {
@@ -210,7 +210,7 @@ export function renderFeedbackForm(token: string, opts: { selected?: string | nu
   return shell('Why did you cancel?', `
 <p class="eyebrow">One quick question</p>
 <h1>What led you to cancel Super Hero?</h1>
-<p>Your cancellation is already done, and this will not change your account. Answering is optional, and it goes only to the Marvel Card Vault team.</p>
+<p>Your cancellation is already done, and this will not change your account. Answering is optional, and it goes only to the Marvelous Card Vault team.</p>
 ${opts.updating ? '<p>You already answered. You can change your answer below.</p>' : ''}
 ${opts.error ? `<div class="err" role="alert">${esc(opts.error)}</div>` : ''}
 <form method="post" action="/api/cancellation-feedback">
@@ -229,12 +229,12 @@ export function renderFeedbackThanks(): string {
 <h1>Thank you for telling us</h1>
 <p>Every answer is read by the team and helps decide what we build and fix next.</p>
 <p>Your vault and every card in it stay right where you left them.</p>
-<a class="btn" href="${APP_URL}">Back to Marvel Card Vault</a>`);
+<a class="btn" href="${APP_URL}">Back to Marvelous Card Vault</a>`);
 }
 
 export function renderFeedbackInvalid(): string {
   return shell('Link expired', `
 <h1>This link has expired</h1>
 <p>This feedback link is invalid or has expired. Nothing about your account has changed.</p>
-<a class="btn" href="${APP_URL}">Back to Marvel Card Vault</a>`);
+<a class="btn" href="${APP_URL}">Back to Marvelous Card Vault</a>`);
 }

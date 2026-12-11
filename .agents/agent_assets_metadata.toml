@@ -1337,28 +1337,28 @@ content_type = "image/jpeg"
 id = "SU0aY5atYu9d3Rnmx3dP4"
 uri = "file://generated-artifacts/lifecycle-previews/cancellation-feedback-email.jpg"
 type = "image"
-title = "Cancellation feedback email (preview)"
-description = "Sent once after a Stripe or Apple cancellation. Draft, not switched on."
+title = "Cancellation feedback email"
+description = "Updated to Marvelous Card Vault branding."
 logical_id = "2d7d91cd-f9b3-4672-9150-5d61b0248722"
-content_hash = "sha256:d9c2a71e9818fb84bfb6c7aafec75f00408b54ec1de7398c32deeaf070d0a23d"
-size = 46175
-mtime_ms = 1797015437352
-storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2d7d91cd-f9b3-4672-9150-5d61b0248722/386ed229-6a9a-4561-9b68-2c102d65c1f5"
-storage_version_token = "1797015634330400"
+content_hash = "sha256:2c571bc92382124bfae66fdbb11cbadf211f532ea414fffcc8099ce25af77a69"
+size = 49709
+mtime_ms = 1797032684577
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2d7d91cd-f9b3-4672-9150-5d61b0248722/38a2e038-b75a-4952-b845-70bba41f46f3"
+storage_version_token = "1797032977614563"
 content_type = "image/jpeg"
 
 [[outputs]]
 id = "qjQ_yrh0OGccP68SWK2Es"
 uri = "file://generated-artifacts/lifecycle-previews/cancellation-feedback-page.jpg"
 type = "image"
-title = "Cancellation feedback page (phone)"
-description = "Optional reason picker plus optional note."
+title = "Cancellation feedback page"
+description = "The 8 reasons plus optional note."
 logical_id = "f998f7e3-dbdd-490d-9e2d-1b2ac6e70d22"
-content_hash = "sha256:a07a88c5218790edcb6cccd9525fbeb163694f04b39dd4e311f46088c0f65f3c"
-size = 60344
-mtime_ms = 1797015438736
-storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/f998f7e3-dbdd-490d-9e2d-1b2ac6e70d22/a2de9f26-cf3b-425e-b752-8b036a6b9a32"
-storage_version_token = "1797015634734070"
+content_hash = "sha256:96504992817a1ba72d4497c247f96a3a0cc33d9b1b56c9cba438d11cb894ddef"
+size = 60173
+mtime_ms = 1797032685801
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/f998f7e3-dbdd-490d-9e2d-1b2ac6e70d22/c3193bd2-492c-452a-8b7b-2668318cd834"
+storage_version_token = "1797032977991507"
 content_type = "image/jpeg"
 
 [[outputs]]
@@ -1415,4 +1415,46 @@ size = 92028
 mtime_ms = 1797015456540
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/df98dcac-cb95-467b-916e-9dbd1f424b11/88a55d5d-0960-43c9-a776-566ce7789c23"
 storage_version_token = "1797015636495728"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "MkGRLQj_UFmE3fabaLXrV"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-A.jpg"
+type = "image"
+title = "Reactivation preview A: near-complete set"
+description = "Personal note from Josh; insight = 6 cards from finishing a set."
+logical_id = "89d6e34e-37bc-4c7d-8187-cf36f076624c"
+content_hash = "sha256:321e45d476e9ca39eb22c924ea25f3eb2a2f265ca0da40e35ef00c648a39af51"
+size = 70507
+mtime_ms = 1797032667677
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/89d6e34e-37bc-4c7d-8187-cf36f076624c/c7ce2ceb-fd96-4e63-912a-e219194010ff"
+storage_version_token = "1797032976466406"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "b2aQLgFtI6ZNS_pIL0LXf"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-B.jpg"
+type = "image"
+title = "Reactivation preview B: new cards in their sets"
+description = "Insight = 15 new cards added to sets they collect."
+logical_id = "3ed79dd1-275f-45f3-90d8-36249aaca473"
+content_hash = "sha256:ccf5f6dd24ecbcc552bfbf8464b3ae178e8230a6bed63cb6b71c76a8be204b6f"
+size = 63130
+mtime_ms = 1797032668933
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/3ed79dd1-275f-45f3-90d8-36249aaca473/0a3a4d93-7c76-41d8-8f39-fa11906e741f"
+storage_version_token = "1797032976870054"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "21eP9pskSj3Mk1_6Nsxq7"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-C.jpg"
+type = "image"
+title = "Reactivation preview C: most valuable card"
+description = "Insight = top card with sold-price basis footnote."
+logical_id = "56d692da-cbe3-4d63-8c86-0926fe55e5b4"
+content_hash = "sha256:b642bdebcf62da08e69673310d2af52d90cc682ae1ec93456681656957ce26c7"
+size = 67557
+mtime_ms = 1797032670153
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/56d692da-cbe3-4d63-8c86-0926fe55e5b4/956ce79a-83fb-4a95-affc-bb024edd623b"
+storage_version_token = "1797032977252766"
 content_type = "image/jpeg"

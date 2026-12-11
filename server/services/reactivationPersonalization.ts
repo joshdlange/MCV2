@@ -82,7 +82,7 @@ export async function buildReactivationFacts(userId: number, ex: Executor = db, 
   const v = valuable.find((f) => f.type === 'valuable_card' && (f.basis === 'sold' || f.basis === 'asking')) as
     Extract<IntelFact, { type: 'valuable_card' }> | undefined;
   const topCard = v ? {
-    name: v.card.name, setLabel: [v.card.mainSetName, v.card.setName].filter(Boolean).join(' '),
+    name: v.card.name, setLabel: setTitle(v.card.mainSetName ?? null, v.card.setName ?? ''),
     price: v.price, basis: v.basis as 'sold' | 'asking',
   } : null;
 
@@ -106,55 +106,72 @@ const joinList = (xs: string[]) => xs.length <= 1 ? xs.join('') : `${xs.slice(0,
 
 export type ReactivationContent = {
   subject: string; preheader: string; heading: string; paragraphs: string[];
-  stats: { label: string; value: string }[]; ctaLabel: string; ctaUrl: string; footnote?: string;
+  ctaLabel: string; ctaUrl: string; footnote?: string;
+  /** Which single personal insight was used (for previews and reporting). */
+  insight: 'near_set' | 'catalog_adds' | 'top_card' | 'none';
 };
 
-/** Pure: turns facts into email copy. All dynamic text is HTML-escaped. */
-export function composeReactivationContent(f: ReactivationFacts): ReactivationContent {
+/** First name for the greeting only when the display name looks like a real
+ *  name; usernames, emails and handles fall back to "Hi there". */
+export function greetingName(displayName?: string | null): string | null {
+  const first = String(displayName ?? '').trim().split(/\s+/)[0] ?? '';
+  if (!/^[A-Za-z][A-Za-z'-]{1,19}$/.test(first)) return null;
+  if (first === first.toLowerCase() || first === first.toUpperCase()) return null; // handles like "kingtito"
+  return first;
+}
+
+/** Pure: turns facts into a personal note from Josh. All dynamic text is
+ *  HTML-escaped. Uses at most ONE collection insight, and mentions the card
+ *  count once, so nothing is repeated. */
+export function composeReactivationContent(f: ReactivationFacts, opts: { displayName?: string | null } = {}): ReactivationContent {
   const cards = fmtNum(f.cardCount);
-  const paragraphs = ['Hey collector,', `Your vault is still holding ${cards} cards, right where you left them.`];
-  const stats: { label: string; value: string }[] = [{ label: 'Cards in your vault', value: cards }];
-  let subject: string, heading: string, preheader: string;
-  let ctaLabel = 'Return to Your Vault', ctaUrl = APP_URL;
+  const name = greetingName(opts.displayName);
+  const paragraphs = [
+    `Hi ${name ? esc(name) : 'there'},`,
+    `It's Josh, the founder of Marvelous Card Vault. It has been a little while since you stopped by, so I wanted to check in. Your ${cards} cards are right where you left them.`,
+  ];
+  let subject: string, preheader: string;
+  let ctaLabel = 'Open My Vault', ctaUrl = APP_URL;
   let footnote: string | undefined;
+  let insight: ReactivationContent['insight'] = 'none';
 
   if (f.nearSet) {
-    const title = esc(setTitle(f.nearSet.mainSetName, f.nearSet.setName));
+    insight = 'near_set';
+    const plain = setTitle(f.nearSet.mainSetName, f.nearSet.setName);
     const k = f.nearSet.missingCount;
     const plural = k === 1 ? 'card' : 'cards';
-    subject = `You're ${k} ${plural} from finishing ${setTitle(f.nearSet.mainSetName, f.nearSet.setName)}`;
-    heading = `You're ${k} ${plural} from finishing a set`;
-    preheader = `Your ${cards}-card vault is close to a complete set.`;
+    subject = `You're ${k} ${plural} from finishing ${plain}`;
+    preheader = `A quick note from Josh about your ${plain} set.`;
     const shown = f.nearSet.missing.map((c) => esc(`#${c.number} ${c.name}`));
     if (k > shown.length) shown.push(`${k - shown.length} more`);
-    paragraphs.push(`You own ${fmtNum(f.nearSet.owned)} of ${fmtNum(f.nearSet.total)} cards in <strong style="color:#ffffff;">${title}</strong>. Still missing: ${joinList(shown)}.`);
-    stats.push({ label: 'Closest set to complete', value: `${k} to go` });
+    paragraphs.push(`One thing stood out when I looked at your vault: you own ${fmtNum(f.nearSet.owned)} of the ${fmtNum(f.nearSet.total)} cards in <strong style="color:#ffffff;">${esc(plain)}</strong>. ${k === 1 ? 'The only one' : 'The ones'} still missing: ${joinList(shown)}.`);
     ctaLabel = "See What's Missing"; ctaUrl = f.nearSet.url;
   } else if (f.catalogAdds) {
-    subject = `${fmtNum(f.catalogAdds.count)} new cards landed in sets you collect`;
-    heading = 'New cards landed in your sets';
-    preheader = `Your ${cards}-card vault has new checklist cards waiting.`;
+    insight = 'catalog_adds';
+    const top = setTitle(f.catalogAdds.topMainSetName, f.catalogAdds.topSetName);
+    subject = f.catalogAdds.count === 1 ? 'A new card landed in a set you collect' : `${fmtNum(f.catalogAdds.count)} new cards landed in sets you collect`;
+    preheader = 'A quick note from Josh about your vault.';
+    paragraphs.push(f.catalogAdds.count === 1
+      ? `Since your last visit, we added a card to a set you already collect: ${esc(top)}.`
+      : `Since your last visit, we added ${fmtNum(f.catalogAdds.count)} cards to sets you already collect, including ${esc(top)}.`);
+  } else if (f.topCard) {
+    insight = 'top_card';
+    subject = `Your ${cards}-card vault has been waiting`;
+    preheader = 'A quick note from Josh about your vault.';
+    const from = f.topCard.setLabel ? ` from ${esc(f.topCard.setLabel)}` : '';
+    paragraphs.push(`I also noticed your most valuable card right now looks like your ${esc(f.topCard.name)}${from}, at an estimated ${fmtMoney(f.topCard.price)}.*`);
+    footnote = f.topCard.basis === 'sold'
+      ? '*Estimated from recent eBay sold prices. Values change often.'
+      : '*Estimated from current eBay asking prices, not completed sales. Values change often.';
   } else {
     subject = `Your ${cards}-card vault has been waiting`;
-    heading = 'Your vault has been waiting';
-    preheader = `${cards} cards, right where you left them.`;
+    preheader = 'A quick note from Josh about your vault.';
   }
 
-  if (f.catalogAdds) {
-    const top = esc(setTitle(f.catalogAdds.topMainSetName, f.catalogAdds.topSetName));
-    paragraphs.push(f.catalogAdds.count === 1
-      ? `Since your last visit, we added 1 card to a set you collect, in ${top}.`
-      : `Since your last visit, we added ${fmtNum(f.catalogAdds.count)} cards to sets you collect, including ${top}.`);
-  }
   if (f.newFeatures.length) {
-    paragraphs.push(`New since you were last in: ${joinList(f.newFeatures.map(esc))}.`);
+    paragraphs.push(`We have also been busy. Since you were last in, we added ${joinList(f.newFeatures.map(esc))}.`);
   }
-  if (f.topCard) {
-    stats.push({ label: 'Top card by estimated value', value: `${esc(f.topCard.name)}, ${fmtMoney(f.topCard.price)}` });
-    footnote = f.topCard.basis === 'sold'
-      ? 'Estimated value is based on recent eBay sold prices and can change.'
-      : 'Estimated value is based on current eBay asking prices, not sold prices, and can change.';
-  }
-  paragraphs.push('Come back in whenever you are ready.');
-  return { subject, preheader, heading, paragraphs, stats, ctaLabel, ctaUrl, footnote };
+  paragraphs.push("I'd really like to hear what would make the vault more useful for you, or what pulled you away. Just hit reply. It comes straight to me, and I read every one.");
+  paragraphs.push('Thanks for collecting with us,<br>Josh<br><span style="color:#8a919c;font-size:14px;">Founder, Marvelous Card Vault</span>');
+  return { subject, preheader, heading: 'A quick note from Josh', paragraphs, ctaLabel, ctaUrl, footnote, insight };
 }

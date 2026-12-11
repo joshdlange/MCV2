@@ -13,3 +13,9 @@ description: Durable findings from the read-only Dec 2026 lifecycle/retention as
 - Prod Apple subscription events never arrived: the RevenueCat webhook secret was unset in prod (webhook returns 503), so Apple changes are only seen via the overview baseline. subscription_truth_snapshots undercounts paying Apple users; the Dashboard's live Stripe+RevenueCat check is the trustworthy paying count.
 - Email links must use app.marvelcardvault.com. www.marvelcardvault.com is a separate marketing site with no app or /api routes, so unsubscribe/CTA links there 404 (found and fixed Dec 11 2026).
 - Cancellation feedback email and personalized dormant reactivation (`dormant-engaged-personal`) were built as drafts; neither may be switched on or sent until the owner approves content and audience. 116 of the 130 >100-card dormant collectors already got the generic dormant-engaged email.
+
+## Billing count + reactivation decisions (Dec 11 2026)
+- Authoritative paying count = live Subscription Truth overview (~63). Snapshot table undercounts because Apple "paying" rows are only written by the RevenueCat webhook, which returns 503 in prod until REVENUECAT_WEBHOOK_SECRET is set. Apple cancellations/expirations are not processed until then.
+- Owner rule: never revoke access or touch billing records without explicit approval (11 expired Apple SUPER_HERO accounts + 6 no-billing accounts awaiting decision).
+- Owner-approved brand for emails is "Marvelous Card Vault". lifecycleTemplate `brand:'current'` = compact header (in-app hero mark + wordmark), no hero image. Older templates still use legacy branding until reviewed one by one.
+- Personal reactivation = note from Josh, reply-to josh@marvelcardvault.com, one insight only (near-set > catalog adds > top card), card count once. Rollout: phase 1 never-got-generic only; phase 2 flag adds prior generic recipients still inactive 30+ days after; 20/day; generic skips 100+ card collectors while personal is active.

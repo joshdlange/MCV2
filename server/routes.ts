@@ -75,7 +75,7 @@ import * as emailTriggers from "./services/emailTriggers";
 import { deleteImageAdminUpload, downloadPublicImage, uploadImageAdminUrl } from "./services/imageMigration";
 import { vaultUpgradeAnnouncementTemplate } from "./services/emailTemplates";
 import { startEmailCronJobs, startVaultUpgradeDripCron, runVaultUpgradeDripNow, getVaultUpgradeDripStatus } from "./jobs/emailCron";
-import { LIFECYCLE_EMAILS, getLifecycleEmail, getLifecycleStatus, sendLifecycleWelcome, runFirstCardNudgeNow, startLifecycleEmailCron } from "./jobs/lifecycleEmails";
+import { LIFECYCLE_EMAILS, getLifecycleEmail, getLifecycleStatus, getReactivationResults, sendLifecycleWelcome, runFirstCardNudgeNow, startLifecycleEmailCron } from "./jobs/lifecycleEmails";
 import { initializeUpcomingSets, syncRSSFeed, expireReleasedSets } from "./services/upcomingSetsSync";
 import { verifyRcEntitlement, reconcileRevenueCatSubscriptions, startRevenueCatReconcileCron, SYSTEM_USER_FIREBASE_UID } from "./services/revenueCatSync";
 import {
@@ -5304,6 +5304,17 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     } catch (error) {
       console.error('Lifecycle status error:', error);
       res.status(500).json({ message: "Failed to load lifecycle status" });
+    }
+  });
+
+  // Win-back results: clicks, returns and card adds after each reactivation email
+  app.get("/api/admin/lifecycle/reactivation-results", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: "Admin access required" });
+      res.json(await getReactivationResults());
+    } catch (error) {
+      console.error('Reactivation results error:', error);
+      res.status(500).json({ message: "Failed to load reactivation results" });
     }
   });
 

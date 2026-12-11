@@ -55,6 +55,16 @@ const NUDGE_BATCH_LIMIT = 50; // per hourly run — well under Resend limits
 // App deployment, NOT www (separate marketing site without app routes).
 const APP_URL = 'https://app.marvelcardvault.com';
 
+/** Replies to the personal reactivation note go to the founder. */
+const FOUNDER_REPLY_TO = 'josh@marvelcardvault.com';
+/** Gradual rollout: at most this many personal reactivation emails per 24h. */
+export const REACTIVATION_DAILY_LIMIT = 20;
+/** Phase switch. false = phase 1 (only collectors who never received the
+ *  generic dormant-engaged email). Flip to true only after the owner reviews
+ *  phase 1 results; phase 2 then adds earlier generic recipients who stayed
+ *  inactive since that email and received it 30+ days ago. */
+export const REACTIVATION_INCLUDE_PRIOR_GENERIC = false;
+
 /** Preview-only example (admin preview/test sends have no real collector). */
 const SAMPLE_REACTIVATION_FACTS: ReactivationFacts = {
   cardCount: 248, lastLogin: '2026-10-01T00:00:00.000Z',
@@ -118,6 +128,8 @@ export type HeroImageKey =
 // marvelcardvault.com is a SEPARATE marketing-site project that does NOT have
 // these files — never use it for email assets.
 export const EMAIL_ASSET_BASE_URL = 'https://app.marvelcardvault.com';
+/** Current in-app brand mark (white hero on red tile), served from client/public/email-assets. */
+const BRAND_MARK_URL = `${EMAIL_ASSET_BASE_URL}/email-assets/brand-mark.png`;
 export const HERO_IMAGES: Record<HeroImageKey, { url: string | null; alt: string }> = {
   'email-hero-vault-starter':      { url: `${EMAIL_ASSET_BASE_URL}/email-assets/email-hero-vault-starter.jpg`,      alt: 'A glowing collector vault with trading cards.' },
   'email-hero-keep-building':      { url: `${EMAIL_ASSET_BASE_URL}/email-assets/email-hero-keep-building.jpg`,      alt: 'Stacks of trading cards and binder pages in a collector workspace.' },
@@ -202,8 +214,14 @@ function lifecycleTemplate(opts: {
   /** Optional personalized stat/value rows rendered between body copy and CTA.
    *  Only pass values that eligibility rules GUARANTEE are truthful. */
   stats?: { label: string; value: string }[];
+  /** 'current' = Marvelous Card Vault branding: compact header with the in-app
+   *  brand mark + wordmark, no hero, renamed footer. Older templates keep the
+   *  legacy header until they are reviewed one by one. */
+  brand?: 'legacy' | 'current';
 }): { html: string; text: string } {
-  const hero = opts.heroKey ? HERO_IMAGES[opts.heroKey] : null;
+  const current = opts.brand === 'current';
+  const hero = !current && opts.heroKey ? HERO_IMAGES[opts.heroKey] : null;
+  const brandName = current ? 'Marvelous Card Vault' : 'Marvel Card Vault';
   const heroHtml = hero?.url
     ? `<tr><td style="padding:0;"><img src="${hero.url}" alt="${hero.alt}" width="600" style="width:100%;max-width:600px;height:auto;display:block;"></td></tr>`
     : '';
@@ -241,9 +259,14 @@ function lifecycleTemplate(opts: {
   <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:${DARK_BG};">
     <tr><td style="padding:40px 20px;">
       <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background-color:${CARD_BG};border-radius:12px;overflow:hidden;">
-        <tr><td style="padding:14px 24px;text-align:center;background-color:#0B1120;border-bottom:2px solid ${BRAND_RED};">
+        ${current ? `<tr><td style="padding:16px 24px;background-color:#0B1120;border-bottom:2px solid ${BRAND_RED};">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr>
+            <td style="vertical-align:middle;padding-right:10px;"><img src="${BRAND_MARK_URL}" alt="" width="32" height="32" style="width:32px;height:32px;display:block;border:0;"></td>
+            <td style="vertical-align:middle;font-family:Impact,'Arial Narrow Bold','Arial Narrow',Arial,sans-serif;font-size:22px;line-height:1;letter-spacing:1.5px;color:#ffffff;white-space:nowrap;">MARVELOUS CARD VAULT</td>
+          </tr></table>
+        </td></tr>` : `<tr><td style="padding:14px 24px;text-align:center;background-color:#0B1120;border-bottom:2px solid ${BRAND_RED};">
           <img src="${LOGO_URL}" alt="Marvel Card Vault" width="96" style="width:96px;height:auto;display:inline-block;vertical-align:middle;">
-        </td></tr>
+        </td></tr>`}
         ${heroHtml}
         <tr><td style="padding:28px 40px 40px;">
           ${eyebrowHtml}<h1 style="margin:0 0 20px;font-size:28px;font-weight:700;color:${TEXT_PRIMARY};line-height:1.2;">${opts.heading}</h1>
@@ -254,10 +277,10 @@ function lifecycleTemplate(opts: {
           ${footnoteHtml}
         </td></tr>
         <tr><td style="padding:30px 40px;background-color:${DARK_BG};border-top:1px solid #334155;text-align:center;">
-          <p style="margin:0 0 10px;font-size:14px;color:${TEXT_SECONDARY};"><strong style="color:${BRAND_RED};">Marvel Card Vault</strong></p>
-          <p style="margin:0 0 10px;font-size:12px;color:${TEXT_SECONDARY};">Marvel Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p>
+          <p style="margin:0 0 10px;font-size:14px;color:${TEXT_SECONDARY};"><strong style="color:${BRAND_RED};">${brandName}</strong></p>
+          <p style="margin:0 0 10px;font-size:12px;color:${TEXT_SECONDARY};">${brandName} is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p>
           <p style="margin:0;font-size:12px;color:${TEXT_SECONDARY};">
-            <a href="${APP_URL}" style="color:${BRAND_RED};text-decoration:none;">Visit Website</a> |
+            <a href="${APP_URL}" style="color:${BRAND_RED};text-decoration:none;">${current ? 'Open the App' : 'Visit Website'}</a> |
             <a href="${APP_URL}/profile" style="color:${BRAND_RED};text-decoration:none;">Email Preferences</a> |
             <a href="{{UNSUBSCRIBE_URL}}" style="color:${BRAND_RED};text-decoration:underline;">Unsubscribe</a>
           </p>
@@ -272,14 +295,15 @@ function lifecycleTemplate(opts: {
     ...(opts.eyebrow ? [opts.eyebrow, ''] : []),
     opts.heading,
     '',
-    ...opts.paragraphs.map(p => p.replace(/<[^>]+>/g, '')),
+    ...opts.paragraphs.map(p => p.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")).flatMap(p => [p, '']),
     ...(opts.stats?.length ? [...opts.stats.map(s2 => `${s2.label}: ${s2.value}`), ''] : []),
     ...(opts.codeBlock ? ['', `Your code: ${opts.codeBlock.code}`, opts.codeBlock.note] : []),
     '',
     `${opts.ctaLabel}: ${opts.ctaUrl}`,
     ...(opts.footnote ? [opts.footnote] : []),
     '',
-    'Marvel Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.',
+    `${brandName} is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.`,
     'Unsubscribe: {{UNSUBSCRIBE_URL}}',
   ].join('\n');
 
@@ -311,6 +335,12 @@ export interface LifecycleEmailDef {
   /** Per-recipient personalization for batch journeys. Returning null skips
    *  the recipient (nothing truthful to say). ctx.subject overrides subject. */
   buildContext?: (user: { id: number }) => Promise<Record<string, string> | null>;
+  /** Optional sender display name (address stays the verified default). */
+  fromName?: string;
+  /** Optional Reply-To address, e.g. the founder's inbox. */
+  replyTo?: string;
+  /** Optional per-journey throttle: max sends per rolling 24h. */
+  dailyLimit?: number;
   /** Estimated currently-eligible users (opted-in, before the 14-day cap). */
   eligibleCount: () => Promise<number>;
   eligibilityNote: string;
@@ -521,6 +551,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
     ctaLabel: 'Share Feedback',
     ctaUrl: `${APP_URL}/api/cancellation-feedback`,
     render: ({ ctx }) => lifecycleTemplate({
+      brand: 'current',
       eyebrow: 'ONE QUICK QUESTION',
       preheader: 'One optional question. Your cancellation is already done.',
       heading: 'Can we ask why you canceled?',
@@ -532,7 +563,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       ],
       ctaLabel: 'Share Feedback',
       ctaUrl: ctx?.feedbackUrl || `${APP_URL}/api/cancellation-feedback`,
-      footnote: 'Your answer goes only to the Marvel Card Vault team. It does not change your account.',
+      footnote: 'Your answer goes only to the Marvelous Card Vault team. It does not change your account.',
     }),
     eligibleCount: async () => 0, // event-triggered by cancellations, never batch-sent
     eligibilityNote: 'Event-triggered when a Stripe or Apple subscription is canceled (renewal turned off or subscription ended by cancellation; NOT payment failures). Only cancellations within 7 days that happen AFTER this email is switched on. Once per collector ever across all providers. Respects marketing opt-in and unsubscribe. Exempt from the 14-day cap. Production only.',
@@ -881,37 +912,53 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
   {
     // Personalized successor to 'dormant-engaged'. Draft until the owner
     // approves content + audience; the generic version stays unchanged.
+    // Personalized successor to 'dormant-engaged': a personal note from Josh.
+    // Draft until the owner approves content + audience. Rollout is phased
+    // (REACTIVATION_INCLUDE_PRIOR_GENERIC) and throttled (dailyLimit).
     key: 'dormant-engaged-personal',
-    heroKey: 'email-hero-dormant-engaged',
     jobName: 'lifecycle-dormant-engaged-personal',
     stage: 'Retention',
     active: false,
     subject: 'Your vault has been waiting',
-    preheader: 'New cards, features, and progress are waiting in your vault.',
-    ctaLabel: 'Return to Your Vault',
+    preheader: 'A quick note from Josh about your vault.',
+    ctaLabel: 'Open My Vault',
     ctaUrl: APP_URL,
+    fromName: 'Josh at Marvelous Card Vault',
+    replyTo: FOUNDER_REPLY_TO,
+    dailyLimit: REACTIVATION_DAILY_LIMIT,
     buildContext: async (u) => {
+      // Re-check right before sending: still inactive 30+ days, still has
+      // more than 100 cards, and no bounce or spam complaint on record.
+      // (Opt-in and the 14-day cap are re-checked again inside claimAndSend.)
+      const fresh: any = await db.execute(sql`
+        SELECT u.display_name,
+               (u.last_login IS NOT NULL AND u.last_login <= now() - interval '30 days') AS inactive,
+               (SELECT count(*) FROM user_collections uc WHERE uc.user_id = u.id) > 100 AS big,
+               EXISTS (SELECT 1 FROM email_events ev WHERE lower(trim(ev.email)) = lower(trim(u.email))
+                       AND ev.event_type IN ('email.bounced','email.complained','bounced','complained')) AS suppressed
+        FROM users u WHERE u.id = ${u.id} LIMIT 1`);
+      const row = (fresh.rows ?? fresh)[0];
+      if (!row || !row.inactive || !row.big || row.suppressed) return null;
       const facts = await buildReactivationFacts(u.id);
       if (!facts) return null;
-      return { subject: composeReactivationContent(facts).subject, personal: JSON.stringify(facts) };
+      const content = composeReactivationContent(facts, { displayName: row.display_name });
+      return { subject: content.subject, personal: JSON.stringify(facts) };
     },
-    render: ({ ctx }) => {
+    render: ({ ctx, displayName }) => {
       const facts: ReactivationFacts = ctx?.personal ? JSON.parse(ctx.personal) : SAMPLE_REACTIVATION_FACTS;
-      const c = composeReactivationContent(facts);
+      const c = composeReactivationContent(facts, { displayName });
       return lifecycleTemplate({
-        eyebrow: 'COME BACK TO THE VAULT',
-        heroKey: 'email-hero-dormant-engaged',
+        brand: 'current',
         preheader: c.preheader,
         heading: c.heading,
         paragraphs: c.paragraphs,
-        stats: c.stats,
         ctaLabel: c.ctaLabel,
         ctaUrl: c.ctaUrl,
         footnote: c.footnote,
       });
     },
     eligibleCount: async () => countUsers(DORMANT_ENGAGED_PERSONAL_WHERE()),
-    eligibilityNote: 'More than 100 cards, 30+ days since last sign-in, opted in, not already sent this version, under 14-day cap. Personalized per collector from Vault Intel; collectors with no verifiable facts are skipped. Admin-run only, typed confirmation required.',
+    eligibilityNote: 'Opted in, more than 100 cards, 30+ days since last sign-in, no bounce/complaint, not already sent this version, under 14-day cap. Phase 1: only collectors who never got the generic win-back. Phase 2 (after approval): also earlier generic recipients who stayed inactive since, 30+ days after that email. Max ' + REACTIVATION_DAILY_LIMIT + ' per day. Reply-to goes to Josh.',
   },
   {
     key: 'dormant-upgrade',
@@ -1102,13 +1149,29 @@ function DORMANT_STARTED_WHERE() {
 function DORMANT_ENGAGED_WHERE() {
   // Joshua's timing: 45-60 days for engaged (10+ card) collectors
   return and(optedIn(), TEN_PLUS_CARDS, INACTIVE_45,
-    notAlreadySent('lifecycle-dormant-engaged'), UNDER_CAP);
+    notAlreadySent('lifecycle-dormant-engaged'),
+    // Never follow the personal note with the generic version.
+    notAlreadySent('lifecycle-dormant-engaged-personal'), UNDER_CAP);
 }
 /** Owner-approved audience (Dec 2026): more than 100 cards, 30+ days since
  *  last sign-in, opted in. Personalized from Vault Intel. */
 const OVER_100_CARDS = sql`(SELECT count(*) FROM user_collections uc WHERE uc.user_id = ${users.id}) > 100`;
+const NOT_SUPPRESSED = sql`NOT EXISTS (
+  SELECT 1 FROM email_events ev WHERE lower(trim(ev.email)) = lower(trim(${users.email}))
+    AND ev.event_type IN ('email.bounced','email.complained','bounced','complained'))`;
+const NEVER_GOT_GENERIC = notAlreadySent('lifecycle-dormant-engaged');
+/** Earlier generic recipient who has not signed in since, 30+ days later. */
+const PRIOR_GENERIC_STILL_INACTIVE = sql`EXISTS (
+  SELECT 1 FROM email_logs el WHERE el.job_name = 'lifecycle-dormant-engaged'
+    AND lower(trim(el.email)) = lower(trim(${users.email}))
+    AND (el.status IS NULL OR el.status <> 'failed')
+    AND el.sent_at <= now() - interval '30 days'
+    AND ${users.lastLogin} < el.sent_at)`;
 function DORMANT_ENGAGED_PERSONAL_WHERE() {
-  return and(optedIn(), OVER_100_CARDS, INACTIVE_30,
+  const phase = REACTIVATION_INCLUDE_PRIOR_GENERIC
+    ? sql`(${NEVER_GOT_GENERIC} OR ${PRIOR_GENERIC_STILL_INACTIVE})`
+    : NEVER_GOT_GENERIC;
+  return and(optedIn(), OVER_100_CARDS, INACTIVE_30, NOT_SUPPRESSED, phase,
     notAlreadySent('lifecycle-dormant-engaged-personal'), UNDER_CAP);
 }
 function DORMANT_UPGRADE_WHERE() {
@@ -1362,10 +1425,25 @@ export async function runLifecycleJourneyNow(
       }
       limit = Math.min(limit, remaining);
     }
+    if (def.dailyLimit) {
+      const own: any = await db.execute(sql`
+        SELECT count(*)::int AS c FROM email_logs
+        WHERE job_name = ${def.jobName} AND sent_at > now() - interval '24 hours'
+          AND (status IS NULL OR status <> 'failed')`);
+      const left = def.dailyLimit - Number((own.rows ?? own)[0]?.c || 0);
+      if (left <= 0) return { sent: 0, failed: 0, eligible: 0, skipped: true, error: `${key} daily limit reached (${def.dailyLimit}/24h)` };
+      limit = Math.min(limit, left);
+    }
+    // While the personal note is active, the generic version leaves its
+    // audience (100+ cards) alone so the two campaigns never overlap.
+    const personalDef = getLifecycleEmail('dormant-engaged-personal');
+    const where = key === 'dormant-engaged' && personalDef && (await isLifecycleActive(personalDef))
+      ? and(whereFn(), sql`NOT (${OVER_100_CARDS})`)
+      : whereFn();
     const batch = await db
       .select({ id: users.id, email: users.email, displayName: users.displayName })
       .from(users)
-      .where(whereFn())
+      .where(where)
       .orderBy(users.createdAt)
       .limit(limit);
     let sent = 0, failed = 0;
@@ -1398,6 +1476,32 @@ export async function runLifecycleJourneyNow(
     }
     journeyRunning[key] = false;
   }
+}
+
+/**
+ * Win-back results for the generic and personal reactivation emails, per
+ * recipient measured from their own send time: clicked (Resend webhook),
+ * came back (signed in after the send), and added cards after the send.
+ * Replies go to the founder's inbox and are counted there, not here.
+ */
+export async function getReactivationResults(): Promise<Array<{
+  jobName: string; sent: number; clicked: number; returned: number; addedCards: number; cardsAdded: number;
+}>> {
+  const res: any = await db.execute(sql`
+    SELECT el.job_name,
+      count(*)::int AS sent,
+      count(*) FILTER (WHERE EXISTS (SELECT 1 FROM email_events ev WHERE ev.provider_message_id = el.provider_message_id AND ev.event_type IN ('clicked','email.clicked')))::int AS clicked,
+      count(*) FILTER (WHERE u.last_login > el.sent_at)::int AS returned,
+      count(*) FILTER (WHERE EXISTS (SELECT 1 FROM user_collections uc WHERE uc.user_id = u.id AND uc.acquired_date > el.sent_at))::int AS added_cards,
+      coalesce(sum((SELECT count(*) FROM user_collections uc WHERE uc.user_id = u.id AND uc.acquired_date > el.sent_at)), 0)::int AS cards_added
+    FROM email_logs el JOIN users u ON u.id = el.user_id
+    WHERE el.job_name IN ('lifecycle-dormant-engaged', 'lifecycle-dormant-engaged-personal')
+      AND (el.status IS NULL OR el.status <> 'failed')
+    GROUP BY el.job_name ORDER BY el.job_name`);
+  return ((res.rows ?? res) as any[]).map((r) => ({
+    jobName: r.job_name, sent: Number(r.sent), clicked: Number(r.clicked), returned: Number(r.returned),
+    addedCards: Number(r.added_cards), cardsAdded: Number(r.cards_added),
+  }));
 }
 
 export function getLifecycleEmail(key: string): LifecycleEmailDef | undefined {
@@ -1711,6 +1815,8 @@ async function claimAndSend(
       subject: ctx?.subject || def.subject,
       html,
       text,
+      ...(def.fromName ? { from: `${def.fromName} <no-reply@marvelcardvault.com>` } : {}),
+      ...(def.replyTo ? { replyTo: def.replyTo } : {}),
       template: def.jobName,
       jobName: def.jobName,
       skipLog: true, // we own the log row
