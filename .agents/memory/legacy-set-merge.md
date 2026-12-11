@@ -16,3 +16,5 @@ The idempotent slug-based merge seed (`server/seeds/mergeDuplicateLegacySets.ts`
 For collector metadata conflicts, keep the surviving row's editable values and retain lossless absorbed-row snapshots in the private admin audit ledger, never in survivor notes.
 **Why:** distinct physical copies can have conflicting metadata even when they map to one catalog card; survivor notes may be shared through a listing and would expose an unlisted copy's private details.
 **How to apply:** use this policy for narrowly authorized catalog merges, preserving total quantity without adding XP. Any private audit snapshot must also participate in account erasure; audit text has no user foreign key to provide automatic cleanup.
+
+- The legacy-set regression test asserts live dev catalog counts (set totals, image counts). Owner-approved catalog additions or trusted image uploads legitimately change them; update the expected number with a comment naming the approved change, never loosen it to a range.

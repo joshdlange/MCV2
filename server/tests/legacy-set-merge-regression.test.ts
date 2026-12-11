@@ -1081,8 +1081,10 @@ test("legacy set repair consolidates known duplicate and misplaced checklists id
   assert.equal(first.power_target_non_insert_cards, 0);
 
   assert.equal(first.lost_source_active, true);
-  assert.equal(first.lost_source_total, 135);
-  assert.equal(first.lost_source_active_cards, 135);
+  // 135 original cards plus the 15 owner-approved unnumbered base cards
+  // (checklist positions 135–149) added by addFlair1994MissingBase.
+  assert.equal(first.lost_source_total, 150);
+  assert.equal(first.lost_source_active_cards, 150);
   assert.equal(first.misplaced_lm_active_cards, 0);
   assert.equal(first.legitimate_base_namesakes, 2);
   assert.equal(first.lost_target_active, true);
@@ -1111,7 +1113,9 @@ test("legacy set repair consolidates known duplicate and misplaced checklists id
   assert.equal(first.lenticular_2024_numbers_1_to_100, 100);
   assert.equal(first.lenticular_2024_active_len_cards, 0);
   assert.equal(first.lenticular_2024_archived_len_cards, 100);
-  assert.equal(first.lenticular_2024_front_images, 99);
+  // #10 Adam Warlock gained a trusted-uploader front image after this repair
+  // shipped; all 100 cards now have fronts (matches production).
+  assert.equal(first.lenticular_2024_front_images, 100);
   assert.equal(first.lenticular_2024_back_images, 30);
   assert.equal(first.lenticular_2024_blob_target, 1);
 

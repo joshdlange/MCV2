@@ -45,7 +45,7 @@ function scanHarness(options: {
   failCollection?: boolean; failImage?: boolean; visualV1?: boolean;
   telemetry?: boolean;
   frontFile?: File | null; token?: string | null; autoApproved?: boolean;
-  owned?: boolean; afterCollection?: (context: Record<string, any>) => void;
+  owned?: boolean; stage?: string; exactVersionConfirmed?: boolean; afterCollection?: (context: Record<string, any>) => void;
   afterToken?: (context: Record<string, any>) => void;
   afterUpload?: (context: Record<string, any>) => void;
 } = {}) {
@@ -55,6 +55,7 @@ function scanHarness(options: {
   const pending: Promise<unknown>[] = [];
   const telemetryEvents: Array<{ update: unknown; pathsAtAttempt: string[] }> = [];
   const selectedCard = { cardId: options.cardId ?? 902, name: 'Manually selected card' };
+  const photo = options.frontFile === undefined ? new File(['cropped photo'], 'front.jpg', { type: 'image/jpeg' }) : options.frontFile;
   const context: Record<string, any> = {
     Error,
     selectedCard,
@@ -63,8 +64,14 @@ function scanHarness(options: {
       record: (update: unknown) => telemetryEvents.push({ update: JSON.parse(JSON.stringify(update)), pathsAtAttempt: calls.map(call => call.path) }),
     } : null },
     visualV1: options.visualV1 ?? false,
-    frontFile: options.frontFile === undefined ? new File(['cropped photo'], 'front.jpg', { type: 'image/jpeg' }) : options.frontFile,
+    frontFile: photo,
+    // Visual mode uploads the reviewed front photo (reviewPhotoFile); classic mode uses frontFile.
+    reviewPhotoFile: photo,
     alreadyOwned: options.owned ?? false,
+    // Visual Scan to Add only saves from the confirmed step after the collector
+    // ticks the exact-version checkbox; model that real precondition.
+    stage: options.stage ?? 'confirmed',
+    exactVersionConfirmed: options.exactVersionConfirmed ?? true,
     user: { getIdToken: async () => {
       options.afterToken?.(context);
       return options.token === undefined ? 'firebase-test-token' : options.token;
@@ -183,11 +190,20 @@ test('visual opted-in photo uses retained front File, Firebase Bearer, and multi
   assert.equal(upload.headers.Authorization, 'Bearer firebase-test-token');
   assert.equal(upload.headers['Content-Type'], undefined, 'browser supplies multipart boundary');
   assert.ok(upload.body instanceof FormData);
-  assert.deepEqual([...upload.body.keys()], ['frontImage']);
+  assert.deepEqual([...upload.body.keys()], ['frontImage', 'source']);
+  assert.equal(upload.body.get('source'), 'scan_to_add', 'server attributes the photo to Scan to Add');
   const submitted = upload.body.get('frontImage') as File;
   assert.equal(submitted.name, front.name);
   assert.equal(await submitted.text(), await front.text());
   assert.ok(harness.states.includes('photo:submitted'));
+});
+
+test('visual confirm never saves before the confirmed step and exact-version checkbox', async () => {
+  for (const blocked of [{ stage: 'versions' }, { stage: 'results' }, { exactVersionConfirmed: false }]) {
+    const harness = scanHarness({ visualV1: true, ...blocked });
+    await performMutation(harness);
+    assert.deepEqual(harness.calls, [], `no save or upload for ${JSON.stringify(blocked)}`);
+  }
 });
 
 test('visual photo opt-out never uploads, including an already-owned card', async () => {
@@ -227,6 +243,7 @@ test('visual mode, File, and opt-in are snapshotted before the collection await'
     visualV1: true, frontFile: front,
     afterCollection: context => {
       context.frontFile = new File(['new scan'], 'new.jpg');
+      context.reviewPhotoFile = new File(['new scan'], 'new.jpg');
       context.submitImage = false;
       context.visualV1 = false;
       context.scanResult.imageUrl = 'https://example.com/unrelated.jpg';

@@ -159,3 +159,6 @@ Use attributable, unambiguous historical collector confirmations as sourced labe
 **Why:** The user rejected repeated labeling and a permanent engineering-heavy admin workflow. Historical selected IDs can record explicit confirmation, whereas stored top predictions cannot. Confirmation before an ownership request does not prove that ownership was added.
 
 **How to apply:** Keep label source/audit evidence explicit, prioritize manual labels, and never equate possible duplicate IDs automatically. Keep technical review diagnostics collapsed and identify frozen historical suggestions as historical—not fresh DINO results.
+## Closed (owner, Dec 11 2026)
+Scan to Add is closed. No further recognition development or experiments are authorized. Stage 3 shadow logging went live in production Dec 11 2026 (stores scores and card IDs only). The owner will revisit recognition accuracy after about seven days of production shadow data (around Dec 18 2026); use the read-only shadow report script then.
+**Why:** the owner asked.
