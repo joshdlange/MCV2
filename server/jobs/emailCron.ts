@@ -532,6 +532,13 @@ export function getVaultUpgradeStatus() {
  */
 const VAULT_UPGRADE_JOB_NAME = 'campaign-vault-upgrade-send';
 const VAULT_UPGRADE_DRIP_DAILY_LIMIT = 90;
+/**
+ * PAUSED (Dec 2026, owner decision): the drip kept sending a stale launch
+ * announcement to new signups days after they joined. Welcome + first-card
+ * emails cover new collectors instead. While paused the cron is never started
+ * and manual runs are refused. Flip to false only with owner approval.
+ */
+export const VAULT_UPGRADE_DRIP_PAUSED = true;
 let vaultUpgradeDripLastRun: { at: Date; sent: number; failed: number; remaining: number } | null = null;
 // Single-flight guard: prevents the daily cron and a manual trigger (or two
 // manual triggers) from running concurrently and double-sending the same batch.
@@ -563,7 +570,11 @@ async function getRemainingVaultUpgradeRecipients() {
 
 export async function runVaultUpgradeDripNow(
   limit: number = VAULT_UPGRADE_DRIP_DAILY_LIMIT
-): Promise<{ sent: number; failed: number; remaining: number; attempted: number; skipped?: boolean }> {
+): Promise<{ sent: number; failed: number; remaining: number; attempted: number; skipped?: boolean; paused?: boolean }> {
+  if (VAULT_UPGRADE_DRIP_PAUSED) {
+    console.warn('[VaultUpgradeDrip] Drip is paused — no emails sent');
+    return { sent: 0, failed: 0, remaining: 0, attempted: 0, skipped: true, paused: true };
+  }
   if (vaultUpgradeDripRunning) {
     console.warn('[VaultUpgradeDrip] A drip run is already in progress — skipping this trigger');
     const remaining = (await getRemainingVaultUpgradeRecipients()).length;
@@ -643,6 +654,10 @@ let vaultUpgradeDripStarted = false;
 export function startVaultUpgradeDripCron(): void {
   if (vaultUpgradeDripStarted) return;
   vaultUpgradeDripStarted = true;
+  if (VAULT_UPGRADE_DRIP_PAUSED) {
+    console.log('⏸️ Vault Upgrade drip is PAUSED — cron not started');
+    return;
+  }
   vaultUpgradeDripJob.start();
   console.log(`📧 Vault Upgrade drip cron started (daily 9 AM CT, up to ${VAULT_UPGRADE_DRIP_DAILY_LIMIT}/day until complete)`);
 }
@@ -666,6 +681,7 @@ export async function getVaultUpgradeDripStatus() {
     remaining,
     daysLeft: Math.ceil(remaining / VAULT_UPGRADE_DRIP_DAILY_LIMIT),
     jobRunning: vaultUpgradeDripJob.running || false,
+    paused: VAULT_UPGRADE_DRIP_PAUSED,
     lastRun: vaultUpgradeDripLastRun,
   };
 }

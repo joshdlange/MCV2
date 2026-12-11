@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { CancellationFeedbackCard } from "@/components/admin/CancellationFeedbackCard";
 
 // ─────────────────────────────────────────────────────────────
 // Resend test email (safe: sends one test email to an address you enter)
@@ -309,6 +310,7 @@ interface VaultUpgradeDripStatus {
   remaining: number;
   daysLeft: number;
   jobRunning: boolean;
+  paused?: boolean;
   lastRun: { at: string; sent: number; failed: number; remaining: number } | null;
 }
 
@@ -324,7 +326,9 @@ function VaultUpgradeDripCard() {
   const dripMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/admin/campaigns/vault-upgrade/drip-now"),
     onSuccess: (data: any) => {
-      if (data.skipped) {
+      if (data.paused) {
+        toast({ title: "Drip is paused", description: "No emails were sent." });
+      } else if (data.skipped) {
         toast({ title: "Already sending", description: "A batch is already in progress. Try again in a moment." });
       } else {
         toast({ title: "Batch sent!", description: `${data.sent} sent, ${data.failed} failed, ${data.remaining} still remaining.` });
@@ -338,7 +342,8 @@ function VaultUpgradeDripCard() {
     },
   });
 
-  const done = !isLoading && status?.remaining === 0;
+  const paused = !!status?.paused;
+  const done = !isLoading && !paused && status?.remaining === 0;
 
   return (
     <Card className="border border-gray-200 opacity-90">
@@ -353,7 +358,9 @@ function VaultUpgradeDripCard() {
               <p className="text-xs text-gray-500">Announcement drip that finished in batches of {status?.dailyLimit ?? 90}/day</p>
             </div>
           </div>
-          {done ? (
+          {paused ? (
+            <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">Paused</Badge>
+          ) : done ? (
             <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">
               <CheckCircle2 className="h-3 w-3 mr-1" /> All Sent
             </Badge>
@@ -393,7 +400,9 @@ function VaultUpgradeDripCard() {
               </p>
             )}
 
-            {done ? (
+            {paused ? (
+              <p className="text-xs text-amber-700">Paused by owner decision. New signups no longer receive this announcement.</p>
+            ) : done ? (
               <p className="text-xs text-green-700 dark:text-green-400">✅ Everyone opted-in has received the announcement.</p>
             ) : (
               <div className="flex flex-wrap gap-2 items-center">
@@ -719,6 +728,7 @@ export default function AdminNotifications() {
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Lifecycle Emails</h2>
         <div className="space-y-3">
           <LifecycleEmailsCard />
+          <CancellationFeedbackCard />
         </div>
       </div>
 

@@ -6,7 +6,9 @@ import { eq } from 'drizzle-orm';
 import { passwordResetTemplate } from './emailTemplates';
 
 const DEFAULT_FROM = 'Marvelous Card Vault <no-reply@marvelcardvault.com>';
-const APP_BASE_URL = 'https://www.marvelcardvault.com';
+// Must be the APP deployment: www.marvelcardvault.com is a separate marketing
+// site with no /api routes, so unsubscribe links there 404.
+const APP_BASE_URL = 'https://app.marvelcardvault.com';
 
 // ============================================================
 // One-click unsubscribe (stateless, HMAC-signed by email).

@@ -85,4 +85,4 @@
 - [Vault Intel](vault-intel-direction.md) — editorial insight panel replacing Mission; honest price-basis wording, archived-card exclusion, badge-matched milestones.
 - [Scan index supplement](scan-supplement.md) — Stage 2 per-image supplement beside frozen index; rebuild/rollback; What If assets missing; rebuild after every import batch.
 - [Protected card images](protected-card-images.md) — automated repairs must skip approved/imported images by URL AND by recorded approval; 27 cards were overwritten pre-fix.
-- [Lifecycle retention audit Dec 2026](lifecycle-retention-audit-2026-12.md) — dead active toggles, first-hour activation, Apple-expired still Super Hero, no cancel feedback, cap vs weekly.
+- [Lifecycle retention audit Dec 2026](lifecycle-retention-audit-2026-12.md) — dead toggles, Apple webhook secret unset, email links must use app. domain (www 404s), drafts await approval.

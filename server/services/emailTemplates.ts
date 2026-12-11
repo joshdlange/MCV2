@@ -50,8 +50,8 @@ function baseTemplate({ title, bodyHtml, preheader }: { title: string; bodyHtml:
                 Your Ultimate Marvel Trading Card Collection Manager
               </p>
               <p style="margin: 0; font-size: 12px; color: ${TEXT_SECONDARY};">
-                <a href="https://www.marvelcardvault.com" style="color: ${BRAND_RED}; text-decoration: none;">Visit Website</a> |
-                <a href="https://www.marvelcardvault.com/settings" style="color: ${BRAND_RED}; text-decoration: none;">Email Preferences</a>
+                <a href="https://app.marvelcardvault.com" style="color: ${BRAND_RED}; text-decoration: none;">Visit Website</a> |
+                <a href="https://app.marvelcardvault.com/profile" style="color: ${BRAND_RED}; text-decoration: none;">Email Preferences</a>
               </p>
             </td>
           </tr>
@@ -100,7 +100,7 @@ export function welcomeTemplate(user: { displayName: string; username: string })
       <p style="margin: 0 0 10px; font-size: 14px; color: ${TEXT_PRIMARY};"><strong>Your Username:</strong> @${user.username}</p>
       <p style="margin: 0; font-size: 14px; color: ${TEXT_SECONDARY};">Ready to organize your Marvel collection</p>
     </div>
-    ${ctaButton('Track Your Collection', 'https://www.marvelcardvault.com')}
+    ${ctaButton('Track Your Collection', 'https://app.marvelcardvault.com')}
   `;
   return baseTemplate({ title: 'Welcome to Marvelous Card Vault', bodyHtml });
 }
@@ -240,7 +240,7 @@ export function badgeUnlockedTemplate(
     <p style="margin: 20px 0; font-size: 16px; text-align: center; color: ${TEXT_SECONDARY};">
       Nice work, ${user.displayName}.
     </p>
-    ${ctaButton('View Your Achievements', 'https://www.marvelcardvault.com/profile/badges')}
+    ${ctaButton('View Your Achievements', 'https://app.marvelcardvault.com/profile')}
   `;
   return baseTemplate({ title: 'Achievement Unlocked', bodyHtml });
 }
@@ -269,7 +269,7 @@ export function tradeProposedTemplate(
       <p style="margin: 0 0 10px; font-size: 14px; color: ${TEXT_PRIMARY};"><strong>Requesting:</strong></p>
       <p style="margin: 0; font-size: 14px; color: ${TEXT_SECONDARY};">${trade.requestedCards.slice(0, 3).join(', ')}${trade.requestedCards.length > 3 ? ` +${trade.requestedCards.length - 3} more` : ''}</p>
     </div>
-    ${ctaButton('Review Trade', `https://www.marvelcardvault.com/trades/${trade.id}`)}
+    ${ctaButton('Review Trade', `https://app.marvelcardvault.com/trades/${trade.id}`)}
   `;
   return baseTemplate({ title: 'Trade Proposal', bodyHtml });
 }
@@ -291,7 +291,7 @@ export function tradeAcceptedTemplate(
     <p style="margin: 0 0 20px; font-size: 16px; line-height: 1.6; color: ${TEXT_SECONDARY};">
       <strong style="color: ${TEXT_PRIMARY};">@${trade.partnerUsername}</strong> accepted your trade.
     </p>
-    ${ctaButton('View Trade', `https://www.marvelcardvault.com/trades/${trade.id}`)}
+    ${ctaButton('View Trade', `https://app.marvelcardvault.com/trades/${trade.id}`)}
   `;
   return baseTemplate({ title: 'Trade Accepted', bodyHtml });
 }
@@ -313,7 +313,7 @@ export function tradeDeclinedTemplate(
     <p style="margin: 0 0 20px; font-size: 16px; line-height: 1.6; color: ${TEXT_SECONDARY};">
       <strong style="color: ${TEXT_PRIMARY};">@${trade.partnerUsername}</strong> declined your trade.
     </p>
-    ${ctaButton('Find Other Collectors', 'https://www.marvelcardvault.com/community')}
+    ${ctaButton('Find Other Collectors', 'https://app.marvelcardvault.com/social')}
   `;
   return baseTemplate({ title: 'Trade Declined', bodyHtml });
 }
@@ -402,7 +402,7 @@ export function newSetNotificationTemplate(
       <h2 style="margin: 0 0 10px; font-size: 24px; color: ${TEXT_PRIMARY};">${setInfo.name}</h2>
       <p style="margin: 0; font-size: 16px; color: ${TEXT_SECONDARY};"><strong>Releases:</strong> ${setInfo.releaseDate}</p>
     </div>
-    ${ctaButton('See Upcoming Sets', 'https://www.marvelcardvault.com/upcoming-sets')}
+    ${ctaButton('See Upcoming Sets', 'https://app.marvelcardvault.com/upcoming-sets')}
   `;
   return baseTemplate({ title: 'New Set Incoming', bodyHtml });
 }
@@ -425,7 +425,7 @@ export function addFirstCardTemplate(user: { displayName: string }): string {
     <p style="margin: 0 0 20px; font-size: 16px; line-height: 1.6; color: ${TEXT_SECONDARY};">
       You haven't added any cards yet. Search our database of <strong style="color: ${TEXT_PRIMARY};">60,000+ Marvel cards</strong> to start organizing your collection.
     </p>
-    ${ctaButton('Add Your Cards', 'https://www.marvelcardvault.com')}
+    ${ctaButton('Add Your Cards', 'https://app.marvelcardvault.com')}
   `;
   return baseTemplate({ title: 'Track Your First Card', bodyHtml });
 }
@@ -450,7 +450,7 @@ export function finishSetupTemplate(user: { displayName: string }): string {
       <li style="margin-bottom: 10px;">Set up trade preferences</li>
       <li>Showcase your collection</li>
     </ul>
-    ${ctaButton('Update Profile', 'https://www.marvelcardvault.com/profile/edit')}
+    ${ctaButton('Update Profile', 'https://app.marvelcardvault.com/profile')}
   `;
   return baseTemplate({ title: 'Finish Your Profile', bodyHtml });
 }
@@ -476,7 +476,7 @@ export function inactiveUserTemplate(user: { displayName: string }): string {
         <li>New collectors joined</li>
       </ul>
     </div>
-    ${ctaButton("See What's New", 'https://www.marvelcardvault.com')}
+    ${ctaButton("See What's New", 'https://app.marvelcardvault.com')}
   `;
   return baseTemplate({ title: "What's New", bodyHtml });
 }
@@ -505,7 +505,7 @@ export function collectionMilestoneTemplate(
     <p style="margin: 20px 0 0; font-size: 16px; text-align: center; color: ${TEXT_SECONDARY};">
       Your collection keeps growing.
     </p>
-    ${ctaButton('View Your Collection', 'https://www.marvelcardvault.com/collection')}
+    ${ctaButton('View Your Collection', 'https://app.marvelcardvault.com/my-collection')}
   `;
   return baseTemplate({ title: 'Collection Milestone', bodyHtml });
 }
@@ -538,7 +538,7 @@ export function weeklyDigestTemplate(
       <h3 style="margin: 0 0 15px; font-size: 18px; color: ${TEXT_PRIMARY};">New Sets (${sets.length})</h3>
       ${setsHtml || '<p style="margin: 0; color: ${TEXT_SECONDARY};">No new sets this month</p>'}
     </div>
-    ${ctaButton('See New Sets', 'https://www.marvelcardvault.com')}
+    ${ctaButton('See New Sets', 'https://app.marvelcardvault.com')}
     <div style="background-color: ${DARK_BG}; padding: 25px; border-radius: 8px; margin: 30px 0 20px; border: 2px solid ${BRAND_RED}; text-align: center;">
       <p style="margin: 0 0 5px; font-size: 12px; color: ${BRAND_RED}; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Now on iOS</p>
       <h3 style="margin: 0 0 10px; font-size: 20px; color: ${TEXT_PRIMARY};">Marvelous Card Vault is on the App Store!</h3>
@@ -574,7 +574,7 @@ export function weeklyDigestTemplate(
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: ${TEXT_SECONDARY};">
               Not sure of an exact match? The built-in <strong style="color: ${TEXT_PRIMARY};">Card Picker</strong> lets you drill down by year, set, and subset to find the right card manually in seconds.
             </p>
-            <a href="https://www.marvelcardvault.com/scan"
+            <a href="https://app.marvelcardvault.com/scan"
                style="display: inline-block; background-color: ${BRAND_RED}; color: #ffffff; text-decoration: none; padding: 11px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px;">
               Try Scan to Add →
             </a>
@@ -662,7 +662,7 @@ export function thanks2uCouponTemplate(user: { displayName: string }): string {
  * Returns both HTML (for email clients) and plain-text (fallback).
  */
 export function vaultUpgradeAnnouncementTemplate(): { html: string; text: string } {
-  const APP_URL = 'https://www.marvelcardvault.com';
+  const APP_URL = 'https://app.marvelcardvault.com';
   const GOLD = '#F59E0B';
 
   const bodyHtml = `

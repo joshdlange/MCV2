@@ -315,6 +315,17 @@ server.listen({
     )`);
     await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS wishlist_share_links_token_idx ON wishlist_share_links (token)`);
     await runStartupDdl(sql`CREATE INDEX IF NOT EXISTS wishlist_share_links_user_idx ON wishlist_share_links (user_id)`);
+    // Optional cancellation feedback answers (one row per collector).
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS cancellation_feedback (
+      id serial PRIMARY KEY,
+      user_id integer NOT NULL CONSTRAINT cancellation_feedback_user_id_fkey REFERENCES users(id) ON DELETE CASCADE,
+      provider text NOT NULL,
+      reason text NOT NULL,
+      details text,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      updated_at timestamptz NOT NULL DEFAULT now()
+    )`);
+    await runStartupDdl(sql`CREATE UNIQUE INDEX IF NOT EXISTS cancellation_feedback_user_uniq ON cancellation_feedback (user_id)`);
     // Pricing method marker: NULL rows stay labelled as legacy estimates.
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);

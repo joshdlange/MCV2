@@ -37,6 +37,7 @@ import { db, pool } from '../db';
 import { users, userCollections, userWishlists, pcBinders, pcBinderShareLinks, emailLogs, cards } from '../../shared/schema';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { sendResendEmail } from '../services/emailService';
+import { buildReactivationFacts, composeReactivationContent, type ReactivationFacts } from '../services/reactivationPersonalization';
 
 // Users created before this date never receive the welcome/nudge sequence.
 // Set to the date this system shipped — do not move it backwards.
@@ -51,7 +52,19 @@ export const LIFECYCLE_V2_LAUNCH_DATE = new Date('2026-08-10T00:00:00Z');
 export const LIFECYCLE_CAP_DAYS = 14;
 const NUDGE_BATCH_LIMIT = 50; // per hourly run — well under Resend limits
 
-const APP_URL = 'https://www.marvelcardvault.com';
+// App deployment, NOT www (separate marketing site without app routes).
+const APP_URL = 'https://app.marvelcardvault.com';
+
+/** Preview-only example (admin preview/test sends have no real collector). */
+const SAMPLE_REACTIVATION_FACTS: ReactivationFacts = {
+  cardCount: 248, lastLogin: '2026-10-01T00:00:00.000Z',
+  nearSet: { setName: 'Base', mainSetName: '1992 Marvel Masterpieces', owned: 97, total: 100, missingCount: 3,
+    missing: [{ number: '12', name: 'Daredevil' }, { number: '58', name: 'Punisher' }, { number: '91', name: 'Venom' }],
+    url: `${APP_URL}/browse` },
+  catalogAdds: { count: 14, topSetName: 'Base', topMainSetName: '1994 Fleer Marvel Masterpieces' },
+  topCard: null,
+  newFeatures: ['Vault Covers you earn as you level up', 'shareable wishlists'],
+};
 const BRAND_RED = '#EF4444';
 const DARK_BG = '#0F172A';
 const CARD_BG = '#1E293B';
@@ -245,7 +258,7 @@ function lifecycleTemplate(opts: {
           <p style="margin:0 0 10px;font-size:12px;color:${TEXT_SECONDARY};">Marvel Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p>
           <p style="margin:0;font-size:12px;color:${TEXT_SECONDARY};">
             <a href="${APP_URL}" style="color:${BRAND_RED};text-decoration:none;">Visit Website</a> |
-            <a href="${APP_URL}/settings" style="color:${BRAND_RED};text-decoration:none;">Email Preferences</a> |
+            <a href="${APP_URL}/profile" style="color:${BRAND_RED};text-decoration:none;">Email Preferences</a> |
             <a href="{{UNSUBSCRIBE_URL}}" style="color:${BRAND_RED};text-decoration:underline;">Unsubscribe</a>
           </p>
         </td></tr>
@@ -292,7 +305,12 @@ export interface LifecycleEmailDef {
   preheader: string;
   ctaLabel: string;
   ctaUrl: string;
-  render: (u: { displayName?: string | null }) => { html: string; text: string };
+  /** ctx carries per-recipient values (e.g. a signed feedback link). Preview
+   *  and test sends call render without ctx, so templates must fall back. */
+  render: (u: { displayName?: string | null; ctx?: Record<string, string> }) => { html: string; text: string };
+  /** Per-recipient personalization for batch journeys. Returning null skips
+   *  the recipient (nothing truthful to say). ctx.subject overrides subject. */
+  buildContext?: (user: { id: number }) => Promise<Record<string, string> | null>;
   /** Estimated currently-eligible users (opted-in, before the 14-day cap). */
   eligibleCount: () => Promise<number>;
   eligibilityNote: string;
@@ -489,6 +507,35 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       notAlreadySent('lifecycle-subscription-cancelled'),
     )),
     eligibilityNote: 'Event-triggered by Stripe customer.subscription.deleted (cancellations AFTER activation only — never retroactive to the existing cancelled backlog). Respects marketing opt-in, once per user. Count shown = historical cancelled users for reference; they are NOT auto-emailed.',
+  },
+  {
+    key: 'cancellation-feedback',
+    jobName: 'lifecycle-cancellation-feedback',
+    stage: 'Retention',
+    active: false,
+    // Sent once, right after a cancellation, so it should not wait behind (or
+    // block) other lifecycle emails. Still respects marketing opt-in.
+    exemptFromCap: true,
+    subject: 'Can we ask why you canceled?',
+    preheader: 'One optional question. Your cancellation is already done.',
+    ctaLabel: 'Share Feedback',
+    ctaUrl: `${APP_URL}/api/cancellation-feedback`,
+    render: ({ ctx }) => lifecycleTemplate({
+      eyebrow: 'ONE QUICK QUESTION',
+      preheader: 'One optional question. Your cancellation is already done.',
+      heading: 'Can we ask why you canceled?',
+      paragraphs: [
+        'Hey collector,',
+        'Your Super Hero cancellation is all set. There is nothing else you need to do, and your vault and every card in it stay right where they are.',
+        'We would really like to know what led to your decision. It is one quick question, with room for a note if you want to say more.',
+        'Answering is completely optional.',
+      ],
+      ctaLabel: 'Share Feedback',
+      ctaUrl: ctx?.feedbackUrl || `${APP_URL}/api/cancellation-feedback`,
+      footnote: 'Your answer goes only to the Marvel Card Vault team. It does not change your account.',
+    }),
+    eligibleCount: async () => 0, // event-triggered by cancellations, never batch-sent
+    eligibilityNote: 'Event-triggered when a Stripe or Apple subscription is canceled (renewal turned off or subscription ended by cancellation; NOT payment failures). Only cancellations within 7 days that happen AFTER this email is switched on. Once per collector ever across all providers. Respects marketing opt-in and unsubscribe. Exempt from the 14-day cap. Production only.',
   },
   {
     key: 'near-limit-500',
@@ -832,6 +879,41 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
     eligibilityNote: '10+ cards, inactive 30+ days, opted in, not already sent, under 14-day cap. Admin-run only, typed confirmation required.',
   },
   {
+    // Personalized successor to 'dormant-engaged'. Draft until the owner
+    // approves content + audience; the generic version stays unchanged.
+    key: 'dormant-engaged-personal',
+    heroKey: 'email-hero-dormant-engaged',
+    jobName: 'lifecycle-dormant-engaged-personal',
+    stage: 'Retention',
+    active: false,
+    subject: 'Your vault has been waiting',
+    preheader: 'New cards, features, and progress are waiting in your vault.',
+    ctaLabel: 'Return to Your Vault',
+    ctaUrl: APP_URL,
+    buildContext: async (u) => {
+      const facts = await buildReactivationFacts(u.id);
+      if (!facts) return null;
+      return { subject: composeReactivationContent(facts).subject, personal: JSON.stringify(facts) };
+    },
+    render: ({ ctx }) => {
+      const facts: ReactivationFacts = ctx?.personal ? JSON.parse(ctx.personal) : SAMPLE_REACTIVATION_FACTS;
+      const c = composeReactivationContent(facts);
+      return lifecycleTemplate({
+        eyebrow: 'COME BACK TO THE VAULT',
+        heroKey: 'email-hero-dormant-engaged',
+        preheader: c.preheader,
+        heading: c.heading,
+        paragraphs: c.paragraphs,
+        stats: c.stats,
+        ctaLabel: c.ctaLabel,
+        ctaUrl: c.ctaUrl,
+        footnote: c.footnote,
+      });
+    },
+    eligibleCount: async () => countUsers(DORMANT_ENGAGED_PERSONAL_WHERE()),
+    eligibilityNote: 'More than 100 cards, 30+ days since last sign-in, opted in, not already sent this version, under 14-day cap. Personalized per collector from Vault Intel; collectors with no verifiable facts are skipped. Admin-run only, typed confirmation required.',
+  },
+  {
     key: 'dormant-upgrade',
     heroKey: 'email-hero-dormant-upgrade',
     jobName: 'lifecycle-dormant-upgrade',
@@ -1022,6 +1104,13 @@ function DORMANT_ENGAGED_WHERE() {
   return and(optedIn(), TEN_PLUS_CARDS, INACTIVE_45,
     notAlreadySent('lifecycle-dormant-engaged'), UNDER_CAP);
 }
+/** Owner-approved audience (Dec 2026): more than 100 cards, 30+ days since
+ *  last sign-in, opted in. Personalized from Vault Intel. */
+const OVER_100_CARDS = sql`(SELECT count(*) FROM user_collections uc WHERE uc.user_id = ${users.id}) > 100`;
+function DORMANT_ENGAGED_PERSONAL_WHERE() {
+  return and(optedIn(), OVER_100_CARDS, INACTIVE_30,
+    notAlreadySent('lifecycle-dormant-engaged-personal'), UNDER_CAP);
+}
 function DORMANT_UPGRADE_WHERE() {
   // Same audience/timing band as dormant-engaged (10+ cards, 45+ days)
   return and(optedIn(), NOT_SUPER_HERO, TEN_PLUS_CARDS, INACTIVE_45,
@@ -1039,7 +1128,7 @@ function WINBACK_90_WHERE() {
 const HAD_PRIOR_WINBACK = sql`EXISTS (
   SELECT 1 FROM email_logs el
   WHERE lower(trim(el.email)) = lower(trim(${users.email}))
-    AND el.job_name IN ('lifecycle-dormant-empty-vault','lifecycle-dormant-started','lifecycle-dormant-engaged','lifecycle-dormant-upgrade','lifecycle-dormant-missing-image','lifecycle-winback-90','lifecycle-reactivation')
+    AND el.job_name IN ('lifecycle-dormant-empty-vault','lifecycle-dormant-started','lifecycle-dormant-engaged','lifecycle-dormant-engaged-personal','lifecycle-dormant-upgrade','lifecycle-dormant-missing-image','lifecycle-winback-90','lifecycle-reactivation')
     AND (el.status IS NULL OR el.status <> 'failed')
 )`;
 function BABYCOMEBACK_WHERE() {
@@ -1140,6 +1229,7 @@ const LONGTAIL_JOURNEYS: Record<string, () => ReturnType<typeof and>> = {
   'dormant-empty-vault': DORMANT_EMPTY_VAULT_WHERE,
   'dormant-started': DORMANT_STARTED_WHERE,
   'dormant-engaged': DORMANT_ENGAGED_WHERE,
+  'dormant-engaged-personal': DORMANT_ENGAGED_PERSONAL_WHERE,
   'dormant-upgrade': DORMANT_UPGRADE_WHERE,
   'dormant-missing-image': DORMANT_MISSING_IMAGE_WHERE,
   'winback-90': WINBACK_90_WHERE,
@@ -1168,6 +1258,7 @@ export const JOURNEY_PRIORITY_ORDER: string[] = [
   // 6. Dormant win-back
   'dormant-empty-vault',
   'dormant-started',
+  'dormant-engaged-personal',
   'dormant-engaged',
   'dormant-upgrade',
   'dormant-missing-image',
@@ -1280,7 +1371,16 @@ export async function runLifecycleJourneyNow(
     let sent = 0, failed = 0;
     if (batch.length > 0) console.log(`[Lifecycle] ${key}: ${batch.length} eligible this run`);
     for (const u of batch) {
-      const result = await claimAndSend(def, u);
+      let ctx: Record<string, string> | undefined;
+      if (def.buildContext) {
+        try {
+          ctx = (await def.buildContext(u)) ?? undefined;
+        } catch (err) {
+          console.error(`[Lifecycle] ${key} personalization failed for user ${u.id}:`, err);
+        }
+        if (!ctx) continue; // never send a personalized email without its facts
+      }
+      const result = await claimAndSend(def, u, ctx);
       if (result === 'sent') {
         sent++;
         await new Promise(r => setTimeout(r, 500)); // respect Resend rate limit
@@ -1530,7 +1630,8 @@ function noteMonthlySend(): void {
 
 async function claimAndSend(
   def: LifecycleEmailDef,
-  user: { id: number; email: string; displayName?: string | null }
+  user: { id: number; email: string; displayName?: string | null },
+  ctx?: Record<string, string>,
 ): Promise<'sent' | 'failed' | 'skipped'> {
   // Re-check effective activation at claim time (covers deactivation landing
   // mid-batch and the first-card-nudge runner, which doesn't gate upstream).
@@ -1604,10 +1705,10 @@ async function claimAndSend(
 
   const claimId = rows[0].id;
   try {
-    const { html, text } = def.render({ displayName: user.displayName });
+    const { html, text } = def.render({ displayName: user.displayName, ctx });
     const messageId = await sendResendEmail({
       to: user.email,
-      subject: def.subject,
+      subject: ctx?.subject || def.subject,
       html,
       text,
       template: def.jobName,
@@ -1878,6 +1979,31 @@ export async function sendSubscriptionCancelledEmail(user: {
     console.error(`[Lifecycle] subscription-cancelled email error for user ${user.id}:`, error);
     return 'failed';
   }
+}
+
+/**
+ * Post-cancellation feedback request. Fire-and-forget from the cancellation
+ * hook. claimAndSend gives once-per-collector-ever dedupe (across providers
+ * and repeated events), opt-in and activation checks at claim time.
+ */
+export async function sendCancellationFeedbackEmail(
+  user: { id: number; email: string; displayName?: string | null },
+  feedbackUrl: string,
+): Promise<'sent' | 'failed' | 'skipped'> {
+  const def = getLifecycleEmail('cancellation-feedback')!;
+  if (!user.email) return 'skipped';
+  return claimAndSend(def, user, { feedbackUrl });
+}
+
+/** When the email was most recently switched on (null if it is off). Only
+ *  cancellations after this moment may trigger it, so turning it on is
+ *  never retroactive. */
+export async function getLifecycleActivatedAt(key: string): Promise<Date | null> {
+  const res: any = await db.execute(sql`
+    SELECT active, updated_at FROM lifecycle_email_settings WHERE key = ${key} LIMIT 1
+  `);
+  const row = (res.rows ?? res)[0];
+  return row?.active ? new Date(row.updated_at) : null;
 }
 
 // ---------------------------------------------------------------------------

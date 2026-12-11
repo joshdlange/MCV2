@@ -197,7 +197,17 @@ export async function recordSubscriptionTransition(input: TruthTransition): Prom
     }
     return { duplicate: false, applied: didApply };
   });
-  if (result.applied) overviewCache = null;
+  if (result.applied) {
+    overviewCache = null;
+    // Optional "why did you cancel?" email. Fire-and-forget and fully
+    // guarded (off by default, production only, never retroactive), so it can
+    // never delay or break billing handling.
+    if (input.status === "cancellation_scheduled" || input.status === "churned_canceled") {
+      void import("./cancellationFeedback")
+        .then((m) => m.onSubscriptionTransitionApplied(input))
+        .catch((err) => console.error("[CancellationFeedback] hook failed:", err));
+    }
+  }
   return result;
 }
 

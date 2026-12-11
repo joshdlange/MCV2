@@ -8,5 +8,8 @@ description: Durable findings from the read-only Dec 2026 lifecycle/retention as
 - Win-back emails rarely bring people back (winback-90 ~3% logged in after; dormant-engaged ~10%; momentum ~14%).
 - Apple subscribers whose entitlement expired after cancellation can remain `plan='SUPER_HERO'` in users (11 seen Dec 2026). Verify with the owner before treating as complimentary or emailing them as former subscribers.
 - Subscription history (subscription_truth_events) only starts 2026-07-22; monthly churn before that cannot be computed. No cancellation feedback is captured anywhere (Stripe reason stored only as "cancellation_requested"; Apple gives none).
-- The old "Your Vault Just Got Bigger" vault-upgrade drip still sends daily to new signups and consumes their 14-day marketing cap slot.
+- The "Your Vault Just Got Bigger" drip was paused in code (owner request, Dec 11 2026) because it took new signups' 14-day cap slot; welcome and first-card emails stay.
 - Weekly emails conflict with the owner's 14-day cap rule; any weekly report needs an explicit owner exception.
+- Prod Apple subscription events never arrived: the RevenueCat webhook secret was unset in prod (webhook returns 503), so Apple changes are only seen via the overview baseline. subscription_truth_snapshots undercounts paying Apple users; the Dashboard's live Stripe+RevenueCat check is the trustworthy paying count.
+- Email links must use app.marvelcardvault.com. www.marvelcardvault.com is a separate marketing site with no app or /api routes, so unsubscribe/CTA links there 404 (found and fixed Dec 11 2026).
+- Cancellation feedback email and personalized dormant reactivation (`dormant-engaged-personal`) were built as drafts; neither may be switched on or sent until the owner approves content and audience. 116 of the 130 >100-card dormant collectors already got the generic dormant-engaged email.

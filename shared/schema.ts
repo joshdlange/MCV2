@@ -2060,6 +2060,22 @@ export const lifecycleEmailSettings = pgTable("lifecycle_email_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Optional answers to the post-cancellation "why did you cancel?" email.
+ *  One row per collector (the email is sent once per collector ever); a
+ *  resubmission from the same link updates the row. */
+export const cancellationFeedback = pgTable("cancellation_feedback", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  provider: text("provider").notNull(),
+  reason: text("reason").notNull(),
+  details: text("details"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  userFk: foreignKey({ name: "cancellation_feedback_user_id_fkey", columns: [table.userId], foreignColumns: [users.id] }).onDelete("cascade"),
+  userUniq: uniqueIndex("cancellation_feedback_user_uniq").on(table.userId),
+}));
+
 export const pushLogs = pgTable("push_logs", {
   id: serial("id").primaryKey(),
   sentByAdminId: integer("sent_by_admin_id"),

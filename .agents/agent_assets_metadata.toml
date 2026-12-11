@@ -1332,3 +1332,87 @@ mtime_ms = 1796932633312
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c8566419-8ed4-467f-b51d-6be41ea5798d/9a9293de-6d9e-4ca5-bf7a-790e6a31e6c1"
 storage_version_token = "1796932747195118"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "SU0aY5atYu9d3Rnmx3dP4"
+uri = "file://generated-artifacts/lifecycle-previews/cancellation-feedback-email.jpg"
+type = "image"
+title = "Cancellation feedback email (preview)"
+description = "Sent once after a Stripe or Apple cancellation. Draft, not switched on."
+logical_id = "2d7d91cd-f9b3-4672-9150-5d61b0248722"
+content_hash = "sha256:d9c2a71e9818fb84bfb6c7aafec75f00408b54ec1de7398c32deeaf070d0a23d"
+size = 46175
+mtime_ms = 1797015437352
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/2d7d91cd-f9b3-4672-9150-5d61b0248722/386ed229-6a9a-4561-9b68-2c102d65c1f5"
+storage_version_token = "1797015634330400"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "qjQ_yrh0OGccP68SWK2Es"
+uri = "file://generated-artifacts/lifecycle-previews/cancellation-feedback-page.jpg"
+type = "image"
+title = "Cancellation feedback page (phone)"
+description = "Optional reason picker plus optional note."
+logical_id = "f998f7e3-dbdd-490d-9e2d-1b2ac6e70d22"
+content_hash = "sha256:a07a88c5218790edcb6cccd9525fbeb163694f04b39dd4e311f46088c0f65f3c"
+size = 60344
+mtime_ms = 1797015438736
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/f998f7e3-dbdd-490d-9e2d-1b2ac6e70d22/a2de9f26-cf3b-425e-b752-8b036a6b9a32"
+storage_version_token = "1797015634734070"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "YszMwc2bbm10DpCKVxPmY"
+uri = "file://generated-artifacts/lifecycle-previews/cancellation-feedback-thanks.jpg"
+type = "image"
+title = "Feedback thank-you page"
+description = "Shown after submitting."
+logical_id = "b5637da7-867c-4f6a-bc07-5e40039a10de"
+content_hash = "sha256:e2f0fa32b4321664bc4c18481a00b3a3ab9ce7d15451b37a3f5327ed91d115f2"
+size = 25930
+mtime_ms = 1797015457744
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b5637da7-867c-4f6a-bc07-5e40039a10de/d5db6723-1c63-4a50-9148-61f0686b927c"
+storage_version_token = "1797015635190537"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "XkOqiI8hDqsLepN9GGZ59"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-profile-A.jpg"
+type = "image"
+title = "Reactivation preview A: close to finishing a set"
+description = "Real anonymized collector: 421 cards, 6 cards from finishing a set."
+logical_id = "598c6c08-cd3d-4b01-a927-db48aaa33030"
+content_hash = "sha256:685a9a1e51bb0bea46fc5393e4c4789c134a1c758710f78fb6d3f32d18451c96"
+size = 109455
+mtime_ms = 1797015449312
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/598c6c08-cd3d-4b01-a927-db48aaa33030/37fd2b5a-2a14-4427-958a-26ac397abb6e"
+storage_version_token = "1797015635656980"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "flJN9GqZvUGlJMSqSgrzt"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-profile-B.jpg"
+type = "image"
+title = "Reactivation preview B: new cards in their sets"
+description = "Real anonymized collector: 145 cards, 15 new checklist cards since last visit."
+logical_id = "584976e8-38c5-4aba-87c5-e55095e1feb9"
+content_hash = "sha256:c8ace3946535d1bd78a8420a8b18c3e6dd2809a66bebe975a8832719b8f429d4"
+size = 105213
+mtime_ms = 1797015454972
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/584976e8-38c5-4aba-87c5-e55095e1feb9/d5a5e8c5-e334-4b3b-b67d-90877a7c14a5"
+storage_version_token = "1797015636087748"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "qEbLnAiEHxtp8TbFo0k_K"
+uri = "file://generated-artifacts/lifecycle-previews/reactivation-profile-C.jpg"
+type = "image"
+title = "Reactivation preview C: fallback"
+description = "Real anonymized collector: 220 cards, no set or value facts."
+logical_id = "df98dcac-cb95-467b-916e-9dbd1f424b11"
+content_hash = "sha256:978c198197eca31dd2e82e41e389ece6f343ec4ad2ea09a4c816246dcccb1599"
+size = 92028
+mtime_ms = 1797015456540
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/df98dcac-cb95-467b-916e-9dbd1f424b11/88a55d5d-0960-43c9-a776-566ce7789c23"
+storage_version_token = "1797015636495728"
+content_type = "image/jpeg"

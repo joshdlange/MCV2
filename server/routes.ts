@@ -1596,7 +1596,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     `<div style="max-width:520px;margin:60px auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;text-align:center;">` +
     `<h1 style="font-size:22px;margin:0 0 12px;color:#0f172a;">${title}</h1>` +
     `<p style="font-size:15px;color:#475569;line-height:1.6;margin:0 0 20px;">${message}</p>` +
-    `<a href="https://www.marvelcardvault.com" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;">Back to Marvel Card Vault</a>` +
+    `<a href="https://app.marvelcardvault.com" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;">Back to Marvel Card Vault</a>` +
     `</div></body></html>`;
 
   const handleUnsubscribe = async (req: any, res: any) => {
@@ -1619,6 +1619,55 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   };
   app.get('/api/unsubscribe', handleUnsubscribe);
   app.post('/api/unsubscribe', handleUnsubscribe);
+
+  // PUBLIC optional cancellation feedback (signed link from the
+  // cancellation-feedback email, no login). Never changes the subscription.
+  app.get('/api/cancellation-feedback', async (req: any, res) => {
+    const fb = await import('./services/cancellationFeedback');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    try {
+      const token = String(req.query.t || '');
+      const claims = fb.verifyFeedbackToken(token);
+      if (!claims) return res.status(400).send(fb.renderFeedbackInvalid());
+      const existing = await fb.getExistingFeedback(claims.userId);
+      res.send(fb.renderFeedbackForm(token, { selected: existing?.reason, details: existing?.details, updating: !!existing }));
+    } catch (error) {
+      console.error('Cancellation feedback page error:', error);
+      res.status(500).send(fb.renderFeedbackInvalid());
+    }
+  });
+  app.post('/api/cancellation-feedback', async (req: any, res) => {
+    const fb = await import('./services/cancellationFeedback');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const token = String(req.body?.t || '');
+      const claims = fb.verifyFeedbackToken(token);
+      if (!claims) return res.status(400).send(fb.renderFeedbackInvalid());
+      const v = fb.validateSubmission(req.body?.reason, req.body?.details);
+      if ('error' in v) {
+        return res.status(400).send(fb.renderFeedbackForm(token, {
+          selected: String(req.body?.reason || ''), details: String(req.body?.details || '').slice(0, fb.DETAILS_MAX), error: v.error,
+        }));
+      }
+      await fb.saveFeedback(claims.userId, claims.provider, v.reason, v.details);
+      res.send(fb.renderFeedbackThanks());
+    } catch (error) {
+      console.error('Cancellation feedback submit error:', error);
+      res.status(500).send(fb.renderFeedbackInvalid());
+    }
+  });
+
+  app.get('/api/admin/cancellation-feedback', authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: 'Admin access required' });
+      const { getFeedbackSummary } = await import('./services/cancellationFeedback');
+      res.json(await getFeedbackSummary());
+    } catch (error) {
+      console.error('Cancellation feedback admin error:', error);
+      res.status(500).json({ message: 'Failed to load cancellation feedback' });
+    }
+  });
 
   // Main Sets Routes
   // PUBLIC: Only return CANONICAL main sets that are active and have actual cards
