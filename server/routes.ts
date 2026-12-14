@@ -78,6 +78,7 @@ import { startEmailCronJobs, startVaultUpgradeDripCron, runVaultUpgradeDripNow, 
 import { LIFECYCLE_EMAILS, getLifecycleEmail, getLifecycleStatus, getReactivationResults, sendLifecycleWelcome, runFirstCardNudgeNow, startLifecycleEmailCron } from "./jobs/lifecycleEmails";
 import { initializeUpcomingSets, syncRSSFeed, expireReleasedSets } from "./services/upcomingSetsSync";
 import { verifyRcEntitlement, reconcileRevenueCatSubscriptions, startRevenueCatReconcileCron, SYSTEM_USER_FIREBASE_UID } from "./services/revenueCatSync";
+import { hasComplimentaryAccess, setComplimentaryAccess, getComplimentaryAccessHistory } from "./services/complimentaryAccess";
 import {
   getSubscriptionTruthOverview,
   finalizePaidStripeRecovery,
@@ -1289,7 +1290,19 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       if (email !== undefined) updateData.email = email;
       if (isAdmin !== undefined) updateData.isAdmin = isAdmin;
 
-      if (plan !== undefined) {
+      // The edit form always re-sends the current plan. Only an actual plan
+      // change may touch billing fields, so editing a subscriber's name or
+      // email never unlinks their live Stripe subscription.
+      const existingUser = await storage.getUser(userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      if (plan !== undefined && plan !== existingUser.plan) {
+        if (hasComplimentaryAccess(existingUser) && plan !== 'SUPER_HERO') {
+          return res.status(409).json({
+            message: 'This account has complimentary Super Hero access. Remove complimentary access before changing the plan.',
+          });
+        }
         updateData.plan = plan;
         updateData.subscriptionStatus = 'active';
         if (plan === 'SUPER_HERO') {
@@ -1307,6 +1320,52 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     } catch (error) {
       console.error('Admin update user error:', error);
       res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  // Complimentary Super Hero access (admin only). Separate from paid billing
+  // state; every grant/removal is written to admin_audit_logs.
+  app.get("/api/admin/users/:id/complimentary-access", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: 'Admin access required' });
+      const userId = parseInt(req.params.id);
+      if (!Number.isInteger(userId)) return res.status(400).json({ message: 'Invalid user id' });
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ message: 'User not found' });
+      res.json({
+        active: hasComplimentaryAccess(user),
+        grantedAt: user.complimentaryAccessGrantedAt,
+        note: user.complimentaryAccessNote,
+        plan: user.plan,
+        history: await getComplimentaryAccessHistory(userId),
+      });
+    } catch (error) {
+      console.error('Complimentary access read error:', error);
+      res.status(500).json({ message: 'Failed to load complimentary access' });
+    }
+  });
+
+  app.post("/api/admin/users/:id/complimentary-access", authenticateUser, async (req: any, res) => {
+    try {
+      if (!req.user.isAdmin) return res.status(403).json({ message: 'Admin access required' });
+      const userId = parseInt(req.params.id);
+      if (!Number.isInteger(userId)) return res.status(400).json({ message: 'Invalid user id' });
+      const action = req.body?.action;
+      if (action !== 'grant' && action !== 'remove') {
+        return res.status(400).json({ message: "action must be 'grant' or 'remove'" });
+      }
+      const note = typeof req.body?.note === 'string' ? req.body.note : null;
+      const result = await setComplimentaryAccess({ userId, adminUserId: req.user.id, action, note });
+      if (!result.ok) return res.status(result.status).json({ message: result.message });
+      console.log(`[Complimentary Access] Admin ${req.user.id} ${action} for user ${userId} (changed=${result.changed}, priorPlan=${result.priorPlan})`);
+      res.json({
+        changed: result.changed,
+        active: hasComplimentaryAccess(result.user),
+        plan: result.user.plan,
+      });
+    } catch (error) {
+      console.error('Complimentary access update error:', error);
+      res.status(500).json({ message: 'Failed to update complimentary access' });
     }
   });
 
@@ -8143,8 +8202,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
         case 'customer.subscription.deleted':
           const subscription = event.data.object as Stripe.Subscription;
-          const users = await storage.getAllUsers();
-          const subscribedUser = users.find(u => u.stripeSubscriptionId === subscription.id);
+          // Named so it does not shadow the `users` table used by db.update below.
+          const allStripeUsers = await storage.getAllUsers();
+          const subscribedUser = allStripeUsers.find(u => u.stripeSubscriptionId === subscription.id);
           
           if (subscribedUser) {
             const endedByDecline = await stripeRecoveryEndedByDecline(subscription.id);
@@ -8187,6 +8247,20 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
                 occurredAt: new Date(event.created * 1000),
               });
               console.log(`User ${subscribedUser.id} has a live Apple entitlement, skipping Stripe downgrade`);
+            } else if (hasComplimentaryAccess(subscribedUser)) {
+              // The ended Stripe subscription is already recorded in Subscription
+              // Truth. Remove only that exact stale link; intentional
+              // complimentary access is never downgraded automatically.
+              await db.update(users).set({
+                plan: 'SUPER_HERO',
+                subscriptionStatus: 'active',
+                stripeSubscriptionId: null,
+              }).where(and(
+                eq(users.id, subscribedUser.id),
+                eq(users.stripeSubscriptionId, subscription.id),
+              ));
+              invalidateUserById(subscribedUser.id);
+              console.log(`User ${subscribedUser.id} kept on Super Hero (complimentary access); Stripe subscription ended`);
             } else {
               await storage.updateUser(subscribedUser.id, {
                 plan: 'SIDE_KICK',
@@ -8830,7 +8904,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           await storage.updateUser(user.id, { plan: 'SUPER_HERO', subscriptionStatus: 'active' });
           console.log(`[RevenueCat Webhook] ${event.type}: upgraded user ${user.id} to SUPER_HERO`);
         }
-        if (revokeMembership && user.plan === 'SUPER_HERO') {
+        if (revokeMembership && user.plan === 'SUPER_HERO' && hasComplimentaryAccess(user)) {
+          // Billing history is recorded above; intentional complimentary
+          // access is never removed by an automatic billing event.
+          console.log(`[RevenueCat Webhook] ${event.type}: kept user ${user.id} on SUPER_HERO (complimentary access)`);
+        } else if (revokeMembership && user.plan === 'SUPER_HERO') {
           await storage.updateUser(user.id, { plan: 'SIDE_KICK', subscriptionStatus: 'cancelled' });
           console.log(`[RevenueCat Webhook] ${event.type}: downgraded user ${user.id} to SIDE_KICK`);
         }

@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Edit, Trash2, UserPlus, Shield, User, ArrowUp, ArrowDown, ArrowUpDown, Image as ImageIcon } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { ComplimentaryAccessSection } from "@/components/admin/complimentary-access-section";
 
 type SortField = 'lastLogin' | 'plan' | 'createdAt' | 'cardsInCollection' | 'collectorLevel' | null;
 type SortDirection = 'asc' | 'desc';
@@ -43,6 +44,7 @@ interface User {
   isAdmin: boolean;
   imageAdmin: boolean;
   plan: string;
+  complimentaryAccessGrantedAt?: string | null;
   onboardingComplete: boolean;
   createdAt: string;
   lastLogin?: string;
@@ -384,6 +386,11 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant="secondary">{user.plan}</Badge>
+                      {user.complimentaryAccessGrantedAt && (
+                        <Badge className="ml-1 bg-blue-100 text-blue-800 border-blue-300" title="Complimentary access (protected from automatic billing downgrades)">
+                          Comp
+                        </Badge>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       <span className={`font-medium ${(user.cardsInCollection || 0) > 0 ? 'text-green-700' : 'text-gray-400'}`}>
@@ -459,7 +466,7 @@ export default function AdminUsers() {
 
       {/* Edit User Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
           </DialogHeader>
@@ -609,6 +616,11 @@ function EditUserForm({ user, onSubmit, isLoading }: { user: User; onSubmit: (da
           </SelectContent>
         </Select>
       </div>
+
+      <ComplimentaryAccessSection
+        userId={user.id}
+        onChanged={(plan) => setFormData((prev) => ({ ...prev, plan }))}
+      />
 
       <div className="flex items-center space-x-2">
         <Switch

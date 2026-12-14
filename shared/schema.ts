@@ -250,6 +250,14 @@ export const users = pgTable("users", {
   // First time the user became a paying subscriber (set by DB trigger on plan
   // transition to SUPER_HERO; backfilled from Stripe for pre-existing subs).
   upgradedAt: timestamp("upgraded_at"),
+  // Admin-granted complimentary Super Hero access. Tracked separately from
+  // paid subscription state: non-null grantedAt = intentional complimentary
+  // access, which automatic billing downgrades must never remove. Only the
+  // admin complimentary-access route may change these (never the self-update
+  // allowlist). Grants/removals are logged in admin_audit_logs.
+  complimentaryAccessGrantedAt: timestamp("complimentary_access_granted_at"),
+  complimentaryAccessGrantedBy: integer("complimentary_access_granted_by"),
+  complimentaryAccessNote: text("complimentary_access_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

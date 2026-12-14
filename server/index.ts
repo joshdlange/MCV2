@@ -330,6 +330,8 @@ server.listen({
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS method text`);
     await runStartupDdl(sql`ALTER TABLE card_price_cache ADD COLUMN IF NOT EXISTS confidence text`);
     await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_share_token text`);
+    // Admin-granted complimentary Super Hero access (separate from billing).
+    await runStartupDdl(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS complimentary_access_granted_at timestamp, ADD COLUMN IF NOT EXISTS complimentary_access_granted_by integer, ADD COLUMN IF NOT EXISTS complimentary_access_note text`);
 
     // Feed v1 tables + feed_reaction XP dedupe
     await db.execute(sql`CREATE TABLE IF NOT EXISTS feed_events (

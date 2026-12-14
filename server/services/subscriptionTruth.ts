@@ -67,6 +67,10 @@ let overviewCache: { value: SubscriptionTruthOverview; at: number } | null = nul
 let overviewInFlight: Promise<SubscriptionTruthOverview> | null = null;
 const OVERVIEW_TTL_MS = 5 * 60 * 1000;
 
+export function invalidateSubscriptionTruthOverview(): void {
+  overviewCache = null;
+}
+
 /** Pure stale-event rule, exported so the critical ordering behavior is testable. */
 export function shouldApplyTransition(currentOccurredAt: Date | null, incomingOccurredAt: Date): boolean {
   return !currentOccurredAt || incomingOccurredAt.getTime() >= currentOccurredAt.getTime();
@@ -110,6 +114,36 @@ export function summarizeTruthStatuses(statuses: SubscriptionTruthStatus[]): Sub
     else result.unknown++;
   }
   return result;
+}
+
+type TruthRow = {
+  provider: SubscriptionProvider | string;
+  status: SubscriptionTruthStatus;
+  reason: string;
+  provider_occurred_at: Date | string | null;
+  recovery_ends_at: Date | string | null;
+};
+
+/**
+ * Admin-marked complimentary access. A live billing state (paying, scheduled
+ * cancellation, payment recovery) still wins so real revenue is never hidden;
+ * otherwise the account is complimentary regardless of past churn. Durable
+ * billing history (events/snapshots) is untouched — this only affects the
+ * current classification.
+ */
+export function applyComplimentaryAccess(
+  current: TruthRow | null,
+  user: { plan: string; complimentaryAccessGrantedAt?: Date | string | null },
+): TruthRow | null {
+  if (!user.complimentaryAccessGrantedAt || user.plan !== "SUPER_HERO") return current;
+  if (current && ["paying", "cancellation_scheduled", "payment_declined"].includes(current.status)) return current;
+  return {
+    provider: "complimentary",
+    status: "complimentary",
+    reason: "Complimentary Super Hero access granted by an admin",
+    provider_occurred_at: user.complimentaryAccessGrantedAt,
+    recovery_ends_at: null,
+  };
 }
 
 export function classifyAppleLifecycle(input: {
@@ -460,13 +494,14 @@ async function computeSubscriptionTruthOverview(): Promise<SubscriptionTruthOver
             const durableApple = durableRows.find((row) => row.provider === "apple");
             current = durableApple && ["churned_canceled", "churned_declined", "payment_declined"].includes(durableApple.status)
               ? durableApple
-              : { provider: "complimentary", status: "complimentary", reason: "Super Hero access with no active provider entitlement", provider_occurred_at: user.upgradedAt || null, recovery_ends_at: null };
+              : { provider: "complimentary", status: "complimentary", reason: "Super Hero access with no billing; not yet marked complimentary by an admin", provider_occurred_at: user.upgradedAt || null, recovery_ends_at: null };
           }
         }
       } else {
-        current = { provider: "complimentary", status: "complimentary", reason: "Super Hero access granted without a billing identity", provider_occurred_at: user.upgradedAt || null, recovery_ends_at: null };
+        current = { provider: "complimentary", status: "complimentary", reason: "Super Hero access without a billing identity; not yet marked complimentary by an admin", provider_occurred_at: user.upgradedAt || null, recovery_ends_at: null };
       }
     }
+    current = applyComplimentaryAccess(current, user);
     if (!current && (user.stripeCustomerId || user.appleOriginalTransactionId || user.subscriptionStatus === "cancelled")) {
       current = {
         provider: "unknown",
