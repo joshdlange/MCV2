@@ -354,12 +354,12 @@ function VaultUpgradeDripCard() {
               <Mail className="h-4 w-4 text-white" />
             </div>
             <div>
-              <CardTitle className="text-sm text-gray-900 dark:text-white">"Your Vault Just Got Bigger" — Drip (July 2026)</CardTitle>
-              <p className="text-xs text-gray-500">Announcement drip that finished in batches of {status?.dailyLimit ?? 90}/day</p>
+              <CardTitle className="text-sm text-gray-900 dark:text-white">"Your Vault Just Got Bigger" — Drip (July 2026){paused ? " · Retired" : ""}</CardTitle>
+              <p className="text-xs text-gray-500">{paused ? "Retired announcement. It can no longer be sent from anywhere." : `Announcement drip that finished in batches of ${status?.dailyLimit ?? 90}/day`}</p>
             </div>
           </div>
           {paused ? (
-            <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">Paused</Badge>
+            <Badge className="bg-red-100 text-red-700 border-red-200 text-xs" data-testid="badge-vault-upgrade-retired">Retired · sending disabled</Badge>
           ) : done ? (
             <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">
               <CheckCircle2 className="h-3 w-3 mr-1" /> All Sent
@@ -401,7 +401,20 @@ function VaultUpgradeDripCard() {
             )}
 
             {paused ? (
-              <p className="text-xs text-amber-700">Paused by owner decision. New signups no longer receive this announcement.</p>
+              <div className="flex flex-wrap gap-2 items-center">
+                <p className="text-xs text-red-700">
+                  Retired by owner decision. There is no send button, and the server refuses every send request for this
+                  campaign. New signups get the welcome and first-card emails instead.
+                </p>
+                <a
+                  href="/api/admin/email-preview?template=vault-upgrade-announcement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  <ExternalLink className="h-3 w-3" /> Preview Email
+                </a>
+              </div>
             ) : done ? (
               <p className="text-xs text-green-700 dark:text-green-400">✅ Everyone opted-in has received the announcement.</p>
             ) : (
@@ -527,6 +540,18 @@ function LifecycleEmailsCard() {
     return <Badge className="bg-gray-100 text-gray-600 border-gray-200 text-xs">Draft</Badge>;
   };
 
+  const senderBadge = (e: any) => {
+    if (e.sender === "none") {
+      return (
+        <Badge className="bg-red-100 text-red-700 border-red-200 text-[10px]" data-testid={`badge-nosender-${e.key}`}>
+          Not functional · switch has no effect
+        </Badge>
+      );
+    }
+    const label = e.sender === "event" ? "Sends on an app event" : e.sender === "winback" ? "Hourly win-back" : e.sender === "hourly" ? "Hourly automation" : null;
+    return label ? <Badge variant="outline" className="text-[10px]">{label}</Badge> : null;
+  };
+
   const heroBadge = (e: any) => {
     if (!e.heroKey) return null;
     if (e.heroStatus === "reachable") return <Badge className="bg-green-100 text-green-700 border-green-200 text-[10px]">Image reachable</Badge>;
@@ -629,11 +654,17 @@ function LifecycleEmailsCard() {
                     <span className="text-xs font-semibold text-gray-900 dark:text-white">{e.key}</span>
                     {statusBadge(e)}
                     {heroBadge(e)}
+                    {senderBadge(e)}
                     {e.exemptFromCap && !e.transactional && (
                       <Badge variant="outline" className="text-[10px]">cap-exempt</Badge>
                     )}
                   </div>
                   <p className="text-[11px] text-gray-500 truncate max-w-md">{e.subject}</p>
+                  {e.sender === "none" && (
+                    <p className="text-[10px] text-red-700">
+                      Nothing in the app sends this email, so turning it on does nothing.{e.active ? " It is switched on but has never been able to send." : ""}
+                    </p>
+                  )}
                   <p className="text-[10px] text-gray-400 truncate">
                     {e.heroUrl ? e.heroUrl : "No hero image"} · Eligible now: {e.eligibleNow ?? 0}
                   </p>
@@ -660,7 +691,7 @@ function LifecycleEmailsCard() {
                   >
                     <Send className="h-3 w-3 mr-1" /> Test Send
                   </Button>
-                  {!e.transactional && e.key !== "welcome" && (
+                  {!e.transactional && e.key !== "welcome" && !(e.sender === "none" && !e.active) && (
                     <Button
                       variant={e.active ? "outline" : "default"}
                       size="sm"
@@ -699,6 +730,106 @@ function LifecycleEmailsCard() {
   );
 }
 
+// ─────────────────────────────────────────────────────────────
+// At-a-glance on/off status. Read-only: no switches here.
+// ─────────────────────────────────────────────────────────────
+function OnOffRow({ label, on, note, testId }: { label: string; on: boolean | null; note?: string; testId: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3 py-1.5" data-testid={testId}>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-gray-900 dark:text-white">{label}</p>
+        {note && <p className="text-[11px] text-gray-500">{note}</p>}
+      </div>
+      {on === null ? (
+        <Badge className="bg-gray-100 text-gray-600 border-gray-200 text-xs shrink-0">…</Badge>
+      ) : on ? (
+        <Badge className="bg-green-100 text-green-700 border-green-200 text-xs shrink-0">ON</Badge>
+      ) : (
+        <Badge className="bg-gray-100 text-gray-700 border-gray-300 text-xs shrink-0">OFF</Badge>
+      )}
+    </div>
+  );
+}
+
+function EmailStatusSummaryCard() {
+  const { data } = useQuery<any>({ queryKey: ["/api/admin/lifecycle/status"] });
+  const emails: any[] = data?.emails ?? [];
+  const find = (k: string) => emails.find((e) => e.key === k);
+  const isOn = (k: string) => (data ? !!find(k)?.active : null);
+  const liveSenders = emails.filter((e) => e.active && e.sender !== "none" && !e.transactional);
+  const deadSwitches = emails.filter((e) => e.active && e.sender === "none");
+
+  return (
+    <Card className="border border-gray-200" data-testid="card-email-status-summary">
+      <CardHeader className="pb-1 pt-4">
+        <CardTitle className="text-sm text-gray-900 dark:text-white">What is switched on right now</CardTitle>
+        <p className="text-xs text-gray-500">
+          Read-only summary. Every marketing email still respects each collector's email preferences and the
+          one-email-per-14-days limit.
+        </p>
+      </CardHeader>
+      <CardContent className="pb-4">
+        <div className="divide-y divide-gray-100">
+          <OnOffRow testId="status-cancellation-feedback" label="Cancellation feedback" on={isOn("cancellation-feedback")}
+            note="Asks a collector why they cancelled. Only cancellations after it is switched on can trigger it." />
+          <OnOffRow testId="status-dormant-engaged-personal" label="Personalized reactivation (note from Josh)" on={isOn("dormant-engaged-personal")}
+            note="Hourly win-back for inactive collectors with 100+ cards." />
+          <OnOffRow testId="status-vault-upgrade" label={'"Your Vault Just Got Bigger"'} on={false} note="Retired. Sending is blocked on the server." />
+          <OnOffRow testId="status-thanks2u" label="THANKS2U campaign" on={false} note="Finished in June 2026. Only sends if someone confirms a manual re-run." />
+          <OnOffRow testId="status-monthly-digest" label="Monthly nudges and digest" on={false} note="Scheduled monthly email job is switched off." />
+          <OnOffRow testId="status-trade-emails" label="Trade emails" on={false} note="Retired. Nothing in the app sends them." />
+        </div>
+        <div className="mt-3 rounded-md bg-gray-50 border border-gray-200 px-3 py-2">
+          <p className="text-xs font-medium text-gray-900 mb-1">Lifecycle emails that can send automatically ({liveSenders.length})</p>
+          <p className="text-[11px] text-gray-600" data-testid="text-live-senders">
+            {data ? (liveSenders.length ? liveSenders.map((e) => e.key).join(", ") : "None") : "Loading…"}
+          </p>
+          {deadSwitches.length > 0 && (
+            <p className="text-[11px] text-red-700 mt-1.5" data-testid="text-dead-switches">
+              Switched on but not functional (no sender exists): {deadSwitches.map((e) => e.key).join(", ")}
+            </p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+const RETIRED_TEMPLATES = [
+  { key: "trade-proposed", label: "Trade proposal" },
+  { key: "trade-accepted", label: "Trade accepted" },
+  { key: "trade-declined", label: "Trade declined" },
+];
+
+function RetiredTemplatesCard() {
+  return (
+    <Card className="border border-gray-200 opacity-90" data-testid="card-retired-templates">
+      <CardHeader className="pb-2 pt-4">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm text-gray-900 dark:text-white">Retired trade email templates</CardTitle>
+          <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">Retired · never sent</Badge>
+        </div>
+        <p className="text-xs text-gray-500">
+          Kept only as files. Trading is not part of MCV and nothing in the app sends these.
+        </p>
+      </CardHeader>
+      <CardContent className="pb-3 flex flex-wrap gap-2">
+        {RETIRED_TEMPLATES.map((t) => (
+          <a
+            key={t.key}
+            href={`/api/admin/email-preview?template=${t.key}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+          >
+            <ExternalLink className="h-3 w-3" /> {t.label} (retired)
+          </a>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function AdminNotifications() {
   return (
     <div className="p-6 space-y-6">
@@ -714,6 +845,8 @@ export default function AdminNotifications() {
           Notifications
         </Badge>
       </div>
+
+      <EmailStatusSummaryCard />
 
       <div>
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">All Email Activity</h2>
@@ -755,6 +888,7 @@ export default function AdminNotifications() {
         <div className="space-y-3">
           <VaultUpgradeDripCard />
           <Thanks2uCampaignCard />
+          <RetiredTemplatesCard />
         </div>
       </div>
 

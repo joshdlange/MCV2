@@ -197,7 +197,7 @@ export async function checkHeroImages(): Promise<Record<string, { url: string | 
 // Shared lifecycle template (dark theme + unsubscribe + non-affiliation footer)
 // ---------------------------------------------------------------------------
 
-function lifecycleTemplate(opts: {
+export function lifecycleTemplate(opts: {
   preheader: string;
   heading: string;
   paragraphs: string[];
@@ -2116,6 +2116,21 @@ export async function getLifecycleActivatedAt(key: string): Promise<Date | null>
 // Admin status
 // ---------------------------------------------------------------------------
 
+/** Keys sent by an event in the app (sign-up, billing webhook, cancellation)
+ *  or by their own dedicated scheduler rather than the hourly journey pass. */
+const EVENT_SENT_KEYS = new Set([
+  'welcome', 'first-card-nudge', 'payment-failed', 'subscription-cancelled', 'cancellation-feedback',
+]);
+
+/** How a lifecycle email actually reaches users. 'none' means no code path
+ *  sends it, so its on/off switch has no effect (shown as such in admin). */
+export function lifecycleSenderKind(key: string): 'hourly' | 'winback' | 'event' | 'none' {
+  if (EVENT_SENT_KEYS.has(key)) return 'event';
+  if (key in BATCH_JOURNEYS) return 'hourly';
+  if (key in LONGTAIL_JOURNEYS) return 'winback';
+  return 'none';
+}
+
 export async function getLifecycleStatus() {
   await loadActivationOverrides(true);
   const [heroChecks, monthlyUsage, engagement] = await Promise.all([
@@ -2144,6 +2159,7 @@ export async function getLifecycleStatus() {
         stats: engagement[e.key === 'payment-failed' ? 'billing-payment-failed' : e.jobName] ?? { sent: 0, opened: 0, clicked: 0 },
         batchJourney: e.key in BATCH_JOURNEYS,
         longTail: e.key in LONGTAIL_JOURNEYS,
+        sender: lifecycleSenderKind(e.key),
         exemptFromCap: !!e.exemptFromCap,
         transactional: !!e.transactional,
         heroKey: e.heroKey || null,

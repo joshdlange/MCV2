@@ -1458,3 +1458,59 @@ mtime_ms = 1797032670153
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/56d692da-cbe3-4d63-8c86-0926fe55e5b4/956ce79a-83fb-4a95-affc-bb024edd623b"
 storage_version_token = "1797032977252766"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "345sz8pTpCfGFcb4scHRQ"
+uri = "file://generated-artifacts/new-user-journey-screens.zip"
+type = "unspecified"
+title = "New collector journey screenshots (desktop + phone)"
+description = "Sign-up through first card added, 22 screenshots captured on the current build with temporary test accounts (now deleted)."
+logical_id = "54460e24-5ea3-47ab-adff-bd4d88387603"
+content_hash = "sha256:6a7632b5061126e6a1ea6224f32fb3327c275dca371e996f21d1ea7629b05d20"
+size = 14386838
+mtime_ms = 1797347887404
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/54460e24-5ea3-47ab-adff-bd4d88387603/de94471c-c23e-4d4c-b44f-9c8812aca94e"
+storage_version_token = "1797347897897534"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "bm9axt20FeHQ3wIuwT558"
+uri = "file://generated-artifacts/vault-report/1-new-collector.png"
+type = "image"
+title = "Vault Report preview: new collector"
+description = "Preview only. Real production data, names removed. Not scheduled or sent."
+logical_id = "beffc904-be96-4d51-8ca1-dd0182ec4d0f"
+content_hash = "sha256:e67f67d3a130fa27f049e422cd550dec8d863e987a7eeac7e4492c2c37b27bb9"
+size = 111772
+mtime_ms = 1797347328993
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/beffc904-be96-4d51-8ca1-dd0182ec4d0f/2a69a6ad-8c8e-4d32-8832-2e3956f3d0d2"
+storage_version_token = "1797347898318100"
+content_type = "image/png"
+
+[[outputs]]
+id = "QyVMw-TmO769Wcu0qB3dc"
+uri = "file://generated-artifacts/vault-report/2-established-collector.png"
+type = "image"
+title = "Vault Report preview: established collector"
+description = "Preview only. Real production data, names removed. Not scheduled or sent."
+logical_id = "34021a24-2f62-49d3-ae86-2aaef0bbad11"
+content_hash = "sha256:c161596b65ef1b2ae85061a5267414d82cee85ebfbe3af8a17f94f0214dea0fe"
+size = 112353
+mtime_ms = 1797347331925
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/34021a24-2f62-49d3-ae86-2aaef0bbad11/d84e77bb-6da1-4809-ac11-59ecff421d82"
+storage_version_token = "1797347898804125"
+content_type = "image/png"
+
+[[outputs]]
+id = "S3mblTokIjyI8ILISaktp"
+uri = "file://generated-artifacts/vault-report/3-highly-active-collector.png"
+type = "image"
+title = "Vault Report preview: highly active collector"
+description = "Preview only. Real production data, names removed. Not scheduled or sent."
+logical_id = "5a99e193-8327-420d-b3dd-9180866efb37"
+content_hash = "sha256:8989775344934dd7fcbfd95fca90ce11cb1d16c1d176c91581caadaa706f28ae"
+size = 102791
+mtime_ms = 1797347334997
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/5a99e193-8327-420d-b3dd-9180866efb37/ede966ba-12f4-45a5-8f5c-f21c4d4fe12d"
+storage_version_token = "1797347899295349"
+content_type = "image/png"

@@ -104,8 +104,11 @@ export async function onBadgeUnlocked(user: User, badgeInfo: BadgeInfo): Promise
   }
 }
 
+// RETIRED: the three trade email triggers below are not called anywhere.
+// Trading is not part of MCV (marketplace scrapped). Do not wire them up.
+
 /**
- * Trigger: User receives a new trade proposal
+ * Trigger: User receives a new trade proposal (RETIRED, unwired)
  */
 export async function onTradeProposed(
   sender: User,

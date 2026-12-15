@@ -5196,6 +5196,16 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(403).json({ message: "Admin access required" });
       }
 
+      // Retired campaign: the full send is permanently blocked so it can never
+      // be re-sent by accident (it ignores the 14-day cap). Preview still works.
+      const { VAULT_UPGRADE_DRIP_PAUSED } = await import('./jobs/emailCron');
+      if (VAULT_UPGRADE_DRIP_PAUSED) {
+        return res.status(410).json({
+          message: '"Your Vault Just Got Bigger" is retired. Sending is disabled.',
+          retired: true,
+        });
+      }
+
       if (req.body?.confirm !== 'SEND_TO_ALL') {
         return res.status(400).json({
           message: 'Include { "confirm": "SEND_TO_ALL" } in the request body to confirm the full campaign send. Do not send until you have approved the test email.',
@@ -5276,6 +5286,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         { name: 'Topps Chrome 2024', cardCount: 200 }
       ];
 
+      // Retired templates still preview, but always carry a visible banner.
+      const RETIRED_BANNER = (msg: string) =>
+        `<div style="background:#fef3c7;border:2px solid #d97706;color:#78350f;font:600 14px sans-serif;padding:12px 16px;text-align:center">RETIRED: ${msg}</div>`;
+      const TRADE_RETIRED = 'Trade emails are retired. Trading is not part of MCV and nothing sends this email.';
+
       let html: string;
       
       switch (template) {
@@ -5291,18 +5306,21 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         case 'badge-unlocked':
           html = templates.badgeUnlockedTemplate(mockUser, mockBadge);
           break;
+        case 'vault-upgrade-announcement':
+          html = RETIRED_BANNER('"Your Vault Just Got Bigger" is retired. Sending is disabled.') + templates.vaultUpgradeAnnouncementTemplate().html;
+          break;
         case 'trade-proposed':
-          html = templates.tradeProposedTemplate(
+          html = RETIRED_BANNER(TRADE_RETIRED) + templates.tradeProposedTemplate(
             { displayName: 'Bob Trader', username: 'traderbob' },
             mockUser,
             mockTrade
           );
           break;
         case 'trade-accepted':
-          html = templates.tradeAcceptedTemplate(mockUser, mockTrade);
+          html = RETIRED_BANNER(TRADE_RETIRED) + templates.tradeAcceptedTemplate(mockUser, mockTrade);
           break;
         case 'trade-declined':
-          html = templates.tradeDeclinedTemplate(mockUser, mockTrade);
+          html = RETIRED_BANNER(TRADE_RETIRED) + templates.tradeDeclinedTemplate(mockUser, mockTrade);
           break;
         case 'card-image-approved':
           html = templates.cardImageApprovedTemplate(mockUser, mockCard);
@@ -5330,7 +5348,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           break;
         default:
           return res.status(400).json({ 
-            message: "Invalid template name. Available templates: welcome, password-reset, password-reset-confirmation, badge-unlocked, trade-proposed, trade-accepted, trade-declined, card-image-approved, card-image-rejected, new-set-notification, add-first-card, finish-setup, inactive-user, collection-milestone, weekly-digest"
+            message: "Invalid template name. Available templates: welcome, vault-upgrade-announcement (retired), password-reset, password-reset-confirmation, badge-unlocked, trade-proposed, trade-accepted, trade-declined, card-image-approved, card-image-rejected, new-set-notification, add-first-card, finish-setup, inactive-user, collection-milestone, weekly-digest"
           });
       }
 
