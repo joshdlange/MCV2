@@ -78,10 +78,7 @@ export function RecentCards() {
       <section className="space-y-3">
         <CcHeading>Recent Additions</CcHeading>
         <div className="cc-panel cc-panel--quiet p-6 text-center">
-          <p className="text-white/60">No cards in your collection yet</p>
-          <button type="button" className="cc-btn cc-btn--primary cc-focus mt-4" onClick={() => setLocation('/browse')}>
-            <span>Add Your First Card</span>
-          </button>
+          <p className="text-white/60">Cards you add will show up here.</p>
         </div>
       </section>
     );

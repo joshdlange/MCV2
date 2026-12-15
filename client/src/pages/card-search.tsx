@@ -8,11 +8,13 @@ import { CardGrid } from "@/components/cards/card-grid";
 import { CardFilters } from "@/types";
 import { Search, ChevronDown, ChevronUp } from "lucide-react";
 import type { CardSet } from "@shared/schema";
-import { useLocation } from "wouter";
+import { useSearch } from "wouter";
 import { formatSetName } from "@/lib/formatTitle";
+import { newDashboardViewId, trackDashboardClick } from "@/lib/dashboardAnalytics";
 
 export default function CardSearch() {
-  const [location] = useLocation();
+  // wouter's location excludes the query string; useSearch() returns it.
+  const searchString = useSearch();
   const [cardName, setCardName] = useState("");
   const [selectedSet, setSelectedSet] = useState("all");
   const [minPrice, setMinPrice] = useState("");
@@ -22,16 +24,24 @@ export default function CardSearch() {
   const [yearRange, setYearRange] = useState({ min: "", max: "" });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [filters, setFilters] = useState<CardFilters>({});
+  // Activation measurement: count one card search per page visit (no search text is sent).
+  const [visitId] = useState(newDashboardViewId);
+  const [searchTracked, setSearchTracked] = useState(false);
+  useEffect(() => {
+    if (searchTracked || !filters.search?.trim()) return;
+    setSearchTracked(true);
+    trackDashboardClick(visitId, "card_search_run");
+  }, [filters.search, searchTracked, visitId]);
 
   // Check if we came from quick search
   useEffect(() => {
-    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const urlParams = new URLSearchParams(searchString);
     const searchQuery = urlParams.get('search');
     if (searchQuery) {
       setCardName(searchQuery);
       setFilters({ search: searchQuery });
     }
-  }, [location]);
+  }, [searchString]);
 
   const { data: cardSets } = useQuery<CardSet[]>({
     queryKey: ["/api/card-sets"],

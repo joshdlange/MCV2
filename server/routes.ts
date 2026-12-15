@@ -5648,23 +5648,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
-  // ── Admin: One-time opt-in of ALL existing users into marketing emails ─────────
-  // Sets marketing_opt_in = true for everyone with an email who isn't already opted
-  // in. New signups default to opted-in; users can opt out via settings/unsubscribe.
-  app.post("/api/admin/marketing/opt-in-all", authenticateUser, async (req: any, res) => {
-    try {
-      if (!req.user.isAdmin) return res.status(403).json({ message: 'Admin access required' });
-      const updated = await db.update(users)
-        .set({ marketingOptIn: true })
-        .where(and(ne(users.email, ''), eq(users.marketingOptIn, false)))
-        .returning({ id: users.id });
-      console.log(`[Admin] Opt-in-all triggered by admin ${req.user.id} — ${updated.length} users opted in`);
-      res.json({ success: true, optedIn: updated.length });
-    } catch (err) {
-      console.error('[Admin] opt-in-all error:', err);
-      res.status(500).json({ message: 'Failed to opt in users' });
-    }
-  });
+  // The former "opt everyone into marketing" admin endpoint was removed on
+  // purpose (Dec 2026): marketing consent is individual and must only change
+  // through the collector's own settings, signup choice or unsubscribe.
 
   // ── Admin: THANKS2U blast status ──────────────────────────────────────────────
   app.get("/api/admin/thanks2u-status", authenticateUser, async (req: any, res) => {

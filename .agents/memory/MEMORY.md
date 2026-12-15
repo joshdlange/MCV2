@@ -87,3 +87,4 @@
 - [Protected card images](protected-card-images.md) — automated repairs must skip approved/imported images by URL AND by recorded approval; 27 cards were overwritten pre-fix.
 - [Complimentary access](complimentary-access.md) — explicit admin marker; billing downgrades must skip it; never mark/downgrade without owner approval.
 - [Lifecycle retention audit Dec 2026](lifecycle-retention-audit-2026-12.md) — dead toggles, Apple webhook secret unset, email links must use app. domain (www 404s), drafts await approval.
+- [Activation funnel](activation-funnel.md) — computed from users/collections/dashboard_events; card_search_run event; totalLogins=login days gates greeting & covers popup.

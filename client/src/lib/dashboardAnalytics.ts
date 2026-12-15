@@ -37,7 +37,9 @@ export type DashboardElement =
   | "onboarding_explore_sets"
   | "intel_cta"
   | "intel_prev"
-  | "intel_next";
+  | "intel_next"
+  /** A card search run on the Card Search page (activation funnel only). */
+  | "card_search_run";
 
 /** Vault Intel insight types (must match the server allowlist). */
 export type IntelType =

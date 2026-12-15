@@ -30,6 +30,9 @@ export const DASHBOARD_ELEMENTS = [
   "intel_cta",
   "intel_prev",
   "intel_next",
+  // Not a dashboard control: a card search actually run on the Card Search
+  // page (any entry point). Used only for the activation funnel.
+  "card_search_run",
 ] as const;
 
 export const MISSION_VARIANTS = [
@@ -239,7 +242,7 @@ export async function getDashboardAnalyticsReport(days: number) {
       GROUP BY 1 ORDER BY 2 DESC`),
     db.execute(sql`
       SELECT element, count(*) AS clicks, count(DISTINCT user_id) AS clickers, count(DISTINCT view_id) AS clicked_views
-      FROM dashboard_events WHERE event_type = 'click' AND created_at >= ${since}
+      FROM dashboard_events WHERE event_type = 'click' AND created_at >= ${since} AND element <> 'card_search_run'
       GROUP BY 1 ORDER BY 2 DESC`),
     db.execute(sql`
       SELECT element, outcome, count(*) AS outcomes, count(DISTINCT user_id) AS users
@@ -336,6 +339,61 @@ export async function getDashboardAnalyticsReport(days: number) {
   };
 }
 
+/**
+ * New-collector activation funnel, built from existing data: account rows,
+ * the setup-complete stamp, card-search events and collection rows. Cohort =
+ * accounts created in the window, grouped by signup week (Central time).
+ * Card-search tracking only exists from its release onward; earlier cohorts
+ * show it as not tracked rather than zero.
+ */
+export async function getActivationReport(days: number) {
+  await ensureDashboardEventsTable();
+  const r = await db.execute(sql`
+    WITH cohort AS (
+      SELECT u.id, u.created_at, u.onboarding_complete,
+        date_trunc('week', u.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Chicago')::date AS week
+      FROM users u
+      WHERE u.created_at >= now() - make_interval(days => ${days}) AND coalesce(u.is_admin, false) = false
+    ), first_card AS (
+      SELECT uc.user_id, min(uc.acquired_date) AS at
+      FROM user_collections uc JOIN cohort c ON c.id = uc.user_id
+      GROUP BY 1
+    ), first_search AS (
+      SELECT e.user_id, min(e.created_at) AS at
+      FROM dashboard_events e JOIN cohort c ON c.id = e.user_id
+      WHERE e.event_type = 'click' AND e.element IN ('search_submit', 'card_search_run')
+      GROUP BY 1
+    ), joined AS (
+      SELECT c.*, fc.at AS card_at, fs.at AS search_at,
+        extract(epoch FROM (fc.at - c.created_at)) / 60.0 AS minutes_to_card
+      FROM cohort c LEFT JOIN first_card fc ON fc.user_id = c.id LEFT JOIN first_search fs ON fs.user_id = c.id
+    )
+    SELECT week::text AS week,
+      count(*)::int AS signups,
+      count(*) FILTER (WHERE onboarding_complete)::int AS setup_complete,
+      count(*) FILTER (WHERE search_at IS NOT NULL)::int AS searched,
+      count(*) FILTER (WHERE card_at IS NOT NULL)::int AS added_card,
+      count(*) FILTER (WHERE card_at IS NOT NULL AND minutes_to_card <= 1440)::int AS added_within_24h,
+      count(*) FILTER (WHERE created_at <= now() - interval '24 hours')::int AS signups_24h_old,
+      count(*) FILTER (WHERE created_at <= now() - interval '24 hours' AND card_at IS NOT NULL AND minutes_to_card <= 1440)::int AS added_within_24h_mature,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY minutes_to_card) FILTER (WHERE card_at IS NOT NULL)::float AS median_minutes_to_card
+    FROM joined GROUP BY 1 ORDER BY 1 DESC`);
+  const first = await db.execute(sql`
+    SELECT min(created_at) AS first FROM dashboard_events WHERE event_type = 'click' AND element = 'card_search_run'`);
+  const searchTrackedSince = (first.rows[0] as any)?.first ?? null;
+  const weeks = (r.rows as any[]).map((w) => ({
+    week: w.week,
+    signups: num(w.signups),
+    setupComplete: num(w.setup_complete),
+    searched: num(w.searched),
+    addedCard: num(w.added_card),
+    // Only accounts at least a day old can be judged on the 24-hour goal.
+    within24h: { eligible: num(w.signups_24h_old), added: num(w.added_within_24h_mature), rate: rate(num(w.added_within_24h_mature), num(w.signups_24h_old)) },
+    medianMinutesToFirstCard: w.median_minutes_to_card == null ? null : Math.round(Number(w.median_minutes_to_card)),
+  }));
+  return { days, searchTrackedSince, weeks };
+}
+
 export function registerDashboardAnalyticsRoutes(app: Express, authenticateUser: RequestHandler) {
   ensureDashboardEventsTable().catch((err) => console.error("[DashboardAnalytics] table setup failed:", err));
 
@@ -352,6 +410,19 @@ export function registerDashboardAnalyticsRoutes(app: Express, authenticateUser:
         console.error("[DashboardAnalytics] record failed:", err?.message ?? err));
     }
     res.status(204).end();
+  });
+
+  app.get("/api/admin/activation", authenticateUser, async (req: any, res) => {
+    if (!req.user?.isAdmin) return res.status(403).json({ message: "Admin access required" });
+    const requested = Number(req.query.days);
+    const days = [30, 60, 90].includes(requested) ? requested : 60;
+    try {
+      res.set("Cache-Control", "no-store");
+      res.json(await getActivationReport(days));
+    } catch (err) {
+      console.error("[Activation] report failed:", err);
+      res.status(500).json({ message: "Failed to load activation report" });
+    }
   });
 
   app.get("/api/admin/dashboard-analytics", authenticateUser, async (req: any, res) => {

@@ -33,23 +33,31 @@ export function VaultCoversAnnouncement() {
   const customizationOpen = !!profile && !profile.profileCustomizationCompletedAt && (profile.profileCustomizationSkips ?? 0) < 2;
   const heardAboutOpen = !!profile && !profile.heardAbout && accountAgeMs > 24 * 60 * 60 * 1000;
   const quietRoute = QUIET_ROUTES.some((r) => location === r || location.startsWith(r + "/") || location.startsWith(r + "?"));
-  const eligible = !!currentUser?.onboardingComplete && !!profile && !customizationOpen && !heardAboutOpen && !quietRoute && !closed;
+  // Never during the first-day onboarding session: totalLogins counts days
+  // with a login, so >= 2 means a later visit.
+  const returningVisit = (currentUser?.totalLogins ?? 0) >= 2;
+  const eligible = !!currentUser?.onboardingComplete && returningVisit && !!profile && !customizationOpen && !heardAboutOpen && !quietRoute && !closed;
 
   const { data } = useQuery<VaultCoverStateDto>({ queryKey: VAULT_COVERS_QUERY_KEY, enabled: eligible });
+  const { data: stats } = useQuery<{ totalCards?: number }>({ queryKey: ["/api/stats"], enabled: eligible });
+  // Only once they've started a collection and qualify for (have unlocked) a cover.
+  const earnedCovers = data?.covers?.filter((c) => c.unlocked && c.id !== "original").length ?? 0;
+  const qualifies = (stats?.totalCards ?? 0) > 0 && earnedCovers > 0;
+  const pending = !!data?.announcementPending && qualifies;
 
   // Wait briefly, then only show if nothing else is on screen as a dialog.
   useEffect(() => {
-    if (!eligible || !data?.announcementPending) { setReady(false); return; }
+    if (!eligible || !pending) { setReady(false); return; }
     const t = setTimeout(() => {
       setReady(!document.querySelector('[role="dialog"], [role="alertdialog"]'));
     }, 2500);
     return () => clearTimeout(t);
-  }, [eligible, data?.announcementPending, location]);
+  }, [eligible, pending, location]);
 
-  if (!eligible || !ready || !data?.announcementPending) return null;
+  if (!eligible || !ready || !pending || !data) return null;
 
   const username = profile?.username || currentUser?.username;
-  const earned = data.covers.filter((c) => c.unlocked && c.id !== "original").length;
+  const earned = earnedCovers;
   const peek = data.covers.filter((c) => c.id !== "original").slice(0, 3);
 
   const acknowledge = async () => {

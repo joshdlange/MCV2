@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import LifecycleIntelligence from "@/components/admin/LifecycleIntelligence";
 import DashboardEngagement from "@/components/admin/DashboardEngagement";
+import ActivationFunnel from "@/components/admin/ActivationFunnel";
 
 interface ModalStats {
   shown: number;
@@ -282,6 +283,9 @@ export default function AdminAnalytics() {
           </CardContent>
         </Card>
       </div>
+
+      {/* ── New collector activation (signup → setup → search → first card) ──── */}
+      <ActivationFunnel />
 
       {/* ── Dashboard Engagement (first-party dashboard click tracking) ───────── */}
       <DashboardEngagement />

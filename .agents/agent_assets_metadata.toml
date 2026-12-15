@@ -1514,3 +1514,101 @@ mtime_ms = 1797347334997
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/5a99e193-8327-420d-b3dd-9180866efb37/ede966ba-12f4-45a5-8f5c-f21c4d4fe12d"
 storage_version_token = "1797347899295349"
 content_type = "image/png"
+
+[[outputs]]
+id = "UPCQHw2WlnZZW7B2aV6vK"
+uri = "file://generated-artifacts/new-user-journey-v2/desktop-03-empty-dashboard.png"
+type = "image"
+title = "Desktop: first visit"
+description = "Says WELCOME with the chosen username. No popup."
+logical_id = "c9a8f826-916f-42f6-9f42-4f71b29d6bb0"
+content_hash = "sha256:0072886b8667b24bc26b2f27d10785426e027246dbd5bc360b8869ad053e7461"
+size = 662004
+mtime_ms = 1797357113213
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c9a8f826-916f-42f6-9f42-4f71b29d6bb0/4920100e-e151-4d61-a951-6ab0a45c0fc6"
+storage_version_token = "1797357487733129"
+content_type = "image/png"
+
+[[outputs]]
+id = "nUlqoIfBeqogKF0RWJwWT"
+uri = "file://generated-artifacts/new-user-journey-v2/phone-03-empty-dashboard.png"
+type = "image"
+title = "Phone: first visit"
+description = "Says WELCOME, with Add Your First Cards and Explore Sets First buttons."
+logical_id = "1a804a46-e90e-4d57-92eb-fe9e3ae686bc"
+content_hash = "sha256:0d85094f90ee81d5892d8dd562415d2a97cc120f08f1172b38392db9dd789f20"
+size = 210662
+mtime_ms = 1797357177997
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/1a804a46-e90e-4d57-92eb-fe9e3ae686bc/90d49651-f2ee-4f25-956c-53a67bf65770"
+storage_version_token = "1797357488125694"
+content_type = "image/png"
+
+[[outputs]]
+id = "irSWj72fk_W_vWXMIHawg"
+uri = "file://generated-artifacts/new-user-journey-v2/desktop-06-dashboard-search-results.png"
+type = "image"
+title = "Desktop: dashboard search results"
+description = "Spider-Man carries through and results appear right away."
+logical_id = "c751d3ec-abeb-419e-8353-edc3590075eb"
+content_hash = "sha256:bd70c998bcbc9041d03f1e89dcecad5eae7c37eb90f477c99e8275b6520b5e36"
+size = 543077
+mtime_ms = 1797357131641
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c751d3ec-abeb-419e-8353-edc3590075eb/ef5e0afa-9155-4f2e-8fde-a0ec31acdbf3"
+storage_version_token = "1797357488575276"
+content_type = "image/png"
+
+[[outputs]]
+id = "Of2jJKznPb210_chyczMb"
+uri = "file://generated-artifacts/new-user-journey-v2/phone-06-dashboard-search-results.png"
+type = "image"
+title = "Phone: dashboard search results"
+description = "The search term is filled in and the results load."
+logical_id = "07a108c3-9cce-403c-9625-073307758a88"
+content_hash = "sha256:60ac87c0d30299b6bbff108d918671bed5934d2779c2918c0d866087dad4c84f"
+size = 184140
+mtime_ms = 1797357196428
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/07a108c3-9cce-403c-9625-073307758a88/44d62349-c060-4701-8011-5e9f08a0f818"
+storage_version_token = "1797357488969361"
+content_type = "image/png"
+
+[[outputs]]
+id = "7rNlaMXS4Wbbyb4pl3iOo"
+uri = "file://generated-artifacts/new-user-journey-v2/phone-05-browse-set-search.png"
+type = "image"
+title = "Phone: Browse set search"
+description = "The set search box is visible on phones again."
+logical_id = "7d1a2e67-9225-4f4d-9e3d-45c17901187f"
+content_hash = "sha256:b573813094f30a6ec284aa7c661342d71707cf314e55f045da8c8b628616027e"
+size = 334815
+mtime_ms = 1797357186181
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7d1a2e67-9225-4f4d-9e3d-45c17901187f/e8c1ea47-de7f-492d-8bac-aa5ca806225e"
+storage_version_token = "1797357489373100"
+content_type = "image/png"
+
+[[outputs]]
+id = "MFoTtrb2wjbRxpARPoFgz"
+uri = "file://generated-artifacts/new-user-journey-v2/desktop-09-recent-additions.png"
+type = "image"
+title = "Desktop: Recent Additions"
+description = "The first card shows with its image."
+logical_id = "a42af5cd-6b69-4653-adb4-6361f54ffc01"
+content_hash = "sha256:9af9f65d79eda87cf11898ede932a8a4861a0bdeb6d6ad5e12a625f6704a4f33"
+size = 793253
+mtime_ms = 1797357146077
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a42af5cd-6b69-4653-adb4-6361f54ffc01/05565be8-950f-4db5-a4a0-b744050ef471"
+storage_version_token = "1797357489785591"
+content_type = "image/png"
+
+[[outputs]]
+id = "w8djjvwGesav2kSh4h7ls"
+uri = "file://generated-artifacts/new-user-journey-v2/phone-10-next-day-vault-covers.png"
+type = "image"
+title = "Phone: next-day visit"
+description = "Says WELCOME BACK. The Vault Covers popup only appears on a later visit."
+logical_id = "eed00060-88da-444c-abfc-cd891679f9ab"
+content_hash = "sha256:dab23c56764085d08daa224587100e36f4787e0690f322e6f98be77b31875cd1"
+size = 100035
+mtime_ms = 1797357224612
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/eed00060-88da-444c-abfc-cd891679f9ab/6445feaa-1003-45a5-9dc0-3d17625563c5"
+storage_version_token = "1797357490176055"
+content_type = "image/png"

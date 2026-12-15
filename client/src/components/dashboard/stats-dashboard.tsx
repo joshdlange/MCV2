@@ -185,7 +185,7 @@ export function StatsDashboard() {
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onClick={() => go("onboarding_add_cards", "/browse")} className="cc-btn cc-btn--primary cc-focus" data-testid="button-add-first-cards">
+              <button type="button" onClick={() => go("onboarding_add_cards", "/card-search")} className="cc-btn cc-btn--primary cc-focus" data-testid="button-add-first-cards">
                 <Plus className="w-5 h-5" aria-hidden="true" />
                 <span>Add Your First Cards</span>
               </button>

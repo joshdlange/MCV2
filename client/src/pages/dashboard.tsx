@@ -37,7 +37,14 @@ export default function Dashboard() {
     refetchOnWindowFocus: false,
   });
 
-  const firstName = currentUser?.name?.trim().split(/\s+/)[0];
+  // An auto-generated display name (the email's local part) is not a name the
+  // collector chose, so prefer their username in that case.
+  const rawName = currentUser?.name?.trim() || "";
+  const emailPrefix = currentUser?.email?.split("@")[0]?.trim().toLowerCase() || "";
+  const autoName = !rawName || rawName.includes("@") || (!!emailPrefix && rawName.toLowerCase() === emailPrefix);
+  const firstName = autoName ? (currentUser?.username?.trim() || "") : rawName.split(/\s+/)[0];
+  // totalLogins counts days with a login, so <= 1 means the collector's first day.
+  const greeting = (currentUser?.totalLogins ?? 0) <= 1 ? "WELCOME" : "WELCOME BACK";
   const xpRemaining = xp ? Math.max(0, xp.xpForNextLevel - xp.xpIntoLevel) : 0;
   const subline =
     xp && !xp.isMaxLevel
@@ -59,7 +66,7 @@ export default function Dashboard() {
               <span className="w-[3px] shrink-0 bg-[var(--cc-red)] -skew-x-12" aria-hidden="true" />
               <div className="min-w-0">
                 <h2 className="cc-title text-[1.9rem] sm:text-[2.4rem] leading-none text-white break-words" data-testid="text-welcome-heading">
-                  {firstName ? `WELCOME BACK, ${firstName.toUpperCase()}.` : "WELCOME BACK."}
+                  {firstName ? `${greeting}, ${firstName.toUpperCase()}.` : `${greeting}.`}
                 </h2>
                 <p className="font-roboto text-[0.95rem] text-white/75 mt-1" data-testid="text-welcome-subline">
                   {subline}
