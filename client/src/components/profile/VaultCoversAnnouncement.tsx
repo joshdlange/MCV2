@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/queryClient";
 import { useAppStore } from "@/lib/store";
 import { ComicBolt } from "@/components/ui/comic-bolt";
+import { earnedLevelCoverCount } from "@shared/vaultCovers";
 import { VAULT_COVERS_QUERY_KEY, vaultCoverThumb, type VaultCoverStateDto } from "@/lib/vaultCovers";
 
 // Routes where we never interrupt (scanning, checkout/subscription, auth).
@@ -41,8 +42,10 @@ export function VaultCoversAnnouncement() {
   const { data } = useQuery<VaultCoverStateDto>({ queryKey: VAULT_COVERS_QUERY_KEY, enabled: eligible });
   const { data: stats } = useQuery<{ totalCards?: number }>({ queryKey: ["/api/stats"], enabled: eligible });
   // Only once they've started a collection and qualify for (have unlocked) a cover.
-  const earnedCovers = data?.covers?.filter((c) => c.unlocked && c.id !== "original").length ?? 0;
-  const qualifies = (stats?.totalCards ?? 0) > 0 && earnedCovers > 0;
+  const anyCoverUnlocked = !!data?.covers?.some((c) => c.unlocked && c.id !== "original");
+  const qualifies = (stats?.totalCards ?? 0) > 0 && anyCoverUnlocked;
+  // Displayed count: level-earned covers only (color covers come free with a first card).
+  const earnedCovers = data?.covers ? earnedLevelCoverCount(data.covers) : 0;
   const pending = !!data?.announcementPending && qualifies;
 
   // Wait briefly, then only show if nothing else is on screen as a dialog.

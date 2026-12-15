@@ -101,6 +101,15 @@ export function firstCardCovers(): VaultCover[] {
   return activeVaultCovers().filter((c) => c.unlock === "first_card");
 }
 
+/**
+ * Level-earned covers a collector has unlocked beyond the original red — the
+ * count the Vault Covers announcement shows. Color covers (free after a first
+ * card) are not counted, matching the gallery's "N of M unlocked" figure.
+ */
+export function earnedLevelCoverCount(covers: ReadonlyArray<{ id: string; unlocked: boolean; unlock?: string }>): number {
+  return covers.filter((c) => c.unlocked && !c.unlock && c.id !== ORIGINAL_COVER_ID).length;
+}
+
 /** Covers whose level falls in (fromLevel, toLevel] — used for level-up notifications. */
 export function coversUnlockedBetween(fromLevel: number, toLevel: number): VaultCover[] {
   return activeVaultCovers().filter((c) => !c.unlock && c.level > fromLevel && c.level <= toLevel && c.id !== ORIGINAL_COVER_ID);

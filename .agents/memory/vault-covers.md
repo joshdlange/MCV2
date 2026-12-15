@@ -16,3 +16,6 @@ Color covers (owner-approved preset swatches, not a free color wheel): free for 
 **How to apply:** add new colors as registry entries with a swatch, never as level rewards.
 
 Button-contrast trap: the app's `ghost` Button variant has a light grey background, so passing light text classes to it (written as if ghost were transparent) gives grey-on-grey text. On dark surfaces, give the button an explicit dark background as well.
+
+**Counting rule (owner-confirmed Dec 2026):** "earned/unlocked" counts shown to collectors cover only level-earned art. The 14 free color covers (unlocked by a first card) are never added to that number. The popup excludes the original red; the gallery's "N of M" includes it.
+**Why:** a Level 2 collector was told they had 15 covers because the color swatches were counted.

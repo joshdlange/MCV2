@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { cards, notifications, userCollections, users, userVaultCoverUnlocks, xpEvents } from "../../shared/schema";
 import { computeXpProgress } from "../../shared/xp";
-import { VAULT_COVERS, coversUnlockedBetween, displayableCoverId } from "../../shared/vaultCovers";
+import { VAULT_COVERS, coversUnlockedBetween, displayableCoverId, earnedLevelCoverCount } from "../../shared/vaultCovers";
 import { computeUserXp } from "../services/xpService";
 import {
   VAULT_COVER_NOTIFICATION_TYPE,
@@ -181,4 +181,21 @@ test("color covers unlock after the first card, stay unlocked, and never affect 
   s = await getVaultCoverState(id);
   assert.ok(s.covers.filter((c) => c.unlock).every((c) => c.unlocked));
   assert.equal(s.selectedCoverId, colors[0].id);
+});
+
+test("announcement count shows level-earned covers only, at levels 1, 5, 10 and 15", async () => {
+  const [card] = await db.select({ id: cards.id }).from(cards).limit(1);
+  const levelArt = VAULT_COVERS.filter((c) => c.active && !c.unlock).length;
+  const colors = VAULT_COVERS.filter((c) => c.active && c.unlock === "first_card").length;
+  for (const level of [1, 5, 10, 15]) {
+    const id = await createUser();
+    if (level > 1) await giveXp(id, xpForLevel(level));
+    await db.insert(userCollections).values({ userId: id, cardId: card.id } as any); // has a first card
+    const s = await getVaultCoverState(id);
+    assert.equal(s.level, level);
+    assert.equal(s.totalCount, levelArt);
+    assert.equal(s.unlockedCount, level); // original + levels 2..level (unchanged gallery figure)
+    assert.equal(s.covers.filter((c) => c.unlock && c.unlocked).length, colors); // color covers still unlocked
+    assert.equal(earnedLevelCoverCount(s.covers), level - 1); // popup: earned beyond the original
+  }
 });

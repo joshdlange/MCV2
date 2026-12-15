@@ -144,6 +144,10 @@ async function journey(label, viewport, isMobile) {
   const covers = await page.locator('[data-testid="vault-covers-announcement"]').isVisible().catch(() => false);
   const coversText = covers ? await text(page.locator('[data-testid="vault-covers-announcement"]')) : "";
   check(label, "Vault Covers popup appears on a later visit", covers, coversText.slice(0, 140));
+  const lvl = (await page.locator('[data-testid="text-welcome-subline"]').innerText().catch(() => "")).match(/Level (\d+)/);
+  const expected = lvl ? Number(lvl[1]) - 2 : null; // level-earned covers beyond the original
+  const shown = coversText.match(/unlocked (\d+) Vault Cover/);
+  check(label, "Vault Covers count matches level-earned covers", !!shown && Number(shown[1]) === expected, `shown ${shown?.[1]} expected ${expected}`);
   await shot("next-day-vault-covers");
   await dialogs(page);
 
