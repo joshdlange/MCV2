@@ -80,7 +80,6 @@ const DARK_BG = '#0F172A';
 const CARD_BG = '#1E293B';
 const TEXT_PRIMARY = '#F1F5F9';
 const TEXT_SECONDARY = '#94A3B8';
-const LOGO_URL = 'https://res.cloudinary.com/dgu7hjfvn/image/upload/v1765655501/marvel-card-vault/email-logo.png';
 
 // ---------------------------------------------------------------------------
 // Reusable MCV-branded hero images (v3). Emails render perfectly WITHOUT them:
@@ -221,7 +220,7 @@ export function lifecycleTemplate(opts: {
 }): { html: string; text: string } {
   const current = opts.brand === 'current';
   const hero = !current && opts.heroKey ? HERO_IMAGES[opts.heroKey] : null;
-  const brandName = current ? 'Marvelous Card Vault' : 'Marvel Card Vault';
+  const brandName = 'Marvelous Card Vault';
   const heroHtml = hero?.url
     ? `<tr><td style="padding:0;"><img src="${hero.url}" alt="${hero.alt}" width="600" style="width:100%;max-width:600px;height:auto;display:block;"></td></tr>`
     : '';
@@ -265,7 +264,7 @@ export function lifecycleTemplate(opts: {
             <td style="vertical-align:middle;font-family:Impact,'Arial Narrow Bold','Arial Narrow',Arial,sans-serif;font-size:22px;line-height:1;letter-spacing:1.5px;color:#ffffff;white-space:nowrap;">MARVELOUS CARD VAULT</td>
           </tr></table>
         </td></tr>` : `<tr><td style="padding:14px 24px;text-align:center;background-color:#0B1120;border-bottom:2px solid ${BRAND_RED};">
-          <img src="${LOGO_URL}" alt="Marvel Card Vault" width="96" style="width:96px;height:auto;display:inline-block;vertical-align:middle;">
+          <img src="${BRAND_MARK_URL}" alt="${brandName}" width="96" style="width:96px;height:auto;display:inline-block;vertical-align:middle;">
         </td></tr>`}
         ${heroHtml}
         <tr><td style="padding:28px 40px 40px;">
@@ -364,7 +363,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
     stage: 'Activation',
     active: true,
     exemptFromCap: true,
-    subject: 'Welcome to Marvel Card Vault',
+    subject: 'Welcome to Marvelous Card Vault',
     preheader: 'Your vault is ready. Start building your collection and earning XP.',
     ctaLabel: 'Add Your First Card',
     ctaUrl: `${APP_URL}/browse`,
@@ -375,10 +374,10 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       stats: [{ label: 'Next step', value: 'Add your first card' }, { label: 'Earn XP', value: 'Every card you add builds Collector Power' }],
       heroKey: 'email-hero-welcome',
       preheader: 'Your vault is ready. Start building your collection and earning XP.',
-      heading: 'Welcome to Marvel Card Vault',
+      heading: 'Welcome to Marvelous Card Vault',
       paragraphs: [
         'Hey collector,',
-        'Welcome to Marvel Card Vault. Your vault is ready, and the best place to start is simple: add your first card.',
+        'Welcome to Marvelous Card Vault. Your vault is ready, and the best place to start is simple: add your first card.',
         'Once your collection starts taking shape, you can track your cards, build custom PC Binders, earn Collector XP, and share your favorite binders with other collectors.',
         'Start with one card today and build from there.',
       ],
@@ -406,7 +405,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       heading: 'Your vault is waiting',
       paragraphs: [
         'Hey collector,',
-        'Your Marvel Card Vault is set up, but it looks like your collection is still empty.',
+        'Your Marvelous Card Vault is set up, but it looks like your collection is still empty.',
         'Add your first card to start building your vault, unlock progress, and begin earning Collector XP.',
         'It only takes a minute to get started.',
       ],
@@ -834,14 +833,14 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
     stage: 'Retention',
     active: false,
     subject: 'Still collecting? Your vault is ready',
-    preheader: 'Add one card and bring your Marvel Card Vault to life.',
+    preheader: 'Add one card and bring your Marvelous Card Vault to life.',
     ctaLabel: 'Add Your First Card',
     ctaUrl: `${APP_URL}/browse`,
     render: () => lifecycleTemplate({
       eyebrow: 'COME BACK TO THE VAULT',
       stats: [{ label: 'Cards in your vault', value: '0' }, { label: 'Next step', value: 'Add your first card' }],
       heroKey: 'email-hero-dormant-empty-vault',
-      preheader: 'Add one card and bring your Marvel Card Vault to life.',
+      preheader: 'Add one card and bring your Marvelous Card Vault to life.',
       heading: 'Still collecting? Your vault is ready',
       paragraphs: [
         'Hey collector,',
@@ -899,7 +898,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       heading: 'Your vault has been waiting',
       paragraphs: [
         'Hey collector,',
-        'Your Marvel Card Vault has been quiet for a bit.',
+        'Your Marvelous Card Vault has been quiet for a bit.',
         'Come back in and keep building your collection. You can add cards, organize favorites, build PC Binders, check your progress, and keep leveling up with Collector XP.',
         'Your vault is ready when you are.',
       ],
@@ -1031,7 +1030,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
       paragraphs: [
         'Hey collector,',
         'A lot has changed since your last visit.',
-        'Marvel Card Vault has added more ways to build, organize, and complete your collection, including better card images, custom PC Binders, Collector XP, and more tools to help your vault feel like yours.',
+        'Marvelous Card Vault has added more ways to build, organize, and complete your collection, including better card images, custom PC Binders, Collector XP, and more tools to help your vault feel like yours.',
         'Come back and see what is new.',
       ],
       ctaLabel: 'See What Is New',

@@ -1612,3 +1612,31 @@ mtime_ms = 1797359224449
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/eed00060-88da-444c-abfc-cd891679f9ab/3dac415e-aa4c-4676-b32d-63f743890f81"
 storage_version_token = "1797359481763777"
 content_type = "image/png"
+
+[[outputs]]
+id = "ldEs_QvD_t9feuz6SvrIh"
+uri = "file://generated-artifacts/cancellation-feedback-preview.html"
+type = "html"
+title = "Cancellation feedback — email preview"
+description = "Current template, with feedback and unsubscribe links disabled."
+logical_id = "dbdbf5a2-b58f-446e-9039-553e0a65ff33"
+content_hash = "sha256:a9477237e01b04901066d342174b60665f9976921eeae71b193dda345c54329c"
+size = 18869
+mtime_ms = 1797891465203
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/dbdbf5a2-b58f-446e-9039-553e0a65ff33/288ba928-6a85-4145-983d-909d8d319f36"
+storage_version_token = "1797891492648710"
+content_type = "text/html"
+
+[[outputs]]
+id = "8DTnBA8l4ghrGO4EsWWRl"
+uri = "file://generated-artifacts/dormant-engaged-personal-preview.html"
+type = "html"
+title = "Personalized reactivation — sample email"
+description = "Current template with the built-in 248-card example. Links disabled."
+logical_id = "87d627f5-1f4b-4f1c-94c5-6d2450db02e3"
+content_hash = "sha256:9442042cabc861b763da0191294a5dfedaf391e590d699af51c65309a5130126"
+size = 19236
+mtime_ms = 1797891465211
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/87d627f5-1f4b-4f1c-94c5-6d2450db02e3/1e6d3cdf-4048-4c3e-ac40-8aec251a2fb9"
+storage_version_token = "1797891493151730"
+content_type = "text/html"
