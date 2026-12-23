@@ -1,3 +1,4 @@
+import { checklistOwnership } from "@/lib/checklistOwnership";
 import { useState, useEffect, useMemo, useDeferredValue } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -119,13 +120,19 @@ export default function MyCollection() {
   // Handle favorite set toggle
   const handleFavoriteSet = (setId: number) => toggleFavoriteSet(setId);
 
+  const ownership = useMemo(() => checklistOwnership(collection ?? []), [collection]);
+  const selectedOwnership = ownership.get(Number(selectedSet));
+  const selectedOwned = allSetCards && selectedOwnership
+    ? allSetCards.flatMap(card => selectedOwnership.get(card.id) ?? [])
+    : Array.from(selectedOwnership?.values() ?? []);
+
   // Get unique sets from collection with completion data
   const collectionSets = Array.from(new Set(collection?.map(item => item.card?.set?.id) || []))
     .map(setId => {
       const set = collection?.find(item => item.card?.set?.id === setId)?.card?.set;
       if (!set) return null;
       
-      const ownedCards = collection?.filter(item => item.card?.set?.id === setId).length || 0;
+      const ownedCards = ownership.get(setId)?.size ?? 0;
       const totalCards = cardSets?.find(s => s.id === setId)?.totalCards || 0;
       const completionPercentage = totalCards > 0 ? Math.round((ownedCards / totalCards) * 100) : 0;
       
@@ -734,8 +741,8 @@ export default function MyCollection() {
           {selectedSet !== "all" && collectionView === "cards" ? (
             <>
               {(() => {
-                const ownedCount = collection?.filter(item => item.card?.set?.id?.toString() === selectedSet).length || 0;
-                const totalCount = allSetCards?.length || cardSets?.find(s => s.id.toString() === selectedSet)?.totalCards || 0;
+                const ownedCount = selectedOwned.length;
+                const totalCount = allSetCards?.length ?? cardSets?.find(s => s.id.toString() === selectedSet)?.totalCards ?? 0;
                 const missingCount = Math.max(0, totalCount - ownedCount);
                 return (
                   <>
@@ -804,7 +811,7 @@ export default function MyCollection() {
                 </div>
               ) : (
                 <BinderView
-                  ownedCards={collection?.filter(item => item.card?.set?.id?.toString() === selectedSet) || []}
+                  ownedCards={selectedOwned}
                   allCardsInSet={allSetCards || []}
                   totalCardsInSet={allSetCards?.length || 0}
                   setName={cardSets?.find(s => s.id.toString() === selectedSet)?.name || ""}
@@ -1352,7 +1359,7 @@ export default function MyCollection() {
                   {/* Set Info */}
                   <div className="p-4 space-y-3">
                     <div>
-                      <h3 className="font-semibold text-gray-900 line-clamp-2 leading-tight">
+                      <h3 className="font-semibold text-gray-900 leading-tight">
                         {formatSetName(set.name)}
                       </h3>
                       <p className="text-sm text-gray-600">{set.year}</p>
@@ -1360,7 +1367,7 @@ export default function MyCollection() {
 
                     {/* Progress Bar */}
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center text-sm">
+                      <div className="flex flex-wrap justify-between items-center gap-x-2 text-sm">
                         <span className="text-gray-600">Progress</span>
                         <span className="font-medium text-gray-900">
                           {set.ownedCards} of {set.totalCards}
@@ -1452,12 +1459,12 @@ export default function MyCollection() {
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-gray-900 text-lg md:text-base truncate">{formatSetName(set.name)}</h3>
+                            <h3 className="font-semibold text-gray-900 text-lg md:text-base">{formatSetName(set.name)}</h3>
                             <p className="text-sm text-gray-600 mt-1">{set.year}</p>
                             
                             {/* Progress Bar */}
                             <div className="space-y-2 mt-3">
-                              <div className="flex justify-between items-center text-sm">
+                              <div className="flex flex-wrap justify-between items-center gap-x-2 text-sm">
                                 <span className="text-gray-600">Progress</span>
                                 <span className="font-medium text-gray-900">
                                   {set.ownedCards} of {set.totalCards} ({set.completionPercentage}%)

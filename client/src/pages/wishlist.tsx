@@ -118,7 +118,7 @@ export default function Wishlist() {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-2xl font-bebas text-gray-900 tracking-wide">MY WISHLIST</h2>
             <Button
               variant="outline"
@@ -126,7 +126,7 @@ export default function Wishlist() {
               data-testid="button-share-wishlist"
             >
               <Share2 className="w-4 h-4 mr-1" />
-              Share
+              Share Wishlist
             </Button>
           </div>
         </div>
@@ -154,16 +154,15 @@ export default function Wishlist() {
     <div className="min-h-screen bg-gray-50">
       {/* Sticky Header (offset for mobile header + safe area on mobile, top-0 on desktop) */}
       <div className="sticky top-[calc(4rem_+_var(--safe-area-top))] lg:top-0 z-10 bg-white shadow-sm border-b border-gray-200 px-6 py-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h2 className="text-2xl font-bebas text-gray-900 tracking-wide">MY WISHLIST</h2>
           <Button
-            variant="outline"
-            className="self-start sm:self-auto"
+            className="bg-red-600 hover:bg-red-700 text-white font-semibold"
             onClick={() => setShowShareModal(true)}
             data-testid="button-share-wishlist"
           >
             <Share2 className="w-4 h-4 mr-1" />
-            Share
+            Share Wishlist
           </Button>
         </div>
         

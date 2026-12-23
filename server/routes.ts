@@ -2511,7 +2511,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           c.estimated_value as "estimatedValue", c.created_at as "createdAt",
           cs.name as "setName", cs.slug as "setSlug", cs.year as "setYear",
           cs.description as "setDescription", cs.image_url as "setImageUrl",
-          cs.total_cards as "setTotalCards", cs.main_set_id as "setMainSetId"
+          cs.main_set_id as "setMainSetId"
         FROM cards c
         JOIN card_sets cs ON c.set_id = cs.id
         WHERE c.set_id = ${setId}
@@ -2551,7 +2551,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           year: row.setYear,
           description: row.setDescription,
           imageUrl: row.setImageUrl,
-          totalCards: row.setTotalCards,
+          totalCards: countResult.rows[0].total,
           mainSetId: row.setMainSetId
         }
       }));
@@ -3621,7 +3621,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         WHERE cards.set_id = ${setId}
         AND cards.archived_at IS NULL
         AND cards.id NOT IN (
-          SELECT card_id FROM user_collections WHERE user_id = ${userId}
+          SELECT card_id FROM user_collections WHERE user_id = ${userId} AND quantity > 0
         )
         ORDER BY
           ${cardNumberNaturalSortKey(sql`cards.card_number`)},
@@ -3636,7 +3636,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         WHERE cards.set_id = ${setId}
         AND cards.archived_at IS NULL
         AND cards.id NOT IN (
-          SELECT card_id FROM user_collections WHERE user_id = ${userId}
+          SELECT card_id FROM user_collections WHERE user_id = ${userId} AND quantity > 0
         )
       `);
       
@@ -13508,7 +13508,6 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           setSlug: cardSets.slug,
           setYear: cardSets.year,
           setImageUrl: cardSets.imageUrl,
-          setTotalCards: cardSets.totalCards,
           mainSetId: mainSets.id,
           mainSetName: mainSets.name,
           mainSetSlug: mainSets.slug,
@@ -13534,7 +13533,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           variation: cards.variation,
         })
         .from(cards)
-        .where(eq(cards.setId, link.cardSetId))
+        .where(and(eq(cards.setId, link.cardSetId), isNull(cards.archivedAt)))
         .orderBy(
           cardNumberNaturalSortKey(cards.cardNumber),
           sql`lower(${cards.cardNumber})`,
@@ -13548,10 +13547,12 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         .innerJoin(cards, eq(userCollections.cardId, cards.id))
         .where(and(
           eq(userCollections.userId, link.userId),
+          isNull(cards.archivedAt),
+          sql`${userCollections.quantity} > 0`,
           eq(cards.setId, link.cardSetId)
         ));
 
-      const ownedCardIds = ownedRows.map(r => r.cardId);
+      const ownedCardIds = [...new Set(ownedRows.map(r => r.cardId))];
 
       const sharerName = sharer?.username || sharer?.displayName || "A Collector";
 
@@ -13563,7 +13564,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           slug: setInfo.setSlug,
           year: setInfo.setYear,
           imageUrl: setInfo.setImageUrl,
-          totalCards: setInfo.setTotalCards,
+          totalCards: allCards.length,
           mainSetId: setInfo.mainSetId,
           mainSetName: setInfo.mainSetName,
           mainSetSlug: setInfo.mainSetSlug,

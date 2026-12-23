@@ -149,7 +149,7 @@ export function BinderView({
 
   const isPageComplete = currentCards.every(card => card.owned);
   const ownedOnPage = currentCards.filter(card => card.owned).length;
-  const isSetComplete = ownedCards.length === totalCardsInSet;
+  const isSetComplete = totalCardsInSet > 0 && ownedCards.length === totalCardsInSet;
 
   const handlePageChange = (direction: "prev" | "next") => {
     if (direction === "prev" && currentPage > 0) {
@@ -205,7 +205,7 @@ export function BinderView({
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-lg font-bold text-gray-900">{setName}</h3>
             <Badge className="bg-gray-100 text-gray-700 text-xs">
-              {ownedCards.length}/{totalCardsInSet}
+              {ownedCards.length}/{totalCardsInSet}{totalCardsInSet > 0 && ` (${Math.round(100 * ownedCards.length / totalCardsInSet)}%)`}
             </Badge>
             {isSetComplete && (
               <Badge className="bg-green-100 text-green-700 text-xs animate-pulse">

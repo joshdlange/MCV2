@@ -67,7 +67,7 @@ import {
 import { XP_PER_CARD_ADDED } from "../shared/xp";
 import { db, withDatabaseRetry } from "./db";
 import { awardCardAddedXp } from "./services/xpService";
-import { eq, ilike, and, count, sum, desc, sql, isNull, isNotNull, or, lt, gte, gt, ne, inArray } from "drizzle-orm";
+import { getTableColumns, eq, ilike, and, count, sum, desc, sql, isNull, isNotNull, or, lt, gte, gt, ne, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 // Utility function to generate slugs
@@ -536,6 +536,12 @@ export class DatabaseStorage implements IStorage {
 
   async getCardSets(): Promise<CardSet[]> {
     try {
+      // Catalog metadata can lag card moves/archives. Count each live card ID once,
+      // independent of imagery, copies owned or repeated numbers across parallels.
+      const sizes = db.select({
+        setId: cards.setId,
+        size: sql<number>`count(*)::int`.as('live_size'),
+      }).from(cards).where(isNull(cards.archivedAt)).groupBy(cards.setId).as('sizes');
       const setsWithCounts = await db
         .select({
           id: cardSets.id,
@@ -544,11 +550,12 @@ export class DatabaseStorage implements IStorage {
           year: cardSets.year,
           description: cardSets.description,
           imageUrl: cardSets.imageUrl,
-          totalCards: cardSets.totalCards,
+          totalCards: sql<number>`coalesce(${sizes.size}, 0)`,
           mainSetId: cardSets.mainSetId,
           createdAt: cardSets.createdAt
         })
         .from(cardSets)
+        .leftJoin(sizes, eq(sizes.setId, cardSets.id))
         .where(and(eq(cardSets.isActive, true), isNull(cardSets.archivedAt)))
         .orderBy(desc(cardSets.year), cardSets.name);
       
@@ -588,7 +595,11 @@ export class DatabaseStorage implements IStorage {
 
   async getCardSet(id: number): Promise<CardSet | undefined> {
     try {
-      const [cardSet] = await db.select().from(cardSets).where(eq(cardSets.id, id));
+      const [cardSet] = await db.select({
+        ...getTableColumns(cardSets), totalCards: sql<number>`count(${cards.id})::int`,
+      }).from(cardSets)
+        .leftJoin(cards, and(eq(cards.setId, cardSets.id), isNull(cards.archivedAt)))
+        .where(eq(cardSets.id, id)).groupBy(cardSets.id);
       return cardSet || undefined;
     } catch (error) {
       console.error('Error getting card set:', error);
@@ -598,7 +609,11 @@ export class DatabaseStorage implements IStorage {
 
   async getCardSetBySlug(slug: string): Promise<CardSet | undefined> {
     try {
-      const [cardSet] = await db.select().from(cardSets).where(eq(cardSets.slug, slug));
+      const [cardSet] = await db.select({
+        ...getTableColumns(cardSets), totalCards: sql<number>`count(${cards.id})::int`,
+      }).from(cardSets)
+        .leftJoin(cards, and(eq(cards.setId, cardSets.id), isNull(cards.archivedAt)))
+        .where(eq(cardSets.slug, slug)).groupBy(cardSets.id);
       return cardSet || undefined;
     } catch (error) {
       console.error('Error getting card set by slug:', error);
@@ -805,7 +820,6 @@ export class DatabaseStorage implements IStorage {
           setYear: cardSets.year,
           setDescription: cardSets.description,
           setImageUrl: cardSets.imageUrl,
-          setTotalCards: cardSets.totalCards,
           setMainSetId: cardSets.mainSetId,
           setCreatedAt: cardSets.createdAt,
         })
@@ -834,7 +848,7 @@ export class DatabaseStorage implements IStorage {
           year: row.setYear,
           description: row.setDescription,
           imageUrl: row.setImageUrl,
-          totalCards: row.setTotalCards,
+          totalCards: result.length,
           mainSetId: row.setMainSetId,
           createdAt: row.setCreatedAt,
         }
@@ -948,6 +962,7 @@ export class DatabaseStorage implements IStorage {
           card: {
             id: cards.id,
             setId: cards.setId,
+            archivedAt: cards.archivedAt,
             cardNumber: cards.cardNumber,
             name: cards.name,
             variation: cards.variation,
@@ -1984,9 +1999,9 @@ export class DatabaseStorage implements IStorage {
 
       const setIds = sets.map(s => s.id);
       const countRows = await db
-        .select({ setId: cards.setId, count: sql<number>`count(*)` })
+        .select({ setId: cards.setId, count: sql<number>`count(*)::int` })
         .from(cards)
-        .where(inArray(cards.setId, setIds))
+        .where(and(inArray(cards.setId, setIds), isNull(cards.archivedAt)))
         .groupBy(cards.setId);
       
       const countMap = new Map(countRows.map(r => [r.setId, r.count]));

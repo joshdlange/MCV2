@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { Layers, DollarSign, Heart, Plus, ArrowRight, ScanLine, Share2 } from "lucide-react";
 import { ComicBolt } from "@/components/ui/comic-bolt";
@@ -95,6 +97,7 @@ export function StatsDashboard() {
   const [, setLocation] = useLocation();
   const { currentUser } = useAppStore();
   const viewId = useDashboardViewId();
+  const [sharing, setSharing] = useState(false);
   const go = (element: DashboardElement, path: string) => {
     trackDashboardClick(viewId, element);
     setLocation(path);
@@ -155,12 +158,40 @@ export function StatsDashboard() {
     { label: "Add Cards", icon: Plus, accent: "red", testId: "button-action-add-cards", primary: true, onClick: () => go("add_cards", "/browse") },
     { label: "Scan to Add", icon: ScanLine, accent: "gold", testId: "button-action-scan", primary: false, onClick: () => go("scan", "/scan") },
     { label: "My Collection", icon: Layers, accent: "cyan", testId: "button-action-collection", primary: false, onClick: () => go("my_collection", "/my-collection") },
-    { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => go("share_vault", currentUser?.username ? `/collectors/${currentUser.username}` : "/my-collection") },
+    { label: "Share My Vault", icon: Share2, accent: "pink", testId: "button-action-share", primary: false, onClick: () => {
+      trackDashboardClick(viewId, "share_vault");
+      setSharing(true);
+    } },
   ];
 
   // Hierarchy: collector progression → snapshot → quick actions → Vault Intel.
   return (
     <div className="cc-dash-stack">
+      <Dialog open={sharing} onOpenChange={setSharing}>
+        <DialogContent className="w-[92vw] max-w-md max-h-[85dvh] overflow-y-auto rounded-xl border-white/15 bg-[#181923] text-white">
+          <DialogHeader>
+            <DialogTitle>Share My Vault</DialogTitle>
+            <DialogDescription className="text-white/75">
+              Choose what to share. Nothing becomes public just by opening these pages.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            {[
+              { title: "Set binder", hint: "Pick a set in My Collection, then tap Share.", path: "/my-collection" },
+              ...(currentUser?.plan === "SUPER_HERO" || currentUser?.isAdmin
+                ? [{ title: "PC Binder", hint: "Tap Share Binder on a binder tile.", path: "/pc-binders" }] : []),
+              { title: "Wishlist", hint: "Tap Share Wishlist to manage your link.", path: "/wishlist" },
+              ...(currentUser?.username ? [{ title: "View my profile", hint: "Your privacy settings still apply.", path: `/collectors/${currentUser.username}` }] : []),
+            ].map(({ title, hint, path }) => (
+              <button key={path} type="button" onClick={() => { setSharing(false); setLocation(path); }}
+                className="flex items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/5 p-3 text-left hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-red-500">
+                <span><strong>{title}</strong><span className="block text-sm text-white/75">{hint}</span></span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-red-400" />
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
       {/* ── Collector Progress (focal point) ── */}
       <XpPowerMeter />
 

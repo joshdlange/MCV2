@@ -1,3 +1,5 @@
+import { PcBinderShareModal } from "@/components/collection/pc-binder-share-modal";
+import { Share2 } from "lucide-react";
 import { optimizedImageUrl } from "@/lib/utils";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -291,6 +293,7 @@ export default function PcBinders() {
   const [, navigate] = useLocation();
   const { currentUser } = useAppStore();
   const [showForm, setShowForm] = useState(false);
+  const [sharingBinder, setSharingBinder] = useState<PcBinderSummary | null>(null);
   const [editingBinder, setEditingBinder] = useState<PcBinderSummary | null>(null);
   const [deletingBinder, setDeletingBinder] = useState<PcBinderSummary | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -543,6 +546,10 @@ export default function PcBinders() {
                       <Progress value={pct} className="h-2" />
                     </div>
                   </Link>
+                  <Button type="button" variant="outline" size="sm" className="w-full mt-3 gap-2"
+                    aria-label={`Share Binder: ${binder.name}`} onClick={() => setSharingBinder(binder)}>
+                    <Share2 className="w-4 h-4" /> Share Binder
+                  </Button>
                   <div className="flex gap-2 pt-3">
                     <Button
                       variant="outline"
@@ -569,6 +576,10 @@ export default function PcBinders() {
         </div>
       )}
 
+      {hasAccess && sharingBinder && (
+        <PcBinderShareModal key={sharingBinder.id} isOpen onClose={() => setSharingBinder(null)}
+          binderId={sharingBinder.id} binderName={sharingBinder.name} />
+      )}
       <BinderFormDialog
         open={showForm}
         onOpenChange={(open) => {
