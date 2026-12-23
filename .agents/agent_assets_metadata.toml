@@ -1640,3 +1640,17 @@ mtime_ms = 1797891465211
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/87d627f5-1f4b-4f1c-94c5-6d2450db02e3/1e6d3cdf-4048-4c3e-ac40-8aec251a2fb9"
 storage_version_token = "1797891493151730"
 content_type = "text/html"
+
+[[outputs]]
+id = "DPI8e1B0Juor4Rrr0a_Se"
+uri = "file://docs/connected-catalog-search.html"
+type = "html"
+title = "Connected catalog search · Desktop and mobile proposal"
+description = "Current search map, reproducible differences, two mockups, effort, performance and regression checks. No app changes."
+logical_id = "9a40e80d-a16d-45c3-bf93-010fc3858fd5"
+content_hash = "sha256:35484b792234dafadd23bd8ffb2b51040af6f0f0d16d0d194cf65d58aa4db567"
+size = 12870
+mtime_ms = 1798054019239
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/9a40e80d-a16d-45c3-bf93-010fc3858fd5/661ead0a-1086-4f89-bc6f-cb0102d5355a"
+storage_version_token = "1798054029414483"
+content_type = "text/html"
