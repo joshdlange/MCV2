@@ -117,3 +117,12 @@ test("recap is personal only and omits zero metrics", () => {
     assert.equal(html.includes("Your adventure is just beginning."), copies === 0);
   }
 });
+
+test('web gift is opt-in only for qualifying empty recaps', () => {
+  const body = renderChristmas({ copies: 0, offer: true });
+  for (const text of ['1 MONTH FREE', 'XMAS2026', 'January 7, 2027', '$5.00 USD per month', 'Payment method required', 'cancel before renewal', 'First-time subscribers', 'CLAIM MY FREE MONTH', `href="${site}/subscribe"`, '+500 COLLECTOR XP', 'HELP SHAPE 2027', '{{UNSUBSCRIBE_URL}}']) assert.ok(body.includes(text), text);
+  assert.doesNotMatch(body, /YOUR ORIGIN STORY|Cards in your vault/);
+  for (const other of [{copies:0}, {copies:0,offer:false}, {copies:1,offer:true}, {copies:5816,offer:true}]) {
+    assert.doesNotMatch(renderChristmas(other), /XMAS2026|CLAIM MY FREE MONTH|\/subscribe"/);
+  }
+});

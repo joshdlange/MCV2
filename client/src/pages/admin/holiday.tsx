@@ -96,6 +96,7 @@ export default function HolidayAdmin() {
           "Under normal cap": counts.standard,
           "14-day exception": counts.capped,
           "Eligible now": required,
+          "Of those, empty-vault offers": counts.offer,
         })}
         <p>
           Monthly app budget: {usage.sent.toLocaleString()} logged /{" "}

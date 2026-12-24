@@ -8,6 +8,7 @@ export type Community = {
   badges: number;
 };
 export type Recap = {
+  offer?: boolean;
   copies: number;
   sets?: number;
   completed?: number;
@@ -41,6 +42,25 @@ function tiles(items: [string, number | undefined][]) {
     html += `<tr>${cells.slice(i, i + 2).join("")}</tr>`;
   return `<table role="presentation" width="100%" style="table-layout:fixed;border-spacing:6px;margin:14px auto">${html}</table>`;
 }
+function emptyVaultOffer() {
+  return `${heading("AN EXTRA CHRISTMAS GIFT, JUST FOR YOU!")}
+<p>Let's make 2027 the year you build your vault.</p>
+<p>Enjoy your first month of SUPER_HERO membership on us!</p>
+<ul style="display:inline-block;text-align:left;margin:0 auto 20px;padding-left:22px;line-height:1.7">
+<li>Scan to Add your cards.</li>
+<li>Track an unlimited collection.</li>
+<li>Create personalized PC Binders.</li>
+<li>Explore our premium collector tools.</li>
+</ul>
+<div style="background:#21232d;border:1px solid #544632;border-radius:10px;padding:18px 6px;margin:0 auto 12px">
+<div style="color:${gold};font:700 42px/1.15 Bangers,Impact,Arial,sans-serif">1 MONTH FREE</div>
+<p style="margin:10px 0">Use promo code <b style="color:${gold};letter-spacing:1px">XMAS2026</b></p>
+${button("CLAIM MY FREE MONTH", "/subscribe")}
+<p style="font-size:14px;margin:8px 6px 0">Enter the code at checkout and confirm $0 due today before subscribing.</p></div>
+<p style="font-size:14px;color:#d6d8e4">Exclusive web offer. Sign in at app.marvelcardvault.com using your web browser and redeem by January 7, 2027. Your premium benefits follow your account across web, iOS and Android.</p>
+<p style="font-size:14px;margin-bottom:0">First-time subscribers only. One offer per eligible collector. Payment method required. After the free month, your subscription automatically renews at <b style="color:${gold}">$5.00 USD per month</b> unless you cancel before renewal.</p>`;
+}
+
 export function renderChristmas(r: Recap) {
   const pad =
     "padding:32px 5%;text-align:center;border-bottom:1px solid #373842";
@@ -62,6 +82,7 @@ ${tiles([
 ])}
 <small style="color:#bcc0cd">Your current vault, not just this year's additions. Cards include extra copies. Set completion requires every active subset and parallel.</small>
 <p>Look how far you've come, collector. And we're just getting started.</p>`
+    : r.offer === true ? emptyVaultOffer()
     : `${heading("YOUR ORIGIN STORY AWAITS")}
 <p>Every hero has an origin story. Every great collection starts with a single card.</p>
 <p>Whether your childhood collection is tucked away in a closet or you're just discovering the hobby, let's make 2027 the year you build your vault.</p>

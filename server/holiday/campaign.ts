@@ -6,7 +6,7 @@ import {
   getMonthlyEmailUsage,
 } from "../jobs/lifecycleEmails";
 import { readResendCapacity, sendResendEmail } from "../services/emailService";
-import { audience, job } from "./audience";
+import { audience, holidayOfferEligible, job } from "./audience";
 import { community, recap } from "./stats";
 import { renderChristmas, subject } from "./template";
 
@@ -157,6 +157,9 @@ export async function processNext(
     const recipient = (await audience(id)).people[0];
     if (!recipient || recipient.hash !== item.recipient_hash)
       return finish("skipped");
+    // Freeze the variant on first claim to keep idempotent retries identical.
+    if (!item.recap) stats.offer = stats.copies === 0 && recipient.offer;
+    if (stats.offer && !recipient.offer) return finish("skipped");
     if (!logId) {
       logId = await db.transaction(async (tx) => {
         await tx.execute(
@@ -190,7 +193,7 @@ export async function processNext(
     }
     if (!live() || timeLeft() <= 60) return finish("expired");
     const confirmed = await db.execute(
-      sql`select id from users where id=${id} and marketing_opt_in and lower(trim(email))=${recipient.addr} and not exists(select 1 from account_deletion_jobs where user_id=${id})`,
+      sql`select id from users u where id=${id} ${stats.offer ? sql`and ${holidayOfferEligible}` : sql``} and marketing_opt_in and lower(trim(email))=${recipient.addr} and not exists(select 1 from account_deletion_jobs where user_id=${id})`,
     );
     if (!confirmed.rows.length) return finish("skipped");
     if (!live() || timeLeft() <= 60) return finish("expired");

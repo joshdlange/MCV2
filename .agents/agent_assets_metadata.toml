@@ -1794,3 +1794,17 @@ mtime_ms = 1798133841560
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e885a194-9834-4ed1-8ed4-ec43c30f9756/c4e6e790-a3bc-4b89-b55c-aa2e455d35ba"
 storage_version_token = "1798133865217424"
 content_type = "text/html"
+
+[[outputs]]
+id = "sP1fN4ZBrf9k1iivQerXv"
+uri = "file://generated-artifacts/holiday/gift/gift.html"
+type = "html"
+title = "Christmas email • Empty-vault offer"
+description = "Full email preview with XMAS2026, $0 first month, $5 monthly renewal, Christmas badge and roadmap vote. Preview only; the checkout link opens the live website."
+logical_id = "52aed923-0fae-47cc-8652-c700b9dc97f9"
+content_hash = "sha256:360e9ff479f31625059f688b1aa3405dca80c896ca020d476db92943b010e170"
+size = 1024195
+mtime_ms = 1798134769859
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/52aed923-0fae-47cc-8652-c700b9dc97f9/e66adf23-86a9-4727-b0fb-e371eeed6010"
+storage_version_token = "1798134796790183"
+content_type = "text/html"
