@@ -65,3 +65,10 @@ export function canApproveImageReview(row: ImageReviewRow, override = ""): boole
 export function bulkApprovableImageIds(rows: ImageReviewRow[], selected: ReadonlySet<number>): number[] {
   return rows.filter(row => !isWrongImageReport(row) && selected.has(row.id)).map(row => row.id);
 }
+
+// Match the admin bulk-approve request limit. Snapshot only the selected IDs
+// in display order: a refresh must never select newly arrived uploads.
+export function imageApprovalBatch(rows: ImageReviewRow[], selected: ReadonlySet<number>) {
+  const ids = bulkApprovableImageIds(rows, selected);
+  return { ids: ids.slice(0, 100), remaining: ids.slice(100), total: ids.length };
+}

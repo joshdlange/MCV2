@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { File } from "node:buffer";
-import { bulkApprovableImageIds, canApproveImageReview, imageReportReasonLabel, isWrongImageReport, reportCardImage } from "./imageReview";
+import { imageApprovalBatch, bulkApprovableImageIds, canApproveImageReview, imageReportReasonLabel, isWrongImageReport, reportCardImage } from "./imageReview";
 
 test("report-only multipart uses Firebase bearer and sends no photo or ownership request", async () => {
   const original = globalThis.fetch;
@@ -66,4 +66,29 @@ test("admin report approval requires a photo or valid replacement and bulk exclu
   assert.equal(canApproveImageReview(legacy), true);
   assert.deepEqual(bulkApprovableImageIds([report, supplied, legacy, sourceOnly], new Set([1, 2, 3, 4])), [3]);
   assert.equal(imageReportReasonLabel("back_image"), "Card back");
+});
+test('large selections advance in display order, never including new uploads, unchecked rows or reports', () => {
+  const rows = Array.from({ length: 240 }, (_, i) => ({ id: 240 - i, source: 'upload' }));
+  rows[15].source = 'wrong_image:wrong_card';
+  const selected = new Set(rows.map(row => row.id).reverse());
+  selected.delete(212);
+  const first = imageApprovalBatch(rows, selected);
+  assert.equal(first.total, 238);
+  assert.equal(first.ids.length, 100);
+  // Even if one approval failed, don't retry it on the next press.
+  const refreshed = [{ id: 241, source: 'upload' }, rows[0], ...rows.slice(102)];
+  const second = imageApprovalBatch(refreshed, new Set(first.remaining));
+  const last = imageApprovalBatch(refreshed, new Set(second.remaining));
+  assert.deepEqual([second.ids.length, last.ids.length, last.remaining.length], [100, 38, 0]);
+  assert.deepEqual([...first.ids, ...second.ids, ...last.ids], rows.map(r => r.id).filter(id => id !== 225 && id !== 212));
+});
+
+test('approval respects the 100 limit and ignores items no longer pending', () => {
+  for (const size of [0, 1, 99, 100, 101, 200]) {
+    const rows = Array.from({ length: size }, (_, i) => ({ id: i + 1, source: 'upload' }));
+    const batch = imageApprovalBatch(rows, new Set([999, ...rows.map(r => r.id)]));
+    assert.equal(batch.total, size);
+    assert.equal(batch.ids.length, Math.min(size, 100));
+    assert.equal(batch.remaining.length, Math.max(0, size - 100));
+  }
 });

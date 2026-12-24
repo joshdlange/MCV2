@@ -12,7 +12,7 @@ import { CheckCircle, XCircle, Image, User, Calendar, Loader2, AlertCircle, Scan
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { convertGoogleDriveUrl } from "@/lib/utils";
-import { bulkApprovableImageIds, canApproveImageReview, imageReportReasonLabel, isWrongImageReport } from "@/lib/imageReview";
+import { imageApprovalBatch, canApproveImageReview, imageReportReasonLabel, isWrongImageReport } from "@/lib/imageReview";
 
 interface PendingSubmission {
   id: number;
@@ -213,25 +213,30 @@ export default function AdminImageApprovals() {
 
   // Bulk approve mutation
   const bulkApproveMutation = useMutation({
-    mutationFn: async (ids: number[]) => {
+    mutationFn: async ({ ids }: ReturnType<typeof imageApprovalBatch>) => {
       const response = await apiRequest('POST', '/api/admin/pending-images/bulk-approve', { ids });
       return (await response.json()) as { approved: number; failed: { id: number; reason: string }[] };
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-images'] });
+    onSuccess: (data, batch) => {
       queryClient.invalidateQueries({ queryKey: ['/api/cards'] });
-      setSelectedIds(new Set());
+      // Leave failures in the queue for review, not at the head of every batch.
+      setSelectedIds(new Set(batch.remaining));
       toast({
         title: `${data.approved} image${data.approved === 1 ? '' : 's'} approved`,
         description: data.failed.length > 0
-          ? `${data.failed.length} could not be approved (already reviewed or missing).`
-          : "All selected images are now live on their cards.",
+          ? `${data.failed.length} could not be approved. Any still pending are unchecked for review.`
+          : batch.remaining.length > 0
+            ? `${batch.remaining.length} more selected. Approve the next batch when ready.`
+            : "All selected images are now live on their cards.",
         variant: data.failed.length > 0 ? "destructive" : undefined,
       });
     },
     onError: (error: any) => {
       toast({ title: "Bulk approval failed", description: error.message, variant: "destructive" });
-    }
+    },
+    // Keep controls locked until the queue reflects any committed approvals,
+    // including after a dropped response. Never automatically submit a batch.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-images'] }),
   });
 
   // Reject mutation
@@ -271,7 +276,8 @@ export default function AdminImageApprovals() {
   const pendingSubmissions = submissions.filter(s => s.status === 'pending');
   const reviewedSubmissions = submissions.filter(s => s.status !== 'pending');
   const bulkEligible = pendingSubmissions.filter(s => !isWrongImageReport(s));
-  const selectedEligibleIds = bulkApprovableImageIds(pendingSubmissions, selectedIds);
+  const batch = imageApprovalBatch(pendingSubmissions, selectedIds);
+  const reviewBusy = bulkApproveMutation.isPending || approveMutation.isPending || rejectMutation.isPending;
 
   const toggleSelected = (id: number) => {
     setSelectedIds(prev => {
@@ -292,10 +298,12 @@ export default function AdminImageApprovals() {
   };
 
   const handleBulkApprove = () => {
-    const ids = selectedEligibleIds;
-    if (ids.length === 0) return;
-    if (window.confirm(`Approve ${ids.length} selected image${ids.length === 1 ? '' : 's'}? They will go live on their cards immediately.`)) {
-      bulkApproveMutation.mutate(ids);
+    if (reviewBusy || !batch.total) return;
+    const scope = batch.remaining.length
+      ? `the first ${batch.ids.length} of ${batch.total} selected images in the order shown`
+      : `${batch.total} selected image${batch.total === 1 ? '' : 's'}`;
+    if (window.confirm(`Approve ${scope}? They will go live on their cards immediately.`)) {
+      bulkApproveMutation.mutate(batch);
     }
   };
 
@@ -308,7 +316,7 @@ export default function AdminImageApprovals() {
       </div>
     );
   }
-  if (isError) return <div role="alert" className="p-6 space-y-3"><p>The image queue could not load. Your review changes have not been submitted.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button></div>;
+  if (isError) return <div role="alert" className="p-6 space-y-3"><p>The image queue could not load. Refresh to check which images are still pending.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button></div>;
 
   return (
     <div className="p-6 space-y-6">
@@ -338,17 +346,17 @@ export default function AdminImageApprovals() {
             <Checkbox
               checked={allSelected}
               onCheckedChange={toggleSelectAll}
-              disabled={bulkEligible.length === 0 || bulkApproveMutation.isPending}
+              disabled={bulkEligible.length === 0 || reviewBusy}
               data-testid="checkbox-select-all"
             />
             Select all ({bulkEligible.length})
           </label>
-          {selectedEligibleIds.length > 0 && (
-            <span className="text-sm text-gray-500 dark:text-gray-400">{selectedEligibleIds.length} selected</span>
+          {batch.total > 0 && (
+            <span role="status" className="text-sm text-gray-500 dark:text-gray-400">{batch.total} selected</span>
           )}
           <Button
             onClick={handleBulkApprove}
-            disabled={selectedEligibleIds.length === 0 || bulkApproveMutation.isPending}
+            disabled={batch.total === 0 || reviewBusy}
             className="bg-green-600 hover:bg-green-700 ml-auto"
             data-testid="button-bulk-approve"
           >
@@ -357,7 +365,9 @@ export default function AdminImageApprovals() {
             ) : (
               <CheckCircle className="w-4 h-4 mr-2" />
             )}
-            Approve Selected{selectedEligibleIds.length > 0 ? ` (${selectedEligibleIds.length})` : ''}
+            {bulkApproveMutation.isPending ? "Approving…"
+              : batch.remaining.length ? `Approve First ${batch.ids.length}`
+              : batch.total ? `Approve Selected (${batch.total})` : "Approve Selected"}
           </Button>
         </div>
       )}
@@ -381,7 +391,7 @@ export default function AdminImageApprovals() {
                   <div className="flex items-start gap-3">
                     <Checkbox
                       checked={!isWrongImageReport(submission) && selectedIds.has(submission.id)}
-                      disabled={isWrongImageReport(submission) || bulkApproveMutation.isPending}
+                      disabled={isWrongImageReport(submission) || reviewBusy}
                       onCheckedChange={() => toggleSelected(submission.id)}
                       className="mt-1"
                       data-testid={`checkbox-select-${submission.id}`}
@@ -539,7 +549,7 @@ export default function AdminImageApprovals() {
                 <div className="flex gap-2 pt-2">
                   <Button
                     onClick={() => handleApprove(submission)}
-                    disabled={approveMutation.isPending || rejectMutation.isPending || !canApproveImageReview(submission, overrideUrls[submission.id])}
+                    disabled={reviewBusy || !canApproveImageReview(submission, overrideUrls[submission.id])}
                     className="flex-1 bg-green-600 hover:bg-green-700"
                     data-testid="button-approve"
                   >
@@ -552,7 +562,7 @@ export default function AdminImageApprovals() {
                   </Button>
                   <Button
                     onClick={() => handleReject(submission)}
-                    disabled={rejectMutation.isPending || approveMutation.isPending}
+                    disabled={reviewBusy}
                     variant="destructive"
                     className="flex-1"
                     data-testid="button-reject"

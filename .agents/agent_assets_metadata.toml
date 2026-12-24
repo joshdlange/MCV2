@@ -1654,3 +1654,17 @@ mtime_ms = 1798054019239
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/9a40e80d-a16d-45c3-bf93-010fc3858fd5/661ead0a-1086-4f89-bc6f-cb0102d5355a"
 storage_version_token = "1798054029414483"
 content_type = "text/html"
+
+[[outputs]]
+id = "nwCQArtcXlYpc3XENyQdd"
+uri = "file://generated-artifacts/retention-review.html"
+type = "html"
+title = "Subscriber retention and offer feasibility"
+description = "Provider options, redemption limits, reporting risks and missing evidence. Current paid cohorts could not be verified."
+logical_id = "6117732f-7e5a-448a-a9d1-063df1ed9175"
+content_hash = "sha256:425b6fa525e93090358d60796b075db0bcfbdb6902ac8913d052c62292298d36"
+size = 11796
+mtime_ms = 1798130176762
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/6117732f-7e5a-448a-a9d1-063df1ed9175/df95574c-1ce1-4828-ad14-6bb2c3ded9e8"
+storage_version_token = "1798130186802573"
+content_type = "text/html"
