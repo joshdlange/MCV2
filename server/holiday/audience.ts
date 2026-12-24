@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { accountDeletionRecipientHash } from "../services/accountDeletion";
 export const job = "campaign-christmas-2026";
+export const catchUpJob = job + "-catch-up";
 export type Recipient = { id: number; addr: string; hash: string; offer: boolean };
 
 // Only for the empty-vault variant. Side Kick accounts can have status 'active'
@@ -16,24 +17,30 @@ export const holidayOfferEligible = sql`(
 )`;
 // Normalize and de-duplicate across all accounts before checking consent. Never
 // send a personalized recap where two accounts share the same mailbox.
-export async function audience(id?: number) {
-  const { rows } = await db.execute(sql`with accounts as (
-   select id,lower(trim(email)) addr,marketing_opt_in consent,count(*) over(partition by lower(trim(email)))>1 as duplicate
+export async function audience(id?: number, catchUp = false, client: Pick<typeof db, "execute"> = db) {
+  const { rows } = await client.execute(sql`with accounts as (
+   select id,lower(trim(email)) addr,${catchUp ? sql`email_updates and total_logins>=2` : sql`marketing_opt_in`} consent,count(*) over(partition by lower(trim(email)))>1 as duplicate
    from users where firebase_uid<>'SYSTEM_USER_MCV'
  ), blocked as (
-   select lower(trim(e.email)) addr from email_events e where e.event_type in ('complained','bounced','suppressed','email.bounced','email.complained','email.suppressed')
+   select lower(trim(e.email)) addr from email_events e where e.event_type in ('complained','bounced','suppressed','email.bounced','email.complained','email.suppressed','unsubscribed','email.unsubscribed','unsubscribe')
    union select lower(trim(m.email)) from email_events e join email_logs m on e.provider_message_id=m.provider_message_id
-   where e.event_type in ('complained','bounced','suppressed','email.bounced','email.complained','email.suppressed')
+   where e.event_type in ('complained','bounced','suppressed','email.bounced','email.complained','email.suppressed','unsubscribed','email.unsubscribed','unsubscribe')
  ), recent as (
    select distinct lower(trim(email)) addr from email_logs where sent_at>now()-interval '14 days'
    and (job_name like 'lifecycle-%' or job_name like 'campaign-%') and job_name<>'lifecycle-welcome'
    and job_name not like '%-test' and status<>'failed'
  ) select a.*,${holidayOfferEligible} as offer,b.addr is not null blocked,r.addr is not null recent,j.user_id is not null deleting
  from accounts a join users u on u.id=a.id left join blocked b using(addr) left join recent r using(addr) left join account_deletion_jobs j on j.user_id=a.id
- ${id ? sql`where a.id=${id}` : sql``}`);
+ where true ${id ? sql`and a.id=${id}` : sql``}
+ ${catchUp && id === undefined ? sql`and not u.marketing_opt_in and not exists (
+   select 1 from holiday_queue q where q.user_id=u.id
+ ) and not exists (
+   select 1 from email_logs l where l.job_name in (${job},${catchUpJob})
+   and (l.user_id=u.id or lower(trim(l.email))=a.addr)
+ )` : sql``}`);
   const suppressed = new Set(
     (
-      await db.execute(
+      await client.execute(
         sql`select recipient_hash from account_deletion_email_suppressions`,
       )
     ).rows.map((r) => r.recipient_hash),

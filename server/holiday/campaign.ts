@@ -6,7 +6,8 @@ import {
   getMonthlyEmailUsage,
 } from "../jobs/lifecycleEmails";
 import { readResendCapacity, sendResendEmail } from "../services/emailService";
-import { audience, holidayOfferEligible, job } from "./audience";
+import { audience, catchUpJob, holidayOfferEligible, job } from "./audience";
+import { queueCatchUp, catchUpId, catchUpRecheck } from "./catchUp";
 import { community, recap } from "./stats";
 import { renderChristmas, subject } from "./template";
 
@@ -35,7 +36,7 @@ export async function campaignStatus() {
       ),
       tested(),
       db.execute(
-        sql`select e.event_type,count(distinct l.id)::int n from email_logs l join email_events e on e.provider_message_id=l.provider_message_id where l.job_name=${job} group by e.event_type`,
+        sql`select e.event_type,count(distinct l.id)::int n from email_logs l join email_events e on e.provider_message_id=l.provider_message_id where l.job_name in (${job},${catchUpJob}) group by e.event_type`,
       ),
     ]);
   return {
@@ -115,7 +116,7 @@ export async function launch(body: any, user: { id: number }) {
 async function lease() {
   return db.transaction(async (tx) => {
     const run = await tx.execute(
-      sql`select id from holiday_campaign where id=2026 and next_at<=now() for update skip locked`,
+      sql`select id,exists(select 1 from holiday_campaign where id=${catchUpId}) as catch_up from holiday_campaign where id=2026 and next_at<=now() for update skip locked`,
     );
     if (!run.rows.length) return;
     const {
@@ -126,7 +127,7 @@ async function lease() {
     await tx.execute(
       sql`update holiday_campaign set next_at=now()+${row ? 1 : 30}*interval '1 second' where id=2026`,
     );
-    if (row) return row as any;
+    if (row) return { ...row, catchUp: run.rows[0].catch_up } as any;
   });
 }
 export async function processNext(
@@ -136,6 +137,7 @@ export async function processNext(
   const item = await lease();
   if (!item) return;
   const id = Number(item.user_id);
+  const deliveryJob = item.catchUp ? catchUpJob : job;
   let logId = item.log_id;
   const finish = async (state: string, messageId?: string) =>
     db.transaction(async (tx) => {
@@ -154,7 +156,7 @@ export async function processNext(
     )
       return finish("unconfirmed");
     const stats = item.recap ?? (await recap(id));
-    const recipient = (await audience(id)).people[0];
+    const recipient = (await audience(id, item.catchUp)).people[0];
     if (!recipient || recipient.hash !== item.recipient_hash)
       return finish("skipped");
     // Freeze the variant on first claim to keep idempotent retries identical.
@@ -177,7 +179,7 @@ export async function processNext(
         const {
           rows: [log],
         } = await tx.execute(
-          sql`insert into email_logs(user_id,email,template,subject,job_name,status) values(${id},${recipient.addr},${job},${subject},${job},'sending') returning id`,
+          sql`insert into email_logs(user_id,email,template,subject,job_name,status) values(${id},${recipient.addr},${deliveryJob},${subject},${deliveryJob},'sending') returning id`,
         );
         await tx.execute(
           sql`update holiday_queue set log_id=${log.id},recap=${JSON.stringify(stats)}::jsonb,first_at=now() where user_id=${id}`,
@@ -193,7 +195,7 @@ export async function processNext(
     }
     if (!live() || timeLeft() <= 60) return finish("expired");
     const confirmed = await db.execute(
-      sql`select id from users u where id=${id} ${stats.offer ? sql`and ${holidayOfferEligible}` : sql``} and marketing_opt_in and lower(trim(email))=${recipient.addr} and not exists(select 1 from account_deletion_jobs where user_id=${id})`,
+      sql`select id from users u where id=${id} ${stats.offer ? sql`and ${holidayOfferEligible}` : sql``} and ${item.catchUp ? catchUpRecheck(id, recipient.addr, logId) : sql`marketing_opt_in`} and lower(trim(email))=${recipient.addr} and not exists(select 1 from account_deletion_jobs where user_id=${id})`,
     );
     if (!confirmed.rows.length) return finish("skipped");
     if (!live() || timeLeft() <= 60) return finish("expired");
@@ -201,9 +203,9 @@ export async function processNext(
       to: recipient.addr,
       replyTo: founder,
       subject,
-      html: renderChristmas(stats),
-      template: job,
-      jobName: job,
+      html: renderChristmas(stats, item.catchUp),
+      template: deliveryJob,
+      jobName: deliveryJob,
       skipLog: true,
       idempotencyKey: `${job}-${id}`,
     });
@@ -221,6 +223,7 @@ export function startWorker() {
   if (running || !live()) return;
   running = true;
   let campaignStarted = false;
+  let catchUpChecked = false;
   const tick = async () => {
     if (!live() || timeLeft() <= 60) {
       running = false;
@@ -238,6 +241,23 @@ export function startWorker() {
         const { rows } = await db.execute(
           sql`select 1 from holiday_queue where state in ('pending','working','retry') limit 1`,
         );
+        if (!rows.length && !catchUpChecked && process.env.RESEND_API_KEY && await tested()) {
+          const existing = await db.execute(sql`select 1 from holiday_campaign where id=${catchUpId}`);
+          if (!existing.rows.length) {
+            const [usage, provider] = await Promise.all([getMonthlyEmailUsage(), readResendCapacity()]);
+            if (!live()) return;
+            const result = await db.transaction(tx => queueCatchUp(tx, Math.min(usage.remaining, provider?.available ?? Infinity)));
+            if (result === 'wait') {
+              console.warn('Christmas catch-up waiting for capacity or campaign lock');
+              setTimeout(tick, 60000).unref();
+              return;
+            }
+            console.info('Christmas catch-up: newly queued', result);
+          }
+          catchUpChecked = true;
+          setTimeout(tick, 1000).unref();
+          return;
+        }
         if (!rows.length) {
           running = false;
           return;

@@ -49,6 +49,7 @@ export function toPrivateProfileUser(user: DatabaseUser) {
     priceAlerts: user.priceAlerts,
     friendActivity: user.friendActivity,
     marketingOptIn: user.marketingOptIn,
+    showEmailChoice: user.emailUpdates === true && user.marketingOptIn === false,
     pushEnabled: user.pushEnabled,
     profileVisibility: user.profileVisibility,
     collectorAvatarKey: user.collectorAvatarKey,

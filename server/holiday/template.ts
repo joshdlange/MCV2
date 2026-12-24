@@ -61,7 +61,7 @@ ${button("CLAIM MY FREE MONTH", "/subscribe")}
 <p style="font-size:14px;margin-bottom:0">First-time subscribers only. One offer per eligible collector. Payment method required. After the free month, your subscription automatically renews at <b style="color:${gold}">$5.00 USD per month</b> unless you cancel before renewal.</p>`;
 }
 
-export function renderChristmas(r: Recap) {
+export function renderChristmas(r: Recap, catchUp = false) {
   const pad =
     "padding:32px 5%;text-align:center;border-bottom:1px solid #373842";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${subject}</title><style>@font-face{font-family:Bangers;src:url('${site}/email-assets/bangers.woff2') format('woff2');font-weight:700}body{margin:0}p{margin:12px 0 18px}@media(max-width:420px){h2{font-size:26px!important}strong{font-size:21px!important}}</style></head>
@@ -106,5 +106,5 @@ ${button("CLAIM YOUR CHRISTMAS GIFT", "/")}<p style="font-size:14px">Available t
 <p>From my family to yours, Merry Christmas, happy holidays, and here's to an incredible year of collecting in 2027!</p>
 <p>Happy collecting,</p><p><b style="color:${gold}">Josh Lange</b><br>Founder &amp; Fellow Collector<br>Marvelous Card Vault</p>
 <p>P.S. Have an idea, feedback or a collecting story? Hit reply. I'd love to hear from you.</p></td></tr>
-<tr><td style="${pad};font-size:13px;color:#bcc0cd">Marvelous Card Vault · You opted in to collector emails.<br><a style="color:#fff" href="${site}/profile">Email preferences</a> &nbsp; · &nbsp; <a style="color:#fff" href="{{UNSUBSCRIBE_URL}}">Unsubscribe</a></td></tr></table></td></tr></table></body></html>`;
+<tr><td style="${pad};font-size:13px;color:#bcc0cd">Marvelous Card Vault · ${catchUp ? 'A one-time Christmas message for returning collectors.' : 'You opted in to collector emails.'}<br><a style="color:#fff" href="${site}/profile">Email preferences</a> &nbsp; · &nbsp; <a style="color:#fff" href="{{UNSUBSCRIBE_URL}}">Unsubscribe</a></td></tr></table></td></tr></table></body></html>`;
 }

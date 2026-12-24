@@ -21,6 +21,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { useBackButton, useHardwareBackHandler } from "@/hooks/useBackButton";
 import heroLogoWhite from "@assets/noun-super-hero-380874-FFFFFF.png";
 import { Login } from "@/components/auth/Login";
+import { EmailChoicePrompt } from "@/components/profile/EmailChoicePrompt";
 import { Onboarding, HeardAboutPrompt } from "@/components/auth/Onboarding";
 import { ProfileCustomization } from "@/components/profile/ProfileCustomization";
 import { VaultCoversAnnouncement } from "@/components/profile/VaultCoversAnnouncement";
@@ -376,6 +377,7 @@ function AuthenticatedApp() {
       <ProfileCustomization />
       <HeardAboutPrompt />
       <VaultCoversAnnouncement />
+      <EmailChoicePrompt />
       <AppLayout>
         <AppRoutes />
       </AppLayout>

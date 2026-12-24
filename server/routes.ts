@@ -52,6 +52,7 @@ import {
   InvalidAppleIdentityTokenError,
   verifyAppleIdentityToken,
 } from "./services/appleIdentityToken";
+import { saveEmailChoice } from "./services/emailChoice";
 import { toAuthUser, toPrivateProfileUser, toPublicProfileUser } from "./services/userResponses";
 import { normalizeExternalProfileUrl } from "../shared/externalProfileUrl";
 import { normalizeTrustedAvatarUrl } from "../shared/trustedAvatarUrl";
@@ -1566,6 +1567,18 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     } catch (error) {
       console.error('Get user profile error:', error);
       res.status(500).json({ message: "Failed to fetch user profile" });
+    }
+  });
+
+  // Resolve the legacy split preference once, without overriding newer changes.
+  app.post('/api/user/email-choice', authenticateUser, async (req: any, res) => {
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') return res.status(400).json({ message: 'Choose yes or no' });
+    try {
+      await saveEmailChoice(db, req.user.id, enabled);
+      res.json({ ok: true });
+    } catch {
+      res.status(500).json({ message: 'Could not save email preference' });
     }
   });
 
