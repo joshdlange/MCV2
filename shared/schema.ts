@@ -2110,3 +2110,22 @@ export const pushTokens = pgTable("push_tokens", {
   userFk: foreignKey({ name: "push_tokens_user_id_fkey", columns: [t.userId], foreignColumns: [users.id] }).onDelete("cascade"),
   platformCheck: check("push_tokens_platform_check", sql`platform = ANY (ARRAY['ios'::text, 'android'::text, 'web'::text])`),
 }));
+
+// Christmas 2026. No raw address or personalized message is persisted in the queue.
+export const holidayBallots = pgTable('holiday_ballots', {
+  userId: integer('user_id').primaryKey().references(()=>users.id,{onDelete:'cascade'}),
+  choices: integer('choices').array().notNull(), suggestion: text('suggestion').notNull(),
+  updatedAt: timestamp('updated_at',{withTimezone:true}).notNull().defaultNow(),
+});
+export const holidayCampaign = pgTable('holiday_campaign', {
+  id: integer('id').primaryKey(), community: jsonb('community').notNull(),
+  launchedAt: timestamp('launched_at',{withTimezone:true}).notNull().defaultNow(),
+  nextAt: timestamp('next_at',{withTimezone:true}).notNull().defaultNow(),
+});
+export const holidayQueue = pgTable('holiday_queue', {
+  userId: integer('user_id').primaryKey().references(()=>users.id,{onDelete:'cascade'}),
+  recipientHash:text('recipient_hash').unique('holiday_queue_recipient_hash_key').notNull(),
+  state:text('state').notNull().default('pending'), attempts:integer('attempts').notNull().default(0),
+  nextAt:timestamp('next_at',{withTimezone:true}).notNull().defaultNow(), logId:integer('log_id'),
+  recap:jsonb('recap'), firstAt:timestamp('first_at',{withTimezone:true}),
+});

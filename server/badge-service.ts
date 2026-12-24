@@ -27,12 +27,13 @@ export class BadgeService {
   }
 
   // Award badge to user (uses ON CONFLICT to prevent race condition duplicates)
-  async awardBadge(userId: number, badgeId: number): Promise<boolean> {
+  async awardBadge(userId: number, badgeId: number, christmasOnly = false): Promise<boolean> {
     try {
       // Use raw SQL with ON CONFLICT to prevent duplicates at database level
       const result = await db.execute(sql`
         INSERT INTO user_badges (user_id, badge_id) 
-        VALUES (${userId}, ${badgeId})
+        SELECT ${userId}, ${badgeId}
+        ${christmasOnly ? sql`WHERE (clock_timestamp() AT TIME ZONE 'America/Chicago')::date IN (date '2026-12-24',date '2026-12-25')` : sql``}
         ON CONFLICT (user_id, badge_id) DO NOTHING
         RETURNING id
       `);

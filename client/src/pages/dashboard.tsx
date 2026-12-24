@@ -1,3 +1,4 @@
+import { voteEnd } from "@shared/holiday";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { StatsDashboard } from "@/components/dashboard/stats-dashboard";
@@ -79,6 +80,7 @@ export default function Dashboard() {
             </div>
           </div>
         </header>
+        {Date.now() < voteEnd && <a href="/roadmap" className="relative block mx-4 sm:mx-6 mt-4 rounded-lg border border-red-600/60 bg-red-950/50 px-4 py-3 text-white font-semibold">Help shape MCV in 2027 <span className="text-amber-300">· Vote by January 7 →</span></a>}
 
         {/* Dashboard Content */}
         <div className="px-4 sm:px-6 pt-4 pb-8 space-y-7">

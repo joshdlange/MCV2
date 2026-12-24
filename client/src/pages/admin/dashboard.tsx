@@ -186,6 +186,11 @@ const ADMIN_SECTIONS: AdminSection[] = [
     icon: Mail,
     tools: [
       {
+        title: "Christmas & 2027 Roadmap",
+        description: "Holiday campaign, vote totals and private feedback",
+        href: "/admin/holiday", icon: Mail, color: "bg-red-600", status: ["active"],
+      },
+      {
         title: "Email & Notifications",
         description: "All email activity with open/click rates, test emails, and past campaign history",
         href: "/admin/notifications",

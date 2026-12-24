@@ -1668,3 +1668,59 @@ mtime_ms = 1798130176762
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/6117732f-7e5a-448a-a9d1-063df1ed9175/df95574c-1ce1-4828-ad14-6bb2c3ded9e8"
 storage_version_token = "1798130186802573"
 content_type = "text/html"
+
+[[outputs]]
+id = "UIUC1aUOR7FA8w7A1rc8P"
+uri = "file://generated-artifacts/holiday/desktop.jpg"
+type = "image"
+title = "Christmas email • Desktop preview"
+description = "Rendered at 820px. Live community snapshot and an illustrative collector recap."
+logical_id = "e741e220-a860-46df-895b-ef447d9d866d"
+content_hash = "sha256:9728534cb0480252ed871291aab985dc08634adfb04f09b6e42d960e6f51b67d"
+size = 308686
+mtime_ms = 1798132797736
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e741e220-a860-46df-895b-ef447d9d866d/cec4d451-3aa7-41ea-9323-3270bf717907"
+storage_version_token = "1798133107444583"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "zScIOyeQS-URceU9hmc7X"
+uri = "file://generated-artifacts/holiday/mobile.jpg"
+type = "image"
+title = "Christmas email • Mobile preview"
+description = "Rendered at 375px. Same email and sample collector."
+logical_id = "272f3ab9-0b1b-46f5-9fa1-2669713ec217"
+content_hash = "sha256:ea95d0855b8323f59666378d6afecbd7d53f76491b32d3ddee95af096474ae2a"
+size = 241795
+mtime_ms = 1798132798789
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/272f3ab9-0b1b-46f5-9fa1-2669713ec217/ae0e0552-7469-467e-ad81-37badf185fa9"
+storage_version_token = "1798133107882770"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "2eBj06usKSn-c1Lq0q5G8"
+uri = "file://generated-artifacts/holiday/release.html"
+type = "html"
+title = "Christmas release inventory and launch checks"
+description = "Verified production baseline, all pending changes, schema impact, community and audience counts, tests, limitations and approval sequence."
+logical_id = "b3701336-3694-49a5-86a2-17bdadcaaa35"
+content_hash = "sha256:1c8be88b83f8f0931a127752aaa00f3bee38ee272d5aa518dd1b810b455e6023"
+size = 11686
+mtime_ms = 1798133226589
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b3701336-3694-49a5-86a2-17bdadcaaa35/aec4879b-7e1d-45d5-9d02-c569e98a8c21"
+storage_version_token = "1798133246197927"
+content_type = "text/html"
+
+[[outputs]]
+id = "EJ-78QA5MNn0-vULBvjmd"
+uri = "file://generated-artifacts/holiday/empty.html"
+type = "html"
+title = "Holiday email • Empty collection preview"
+description = "Responsive version with the welcoming message instead of personal statistics. Preview only; unsubscribe is inactive."
+logical_id = "29f4c176-9071-47fa-89c7-b0179faee9c5"
+content_hash = "sha256:2f6d89894b0148cacf5f15f250505578704ce21afb301d73da9991153a05ec51"
+size = 1025267
+mtime_ms = 1798132789212
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/29f4c176-9071-47fa-89c7-b0179faee9c5/682fc56f-ab7e-4f0b-875a-220b9746d7b2"
+storage_version_token = "1798133246670236"
+content_type = "text/html"

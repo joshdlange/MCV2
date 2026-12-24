@@ -1,3 +1,6 @@
+import { checkChristmas, catchUpChristmas } from './holiday/badge';
+import { holidayName, inChristmas } from '../shared/holiday';
+import { registerHoliday } from './holiday/routes';
 import type { Express } from "express";
 import { catalogReadCache } from "./catalogReadCache";
 import { suppressAutomaticCatalogMutations } from "./devCatalogSnapshot";
@@ -251,6 +254,8 @@ function validateCriticalDependencies() {
 }
 
 export async function registerRoutes(app: Express, existingServer?: Server): Promise<Server> {
+  registerHoliday(app, authenticateUser);
+  catchUpChristmas().catch(() => console.error('Christmas visit catch-up failed'));
   // Catalog writes invalidate local metadata immediately. Other instances expire
   // within 15 seconds; no collector/account responses enter this cache.
   app.use((req, res, next) => {
@@ -476,6 +481,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         } catch (error) {
           console.error('Failed to track login:', error);
         }
+        if (inChristmas()) await checkChristmas(user.id).catch(() => console.warn('Christmas sync unavailable'));
         await badgeService.checkBadgesOnLogin(user.id, priorLastLogin);
         
         // Run retroactive badge checks for new users
@@ -6019,7 +6025,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   app.get("/api/social/badges", async (req, res) => {
     try {
       const badges = await storage.getBadges();
-      res.json(badges);
+      res.json(inChristmas() ? badges : badges.filter(b => b.name !== holidayName));
     } catch (error) {
       console.error('Get badges error:', error);
       res.status(500).json({ message: "Failed to fetch badges" });
@@ -6044,7 +6050,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   app.get("/api/badges", authenticateUser, async (req, res) => {
     try {
       const badges = await storage.getBadges();
-      res.json(badges);
+      const holiday = badges.find(b => b.name === holidayName);
+      const include = !holiday || inChristmas() || await badgeService.hasUserEarnedBadge((req as any).user.id,holiday.id);
+      res.json(include ? badges : badges.filter(b => b.name !== holidayName));
     } catch (error) {
       console.error('Get badges error:', error);
       res.status(500).json({ message: "Failed to fetch badges" });
@@ -6368,6 +6376,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     try {
       const userId = req.user?.id;
       if (!userId) return res.status(401).json({ message: "Not authenticated" });
+      if (inChristmas()) await checkChristmas(userId).catch(() => console.warn('Christmas dashboard check unavailable'));
       const { badgeXp, imageXp, cardXp, shareXp, feedXp, totalXp, progress } = await computeUserXp(userId);
       const recentXpEvents = await getRecentXpEvents(userId, 10);
       res.json({

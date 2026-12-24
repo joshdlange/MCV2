@@ -58,7 +58,7 @@ export function Login() {
     try {
       const cred = await signInWithGoogleUnified();
       console.log("[Auth][Google] Success — uid:", cred.user.uid);
-      window.location.href = "/";
+      window.location.href = window.location.pathname === "/roadmap" ? "/roadmap" : "/";
     } catch (err: any) {
       console.error("[Auth][Google] Failed — code:", err?.code, "| message:", err?.message, "| full:", JSON.stringify(err));
       setError(err.message || "Google sign-in failed. Please try again.");
@@ -74,7 +74,7 @@ export function Login() {
     try {
       const cred = await signInWithAppleUnified();
       console.log("[Auth][Apple] Success — uid:", cred.user.uid);
-      window.location.href = "/";
+      window.location.href = window.location.pathname === "/roadmap" ? "/roadmap" : "/";
     } catch (err: any) {
       console.error("[Auth][Apple] Failed — code:", err?.code, "| message:", err?.message, "| full:", JSON.stringify(err));
       const code = err?.code;
@@ -101,7 +101,7 @@ export function Login() {
     
     try {
       await signInWithEmail(signInEmail, signInPassword);
-      window.location.href = "/";
+      window.location.href = window.location.pathname === "/roadmap" ? "/roadmap" : "/";
     } catch (err: any) {
       console.error("Email sign-in failed:", err);
       if (err.code === 'auth/user-not-found') {
@@ -143,7 +143,7 @@ export function Login() {
     
     try {
       await signUpWithEmail(signUpEmail, signUpPassword, signUpDisplayName);
-      window.location.href = "/";
+      window.location.href = window.location.pathname === "/roadmap" ? "/roadmap" : "/";
     } catch (err: any) {
       console.error("Email sign-up failed:", err);
       if (err.code === 'auth/email-already-in-use') {

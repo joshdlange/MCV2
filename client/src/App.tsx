@@ -1,3 +1,4 @@
+import { giftEnd } from '@shared/holiday';
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { MarketUpgradeHost } from "@/components/subscription/market-upgrade-host";
 import { preloadAppleIAP, isAppleIAP, APPLE_IAP_ENABLED } from "@/services/appleIAP";
@@ -41,6 +42,8 @@ const PcBinders = lazy(() => import("@/pages/pc-binders"));
 const PcBinderDetail = lazy(() => import("@/pages/pc-binder-detail"));
 const Wishlist = lazy(() => import("@/pages/wishlist"));
 const Marketplace = lazy(() => import("@/pages/marketplace"));
+const Roadmap = lazy(()=>import('@/pages/roadmap'));
+const AdminHoliday = lazy(()=>import('@/pages/admin/holiday'));
 const Profile = lazy(() => import("@/pages/profile"));
 const Social = lazy(() => import("@/pages/Social"));
 const FriendProfile = lazy(() => import("@/pages/FriendProfile"));
@@ -250,6 +253,8 @@ export function AppRoutes() {
           <Route path="/feed" component={Feed} />
           <Route path="/trends" component={MarketTrends} />
           <Route path="/upcoming-sets" component={UpcomingSets} />
+          <Route path="/roadmap" component={Roadmap} />
+          <Route path="/admin/holiday" component={AdminHoliday} />
           <Route path="/profile" component={Profile} />
           <Route path="/social" component={Social} />
           <Route path="/friend-profile/:friendId" component={FriendProfile} />
@@ -297,6 +302,26 @@ function AuthenticatedApp() {
   } = useAuth();
   
   useBackButton();
+  useEffect(()=>{
+    if (!user || loading || syncError || Date.now() > giftEnd + 86400000) return;
+    let busy=false, done=false, disposed=false;
+    let retry:ReturnType<typeof setTimeout>;
+    const visit=async()=>{
+      if(disposed || done || busy || document.hidden) return;
+      busy=true;
+      try {
+        const result=await (await apiRequest('POST','/api/holiday/visit')).json();
+        if(disposed) return;
+        done=result.active;
+        if(done) void queryClient.invalidateQueries({predicate:q=>/badge|xp-summary|vault-cover|notification/i.test(String(q.queryKey[0]))});
+      }catch{ if(!disposed) retry=setTimeout(visit,30000); }
+      finally{busy=false;}
+    };
+    void visit();
+    document.addEventListener('visibilitychange',visit);
+    window.addEventListener('pageshow',visit);
+    return ()=>{disposed=true;clearTimeout(retry);document.removeEventListener('visibilitychange',visit);window.removeEventListener('pageshow',visit);};
+  },[user,loading,syncError]);
 
   if (loading) {
     return <PageSpinner />;

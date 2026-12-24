@@ -229,3 +229,19 @@ export async function sendPasswordResetEmail(params: {
     template: 'password-reset',
   });
 }
+
+// Read-only provider quota. A sending-only key may not have permission.
+export async function readResendCapacity() {
+  type Bucket = { used: number; limit: number | null };
+  try {
+    const options = { headers: {}, signal: AbortSignal.timeout(6000) };
+    const { data, error } = await getResendClient().get<{ emails: { daily: Bucket; monthly: Bucket } }>('/usage', options);
+    if(error){ console.warn('Resend capacity unavailable:', error.name);return null; }
+    const { daily, monthly } = data!.emails;
+    const remaining = ({ used, limit }: Bucket) => {
+      if (!Number.isSafeInteger(used) || (limit !== null && !Number.isSafeInteger(limit))) throw Error('Invalid usage');
+      return limit === null ? Number.MAX_SAFE_INTEGER : Math.max(0, limit - used);
+    };
+    return { daily, monthly, available: Math.min(remaining(daily), remaining(monthly)) };
+  } catch { return null; }
+}
