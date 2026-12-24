@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep the portrait's Santa hat and raised thumb inside circular badge frames. */
+img[src$="/email-assets/holiday-2026.png"] {
+  object-fit: contain;
+  object-position: center;
+}
+
 :root {
   --background: 0 0% 8%; /* Dark black background */
   --foreground: 0 0% 98%; /* White text */
