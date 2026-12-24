@@ -1724,3 +1724,31 @@ mtime_ms = 1798132789212
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/29f4c176-9071-47fa-89c7-b0179faee9c5/682fc56f-ab7e-4f0b-875a-220b9746d7b2"
 storage_version_token = "1798133246670236"
 content_type = "text/html"
+
+[[outputs]]
+id = "eTotpJuOPs9FYORlxWFlo"
+uri = "file://generated-artifacts/office-2026-12-24.zip"
+type = "unspecified"
+title = "MCV • Office marketing resource kit"
+description = "Open START-HERE.html after extracting. Includes 16 existing assets, 150 card references, membership comparison, destinations and December 24 statistics. Internal review only."
+logical_id = "b2b9d4d3-35f3-4179-ab1e-c10dea80a885"
+content_hash = "sha256:2ee3583e571d5d53b3beeec6893fba6f0be4120616cd167fbfcba5768315f72b"
+size = 2284560
+mtime_ms = 1798133692496
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b2b9d4d3-35f3-4179-ab1e-c10dea80a885/4f5b058e-35e6-4f39-96eb-5bd9938e2f08"
+storage_version_token = "1798133702500650"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "s8Wr77KWo74ULmerUVfig"
+uri = "file://generated-artifacts/office-2026-12-24/Card-library.csv"
+type = "table"
+title = "150-card editorial shortlist"
+description = "Verified public catalog URLs, artist and numbering evidence where available, and review flags. No private collector uploads or card image copies."
+logical_id = "66f015a5-15ad-4460-8b57-a6f0e73206b6"
+content_hash = "sha256:c598b31cc67cdb9b90e5a786de0271ec5ecaabc970abc0ce38984e7122279061"
+size = 50690
+mtime_ms = 1798133558432
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/66f015a5-15ad-4460-8b57-a6f0e73206b6/5a575cb5-f963-41b3-9cbd-c76f62657524"
+storage_version_token = "1798133702988547"
+content_type = "text/csv"
