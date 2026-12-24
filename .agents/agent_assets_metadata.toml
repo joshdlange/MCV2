@@ -1808,3 +1808,17 @@ mtime_ms = 1798134769859
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/52aed923-0fae-47cc-8652-c700b9dc97f9/e66adf23-86a9-4727-b0fb-e371eeed6010"
 storage_version_token = "1798134796790183"
 content_type = "text/html"
+
+[[outputs]]
+id = "qlzWWOoCPQ9R9zGvM1Dlv"
+uri = "file://generated-artifacts/holiday/badge-comparison.jpg"
+type = "image"
+title = "Hero of the Holidays • Before and after"
+description = "Actual badge component at 2× zoom. Left: current crop. Right: unpublished resize."
+logical_id = "40d46b0f-77b1-45a3-923a-a5e4867bc1f1"
+content_hash = "sha256:f7d74041241a27f73625dc54798683bd70d6776ae7bfc49a95b5f986ac11f9d2"
+size = 43026
+mtime_ms = 1798136959531
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/40d46b0f-77b1-45a3-923a-a5e4867bc1f1/1de1bb81-1cbc-4aad-aadd-0f16634d1b50"
+storage_version_token = "1798136963998528"
+content_type = "image/jpeg"
