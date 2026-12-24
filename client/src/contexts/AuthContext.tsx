@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { User } from 'firebase/auth';
 import { auth, onAuthStateChanged, signOutUser } from '@/lib/firebase';
 import { handleRedirect } from '@/lib/handleRedirect';
+import { loginDestination } from '@/lib/loginDestination';
 import { useAppStore } from '@/lib/store';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
@@ -72,7 +73,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       void queryClient.invalidateQueries();
     }
     const selectedPlan = localStorage.getItem('selectedPlan');
-    if (selectedPlan === 'SUPER_HERO' && backendUser.plan === 'SIDE_KICK') {
+    if (selectedPlan === 'SUPER_HERO' && backendUser.plan === 'SIDE_KICK' && loginDestination() === '/') {
       localStorage.removeItem('selectedPlan');
       sessionStorage.setItem('showUpgradeOnLoad', 'true');
       setTimeout(() => {
