@@ -1752,3 +1752,45 @@ mtime_ms = 1798133558432
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/66f015a5-15ad-4460-8b57-a6f0e73206b6/5a575cb5-f963-41b3-9cbd-c76f62657524"
 storage_version_token = "1798133702988547"
 content_type = "text/csv"
+
+[[outputs]]
+id = "CNqPdXpQagw1FFO_Oi8x0"
+uri = "file://generated-artifacts/holiday/revised/origin.html"
+type = "html"
+title = "Christmas preview • 1. Empty vault"
+description = "Origin story instead of statistics."
+logical_id = "eef48120-40c6-4414-a247-35a840c3dafa"
+content_hash = "sha256:fa7c391b7428e58e0d1533802897c8fcdc3c1d1af4638ab9ef951d378c81e01d"
+size = 1023053
+mtime_ms = 1798133841516
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/eef48120-40c6-4414-a247-35a840c3dafa/7d53bc28-09b7-48a8-9335-9c9be5c404e9"
+storage_version_token = "1798133864347360"
+content_type = "text/html"
+
+[[outputs]]
+id = "8rgNuuGvXMWCZgiTuN9bo"
+uri = "file://generated-artifacts/holiday/revised/modest.html"
+type = "html"
+title = "Christmas preview • 2. Modest collection"
+description = "72 cards, one set, level 3, seven badges and 367 XP."
+logical_id = "dc8682ca-b08d-4938-8073-2035fe59ef01"
+content_hash = "sha256:6123319dd63518e2ebc8953a115e38f1c3b48551e24e23a1dd0030b836bdc054"
+size = 1024522
+mtime_ms = 1798133841544
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/dc8682ca-b08d-4938-8073-2035fe59ef01/9924b7e2-f47f-450f-9360-4601fcccb67b"
+storage_version_token = "1798133864758593"
+content_type = "text/html"
+
+[[outputs]]
+id = "iI7tR7AxKoMDoibm66EyQ"
+uri = "file://generated-artifacts/holiday/revised/established.html"
+type = "html"
+title = "Christmas preview • 3. Established collector"
+description = "5,816 cards, 59 sets, three completed sets, level 16, 17 badges and 6,968 XP."
+logical_id = "e885a194-9834-4ed1-8ed4-ec43c30f9756"
+content_hash = "sha256:554e6cfb944e6c034d64a57d8d50aeb1da2b187ed84c66b0ed0a843d1b92452c"
+size = 1024808
+mtime_ms = 1798133841560
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/e885a194-9834-4ed1-8ed4-ec43c30f9756/c4e6e790-a3bc-4b89-b55c-aa2e455d35ba"
+storage_version_token = "1798133865217424"
+content_type = "text/html"

@@ -20,16 +20,33 @@ export async function community(): Promise<Community> {
 export async function recap(userId: number): Promise<Recap> {
   const {
     rows: [row],
-  } = await db.execute(sql`select coalesce(sum(uc.quantity),0)::int copies,
- count(distinct s.main_set_id)::int sets,(select count(*)::int from user_badges where user_id=${userId}) badges
- from user_collections uc join cards c on uc.card_id=c.id join card_sets s on c.set_id=s.id
- where uc.user_id=${userId} and uc.quantity>0`);
+  } = await db.execute(sql`
+    with owned as materialized (
+      select card_id, sum(quantity) as copies from user_collections
+      where user_id=${userId} and quantity>0 group by card_id
+    ), represented as (
+      select distinct m.id from owned o join cards c on c.id=o.card_id
+      join card_sets s on s.id=c.set_id join main_sets m on m.id=s.main_set_id
+      where c.archived_at is null and s.is_active and s.archived_at is null
+        and m.is_active and m.archived_at is null
+    )
+    select (select coalesce(sum(copies),0)::int from owned) copies,
+      (select count(*)::int from user_badges where user_id=${userId}) badges,
+      count(*)::int sets,
+      count(*) filter (where not exists (
+        select 1 from card_sets s join cards c on c.set_id=s.id
+        where s.main_set_id=r.id and s.is_active and s.archived_at is null
+          and c.archived_at is null and c.id not in (select card_id from owned where card_id is not null)
+      ))::int completed
+    from represented r`);
   if (!row.copies) return { copies: 0 };
-  const { progress } = await computeUserXp(userId);
+  const { progress, totalXp } = await computeUserXp(userId);
   return {
     copies: Number(row.copies),
     sets: Number(row.sets),
     badges: Number(row.badges),
+    completed: Number(row.completed),
     level: progress.level,
+    totalXp,
   };
 }

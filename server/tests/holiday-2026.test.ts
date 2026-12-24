@@ -56,27 +56,26 @@ test("aggregate by voters; escape CSV commands, quotes and commas", () => {
     `Suggestion\r\n"' =1"\r\n"a,""b"""`,
   );
 });
-const c = {
-  catalog: 10,
-  collectors: 2,
-  copies: 3,
-  sets: 1,
-  subsets: 2,
-  uploads: 1,
-  badges: 5,
-};
 test("email order, personalization, live targets, footer and shipped artwork", () => {
-  const body = renderChristmas(c, {
+  const body = renderChristmas({
     copies: 3021,
     level: 14,
     badges: 22,
     sets: 39,
+    completed: 2,
+    totalXp: 6200,
   });
   const sections = [
     "christmas-2026.jpg",
-    "Our First Year Together",
+
     "YOUR YEAR IN THE VAULT",
     "3,021",
+    "Completed sets",
+    "Badges unlocked",
+    "6,200",
+    "Total Collector XP",
+    "Look how far you've come",
+
     "A Christmas Gift",
     "+500 COLLECTOR XP",
     "CLAIM YOUR CHRISTMAS GIFT",
@@ -100,8 +99,21 @@ test("email order, personalization, live targets, footer and shipped artwork", (
     assert.ok(existsSync("client/public/email-assets/" + path));
 });
 test("empty collector sees welcoming copy instead of zero stats", () => {
-  const body = renderChristmas(c, { copies: 0 });
-  assert.ok(body.includes("Your collecting adventure is waiting"));
+  const body = renderChristmas({ copies: 0 });
+  assert.ok(body.includes("YOUR ORIGIN STORY AWAITS"));
   assert.ok(!body.includes("Cards in your vault"));
   assert.ok(!body.includes("undefined"));
+});
+
+test("recap is personal only and omits zero metrics", () => {
+  for (const copies of [0, 42]) {
+    const html = renderChristmas({ copies, sets: 2, completed: 0, badges: 0, totalXp: 42, level: 1 });
+    assert.doesNotMatch(html, /Registered collectors|Cards tracked|Catalog cards|Active subsets|Approved uploads|community totals|Our First Year Together|Completed sets|Badges unlocked/);
+    assert.match(html, /11:59 PM Central Time/);
+    assert.match(html, /only once/);
+    assert.match(html, /would lead to building Marvelous Card Vault/);
+    assert.equal(html.includes("YOUR YEAR IN THE VAULT"), copies > 0);
+    assert.equal(html.includes("Total Collector XP"), copies > 0);
+    assert.equal(html.includes("Your adventure is just beginning."), copies === 0);
+  }
 });

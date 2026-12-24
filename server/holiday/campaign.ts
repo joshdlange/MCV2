@@ -62,7 +62,7 @@ async function permit(user: { id: number }, action: string, expected: string) {
 export async function testEmail(body: any, user: { id: number }) {
   if (!(await permit(user, body?.approval, "TEST ONLY")))
     throw Error("Not ready");
-  const html = renderChristmas(await community(), await recap(user.id));
+  const html = renderChristmas(await recap(user.id));
   const id = await sendResendEmail({
     to: founder,
     subject: "[TEST] " + subject,
@@ -115,7 +115,7 @@ export async function launch(body: any, user: { id: number }) {
 async function lease() {
   return db.transaction(async (tx) => {
     const run = await tx.execute(
-      sql`select community from holiday_campaign where id=2026 and next_at<=now() for update skip locked`,
+      sql`select id from holiday_campaign where id=2026 and next_at<=now() for update skip locked`,
     );
     if (!run.rows.length) return;
     const {
@@ -126,7 +126,7 @@ async function lease() {
     await tx.execute(
       sql`update holiday_campaign set next_at=now()+${row ? 1 : 30}*interval '1 second' where id=2026`,
     );
-    if (row) return { ...row, community: run.rows[0].community } as any;
+    if (row) return row as any;
   });
 }
 export async function processNext(
@@ -198,7 +198,7 @@ export async function processNext(
       to: recipient.addr,
       replyTo: founder,
       subject,
-      html: renderChristmas(item.community, stats),
+      html: renderChristmas(stats),
       template: job,
       jobName: job,
       skipLog: true,
