@@ -43,7 +43,7 @@ export const monthlyNudgesJob = new CronJob(
         .where(
           and(
             lt(users.lastLogin, sevenDaysAgo),
-            eq(users.emailUpdates, true), // Only send to users who opted in
+            eq(users.marketingOptIn, true), // Only send to users who opted in
             sql`(${users.lastInactivityEmailSent} IS NULL OR ${users.lastInactivityEmailSent} < ${thirtyDaysAgo})`
           )
         )
@@ -79,7 +79,7 @@ export const monthlyNudgesJob = new CronJob(
         .where(
           and(
             lt(users.createdAt, threeDaysAgo),
-            eq(users.emailUpdates, true)
+            eq(users.marketingOptIn, true)
           )
         )
         .limit(50);
@@ -214,7 +214,7 @@ export const googlePlayLaunchJob = new CronJob(
           displayName: users.displayName,
         })
         .from(users)
-        .where(eq(users.emailUpdates, true)); // Only users who opted in to emails
+        .where(eq(users.marketingOptIn, true)); // Only users who opted in to emails
       
       console.log(`📧 Sending Google Play launch announcement to ${allUsers.length} users`);
       
@@ -272,7 +272,7 @@ export const thanks2uBlastJob = new CronJob(
         .where(
           and(
             ne(users.plan, 'SUPER_HERO'),
-            eq(users.emailUpdates, true)
+            eq(users.marketingOptIn, true)
           )
         );
 
@@ -320,7 +320,7 @@ export async function runThanks2uBlastNow(): Promise<{ sent: number; failed: num
   const nonUpgradedUsers = await db
     .select({ id: users.id, email: users.email, displayName: users.displayName })
     .from(users)
-    .where(and(ne(users.plan, 'SUPER_HERO'), eq(users.emailUpdates, true)));
+    .where(and(ne(users.plan, 'SUPER_HERO'), eq(users.marketingOptIn, true)));
 
   let successCount = 0;
   let errorCount = 0;
@@ -362,7 +362,7 @@ export const thanks2uFollowUpJob = new CronJob(
         .where(
           and(
             ne(users.plan, 'SUPER_HERO'),
-            eq(users.emailUpdates, true),
+            eq(users.marketingOptIn, true),
             sql`${users.email} NOT IN (SELECT email FROM email_logs WHERE template = 'thanks2u-coupon')`
           )
         );
@@ -407,7 +407,7 @@ export async function runThanks2uFollowUpNow(): Promise<{ sent: number; failed: 
     .where(
       and(
         ne(users.plan, 'SUPER_HERO'),
-        eq(users.emailUpdates, true),
+        eq(users.marketingOptIn, true),
         sql`${users.email} NOT IN (SELECT email FROM email_logs WHERE template = 'thanks2u-coupon')`
       )
     );

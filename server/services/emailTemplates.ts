@@ -13,7 +13,7 @@ const TEXT_SECONDARY = '#94A3B8';
 /**
  * Base template wrapper providing consistent layout and styling
  */
-function baseTemplate({ title, bodyHtml, preheader }: { title: string; bodyHtml: string; preheader?: string }): string {
+function baseTemplate({ title, bodyHtml, preheader, marketing = false }: { marketing?: boolean; title: string; bodyHtml: string; preheader?: string }): string {
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -50,8 +50,9 @@ function baseTemplate({ title, bodyHtml, preheader }: { title: string; bodyHtml:
                 Your Ultimate Marvel Trading Card Collection Manager
               </p>
               <p style="margin: 0; font-size: 12px; color: ${TEXT_SECONDARY};">
-                <a href="https://app.marvelcardvault.com" style="color: ${BRAND_RED}; text-decoration: none;">Visit Website</a> |
-                <a href="https://app.marvelcardvault.com/profile" style="color: ${BRAND_RED}; text-decoration: none;">Email Preferences</a>
+                <a href="https://app.marvelcardvault.com" style="color: ${BRAND_RED}; text-decoration: none;">Visit Website</a>${marketing ? ` |
+                <a href="https://app.marvelcardvault.com/profile" style="color: ${BRAND_RED};">Email Preferences</a> |
+                <a href="{{UNSUBSCRIBE_URL}}" style="color: ${BRAND_RED};">Unsubscribe</a>` : ''}
               </p>
             </td>
           </tr>
@@ -102,7 +103,7 @@ export function welcomeTemplate(user: { displayName: string; username: string })
     </div>
     ${ctaButton('Track Your Collection', 'https://app.marvelcardvault.com')}
   `;
-  return baseTemplate({ title: 'Welcome to Marvelous Card Vault', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'Welcome to Marvelous Card Vault', bodyHtml });
 }
 
 function escapeEmailHtml(value: string): string {
@@ -404,7 +405,7 @@ export function newSetNotificationTemplate(
     </div>
     ${ctaButton('See Upcoming Sets', 'https://app.marvelcardvault.com/upcoming-sets')}
   `;
-  return baseTemplate({ title: 'New Set Incoming', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'New Set Incoming', bodyHtml });
 }
 
 // =============================================================================
@@ -427,7 +428,7 @@ export function addFirstCardTemplate(user: { displayName: string }): string {
     </p>
     ${ctaButton('Add Your Cards', 'https://app.marvelcardvault.com')}
   `;
-  return baseTemplate({ title: 'Track Your First Card', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'Track Your First Card', bodyHtml });
 }
 
 /**
@@ -452,7 +453,7 @@ export function finishSetupTemplate(user: { displayName: string }): string {
     </ul>
     ${ctaButton('Update Profile', 'https://app.marvelcardvault.com/profile')}
   `;
-  return baseTemplate({ title: 'Finish Your Profile', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'Finish Your Profile', bodyHtml });
 }
 
 /**
@@ -478,7 +479,7 @@ export function inactiveUserTemplate(user: { displayName: string }): string {
     </div>
     ${ctaButton("See What's New", 'https://app.marvelcardvault.com')}
   `;
-  return baseTemplate({ title: "What's New", bodyHtml });
+  return baseTemplate({ marketing: true, title: "What's New", bodyHtml });
 }
 
 /**
@@ -507,7 +508,7 @@ export function collectionMilestoneTemplate(
     </p>
     ${ctaButton('View Your Collection', 'https://app.marvelcardvault.com/my-collection')}
   `;
-  return baseTemplate({ title: 'Collection Milestone', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'Collection Milestone', bodyHtml });
 }
 
 /**
@@ -583,7 +584,7 @@ export function weeklyDigestTemplate(
       </table>
     </div>
   `;
-  return baseTemplate({ title: 'Monthly Update', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'Monthly Update', bodyHtml });
 }
 
 /**
@@ -650,7 +651,7 @@ export function thanks2uCouponTemplate(user: { displayName: string }): string {
       <em>— The Marvelous Card Vault Team</em>
     </p>
   `;
-  return baseTemplate({ title: '🎉 2 Months Free — Thank You!', bodyHtml });
+  return baseTemplate({ marketing: true, title: '🎉 2 Months Free — Thank You!', bodyHtml });
 }
 
 // =============================================================================
@@ -780,7 +781,7 @@ export function vaultUpgradeAnnouncementTemplate(): { html: string; text: string
       You're receiving this because you have an account at Marvel Card Vault.<br>
       <a href="{{UNSUBSCRIBE_URL}}" style="color: ${BRAND_RED}; text-decoration: underline;">Unsubscribe from these emails</a>
       &nbsp;&middot;&nbsp;
-      <a href="${APP_URL}/settings" style="color: ${BRAND_RED}; text-decoration: none;">Manage email preferences</a>
+      <a href="${APP_URL}/profile" style="color: ${BRAND_RED}; text-decoration: none;">Manage email preferences</a>
     </p>
   `;
 
@@ -822,7 +823,7 @@ ${APP_URL}
 ---
 Marvel Card Vault is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.
 Unsubscribe from these emails: {{UNSUBSCRIBE_URL}}
-Manage email preferences: ${APP_URL}/settings
+Manage email preferences: ${APP_URL}/profile
 `.trim();
 
   return { html, text };
@@ -855,5 +856,5 @@ export function googlePlayLaunchTemplate(user: { displayName: string }): string 
       Thank you for being part of the Marvelous Card Vault community!
     </p>
   `;
-  return baseTemplate({ title: 'MCV now available on Google Play', bodyHtml });
+  return baseTemplate({ marketing: true, title: 'MCV now available on Google Play', bodyHtml });
 }

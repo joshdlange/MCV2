@@ -45,7 +45,7 @@ export function toPrivateProfileUser(user: DatabaseUser) {
     showCollection: user.showCollection,
     showWishlist: user.showWishlist,
     showImageAttribution: user.showImageAttribution,
-    emailUpdates: user.emailUpdates,
+    emailUpdates: user.marketingOptIn, // Compatibility alias for older clients.
     priceAlerts: user.priceAlerts,
     friendActivity: user.friendActivity,
     marketingOptIn: user.marketingOptIn,

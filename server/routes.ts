@@ -749,7 +749,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
   app.post("/api/onboarding/complete", authenticateUser, async (req: any, res) => {
     try {
-      const { username, heardAbout, favoriteSets, marketingOptIn, pushEnabled } = req.body;
+      const { username, heardAbout, favoriteSets, pushEnabled } = req.body;
       
       // Validate username format
       const usernameRegex = /^[a-z0-9_]{3,20}$/;
@@ -777,7 +777,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           ? { heardAbout: heardAbout.trim().slice(0, 200) }
           : {}),
         favoriteSets: favoriteSets ? [favoriteSets] : [],
-        marketingOptIn: marketingOptIn || false,
+        // New accounts default on at creation. Never reset a saved preference
+        // on onboarding. Honor an explicit opt-out from pre-update clients.
+        ...(req.body.marketingOptIn === false ? { marketingOptIn: false, emailUpdates: false } : {}),
         pushEnabled: pushEnabled === true,
         onboardingComplete: true
       });
@@ -1392,8 +1394,8 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         'username', 'displayName', 'bio', 'location', 'website',
         'instagramUrl', 'whatnotUrl', 'ebayUrl', 'address',
         'showEmail', 'showCollection', 'showWishlist', 'showImageAttribution',
-        'emailUpdates', 'priceAlerts', 'friendActivity', 'profileVisibility',
-        'onboardingComplete', 'heardAbout', 'favoriteSets', 'marketingOptIn',
+        'priceAlerts', 'friendActivity', 'profileVisibility',
+        'onboardingComplete', 'heardAbout', 'favoriteSets',
         'shippingAddressJson',
         // Collector Profile Customization v1 (all self-service, non-privileged)
         'collectorAvatarKey', 'collectorFocus', 'allowFollowers', 'showActivityInFeed',
@@ -1620,11 +1622,15 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       
       // Notification settings
       if (notifications) {
-        if (notifications.emailUpdates !== undefined) updates.emailUpdates = notifications.emailUpdates;
         if (notifications.priceAlerts !== undefined) updates.priceAlerts = notifications.priceAlerts;
         if (notifications.friendActivity !== undefined) updates.friendActivity = notifications.friendActivity;
-        // Marketing/product email opt-out — this is the field all campaigns check
-        if (notifications.marketingEmails !== undefined) updates.marketingOptIn = notifications.marketingEmails;
+        // Legacy forms submit both values even on unrelated saves. Only the
+        // single-switch payload may turn email back on; always honor an off.
+        if (notifications.marketingEmails === false || notifications.emailUpdates === false) {
+          updates.marketingOptIn = updates.emailUpdates = false;
+        } else if (notifications.marketingEmails === true && notifications.emailUpdates === undefined) {
+          updates.marketingOptIn = updates.emailUpdates = true;
+        }
       }
       
       // Convert address to shippingAddressJson for marketplace compatibility
@@ -1672,7 +1678,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         if (req.method === 'POST') return res.status(400).json({ ok: false });
         return res.status(400).send(renderUnsubPage('Invalid link', 'This unsubscribe link is invalid or has expired. You can manage your email preferences from your account settings.'));
       }
-      await db.update(users).set({ marketingOptIn: false }).where(sql`lower(trim(${users.email})) = ${email}`);
+      await db.update(users).set({ marketingOptIn: false, emailUpdates: false }).where(sql`lower(trim(${users.email})) = ${email}`);
       console.log('Marketing email unsubscribe processed');
       if (req.method === 'POST') return res.status(200).json({ ok: true });
       return res.status(200).send(renderUnsubPage("You're unsubscribed", "You won't receive any more marketing or product-update emails. You can turn them back on anytime in your account settings."));
@@ -5656,7 +5662,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
   // The former "opt everyone into marketing" admin endpoint was removed on
   // purpose (Dec 2026): marketing consent is individual and must only change
-  // through the collector's own settings, signup choice or unsubscribe.
+  // through the collector's own settings or unsubscribe.
 
   // ── Admin: THANKS2U blast status ──────────────────────────────────────────────
   app.get("/api/admin/thanks2u-status", authenticateUser, async (req: any, res) => {
@@ -5667,7 +5673,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       // Count eligible recipients
       const result = await db.select({ count: sql<number>`count(*)` })
         .from(users)
-        .where(and(sql`plan != 'SUPER_HERO'`, eq(users.emailUpdates, true)));
+        .where(and(sql`plan != 'SUPER_HERO'`, eq(users.marketingOptIn, true)));
       const recipientCount = Number(result[0]?.count || 0);
       res.json({ ...status, recipientCount });
     } catch (err) {

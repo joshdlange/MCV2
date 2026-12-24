@@ -15,7 +15,9 @@ description: How marketing opt-in, the unsubscribe mechanism, and List-Unsubscri
 
 - **Public `/api/unsubscribe`** handles GET (link click → white-bg confirmation page) and POST (one-click). Matches user by `lower(trim(email))` and sets `marketingOptIn=false`.
 
-- **Admin `POST /api/admin/marketing/opt-in-all`** is a one-time bulk opt-in (sets `marketingOptIn=true` where email non-empty and currently false, returns count). Must run in the DEPLOYED app after publish — the dev/sandbox executeSql against prod is read-only.
+- **Owner direction:** one email option on by default for new accounts, no email checkbox during onboarding, editable in private collector settings. Password resets, receipts and other essential system messages must not carry a marketing opt-out or depend on the marketing switch.
+  **Why:** The owner wants anyone with an email option on to hear from MCV except deliberate opt-outs, deleted accounts and other exclusions. Historical unsubscribes left the separate email-updates flag on; the old state alone cannot distinguish a deliberate unsubscribe from an inherited default.
+  **How to apply:** Preserve deliberate opt-outs and suppression checks. Don't infer an individual collector's historical choice from the legacy email-updates default.
 
 - **Christmas 2026 was MCV’s first-year celebration, not a general frequency exemption.**
   **Why:** The owner authorized a one-time exception for the Christmas 2026 campaign only. Normal consent, suppression and subsequent 14-day restrictions still apply. Publishing is not permission to send.

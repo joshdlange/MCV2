@@ -33,7 +33,6 @@ export function Onboarding() {
   const [checkingUsername, setCheckingUsername] = useState(false);
 
   const [avatarKey, setAvatarKey] = useState<string | null>(null);
-  const [marketingOptIn, setMarketingOptIn] = useState(true);
   const [pushEnabled, setPushEnabled] = useState(false);
 
   useEffect(() => {
@@ -91,7 +90,6 @@ export function Onboarding() {
     try {
       await apiRequest("POST", "/api/onboarding/complete", {
         username,
-        marketingOptIn,
         pushEnabled
       });
 
@@ -217,19 +215,8 @@ export function Onboarding() {
             <p className="text-xs text-gray-500">Optional — you can change it anytime in Settings.</p>
           </div>
 
-          {/* Opt-ins */}
+          {/* Push notifications */}
           <div className="space-y-2">
-            <div className="flex items-start space-x-3 p-3 border rounded-lg">
-              <Checkbox
-                id="marketing"
-                data-testid="checkbox-marketing"
-                checked={marketingOptIn}
-                onCheckedChange={(checked) => setMarketingOptIn(checked as boolean)}
-              />
-              <Label htmlFor="marketing" className="font-normal cursor-pointer text-sm">
-                Keep me updated on new features and sets
-              </Label>
-            </div>
             <div className="flex items-start space-x-3 p-3 border rounded-lg">
               <Checkbox
                 id="push-notifications"

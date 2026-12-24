@@ -22,7 +22,6 @@ import {
   Star,
   Trophy,
   Shield,
-  Bell,
   Lock,
   Eye,
   EyeOff,
@@ -306,10 +305,8 @@ export default function AccountSettings() {
       profilePublic: true
     },
     notifications: {
-      emailUpdates: true,
       priceAlerts: true,
       friendActivity: true,
-      marketingEmails: true
     }
   });
 
@@ -366,10 +363,8 @@ export default function AccountSettings() {
         profilePublic: (userProfile.profileVisibility ?? 'public') !== 'private'
       },
       notifications: {
-        emailUpdates: userProfile.emailUpdates ?? true,
         priceAlerts: userProfile.priceAlerts ?? true,
         friendActivity: userProfile.friendActivity ?? true,
-        marketingEmails: userProfile.marketingOptIn ?? true
       }
     }));
   }, [userProfile]);
@@ -396,20 +391,23 @@ export default function AccountSettings() {
     }
   });
 
-  // Save privacy/notification toggles immediately (no edit-mode required)
-  const savePreferences = (next: typeof profileData) => {
-    // profilePublic maps to profileVisibility and is saved separately via
-    // toggleProfilePublic, so unrelated toggles never overwrite a 'friends' value.
-    updateProfileMutation.mutate({
-      privacySettings: {
-        showEmail: next.privacySettings.showEmail,
-        showCollection: next.privacySettings.showCollection,
-        showWishlist: next.privacySettings.showWishlist,
-        showImageAttribution: next.privacySettings.showImageAttribution
-      },
-      notifications: next.notifications
-    });
-  };
+  // Only a deliberate switch change should update email preferences. Other
+  // profile saves must never replay a stale value after an unsubscribe.
+  const emailPreference = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const response = await apiRequest('PATCH', '/api/user/profile', {
+        notifications: { marketingEmails: enabled },
+      });
+      return response.json();
+    },
+    onSuccess: (profile) => {
+      queryClient.setQueryData(['/api/user/profile'], profile);
+      toast({ title: profile.marketingOptIn ? 'Email updates turned on' : 'Email updates turned off' });
+    },
+    onError: () => toast({ title: 'Email preference not saved', description: 'Please try again.', variant: 'destructive' }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['/api/user/profile'] }),
+  });
+  const emailEnabled = userProfile?.marketingOptIn === true;
 
   // Dedicated handler so only the public-profile control writes profileVisibility
   const toggleProfilePublic = () => {
@@ -429,7 +427,7 @@ export default function AccountSettings() {
       privacySettings: { ...profileData.privacySettings, [key]: !profileData.privacySettings[key] }
     };
     setProfileData(next);
-    savePreferences(next);
+    updateProfileMutation.mutate({ privacySettings: { [key]: next.privacySettings[key] } });
   };
 
   // Push notifications preference — saved via its own dedicated endpoint,
@@ -491,7 +489,7 @@ export default function AccountSettings() {
       notifications: { ...profileData.notifications, [key]: !profileData.notifications[key] }
     };
     setProfileData(next);
-    savePreferences(next);
+    updateProfileMutation.mutate({ notifications: { [key]: next.notifications[key] } });
   };
 
   // Open Stripe customer portal for subscription management
@@ -1033,28 +1031,13 @@ export default function AccountSettings() {
               <div>
                 <h3 className="font-semibold mb-3 text-gray-900">Notification Preferences</h3>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
-                    <div className="flex items-center gap-2">
-                      <Bell className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-700">Email updates</span>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full"
-                      onClick={() => toggleNotification('emailUpdates')}
-                    >
-                      {profileData.notifications.emailUpdates ? 'On' : 'Off'}
-                    </Button>
-                  </div>
-
                   <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-start gap-2 pr-3">
                       <Mail className="w-4 h-4 text-gray-500 mt-0.5" />
                       <div>
-                        <span className="text-sm text-gray-700">Marketing &amp; product emails</span>
+                        <span className="text-sm text-gray-700">Email updates &amp; offers</span>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          New features, card releases, and announcements. Turn off to stop these emails.
+                          Card releases, news, reminders and special offers. Receipts, password resets and security notices are separate.
                         </p>
                       </div>
                     </div>
@@ -1062,9 +1045,13 @@ export default function AccountSettings() {
                       variant="outline"
                       size="sm"
                       className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full shrink-0"
-                      onClick={() => toggleNotification('marketingEmails')}
+                      role="switch"
+                      aria-label="Email updates and offers"
+                      aria-checked={emailEnabled}
+                      disabled={!userProfile || emailPreference.isPending}
+                      onClick={() => emailPreference.mutate(!emailEnabled)}
                     >
-                      {profileData.notifications.marketingEmails ? 'On' : 'Off'}
+                      {!userProfile || emailPreference.isPending ? '…' : emailEnabled ? 'On' : 'Off'}
                     </Button>
                   </div>
 

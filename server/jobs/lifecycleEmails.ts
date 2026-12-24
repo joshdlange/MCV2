@@ -197,6 +197,7 @@ export async function checkHeroImages(): Promise<Record<string, { url: string | 
 // ---------------------------------------------------------------------------
 
 export function lifecycleTemplate(opts: {
+  transactional?: boolean;
   preheader: string;
   heading: string;
   paragraphs: string[];
@@ -279,9 +280,9 @@ export function lifecycleTemplate(opts: {
           <p style="margin:0 0 10px;font-size:14px;color:${TEXT_SECONDARY};"><strong style="color:${BRAND_RED};">${brandName}</strong></p>
           <p style="margin:0 0 10px;font-size:12px;color:${TEXT_SECONDARY};">${brandName} is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.</p>
           <p style="margin:0;font-size:12px;color:${TEXT_SECONDARY};">
-            <a href="${APP_URL}" style="color:${BRAND_RED};text-decoration:none;">${current ? 'Open the App' : 'Visit Website'}</a> |
+            <a href="${APP_URL}" style="color:${BRAND_RED};text-decoration:none;">${current ? 'Open the App' : 'Visit Website'}</a>${opts.transactional ? '' : ` |
             <a href="${APP_URL}/profile" style="color:${BRAND_RED};text-decoration:none;">Email Preferences</a> |
-            <a href="{{UNSUBSCRIBE_URL}}" style="color:${BRAND_RED};text-decoration:underline;">Unsubscribe</a>
+            <a href="{{UNSUBSCRIBE_URL}}" style="color:${BRAND_RED};text-decoration:underline;">Unsubscribe</a>`}
           </p>
         </td></tr>
       </table>
@@ -303,7 +304,7 @@ export function lifecycleTemplate(opts: {
     ...(opts.footnote ? [opts.footnote] : []),
     '',
     `${brandName} is not affiliated with Marvel, Disney, Upper Deck, Topps, or any card manufacturer.`,
-    'Unsubscribe: {{UNSUBSCRIBE_URL}}',
+    ...(opts.transactional ? [] : ['Unsubscribe: {{UNSUBSCRIBE_URL}}']),
   ].join('\n');
 
   return { html, text };
@@ -490,6 +491,7 @@ export const LIFECYCLE_EMAILS: LifecycleEmailDef[] = [
     ctaLabel: 'Update Billing',
     ctaUrl: `${APP_URL}/profile`,
     render: () => lifecycleTemplate({
+      transactional: true,
       eyebrow: 'ACCOUNT NOTICE',
       preheader: 'There was an issue with your payment. Update billing to keep your vault upgraded.',
       heading: 'Action needed: keep your Super Hero access',
