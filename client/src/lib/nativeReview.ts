@@ -7,6 +7,9 @@ export interface ReviewState {
   authenticatedSessionCount: number;
   lastSessionId: string;
   lastReviewPromptRequestedAt: number | null;
+  // Only a rejected plugin call can opt into one delayed retry. Old claims
+  // have no result information and remain permanently suppressed.
+  failedReviewUserId?: number;
   reviewMilestoneAwarded: boolean;
   milestoneAwardedUserIds?: number[];
 }
@@ -53,26 +56,66 @@ export async function awardSessionMilestone(options: {
   } catch { /* Retry on a later normal app visit; never block the app or review opportunity. */ }
 }
 
+export function isEngagedCollector(loginDays: number, cards: number) {
+  return Number.isInteger(loginDays) && loginDays >= 3 && Number.isInteger(cards) && cards >= 10;
+}
+
+export function reviewOpportunity(storage: Store, userId: number, now = Date.now()) {
+  const state = readReviewState(storage);
+  if (!state || state.authenticatedSessionCount < 4) return null;
+  const previous = state.lastReviewPromptRequestedAt;
+  if (storage.getItem(`mcv:native-review:fourth-launch:${userId}`)) return 'suppressed';
+  if (previous === null) return state;
+  return state.failedReviewUserId === userId && now - previous >= REVIEW_COOLDOWN_MS ? state : 'suppressed';
+}
+
+// Only run after a quiet interval. If a dialog was in the way, wait for a
+// fresh quiet interval instead of racing the dialog as it closes.
+export function scheduleReview(quiet: () => boolean, invoke: () => void, blocked: () => void) {
+  let elapsed = 0;
+  let clearSeconds = 0;
+  const timer = setInterval(() => {
+    elapsed++;
+    clearSeconds = quiet() ? clearSeconds + 1 : 0;
+    if (clearSeconds >= 3) {
+      clearInterval(timer);
+      invoke();
+    } else if (elapsed >= 30) {
+      clearInterval(timer);
+      blocked();
+    }
+  }, 1000);
+  return () => clearInterval(timer);
+}
+
 export async function requestMilestoneReview(options: {
   userId: number; native: boolean; available: boolean; storage: Store;
   request: () => Promise<void>; now?: number;
 }): Promise<"skipped" | "requested" | "failed"> {
   if (!options.native || !options.available) return "skipped";
+  const now = options.now ?? Date.now();
+  let retry: boolean;
   try {
-    const state = readReviewState(options.storage);
-    const now = options.now ?? Date.now();
-    // Old binaries must retain the opportunity until a plugin-equipped build can request it.
-    if (!state || state.authenticatedSessionCount < 4 ||
-        (state.lastReviewPromptRequestedAt !== null &&
-          now - state.lastReviewPromptRequestedAt < REVIEW_COOLDOWN_MS) ||
-        // This is a one-time milestone, not a recurring 120-day review campaign.
-        state.lastReviewPromptRequestedAt !== null ||
-        options.storage.getItem(`mcv:native-review:fourth-launch:${options.userId}`)) return "skipped";
+    const state = reviewOpportunity(options.storage, options.userId, now);
+    if (!state || state === 'suppressed') return 'skipped';
+    retry = state.lastReviewPromptRequestedAt !== null;
     state.lastReviewPromptRequestedAt = now;
+    delete state.failedReviewUserId;
     options.storage.setItem(REVIEW_STATE_KEY, JSON.stringify(state));
-  } catch { return "skipped"; }
+  } catch { return 'skipped'; }
   try {
     await options.request();
-    return "requested";
-  } catch { return "failed"; }
+    return 'requested';
+  } catch {
+    if (!retry) {
+      try {
+        const latest = readReviewState(options.storage);
+        if (latest?.lastReviewPromptRequestedAt === now) {
+          latest.failedReviewUserId = options.userId;
+          options.storage.setItem(REVIEW_STATE_KEY, JSON.stringify(latest));
+        }
+      } catch { /* Unknown state: keep the original claim. */ }
+    }
+    return 'failed';
+  }
 }

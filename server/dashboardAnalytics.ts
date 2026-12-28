@@ -1,3 +1,4 @@
+import { reviewStages } from "../shared/nativeReviewEvents";
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
@@ -59,7 +60,7 @@ const INTEL_SOURCES = ["intel_featured", "intel_browse"] as const;
 
 export const DASHBOARD_OUTCOMES = ["card_added", "scan_completed", "share_completed"] as const;
 
-const EVENT_TYPES = ["view", "mission_impression", "intel_impression", "click", "outcome"] as const;
+const EVENT_TYPES = ["view", "mission_impression", "intel_impression", "click", "outcome", "native_review"] as const;
 const PLATFORMS = ["web", "ios", "android"];
 
 /** Outcomes count only when they follow a click from the same view within this window. */
@@ -101,6 +102,9 @@ export function parseDashboardEvent(raw: unknown): DashboardEventInput | null {
     element === "mission_cta" ? missionVariant ?? null : isOneOf(INTEL_ELEMENTS, element) ? intelType ?? null : null;
 
   switch (r.type) {
+    case "native_review":
+      if (!isOneOf(reviewStages, r.element) || variant != null || r.outcome != null) return null;
+      return { type: r.type, viewId: r.viewId, element: r.element, missionVariant: null, outcome: null };
     case "view":
       return { type: "view", viewId: r.viewId, element: null, missionVariant: null, outcome: null };
     case "mission_impression":
@@ -166,6 +170,7 @@ export function ensureDashboardEventsTable(): Promise<void> {
 export async function recordDashboardEvents(userId: number, platform: string | null, events: DashboardEventInput[], layoutVersion: string | null = null): Promise<void> {
   await ensureDashboardEventsTable();
   for (const e of events) {
+    if (e.type === "native_review" && platform !== "ios" && platform !== "android") continue;
     if (e.type === "outcome") {
       // Only keep an outcome when this user really clicked that element in
       // that dashboard view within the attribution window.
@@ -209,7 +214,7 @@ export async function getDashboardAnalyticsReport(days: number) {
   const since = sql`now() - make_interval(days => ${days})`;
 
   const intelTypes = sql.join(INTEL_TYPES.map((t) => sql`${t}`), sql`, `);
-  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR, layoutR, intelR, intelTotalsR] = await Promise.all([
+  const [totalsR, windowsR, dailyR, platformR, missionR, elementsR, outcomesR, firstR, layoutR, intelR, intelTotalsR, reviews] = await Promise.all([
     db.execute(sql`
       SELECT count(*) FILTER (WHERE event_type = 'view') AS views,
              count(DISTINCT user_id) FILTER (WHERE event_type = 'view') AS viewers,
@@ -275,6 +280,10 @@ export async function getDashboardAnalyticsReport(days: number) {
              count(DISTINCT view_id) FILTER (WHERE event_type = 'click' AND element = 'intel_cta') AS views_with_cta
       FROM dashboard_events
       WHERE created_at >= ${since} AND (event_type = 'intel_impression' OR element IN ('intel_cta', 'intel_prev', 'intel_next'))`),
+    db.execute(sql`
+      SELECT coalesce(platform,'all') AS platform, element, count(distinct user_id)::int AS collectors
+      FROM dashboard_events WHERE event_type='native_review' AND platform in ('ios','android')
+        AND created_at >= ${since} GROUP BY GROUPING SETS ((platform,element),(element))`),
   ]);
 
   const t = totalsR.rows[0] as any;
@@ -284,6 +293,7 @@ export async function getDashboardAnalyticsReport(days: number) {
 
   return {
     days,
+    nativeReviews: reviews.rows,
     trackingSince: (firstR.rows[0] as any)?.first ?? null,
     attributionWindowMinutes: ATTRIBUTION_WINDOW_MINUTES,
     totals: { views, uniqueViewers: num(t?.viewers), missionImpressions: impressions },

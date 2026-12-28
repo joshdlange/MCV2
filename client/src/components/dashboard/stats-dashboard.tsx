@@ -108,7 +108,7 @@ export function StatsDashboard() {
     refetchOnWindowFocus: true,
   });
   // Returning Collector badge + native store-review prompt, once the dashboard is ready.
-  useNativeReview(!isLoading && !!stats);
+  useNativeReview(!isLoading && !!stats, stats?.totalCards ?? 0);
 
   const { data: userBadges } = useQuery<any[]>({
     queryKey: ["/api/social/user-badges"],

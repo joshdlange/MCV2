@@ -17,11 +17,11 @@ Keeping Score is a fourth authenticated device-session milestone, not a reward f
 
 Replit prepares web code only for this release; the owner uses a separate local Mac packaging step for native builds. No publishing without explicit approval.
 
-**Why:** The current store binaries lack the plugin and must remain safe when loading newer web code.
+**Why:** Older store binaries lacked the plugin; the owner reports publishing on November 22, 2026 and believes it was included. Do not assume either presence or absence on current builds.
 
 **How to apply:** Never modify ios/ or android/ during this preparation; guard every native review invocation with both native-platform and plugin-availability checks, silently skipping missing plugins.
 
-Old binaries must not consume the review opportunity at session four. Users with four or more sessions remain eligible after upgrading until an actual native request attempt is recorded.
+Old binaries must not consume the review opportunity. The owner wants the prompt reserved for dedicated collectors, not curious newcomers. Meeting the badge milestone alone should not trigger a request.
 
 **Why:** Remote-URL shells receive new JavaScript before their native plugin arrives. The owner explicitly requires catch-up after upgrading, while Keeping Score remains independent.
 

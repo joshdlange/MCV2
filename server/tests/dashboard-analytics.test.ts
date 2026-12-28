@@ -80,3 +80,22 @@ test("views and impressions are stored once; outcomes need a matching click", as
   assert.ok(report.missions.some((m) => m.variant === "level_up" && m.impressions >= 1 && m.clicks >= 1));
   assert.ok(report.outcomes.some((o) => o.element === "add_cards" && o.outcome === "card_added"));
 });
+
+test('native review stages are allowlisted, deduplicated across devices, never clicks', async()=>{
+  const viewId = `${tag}-review`;
+  const parse=(element:string)=>parseDashboardEvent({type:'native_review',element,viewId});
+  assert.equal(parse('clicked'),null);
+  assert.equal(parse('submitted'),null);
+  const userId=Number((await db.execute(sql`select id from users order by id limit 1`)).rows[0].id);
+  const before=await getDashboardAnalyticsReport(1);
+  await recordDashboardEvents(userId,'web',[parse('failed')!]);
+  await recordDashboardEvents(userId,'ios',[parse('attempt')!,parse('attempt')!,parse('resolved')!]);
+  await recordDashboardEvents(userId,'android',[parse('attempt')!,parse('unavailable')!]);
+  const after=await getDashboardAnalyticsReport(1);
+  for (const platform of ['ios','android','all']) {
+    const n=(rows:typeof after.nativeReviews)=>Number(rows.find(r=>r.platform===platform && r.element==='attempt')?.collectors??0);
+    assert.equal(n(after.nativeReviews),n(before.nativeReviews)+1);
+  }
+  assert.deepEqual(after.elements,before.elements);
+  assert.equal((await db.execute(sql`select id from dashboard_events where view_id=${viewId} and platform='web'`)).rows.length,0);
+});

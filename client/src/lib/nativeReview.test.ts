@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { awardSessionMilestone, recordAuthenticatedSession, readReviewState, requestMilestoneReview, REVIEW_COOLDOWN_MS } from "./nativeReview";
+import { isEngagedCollector, scheduleReview, awardSessionMilestone, recordAuthenticatedSession, readReviewState, requestMilestoneReview, REVIEW_COOLDOWN_MS } from "./nativeReview";
 function fixture(count = 4) {
   const data = new Map<string, string>();
   const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } };
@@ -106,7 +106,7 @@ test("D: 120-day suppression remains enforced; expiration does not create a repe
   assert.equal(f.calls(), 1);
 });
 
-test("F: multiple 15-second dashboard callbacks make only one native invocation, even while it is unresolved", async t => {
+test("F: multiple delayed dashboard callbacks make only one native invocation, even while it is unresolved", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const f = fixture(5);
   const results: Promise<string>[] = [];
@@ -122,4 +122,32 @@ test("F: multiple 15-second dashboard callbacks make only one native invocation,
   assert.equal(readReviewState(f.storage)?.lastReviewPromptRequestedAt, 100);
   release();
   assert.deepEqual(await Promise.all(results), ["requested", "skipped", "skipped", "skipped", "skipped"]);
+});
+
+test('activity thresholds exclude casual visitors and empty vaults, independent of plan', () => {
+  for (const [days, cards] of [[1,500],[2,10],[20,0],[3,9],[NaN,100]]) assert.equal(isEngagedCollector(days,cards),false);
+  assert.equal(isEngagedCollector(3,10),true);
+});
+
+test('wait for three quiet seconds; no competing modal, repeated timer or abandoned-page request', t=>{
+  t.mock.timers.enable({apis:['setInterval']});
+  let quiet=true, calls=0, blocked=0;
+  const start=()=>scheduleReview(()=>quiet,()=>calls++,()=>blocked++);
+  start(); t.mock.timers.tick(2000); assert.equal(calls,0);
+  quiet=false; t.mock.timers.tick(3000);quiet=true;t.mock.timers.tick(2000);assert.equal(calls,0);
+  t.mock.timers.tick(1000); assert.equal(calls,1);
+  const cancel=start(); cancel(); t.mock.timers.tick(31000);assert.equal(calls,1);
+  quiet=false;start();t.mock.timers.tick(30000);assert.equal(blocked,1);assert.equal(calls,1);
+});
+
+test('only a known rejection permits one retry for the same collector after 120 days', async()=>{
+  const f=fixture(); let attempts=0;
+  const fail={...f.options,request:async()=>{attempts++;throw Error('native failure')}};
+  assert.equal(await requestMilestoneReview(fail),'failed');
+  const due=100+REVIEW_COOLDOWN_MS;
+  assert.equal(await requestMilestoneReview({...fail,now:due-1}),'skipped');
+  assert.equal(await requestMilestoneReview({...fail,userId:2,now:due}),'skipped');
+  assert.equal(await requestMilestoneReview({...fail,now:due}),'failed');
+  assert.equal(await requestMilestoneReview({...fail,now:due+REVIEW_COOLDOWN_MS}),'skipped');
+  assert.equal(attempts,2);
 });

@@ -1,9 +1,11 @@
+import { NativeReviewReport, type ReviewMetric } from "./NativeReviewReport";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface DashboardReport {
+  nativeReviews?: ReviewMetric[];
   days: number;
   trackingSince: string | null;
   attributionWindowMinutes: number;
@@ -219,6 +221,8 @@ export default function DashboardEngagement() {
               </CardContent>
             </Card>
           </div>
+
+          {data.nativeReviews && <NativeReviewReport rows={data.nativeReviews} />}
 
           {data.intel && (
             <Card>

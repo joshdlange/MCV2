@@ -1,3 +1,4 @@
+import type { ReviewStage } from "@shared/nativeReviewEvents";
 import { createContext, useContext } from "react";
 import { Capacitor } from "@capacitor/core";
 import { auth } from "./firebase";
@@ -56,9 +57,9 @@ type Variant = MissionVariant | IntelType;
 export type DashboardOutcome = "card_added" | "scan_completed" | "share_completed";
 
 type QueuedEvent = {
-  type: "view" | "mission_impression" | "intel_impression" | "click" | "outcome";
+  type: "view" | "mission_impression" | "intel_impression" | "click" | "outcome" | "native_review";
   viewId: string;
-  element?: DashboardElement | "intel_featured" | "intel_browse";
+  element?: DashboardElement | ReviewStage | "intel_featured" | "intel_browse";
   missionVariant?: Variant;
   outcome?: DashboardOutcome;
 };
@@ -205,4 +206,13 @@ export function noteApiSuccess(method: string, url: string): void {
   if (method !== "POST") return;
   if (CARD_ADD_PATHS.test(url)) recordDashboardOutcome("card_added");
   else if (SHARE_PATHS.test(url)) recordDashboardOutcome("share_completed");
+}
+
+// Separate from click attribution. One event per stage per dashboard visit.
+export function trackNativeReview(viewId: string | null, element: ReviewStage) {
+  if (!viewId || (PLATFORM !== 'ios' && PLATFORM !== 'android')) return;
+  const key = `${viewId}:review:${element}`;
+  if (sentOnce.has(key)) return;
+  sentOnce.add(key);
+  enqueue({ type: 'native_review', viewId, element }, ['attempt','resolved','failed'].includes(element));
 }

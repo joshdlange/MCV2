@@ -3,8 +3,8 @@
 ## Status and boundaries
 
 Web-side preparation only. Nothing published. No changes to `ios/` or `android/`.
-Existing store versions supplied by the owner: iOS 1.0.2 (16), Android 1.0.4 (11).
-They do not contain the review plugin and silently skip requests.
+Earlier store versions supplied by the owner: iOS 1.0.2 (16), Android 1.0.4 (11).
+Those versions did not include the plugin. The owner reported a November 22 update; its installed plugin status has not been verified.
 Do not publish until the owner explicitly approves. Do not treat partial browser
 QA below as approval to release.
 
@@ -48,21 +48,11 @@ reloads and repeated auth in that same tab do not count again.
 Normal repeated callbacks reuse the ID, so local counting is idempotent.
 This is local engagement state, not a cryptographic record of logins.
 
-Session **4 or later** is eligible if no native request has previously been
-attempted. Missing-plugin binaries preserve the opportunity and do not set a
-request date or start a cooldown; the next eligible session after upgrading can
-request it. Keeping Score is awarded independently.
-After dashboard data is ready and onboarding is complete, wait 15 seconds.
-Skip if backgrounded or any dialog/alertdialog/aria-modal is open.
-Unmounting the dashboard cancels the timer. A skipped opportunity is not forced.
+The review audience is onboarded native collectors with **4 authenticated sessions on the device, 3 recorded login days and 10 cards**. Free and premium collectors use identical rules. On a ready dashboard wait for three quiet seconds; if the app is hidden, an input is focused or another dialog is open, reset the quiet count. Stop after 30 ticks or unmount. Missing plugins leave the opportunity intact for a later visit.
 
-Claim lastReviewPromptRequestedAt immediately before invoking the OS. Suppress
-for at least **120 × 24 hours**, including a rejected native promise or OS-suppressed
-sheet. An existing request timestamp also consumes this one-time milestone even
-after 120 days: no recurring campaign is scheduled. Legacy account/device request
-markers are conservatively retained because they have no trustworthy timestamp.
-Unavailable/denied/corrupt storage skips safely rather than repeatedly prompting.
-Clearing app data clears local state; OS quotas still apply.
+Claim the request immediately before invoking the native API. A completed call, including possible OS suppression or dismissal, consumes the opportunity. Preserve legacy claims with unknown results. Only a newly recorded explicit plugin rejection permits a single retry for the same account after 120 days. Never infer display, clicks or submissions. Device storage loss can reset local state; OS quotas still apply.
+
+Admin → Analytics → Dashboard Engagement → App store review requests shows unique collectors by reported stage, OS and selected date range. Events are best-effort and separate from clicks. A missing plugin means the bridge was unavailable on that visit, not proof of a particular installed version. Prior requests cannot be reconstructed. The November manual QA below is historical; check the new eligibility and timing on real builds before claiming native verification.
 
 ## Keeping Score badge
 
