@@ -1,11 +1,13 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { v2 as provider } from 'cloudinary';
+import { imageBoundary } from './services/devImageBoundary';
 
 // Configure Cloudinary
-cloudinary.config({
+provider.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+const cloudinary = imageBoundary(provider);
 
 // Generate optimized image URL from any source (Google Drive, etc.)
 export function getOptimizedImageUrl(originalUrl: string, options: {

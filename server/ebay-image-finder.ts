@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import { reserveBrowseRequest } from './pricing/ebay-budget';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from './cloudinary';
 import { storage } from './storage';
 import { assertAutomaticImageAllowed, saveAutomaticImage, IMAGE_NO_LONGER_MISSING } from './services/automaticImagePolicy';
 import fs from 'fs';
@@ -66,12 +66,7 @@ function trackDailyApiCall(): void {
   console.log(`Daily eBay API calls for ${today}: ${log[today]}`);
 }
 
-// Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+
 
 interface EBayImageResult {
   title: string;

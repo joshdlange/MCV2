@@ -1,16 +1,11 @@
 import fetch from 'node-fetch';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from './cloudinary';
 import { db } from './db';
 import { cards } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { assertAutomaticImageAllowed, saveAutomaticImage, IMAGE_NO_LONGER_MISSING } from './services/automaticImagePolicy';
 
-// Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+
 
 interface COMCSearchResult {
   success: boolean;

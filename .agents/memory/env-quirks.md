@@ -100,3 +100,10 @@ The workspace dev domain can change (e.g. kirk → janeway host). Firebase rejec
 A schema-only PostgreSQL clone is not equivalent to the development test baseline.
 **Why:** Some release tests require previously repaired catalog history, a seeded badge, existing active cards and a displayable image; the nightly pricing fixture also assumes an automatically generated Firebase identity.
 **How to apply:** Use disposable fixtures and offline provider configuration. Report absent real catalog prerequisites separately rather than running repair tests against collector data or weakening assertions.
+
+## Development acceptance isolation
+Do not use the secondary Neon connection for development data or scanner tests.
+
+**Why:** On 2026-12-28 the database classifier matched it to production even inside the workspace. Cloudinary access was also shared, not credential-isolated.
+
+**How to apply:** Recheck database classifications before writes, use only the verified managed development database, and keep disposable uploads behind the application's development storage boundary. Do not use standalone provider scripts for acceptance.

@@ -1,3 +1,4 @@
+import { previewEnabled, acceptanceUser, allowedPreviewRequest, sampleImage } from "./devAcceptance";
 import { checkChristmas, catchUpChristmas } from './holiday/badge';
 import { holidayName, inChristmas } from '../shared/holiday';
 import { registerHoliday } from './holiday/routes';
@@ -180,6 +181,14 @@ const authenticateUser = async (req: any, res: any, next: any) => {
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
 
+    if (req.headers['x-mcv-preview']) {
+      const fixture = await acceptanceUser(decodedToken.uid, req.headers['x-mcv-preview']);
+      if (!fixture || !(await allowedPreviewRequest(req))) return res.status(403).json({message:'Development fixture access only'});
+      req.acceptanceFixture = true;
+      req.user = fixture;
+      return next();
+    }
+
     // Short-lived cache (30s) avoids a DB round trip on every authenticated request;
     // invalidated in storage.updateUser/deleteUser so plan/admin changes stay fresh.
     let user = getCachedUser(decodedToken.uid);
@@ -335,6 +344,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
+  if (previewEnabled()) app.get('/__preview/sample/:id.png', async (req,res) => {
+    try { res.type('png').send(await sampleImage(Number(req.params.id))); }
+    catch { res.sendStatus(404); }
+  });
+
   // Auth Routes - Sync Firebase user with backend
   app.post("/api/auth/sync", async (req, res) => {
     const suppliedRequestId = req.headers["x-request-id"];
@@ -358,6 +372,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       );
       const firebaseUid = verifiedIdentity.uid;
       verifiedFirebaseUid = firebaseUid;
+      if (req.headers['x-mcv-preview']) {
+        const fixture = await acceptanceUser(firebaseUid, req.headers['x-mcv-preview']);
+        if (!fixture) return res.status(403).json({ message: 'Sign in as a development administrator.' });
+        return res.json({ user: toAuthUser(fixture) });
+      }
 
       const syncResult = await resolveFirebaseUserForSync(firebaseUid, async () => {
         const identity = await loadCanonicalFirebaseIdentity(
@@ -4651,7 +4670,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.json({ message: "No comc.com images remaining", migrated: 0, failed: 0, remaining: 0 });
       }
 
-      const { v2: cloudinary } = await import('cloudinary');
+      const { cloudinary } = await import('./cloudinary');
       
       let migrated = 0;
       let failed = 0;
@@ -9468,7 +9487,10 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(403).json({ message: "Admin access required" });
       }
       
-      const pendingImages = await storage.getPendingCardImages();
+      let pendingImages = await storage.getPendingCardImages();
+      if (req.acceptanceFixture) {
+        pendingImages = pendingImages.filter((p:any) => p.user?.username === 'mcvqa_photo');
+      }
       res.json(pendingImages.map((submission: any) => ({
         ...submission,
         ...imageReviewDetails(submission.source),

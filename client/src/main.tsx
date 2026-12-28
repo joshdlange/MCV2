@@ -5,6 +5,9 @@ import "./styles/fonts.css";
 import "./index.css";
 import "./styles/collector-theme.css";
 
+import { selectPreviewRole } from './dev/acceptance';
+if (import.meta.env.PHONE_PREVIEW) selectPreviewRole();
+
 // Isolated development studio; eliminated from the published build.
 if (import.meta.env.DEV && window.location.pathname === '/__dev/vault') {
   import('./components/vault-launch/VaultPreview').then(({ default: VaultPreview }) => {

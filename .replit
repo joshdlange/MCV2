@@ -79,6 +79,11 @@ SCAN_VISUAL_RETRIEVAL = "on"
 
 [userenv.development]
 SCAN_VISUAL_RETRIEVAL = "on"
+MCV_PREVIEW_ROLES = "true"
+PC_BINDER_EXPORT_ENABLED = "true"
+PICTURE_HISTORY_ENABLED = "false"
+PICTURE_PERFECT_ENABLED = "true"
+TRUSTED_PHOTOS_ENABLED = "true"
 
 [postMerge]
 path = "scripts/post-merge.sh"

@@ -53,7 +53,9 @@ export function registerPhotoTrust(app: Express, auth: RequestHandler) {
       const after = Number(req.query.after ?? 0);
       if (!Number.isSafeInteger(after) || after < 0) throw conflict("Invalid cursor", 400);
       const { rows } =
-        await db.execute(sql`select id,username from users u where id>${after} and (trusted_uploader or
+        await db.execute(sql`select id,username from users u where id>${after}
+      ${req.acceptanceFixture ? sql`and u.username='mcvqa_photo' and u.firebase_uid is null` : sql``}
+      and (trusted_uploader or
       exists(select 1 from photo_controls where user_id=u.id) or
       exists(select 1 from user_badges ub join badges b on b.id=ub.badge_id where ub.user_id=u.id and b.name='Picture Perfect') or
       exists(select 1 from pending_card_images where user_id=u.id and status='approved' offset 29))

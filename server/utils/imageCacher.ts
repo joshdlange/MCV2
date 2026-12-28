@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../cloudinary';
 import crypto from 'crypto';
 
 /**
