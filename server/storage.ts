@@ -158,7 +158,7 @@ interface IStorage {
   createPendingCardImage(data: InsertPendingCardImage): Promise<PendingCardImage>;
   getPendingCardImages(): Promise<(PendingCardImage & { user: User; card: CardWithSet })[]>;
   getPendingCardImage(id: number): Promise<PendingCardImage | undefined>;
-  updatePendingCardImage(id: number, updates: Partial<PendingCardImage>): Promise<void>;
+  updatePendingCardImage(id: number, updates: Partial<PendingCardImage>): Promise<boolean>;
   getUserApprovedImageCount(userId: number): Promise<number>;
   getUserCollectionItem(userId: number, cardId: number): Promise<UserCollection | undefined>;
 
@@ -1849,6 +1849,9 @@ export class DatabaseStorage implements IStorage {
         backImageUrl: pendingCardImages.backImageUrl,
         status: pendingCardImages.status,
         source: pendingCardImages.source,
+        reviewMethod: pendingCardImages.reviewMethod,
+        frontDigest: sql<null>`NULL`,
+        backDigest: sql<null>`NULL`,
         rejectionReason: pendingCardImages.rejectionReason,
         reviewedBy: pendingCardImages.reviewedBy,
         reviewedAt: pendingCardImages.reviewedAt,
@@ -1941,11 +1944,11 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async updatePendingCardImage(id: number, updates: Partial<PendingCardImage>): Promise<void> {
-    await db
-      .update(pendingCardImages)
-      .set(updates)
-      .where(eq(pendingCardImages.id, id));
+  async updatePendingCardImage(id: number, updates: Partial<PendingCardImage>): Promise<boolean> {
+    const [updated] = await db.update(pendingCardImages).set(updates)
+      .where(and(eq(pendingCardImages.id,id),eq(pendingCardImages.status,'pending')))
+      .returning({id:pendingCardImages.id});
+    return !!updated;
   }
 
   async getUserApprovedImageCount(userId: number): Promise<number> {

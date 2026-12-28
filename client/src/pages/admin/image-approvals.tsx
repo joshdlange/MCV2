@@ -52,9 +52,8 @@ interface PendingSubmission {
 interface TrustedUploader {
   id: number;
   username: string;
-  email: string;
-  photoURL: string | null;
-    collectorAvatarKey?: string | null;
+  count:number; trusted:boolean; restricted:boolean; uncertain:boolean; review:boolean;
+  source:string|null; granted:string|null; revoked:string|null; earned:string|null; ambiguous:number; bypass:boolean;
 }
 
 function TrustedUploadersCard() {
@@ -62,16 +61,18 @@ function TrustedUploadersCard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: trusted = [], isLoading } = useQuery({
-    queryKey: ['/api/admin/trusted-uploaders'],
+  const [pages,setPages]=useState([0]);
+  const after=pages[pages.length-1];
+  const { data: trusted = [], isLoading, isError } = useQuery({
+    queryKey: ['/api/admin/trusted-uploaders',after],
     queryFn: async () => {
-      const response = await apiRequest('GET', '/api/admin/trusted-uploaders');
+      const response = await apiRequest('GET', `/api/admin/trusted-uploaders?after=${after}`);
       return (await response.json()) as TrustedUploader[];
     }
   });
 
   const toggleMutation = useMutation({
-    mutationFn: async (payload: { identifier?: string; userId?: number; trusted: boolean }) => {
+    mutationFn: async (payload: { identifier?: string; userId?: number; trusted: boolean; action?: "restore"|"clear" }) => {
       const response = await apiRequest('POST', '/api/admin/trusted-uploaders', payload);
       return await response.json();
     },
@@ -79,9 +80,9 @@ function TrustedUploadersCard() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/trusted-uploaders'] });
       setIdentifier("");
       toast({
-        title: vars.trusted ? "Trusted uploader added" : "Trusted uploader removed",
-        description: vars.trusted
-          ? `${data.username}'s image uploads will now be approved automatically.`
+        title: "Upload privileges updated",
+        description: vars.trusted && data.bypass
+          ? `${data.username}'s eligible new photos can skip review.`
           : `${data.username}'s uploads will go through the approval queue again.`,
       });
     },
@@ -98,11 +99,11 @@ function TrustedUploadersCard() {
           Trusted Uploaders
         </CardTitle>
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          These users skip the approval queue — their card images go live immediately.
+          Only eligible new photos can skip review. Clearing a restriction permits a future pledge; it does not grant trust.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Input
             placeholder="Username or email…"
             value={identifier}
@@ -128,38 +129,42 @@ function TrustedUploadersCard() {
             )}
             Add
           </Button>
+          <Button variant="outline" disabled={!identifier.trim() || toggleMutation.isPending} onClick={()=>{
+            if(confirm(`Restrict ${identifier.trim()} until explicitly restored?`)) toggleMutation.mutate({identifier:identifier.trim(),trusted:false});
+          }}>Restrict</Button>
         </div>
         {isLoading ? (
           <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
-        ) : trusted.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">No trusted uploaders yet.</p>
+        ) : isError ? <p role="alert">Could not load upload privileges.</p> : trusted.length === 0 ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400">No further upload privileges to review.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {trusted.map((u) => (
-              <span
-                key={u.id}
-                className="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-full bg-green-50 dark:bg-green-950/30 border border-green-300 dark:border-green-800 text-sm text-green-800 dark:text-green-300"
-                data-testid={`trusted-user-${u.id}`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                {u.username}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm(`Remove ${u.username} from trusted uploaders? Their future uploads will need approval again.`)) {
-                      toggleMutation.mutate({ userId: u.id, trusted: false });
-                    }
-                  }}
-                  className="ml-0.5 p-0.5 rounded-full hover:bg-green-200 dark:hover:bg-green-900"
-                  aria-label={`Remove ${u.username}`}
-                  data-testid={`button-remove-trusted-${u.id}`}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
+              <div key={u.id} data-testid={`trusted-user-${u.id}`} className="w-full border-t py-3 text-sm break-words">
+                <strong>{u.username} · {u.trusted ? (u.bypass ? 'Trusted' : 'Trusted (bypass paused)') : u.restricted ? 'Restricted' : 'Manual review'}</strong>
+                <p>{u.count} qualifying · Picture Perfect: {u.earned ? new Date(u.earned).toLocaleDateString() : 'Not earned'}</p>
+                <p>{u.source || (u.trusted ? 'Legacy manual grant' : 'No recorded grant')}{u.granted && ` · ${new Date(u.granted).toLocaleDateString()}`}
+                  {u.revoked && ` · Last restricted ${new Date(u.revoked).toLocaleDateString()}`}</p>
+                {u.uncertain && <p>Owner review: prior revocation unknown. Invitation held.</p>}
+                {u.review && <p>Owner review: check invalidated or missing approvals.</p>}
+                {!!u.ambiguous && <p>{u.ambiguous} approvals without proof excluded.</p>}
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {!u.restricted && <Button variant="outline" disabled={toggleMutation.isPending} data-testid={`button-remove-trusted-${u.id}`} onClick={()=>{
+                    if(confirm(`Require review for ${u.username} until explicitly restored?`)) toggleMutation.mutate({userId:u.id,trusted:false});
+                  }}>{u.trusted?'Revoke':'Restrict'}</Button>}
+                  {u.restricted && <Button disabled={toggleMutation.isPending} onClick={()=>{
+                    if(confirm(`Restore trusted uploads for ${u.username}?`)) toggleMutation.mutate({userId:u.id,trusted:true,action:'restore'});
+                  }}>Restore trust</Button>}
+                  {(u.restricted || u.uncertain) && <Button variant="outline" disabled={toggleMutation.isPending} onClick={()=>{
+                    if(confirm(`Clear hold for ${u.username} after checking prior restrictions? Manual review stays on.`)) toggleMutation.mutate({userId:u.id,trusted:false,action:'clear'});
+                  }}>Clear hold only</Button>}
+                </div>
+              </div>
             ))}
           </div>
         )}
+        {pages.length>1 && <Button variant="outline" onClick={()=>setPages(pages.slice(0,-1))}>Previous</Button>}
+        {trusted.length===50 && <Button variant="outline" onClick={()=>setPages([...pages,trusted[49].id])}>Next</Button>}
       </CardContent>
     </Card>
   );

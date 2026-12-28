@@ -4,12 +4,14 @@ import fs from "node:fs";
 import ts from "typescript";
 import { canAutoApproveCardPhoto, imageReviewDetails, validateWrongImageReason, wrongImageReasons } from "../services/cardPhotoReviewPolicy";
 
-test("only full admins skip review, never trusted uploaders or Image Admins", () => {
+test("with bypass off only full admins skip review, never trusted uploaders or Image Admins", () => {
   for (const trustedUploader of [false, true]) {
     assert.equal(canAutoApproveCardPhoto({ isAdmin: false, trustedUploader }), false);
     assert.equal(canAutoApproveCardPhoto({ isAdmin: true, trustedUploader }), true);
   }
   assert.equal(canAutoApproveCardPhoto({}), false);
+  assert.equal(canAutoApproveCardPhoto({trustedUploader:true},true), true);
+  assert.equal(canAutoApproveCardPhoto({isAdmin:false},true), false);
 });
 
 test("reports carry only recognized reasons and are distinct from photo submissions", () => {

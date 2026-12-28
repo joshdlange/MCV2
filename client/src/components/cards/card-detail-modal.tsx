@@ -220,10 +220,10 @@ export function CardDetailModal({
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "Image uploaded successfully!",
-        description: "Your submission is pending admin approval. Thank you for contributing!",
+        description: data.autoApproved ? "Your photo is live. Thank you for contributing!" : "Your submission is pending admin approval. Thank you for contributing!",
       });
       setFrontImageFile(null);
       setBackImageFile(null);

@@ -1,3 +1,5 @@
+import { isDevScanVisualEnabled } from "./devScanVisual";
+import { liveEnabled, lockCollector, qualify, requireReviewer } from "./picturePerfect";
 import { and, eq, isNull } from "drizzle-orm";
 import { adminAuditLogs, cards, pendingCardImages, users } from "../../shared/schema";
 import { db } from "../db";
@@ -8,14 +10,31 @@ import { deleteImageAdminUpload, uploadImageAdminUrl } from "./imageMigration";
 /** Actual DEV approval implementation: card, queue decision, vector and audit commit together. */
 export async function approveDevCardImage(imageId: number, adminId: number, overrideUrl?: string | null) {
   assertDevScanTelemetryDatabase();
+  return approvePhoto(imageId, adminId, "single", overrideUrl);
+}
+
+export async function approvePhoto(
+  imageId: number,
+  adminId: number,
+  method: "single" | "bulk",
+  overrideUrl?: string | null,
+) {
+  if (isDevScanVisualEnabled()) assertDevScanTelemetryDatabase();
   const [admin] = await db.select({ isAdmin: users.isAdmin }).from(users).where(eq(users.id, adminId));
   if (!admin?.isAdmin) throw Object.assign(new Error("Admin access required"), { statusCode: 403 });
   const [pending] = await db.select().from(pendingCardImages).where(eq(pendingCardImages.id, imageId));
-  if (!pending || pending.status !== "pending") throw Object.assign(new Error("Image is not pending"), { statusCode: 409 });
+  if (!pending || pending.status !== "pending")
+    throw Object.assign(new Error("Image is not pending"), { statusCode: 409 });
+  if (method === "bulk" && pending.source.startsWith("wrong_image:")) throw new Error("Review individually");
   const [card] = await db.select().from(cards).where(eq(cards.id, pending.cardId));
   if (!card) throw Object.assign(new Error("Card not found"), { statusCode: 404 });
   if (!overrideUrl && !pending.frontImageUrl && !pending.backImageUrl) {
-    throw Object.assign(new Error("This report has no photo. Supply a replacement image or reject the report without changing the image."), { statusCode: 400 });
+    throw Object.assign(
+      new Error(
+        "This report has no photo. Supply a replacement image or reject the report without changing the image.",
+      ),
+      { statusCode: 400 },
+    );
   }
   let imported: Awaited<ReturnType<typeof uploadImageAdminUrl>> | undefined;
   try {
@@ -26,22 +45,78 @@ export async function approveDevCardImage(imageId: number, adminId: number, over
       ...(pending.backImageUrl ? { backImageUrl: pending.backImageUrl } : {}),
     };
     const reference = await prepareDevScanReference(front ?? undefined);
-    return await db.transaction(async tx => {
-      const [locked] = await tx.select().from(pendingCardImages).where(eq(pendingCardImages.id, imageId)).for("update");
-      if (locked?.status !== "pending") throw Object.assign(new Error("Already reviewed"), { statusCode: 409 });
-      const [updated] = await tx.update(cards).set(updates).where(and(eq(cards.id, card.id),
-        card.frontImageUrl ? eq(cards.frontImageUrl, card.frontImageUrl) : isNull(cards.frontImageUrl),
-        card.backImageUrl ? eq(cards.backImageUrl, card.backImageUrl) : isNull(cards.backImageUrl))).returning();
-      if (!updated) throw Object.assign(new Error("Card changed during approval; reload it"), { statusCode: 409 });
+    const reviewMethod = overrideUrl
+      ? "override"
+      : pending.source.startsWith("wrong_image:")
+        ? "report"
+        : method;
+    const result = await db.transaction(async (tx) => {
+      await lockCollector(tx, pending.userId);
+      await requireReviewer(tx, adminId);
+      const [locked] = await tx
+        .select()
+        .from(pendingCardImages)
+        .where(eq(pendingCardImages.id, imageId))
+        .for("update");
+      if (
+        locked?.status !== "pending" ||
+        locked.cardId !== card.id ||
+        locked.userId !== pending.userId ||
+        locked.source !== pending.source ||
+        locked.frontImageUrl !== pending.frontImageUrl ||
+        locked.backImageUrl !== pending.backImageUrl
+      )
+        throw Object.assign(new Error("Already reviewed"), { statusCode: 409 });
+      const [updated] = await tx
+        .update(cards)
+        .set(updates)
+        .where(
+          and(
+            eq(cards.id, card.id),
+            card.frontImageUrl !== null
+              ? eq(cards.frontImageUrl, card.frontImageUrl)
+              : isNull(cards.frontImageUrl),
+            card.backImageUrl !== null
+              ? eq(cards.backImageUrl, card.backImageUrl)
+              : isNull(cards.backImageUrl),
+          ),
+        )
+        .returning();
+      if (!updated)
+        throw Object.assign(new Error("Card changed during approval; reload it"), { statusCode: 409 });
       await saveDevScanReference(tx, card.id, reference);
-      await tx.update(pendingCardImages).set({ status: "approved", reviewedBy: adminId, reviewedAt: new Date() }).where(eq(pendingCardImages.id, imageId));
+      await tx
+        .update(pendingCardImages)
+        .set({ status: "approved", reviewMethod, reviewedBy: adminId, reviewedAt: new Date() })
+        .where(eq(pendingCardImages.id, imageId));
       await tx.insert(adminAuditLogs).values({
-        adminUserId: adminId, actionType: "card_image_update", entityType: "card", entityId: card.id,
+        adminUserId: adminId,
+        actionType: "card_image_update",
+        entityType: "card",
+        entityId: card.id,
         entityName: `${card.name} #${card.cardNumber}`,
-        notes: JSON.stringify({ source: "photo_approval", pendingImageId: imageId, sides: Object.keys(updates) }),
+        notes: JSON.stringify({
+          source: "photo_approval",
+          reviewMethod,
+          pendingImageId: imageId,
+          sides: Object.keys(updates),
+        }),
       });
       return updated;
     });
+    // After commit, a reward error must never remove an already-published image.
+    imported = undefined;
+    if (
+      liveEnabled() &&
+      reviewMethod === method &&
+      pending.userId !== adminId &&
+      ["manual_upload", "scan_to_add"].includes(pending.source)
+    ) {
+      await qualify(pending.userId, imageId).catch(() =>
+        console.warn("[Picture] retry required", pending.userId, imageId),
+      );
+    }
+    return result;
   } catch (error) {
     if (imported) await deleteImageAdminUpload(imported.publicId);
     throw error;

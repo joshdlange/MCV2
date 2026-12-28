@@ -606,6 +606,18 @@ export const cardPriceCache = pgTable("card_price_cache", {
 });
 
 // User-submitted card images pending admin approval
+// Administrative suppression and pledge history only. users.trustedUploader remains authoritative.
+export const photoControls = pgTable("photo_controls", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  restricted: boolean("restricted").notNull().default(false),
+  clearedAt: timestamp("cleared_at"),
+  revokedAt: timestamp("revoked_at"),
+  grantedAt: timestamp("granted_at"),
+  grantSource: text("grant_source"),
+  pledge: text("pledge"),
+  pledgeAt: timestamp("pledge_at"),
+});
+
 export const pendingCardImages = pgTable("pending_card_images", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
@@ -617,8 +629,11 @@ export const pendingCardImages = pgTable("pending_card_images", {
   rejectionReason: text("rejection_reason"),
   reviewedBy: integer("reviewed_by").references(() => users.id),
   reviewedAt: timestamp("reviewed_at"),
+  reviewMethod: text("review_method"),
+  frontDigest: text("front_digest"),
+  backDigest: text("back_digest"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, t => [index("pending_photo_owner").on(t.userId, t.status)]);
 
 // Follow system v1 — one-way follows; mutual follows = Friends.
 // Created via idempotent startup DDL in server/index.ts (db:push is unusable).
@@ -878,6 +893,7 @@ export const insertPendingCardImageSchema = createInsertSchema(pendingCardImages
   status: true,
   reviewedAt: true,
   reviewedBy: true,
+  reviewMethod: true,
   rejectionReason: true,
 });
 
@@ -1898,6 +1914,7 @@ export const scanUploads = pgTable("scan_uploads", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   imageUrl: text("image_url"),
+  photoDigest: text("photo_digest"),
   ocrText: text("ocr_text"),
   parsed: text("parsed"), // JSON string of parsed OCR fields
   candidates: text("candidates"), // JSON string snapshot of top match candidates

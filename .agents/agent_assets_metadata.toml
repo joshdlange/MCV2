@@ -1822,3 +1822,17 @@ mtime_ms = 1798136959531
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/40d46b0f-77b1-45a3-923a-a5e4867bc1f1/1de1bb81-1cbc-4aad-aadd-0f16634d1b50"
 storage_version_token = "1798136963998528"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "dVVR0aMH-AsQnmY7TzLiq"
+uri = "file://docs/combined-release-review.html"
+type = "html"
+title = "PC Binder export and Picture Perfect | Owner review"
+description = "Combined A–J report, eight screenshots, CSV sample, historical evidence, test outcomes and independent rollback controls."
+logical_id = "54bd619b-91f4-4385-8d06-e5d05ede9a40"
+content_hash = "sha256:bf9f7ecabc2066b7e4760370b1fbd8087bfb63507a352bd8aaddaf2c25fcc5a3"
+size = 365610
+mtime_ms = 1798485946043
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/54bd619b-91f4-4385-8d06-e5d05ede9a40/57829e22-507d-46f9-a8b2-07561f80d9b2"
+storage_version_token = "1798485962327414"
+content_type = "text/html"

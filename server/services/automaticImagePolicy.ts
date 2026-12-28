@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 // Owner-cleared checklist: only reviewed/manual image assignments are allowed.
 export const manualImageOnlySlug = "2016-2016-upper-deck-marvel-masterpieces-silver-spectrum-autograph";
 export const redSpectrumManualImageSlug = "2016-2016-upper-deck-marvel-masterpieces-red-spectrum-foil";
-const manualImageOnlySlugs = [manualImageOnlySlug, redSpectrumManualImageSlug];
+export const manualImageOnlySlugs = [manualImageOnlySlug, redSpectrumManualImageSlug];
 
 export async function assertAutomaticImageAllowed(cardId: number) {
   const result = await db.execute(sql`SELECT s.slug FROM cards c

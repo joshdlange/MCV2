@@ -104,9 +104,10 @@ import { registerFavoriteSetRoutes } from "./favoriteSetRoutes";
 import { registerDashboardAnalyticsRoutes } from "./dashboardAnalytics";
 import { publicVaultCoverId } from "./services/vaultCoverService";
 import { registerDevImageReviewRoutes } from "./devImageReviewRoutes";
-import { isDevScanVisualEnabled } from "./services/devScanVisual";
-import { canAutoApproveCardPhoto, imageReviewDetails } from "./services/cardPhotoReviewPolicy";
-import { approveDevCardImage } from "./services/devApproveCardImage";
+import { registerPhotoTrust } from "./photoTrustRoutes";
+import { digest, validatePhoto, submitPhoto } from "./services/photoSubmission";
+import { imageReviewDetails } from "./services/cardPhotoReviewPolicy";
+import { approvePhoto } from "./services/devApproveCardImage";
 import { optimizedStorage, tokenizeSearch } from "./optimized-storage";
 import {
   AccountDeletionPendingError,
@@ -7147,6 +7148,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       }
 
       const validatedData = insertBadgeSchema.parse(req.body);
+      if (validatedData.name === 'Picture Perfect') return res.status(409).json({message:'Reserved achievement'});
       const badge = await storage.createBadge(validatedData);
       res.status(201).json(badge);
     } catch (error) {
@@ -7167,6 +7169,8 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       const badgeId = parseInt(req.params.badgeId);
       const userId = parseInt(req.params.userId);
       
+      const reserved = await badgeService.getBadgeByName('Picture Perfect');
+      if (reserved?.id === badgeId) return res.status(409).json({message:'This achievement requires verified photo approvals.'});
       const userBadge = await storage.awardBadge(userId, badgeId);
       
       // Send badge achievement email (non-blocking)
@@ -9106,7 +9110,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     { name: 'backImage', maxCount: 1 }
   ]), async (req: any, res) => {
     try {
-      const cardId = parseInt(req.params.cardId);
+      const cardId = Number(req.params.cardId);
       const files = req.files as { frontImage?: Express.Multer.File[], backImage?: Express.Multer.File[] };
       if (!Number.isSafeInteger(cardId) || !await storage.getCard(cardId)) {
         return res.status(404).json({ message: "Card not found" });
@@ -9140,7 +9144,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(404).json({ message: "Card not found" });
       }
       
-      // Upload images to Cloudinary
+      for (const file of [files.frontImage?.[0],files.backImage?.[0]]) {
+        if (file && !await validatePhoto(file)) return res.status(400).json({message:"Invalid image content"});
+      }
       let frontImageUrl: string | null = null;
       let backImageUrl: string | null = null;
       
@@ -9162,43 +9168,12 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         );
       }
       
-      // Create pending image record
-      const pendingImage = await storage.createPendingCardImage({
-        userId: req.user.id,
-        cardId,
-        frontImageUrl,
-        backImageUrl,
-        source: req.body?.source === "scan_to_add" ? "scan_to_add" : "manual_upload",
+      const {pendingImage,skipsQueue}=await submitPhoto({
+        userId:req.user.id,cardId,frontImageUrl,backImageUrl,
+        frontDigest:files.frontImage ? digest(files.frontImage[0].buffer) : null,
+        backDigest:files.backImage ? digest(files.backImage[0].buffer) : null,
+        source:req.body?.source === "scan_to_add" ? "scan_to_add" : "manual_upload",
       });
-      
-      // Only full admins bypass review, including in the gap-fill path.
-      const skipsQueue = canAutoApproveCardPhoto(req.user);
-      if (skipsQueue) {
-        if (isDevScanVisualEnabled()) {
-          await approveDevCardImage(pendingImage.id, req.user.id);
-        } else {
-        const card = await storage.getCard(cardId);
-        if (card) {
-          const cardUpdates: any = {};
-          if (frontImageUrl) cardUpdates.frontImageUrl = frontImageUrl;
-          if (backImageUrl) cardUpdates.backImageUrl = backImageUrl;
-          if (Object.keys(cardUpdates).length > 0) {
-            await storage.updateCard(cardId, cardUpdates);
-          }
-          await storage.updatePendingCardImage(pendingImage.id, {
-            status: 'approved',
-            reviewedBy: req.user.id,
-            reviewedAt: new Date(),
-          });
-          if (frontImageUrl && card.setId) {
-            const cardSet = await storage.getCardSet(card.setId);
-            if (cardSet && (!cardSet.imageUrl || cardSet.imageUrl === '')) {
-              await storage.updateCardSet(card.setId, { imageUrl: frontImageUrl });
-            }
-          }
-        }
-        }
-      }
 
       // Auto-add card to user's collection if they don't own it (skip for admins).
       // Respect the Side Kick card limit — skip the auto-add silently (image
@@ -9414,6 +9389,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       try {
         const topMatch = scanResult.matches[0];
         const scanUpload = await storage.createScanUpload({
+          photoDigest: imageUrl && await validatePhoto(file) ? digest(file.buffer) : null,
           userId: user.id,
           imageUrl,
           ocrText: scanResult.ocrText,
@@ -9467,35 +9443,16 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   // POST /api/cards/:cardId/submit-scan-image — submit an already-uploaded scan image for review
   app.post("/api/cards/:cardId/submit-scan-image", authenticateUser, async (req: any, res) => {
     try {
-      const cardId = parseInt(req.params.cardId);
+      const cardId = Number(req.params.cardId);
       const { imageUrl } = req.body;
 
-      if (!imageUrl) return res.status(400).json({ message: "imageUrl is required" });
-
-      const card = await storage.getCard(cardId);
-      if (!card) return res.status(404).json({ message: "Card not found" });
-
-      const pendingImage = await storage.createPendingCardImage({
-        userId: req.user.id,
-        cardId,
-        frontImageUrl: imageUrl,
-        backImageUrl: null,
-        source: 'scan_to_add',
-      } as any);
-
-      const skipsQueue = canAutoApproveCardPhoto(req.user);
-      if (skipsQueue) {
-        if (isDevScanVisualEnabled()) {
-          await approveDevCardImage(pendingImage.id, req.user.id);
-        } else {
-        await storage.updateCard(cardId, { frontImageUrl: imageUrl });
-        await storage.updatePendingCardImage(pendingImage.id, {
-          status: 'approved',
-          reviewedBy: req.user.id,
-          reviewedAt: new Date(),
-        });
-        }
-      }
+      if (typeof imageUrl!=="string" || !imageUrl.startsWith("https://") || !Number.isSafeInteger(cardId)) return res.status(400).json({message:"Invalid scan"});
+      const card=await storage.getCard(cardId);
+      if (!card) return res.status(404).json({message:"Card not found"});
+      const {rows:[scan]}=await db.execute(sql`select photo_digest from scan_uploads where user_id=${req.user.id} and image_url=${imageUrl} limit 1`);
+      if (!scan) return res.status(400).json({message:"Use your own saved scan photo"});
+      const {pendingImage,skipsQueue}=await submitPhoto({userId:req.user.id,cardId,
+        frontImageUrl:imageUrl,frontDigest:scan.photo_digest as string|null,source:'scan_to_add'},true);
 
       res.json({ success: true, pendingImage, autoApproved: skipsQueue });
     } catch (error) {
@@ -9550,37 +9507,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(404).json({ message: "Card not found" });
       }
       
-      // Update card image
-      const cardUpdates: any = {};
       const overrideImageUrl = (req.body?.overrideImageUrl || "").trim() || null;
-      if (isDevScanVisualEnabled()) {
-        await approveDevCardImage(imageId, req.user.id, overrideImageUrl);
-      } else {
-      
-      // Admin can supply an override URL; otherwise use the submitted image
-      if (overrideImageUrl) {
-        cardUpdates.frontImageUrl = overrideImageUrl;
-      } else if (pendingImage.frontImageUrl) {
-        cardUpdates.frontImageUrl = pendingImage.frontImageUrl;
-      }
-      
-      // Always replace backImageUrl with approved user-submitted image
-      if (pendingImage.backImageUrl) {
-        cardUpdates.backImageUrl = pendingImage.backImageUrl;
-      }
-      
-      if (Object.keys(cardUpdates).length > 0) {
-        await storage.updateCard(pendingImage.cardId, cardUpdates);
-      }
-      
-      // Mark image as approved
-      await storage.updatePendingCardImage(imageId, {
-        status: 'approved',
-        reviewedBy: req.user.id,
-        reviewedAt: new Date(),
-      });
-      }
-      
+      await approvePhoto(imageId,req.user.id,"single",overrideImageUrl);
+
       // Check if user has earned Contributor badge (3+ approved images)
       await badgeService.checkContributor(pendingImage.userId).catch(error => console.warn("Post-approval badge check failed", error));
 
@@ -9653,22 +9582,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             continue;
           }
 
-          const cardUpdates: any = {};
-          if (isDevScanVisualEnabled()) {
-            await approveDevCardImage(imageId, req.user.id);
-          } else {
-          if (pendingImage.frontImageUrl) cardUpdates.frontImageUrl = pendingImage.frontImageUrl;
-          if (pendingImage.backImageUrl) cardUpdates.backImageUrl = pendingImage.backImageUrl;
-          if (Object.keys(cardUpdates).length > 0) {
-            await storage.updateCard(pendingImage.cardId, cardUpdates);
-          }
-
-          await storage.updatePendingCardImage(imageId, {
-            status: 'approved',
-            reviewedBy: req.user.id,
-            reviewedAt: new Date(),
-          });
-          }
+          await approvePhoto(imageId,req.user.id,"bulk");
 
           // Contributor badge check (3+ approved images)
           await badgeService.checkContributor(pendingImage.userId).catch(error => console.warn("Post-approval badge check failed", error));
@@ -9715,55 +9629,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
-  // Admin: List trusted uploaders (users who skip the image approval queue)
-  app.get("/api/admin/trusted-uploaders", authenticateUser, async (req: any, res) => {
-    try {
-      if (!req.user.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-      const result = await db.execute(sql`
-        SELECT id, username, email, photo_url as "photoURL"
-        FROM users
-        WHERE trusted_uploader = true
-        ORDER BY username ASC
-      `);
-      res.json(result.rows);
-    } catch (error) {
-      console.error('Get trusted uploaders error:', error);
-      res.status(500).json({ message: "Failed to fetch trusted uploaders" });
-    }
-  });
-
-  // Admin: Add/remove a trusted uploader (by username or email when adding)
-  app.post("/api/admin/trusted-uploaders", authenticateUser, async (req: any, res) => {
-    try {
-      if (!req.user.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-      const { identifier, userId, trusted } = req.body || {};
-      if (typeof trusted !== 'boolean') {
-        return res.status(400).json({ message: "trusted (true/false) is required" });
-      }
-
-      let user;
-      if (userId) {
-        user = await storage.getUser(parseInt(userId));
-      } else if (identifier && typeof identifier === 'string') {
-        const needle = identifier.trim();
-        user = (await storage.getUserByUsername(needle)) || (await storage.getUserByEmail(needle));
-      }
-      if (!user) {
-        return res.status(404).json({ message: "User not found. Check the username or email." });
-      }
-
-      await storage.updateUser(user.id, { trustedUploader: trusted } as any);
-      console.log(`Admin ${req.user.id} set trustedUploader=${trusted} for user ${user.id} (${user.username})`);
-      res.json({ id: user.id, username: user.username, email: user.email, trustedUploader: trusted });
-    } catch (error) {
-      console.error('Update trusted uploader error:', error);
-      res.status(500).json({ message: "Failed to update trusted uploader" });
-    }
-  });
+  registerPhotoTrust(app,authenticateUser);
 
   // Admin: Reject pending card image
   app.post("/api/admin/pending-images/:id/reject", authenticateUser, async (req: any, res) => {
@@ -9784,13 +9650,13 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(400).json({ message: "Image has already been reviewed" });
       }
       
-      await storage.updatePendingCardImage(imageId, {
-        status: 'rejected',
+      const rejected = await storage.updatePendingCardImage(imageId,{
+        status: 'rejected', reviewMethod:'rejection',
         rejectionReason: rejectionReason || 'No reason provided',
-        reviewedBy: req.user.id,
-        reviewedAt: new Date(),
+        reviewedBy: req.user.id, reviewedAt: new Date(),
       });
-      
+      if (!rejected) return res.status(409).json({message:"Already reviewed"});
+
       res.json({ message: "Image rejected successfully" });
     } catch (error) {
       console.error('Reject image error:', error);

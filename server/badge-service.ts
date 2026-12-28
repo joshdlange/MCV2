@@ -26,20 +26,23 @@ export class BadgeService {
     return existingBadge.length > 0;
   }
 
+  // Transactional callers own post-commit effects. Retro awards stay out of feed backfills.
+  async insertAward(tx: Pick<typeof db, "execute">, userId: number, badgeId: number, retro: boolean, christmasOnly = false) {
+    const result = await tx.execute(sql`
+      INSERT INTO user_badges (user_id, badge_id, retro)
+      SELECT ${userId}, ${badgeId}, ${retro}
+      ${christmasOnly ? sql`WHERE (clock_timestamp() AT TIME ZONE 'America/Chicago')::date IN (date '2026-12-24',date '2026-12-25')` : sql``}
+      ON CONFLICT (user_id, badge_id) DO NOTHING RETURNING id`);
+    return result.rows.length > 0;
+  }
+
   // Award badge to user (uses ON CONFLICT to prevent race condition duplicates)
   async awardBadge(userId: number, badgeId: number, christmasOnly = false): Promise<boolean> {
     try {
-      // Use raw SQL with ON CONFLICT to prevent duplicates at database level
-      const result = await db.execute(sql`
-        INSERT INTO user_badges (user_id, badge_id) 
-        SELECT ${userId}, ${badgeId}
-        ${christmasOnly ? sql`WHERE (clock_timestamp() AT TIME ZONE 'America/Chicago')::date IN (date '2026-12-24',date '2026-12-25')` : sql``}
-        ON CONFLICT (user_id, badge_id) DO NOTHING
-        RETURNING id
-      `);
+      const inserted = await this.insertAward(db, userId, badgeId, false, christmasOnly);
 
       // Only log and notify if a new badge was actually inserted
-      if (result.rows && result.rows.length > 0) {
+      if (inserted) {
         const badge = await db.select()
           .from(badges)
           .where(eq(badges.id, badgeId))

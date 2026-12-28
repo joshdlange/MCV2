@@ -1,3 +1,5 @@
+import { PicturePerfect } from "@/components/badges/PicturePerfect";
+import { getRarityStyle as ring, getRarityGlow as glow } from "@/components/profile/BadgeIcon";
 import { avatarUrl } from "@/lib/collectorAvatars";
 import { ConversationControls, MessageQueryState } from "@/components/message-navigation";
 import { filterMessageThreads, resolveMessageUser, type ConversationFilter, type MessageThread, type MessageUser } from "@/lib/messageNavigation";
@@ -810,6 +812,7 @@ export default function Social() {
   };
 
   const getRarityStyle = (rarity: string) => {
+    if (rarity === "special") return ring(rarity);
     switch (rarity) {
       case "bronze":
         return "bg-gradient-to-br from-amber-600 to-amber-800 border-amber-500";
@@ -825,6 +828,7 @@ export default function Social() {
   };
 
   const getRarityGlow = (rarity: string) => {
+    if (rarity === "special") return glow(rarity);
     switch (rarity) {
       case "bronze":
         return "shadow-lg shadow-amber-500/50";
@@ -1722,12 +1726,15 @@ export default function Social() {
       </Dialog>
 
       <Dialog open={!!selectedBadge} onOpenChange={(open) => !open && setSelectedBadge(null)}>
-        <DialogContent className="max-w-md mx-auto" data-testid="badge-detail-modal">
+        <DialogContent className="max-w-md mx-auto max-h-[90dvh] overflow-y-auto" data-testid="badge-detail-modal">
           {selectedBadge && (
             <div className="text-center">
+              <DialogDescription className="sr-only">Achievement details and unlock requirements</DialogDescription>
               {/* Badge Icon - Large */}
-              <div className="flex justify-center mb-6">
-                <div className={`w-24 h-24 rounded-full flex items-center justify-center border-4 ${
+              <div className="flex justify-center mb-3">
+                {selectedBadge.badge.name === "Picture Perfect" && !selectedBadge.isLocked ? (
+                  <BadgeIcon name={selectedBadge.badge.name} iconUrl={selectedBadge.badge.iconUrl} rarity={selectedBadge.badge.rarity} size="lg" glow />
+                ) : <div className={`w-24 h-24 rounded-full flex items-center justify-center border-4 ${
                   selectedBadge.isLocked 
                     ? 'border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800' 
                     : getRarityStyle(selectedBadge.badge.rarity || 'common')
@@ -1745,7 +1752,7 @@ export default function Social() {
                   ) : (
                     <span className="text-4xl">{getRarityEmoji(selectedBadge.badge.rarity || 'common')}</span>
                   )}
-                </div>
+                </div>}
               </div>
 
               {/* Badge Name */}
@@ -1775,6 +1782,12 @@ export default function Social() {
                 </p>
               </div>
 
+              {selectedBadge.badge.name === "Picture Perfect" && <>
+                <p className="font-semibold">+{selectedBadge.badge.points} XP</p>
+                {!selectedBadge.isLocked && selectedBadge.earnedAt && <p>Earned on {new Date(selectedBadge.earnedAt).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>}
+                {user && <PicturePerfect account={user.uid} />}
+              </>}
+
               {/* Rarity stat: % of collectors who have unlocked this badge */}
               {badgeUnlockStats?.[selectedBadge.badge.id] && (
                 <div className="mb-4 text-sm text-gray-500 dark:text-gray-400" data-testid="badge-unlock-percent">
@@ -1785,7 +1798,7 @@ export default function Social() {
               )}
 
               {/* Unlock Hint (for locked badges) or Earned Date (for earned badges) */}
-              {selectedBadge.isLocked ? (
+              {selectedBadge.badge.name === "Picture Perfect" && !selectedBadge.isLocked ? null : selectedBadge.isLocked ? (
                 <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800">
                   <div className="flex items-center justify-center gap-2 text-amber-600 dark:text-amber-400 mb-2">
                     <Info className="w-4 h-4" />

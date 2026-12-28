@@ -26,6 +26,7 @@ export class NotificationService {
       userId,
       'badge_earned',
       'New Achievement Unlocked!',
+      badgeName === 'Picture Perfect' ? 'Picture Perfect! You’ve earned this badge for 30 manually approved photo submissions. Open Social Hub → Powers → Picture Perfect to check trusted uploads.' :
       `You've earned the "${badgeName}" badge! This ${badgeRarity} achievement is now part of your collection.`,
       { badgeName, badgeRarity }
     );
