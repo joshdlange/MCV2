@@ -69,6 +69,7 @@ import { registerPerformanceRoutes } from "./performance-routes";
 import { badgeService } from "./badge-service";
 import { recordNativeMobileLogin } from "./services/nativeMobileLogin";
 import { marketTrendsService } from "./market-trends-service";
+import { binderExportEnabled, registerPcBinderExport } from "./pcBinderExport";
 import { registerPcBinderSubsetRoutes } from "./pcBinderSubsetRoutes";
 import { registerEbayApiStatusRoute } from "./ebay-api-status-route";
 import { ebayBrowseApi } from "./ebay-browse-api";
@@ -12750,6 +12751,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   // Whole-subset additions (Browse Cards and in-binder entry points). Must be
   // registered before /api/pc-binders/:id so "subset-preview" isn't read as an id.
   registerPcBinderSubsetRoutes(app, { authenticate: authenticateUser, requireAccess: requirePcBinderAccess, db });
+  registerPcBinderExport(app, authenticateUser, db);
 
   app.get("/api/pc-binders/:id", authenticateUser, requirePcBinderAccess, async (req: any, res) => {
     try {
@@ -12786,6 +12788,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       res.json({
         ...binder,
         cards: binderCards,
+        exportEnabled: binderExportEnabled(),
         totalCards,
         ownedCards,
         missingCards: totalCards - ownedCards,

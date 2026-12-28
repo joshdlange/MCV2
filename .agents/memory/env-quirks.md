@@ -95,3 +95,8 @@ literals, and exercise critical schema validators against the real development d
 ## Dev-domain changes break Google sign-in
 The workspace dev domain can change (e.g. kirk → janeway host). Firebase rejects Google sign-in from domains not in Authentication → Authorized domains, so the preview's Google button stops working.
 **How to apply:** compare REPLIT_DEV_DOMAIN with the Identity Toolkit admin config (read via FIREBASE_SERVICE_ACCOUNT_KEY); add the new domain additively (keep old entries). Email typing failures inside the Replit preview pane were a pane focus issue — inputs work in a real browser tab.
+
+## Isolated regression fixtures
+A schema-only PostgreSQL clone is not equivalent to the development test baseline.
+**Why:** Some release tests require previously repaired catalog history, a seeded badge, existing active cards and a displayable image; the nightly pricing fixture also assumes an automatically generated Firebase identity.
+**How to apply:** Use disposable fixtures and offline provider configuration. Report absent real catalog prerequisites separately rather than running repair tests against collector data or weakening assertions.

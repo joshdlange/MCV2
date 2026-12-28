@@ -1,5 +1,6 @@
 import { optimizedImageUrl } from "@/lib/utils";
 import { useState, useEffect } from "react";
+import { ExportBinder } from "@/components/collection/export-binder";
 import { SubsetPickerAndAdd } from "@/components/collection/add-subset-to-binder";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useSearch, useLocation } from "wouter";
@@ -65,6 +66,7 @@ interface BinderCard {
 }
 
 interface PcBinderDetail {
+  exportEnabled?: boolean;
   id: number;
   name: string;
   description: string | null;
@@ -812,7 +814,7 @@ export default function PcBinderDetail() {
             )}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={() => setShowShareModal(true)}
@@ -821,6 +823,9 @@ export default function PcBinderDetail() {
             <Share2 className="w-4 h-4 mr-1" />
             Share
           </Button>
+          {binder.exportEnabled && currentUser?.plan === "SUPER_HERO" && (
+            <ExportBinder key={binder.id} binderId={binder.id} empty={!binder.totalCards} />
+          )}
           <Button onClick={() => setShowAddDialog(true)} className="bg-red-600 hover:bg-red-700">
             <Plus className="w-4 h-4 mr-1" />
             Add Cards
