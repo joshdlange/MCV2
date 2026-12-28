@@ -379,13 +379,14 @@ server.listen({
     console.error('Startup migration (collector profile columns) failed:', error);
   }
 
+  const ownerEmail = 'joshdlange045@gmail.com';
   // Idempotent startup seed: Joshua's exclusive reserved avatar (matched by
   // email so it works in dev and prod; only sets it if he hasn't picked one).
   try {
     const { db } = await import('./db');
     const { sql } = await import('drizzle-orm');
     await db.execute(sql`UPDATE users SET collector_avatar_key = 'reserved-sabretooth'
-      WHERE lower(trim(email)) = 'joshdlange045@gmail.com' AND collector_avatar_key IS NULL`);
+      WHERE lower(trim(email)) = ${ownerEmail} AND collector_avatar_key IS NULL`);
   } catch (error) {
     console.error('Startup seed (reserved-sabretooth avatar) failed:', error);
   }
@@ -1053,6 +1054,16 @@ server.listen({
     serveStatic(app, app.get("env") === "development" ? "dist/public" : undefined);
   }
 
+  // Publication-only verification award, not live qualification or history.
+  if (app.get('env') === 'production' && process.env.REPLIT_DEPLOYMENT === '1') {
+    try {
+      const { awardOwnerPicture } = await import('./services/picturePerfect');
+      const outcome = await awardOwnerPicture(ownerEmail);
+      if (outcome !== 'complete') log(`[Picture Perfect] owner verification: ${outcome}`);
+    } catch {
+      console.error('[Picture Perfect] owner verification failed; no partial award, retry on next startup');
+    }
+  }
   startupGate.markReady();
   log(`application ready on port ${port}`);
 

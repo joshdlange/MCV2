@@ -1836,3 +1836,31 @@ mtime_ms = 1798486138969
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/54bd619b-91f4-4385-8d06-e5d05ede9a40/f89046f2-850f-4158-843c-a91fe10349bf"
 storage_version_token = "1798488089181668"
 content_type = "text/html"
+
+[[outputs]]
+id = "D5QeGrynIqhPFPGJ94Zn-"
+uri = "file://docs/qa/picture-earned.jpg"
+type = "image"
+title = "Picture Perfect • final circular badge preview"
+description = "Existing earned-state preview with the supplied artwork, Special rarity and +250 XP. Not a production award."
+logical_id = "cd23ecf4-290f-4811-9c36-c935e3f842a4"
+content_hash = "sha256:bc4038899715332edae76a5814252826bf54e4a6536da9b032ce671d01f9c401"
+size = 21728
+mtime_ms = 1798486138969
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/cd23ecf4-290f-4811-9c36-c935e3f842a4/4daca9c1-3109-4534-874a-0394d4f02545"
+storage_version_token = "1798491523966296"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "O1bFEiHY9J7L5X39MCE4Z"
+uri = "file://generated-artifacts/picture-perfect-admin-review.html"
+type = "html"
+title = "Private historical qualification review"
+description = "32 potential qualifiers plus the remaining trusted account. Includes admin IDs, proven counts, evidence gaps and review decisions."
+logical_id = "a45edfb1-353a-4be4-9482-163faddfc7c6"
+content_hash = "sha256:d8cc39b91c20bdf2f84c2097b3ca402dff4298d970e4ccaf9dce99db235ae5a3"
+size = 6379
+mtime_ms = 1798491523578
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a45edfb1-353a-4be4-9482-163faddfc7c6/0a1a3c1f-3ec4-4293-a6c2-1cc8f616098a"
+storage_version_token = "1798491524368855"
+content_type = "text/html"

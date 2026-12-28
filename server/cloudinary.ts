@@ -1,3 +1,5 @@
+// The release build folds this constant and removes preview-only branches.
+declare const __MCV_RELEASE__: boolean;
 import { v2 as provider } from 'cloudinary';
 import { imageBoundary } from './services/devImageBoundary';
 
@@ -7,7 +9,7 @@ provider.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
-const cloudinary = imageBoundary(provider);
+const cloudinary = typeof __MCV_RELEASE__ === 'undefined' ? imageBoundary(provider) : provider;
 
 // Generate optimized image URL from any source (Google Drive, etc.)
 export function getOptimizedImageUrl(originalUrl: string, options: {

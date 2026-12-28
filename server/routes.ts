@@ -1,3 +1,5 @@
+// The release build folds this constant and removes preview-only branches.
+declare const __MCV_RELEASE__: boolean;
 import { previewEnabled, acceptanceUser, allowedPreviewRequest, sampleImage } from "./devAcceptance";
 import { checkChristmas, catchUpChristmas } from './holiday/badge';
 import { holidayName, inChristmas } from '../shared/holiday';
@@ -181,7 +183,7 @@ const authenticateUser = async (req: any, res: any, next: any) => {
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
 
-    if (req.headers['x-mcv-preview']) {
+    if (typeof __MCV_RELEASE__ === 'undefined' && req.headers['x-mcv-preview']) {
       const fixture = await acceptanceUser(decodedToken.uid, req.headers['x-mcv-preview']);
       if (!fixture || !(await allowedPreviewRequest(req))) return res.status(403).json({message:'Development fixture access only'});
       req.acceptanceFixture = true;
@@ -344,7 +346,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     }
   });
 
-  if (previewEnabled()) app.get('/__preview/sample/:id.png', async (req,res) => {
+  if (typeof __MCV_RELEASE__ === 'undefined' && previewEnabled()) app.get('/__preview/sample/:id.png', async (req,res) => {
     try { res.type('png').send(await sampleImage(Number(req.params.id))); }
     catch { res.sendStatus(404); }
   });
@@ -372,7 +374,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       );
       const firebaseUid = verifiedIdentity.uid;
       verifiedFirebaseUid = firebaseUid;
-      if (req.headers['x-mcv-preview']) {
+      if (typeof __MCV_RELEASE__ === 'undefined' && req.headers['x-mcv-preview']) {
         const fixture = await acceptanceUser(firebaseUid, req.headers['x-mcv-preview']);
         if (!fixture) return res.status(403).json({ message: 'Sign in as a development administrator.' });
         return res.json({ user: toAuthUser(fixture) });
@@ -9488,7 +9490,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       }
       
       let pendingImages = await storage.getPendingCardImages();
-      if (req.acceptanceFixture) {
+      if (typeof __MCV_RELEASE__ === 'undefined' && req.acceptanceFixture) {
         pendingImages = pendingImages.filter((p:any) => p.user?.username === 'mcvqa_photo');
       }
       res.json(pendingImages.map((submission: any) => ({

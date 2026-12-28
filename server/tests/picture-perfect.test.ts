@@ -510,5 +510,25 @@ test(
         assert.ok(exportFeedback(result.suggestions).includes("test"));
       },
     );
+    await t.test("30th manual approval adds 10 + 250 only once, independent of trust", async () => {
+      const id=24;
+      process.env.TRUSTED_PHOTOS_ENABLED="true";
+      process.env.PICTURE_HISTORY_ENABLED="true";
+      await q("insert into users(id,username,firebase_uid,email,plan) values(24,'threshold','threshold','threshold@invalid.test','SIDE_KICK')");
+      await seed(id,29);
+      const before=await computeUserXp(id);
+      const trigger=await pending(id,180);
+      await approvePhoto(trigger,1,'single');
+      const after=await computeUserXp(id);
+      assert.equal(after.imageXp-before.imageXp,10);
+      assert.equal(after.badgeXp-before.badgeXp,250);
+      assert.equal(after.totalXp-before.totalXp,260);
+      assert.equal(await qualify(id,trigger),'existing');
+      await choosePledge(id,'defer'); await choosePledge(id,'accept');
+      await changeTrust(id,1,'revoke'); await changeTrust(id,1,'restore');
+      assert.equal(await qualify(id),'existing');
+      assert.equal((await computeUserXp(id)).totalXp,after.totalXp);
+      assert.equal((await q('select id from user_badges where user_id=24')).length,1);
+    });
   },
 );

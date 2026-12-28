@@ -1,3 +1,5 @@
+// The release build folds this constant and removes preview-only branches.
+declare const __MCV_RELEASE__: boolean;
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
@@ -54,7 +56,7 @@ export function registerPhotoTrust(app: Express, auth: RequestHandler) {
       if (!Number.isSafeInteger(after) || after < 0) throw conflict("Invalid cursor", 400);
       const { rows } =
         await db.execute(sql`select id,username from users u where id>${after}
-      ${req.acceptanceFixture ? sql`and u.username='mcvqa_photo' and u.firebase_uid is null` : sql``}
+      ${typeof __MCV_RELEASE__ === 'undefined' && req.acceptanceFixture ? sql`and u.username='mcvqa_photo' and u.firebase_uid is null` : sql``}
       and (trusted_uploader or
       exists(select 1 from photo_controls where user_id=u.id) or
       exists(select 1 from user_badges ub join badges b on b.id=ub.badge_id where ub.user_id=u.id and b.name='Picture Perfect') or

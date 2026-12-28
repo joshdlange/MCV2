@@ -31,6 +31,7 @@ test('deployed production retains original provider, invalid development config 
   const {sdk,calls}=mock();
   assert.equal(imageBoundary(sdk,{NODE_ENV:'production',REPLIT_DEPLOYMENT:'1'}),sdk);
   assert.equal(imageBoundary(sdk,{NODE_ENV:'production'}),sdk);
+  assert.equal(imageBoundary(sdk,{NODE_ENV:'production',REPLIT_DEPLOYMENT:'1',MCV_PREVIEW_ROLES:'true'}),sdk);
   await assert.rejects(imageBoundary(sdk,{NODE_ENV:'production',MCV_PREVIEW_ROLES:'true'}).uploader.upload('mock'));
   await assert.rejects(imageBoundary(sdk,{}).uploader.upload('mock'));
   assert.equal(calls.length,0);

@@ -8,7 +8,7 @@ const issued = /^dev_scan_review\/mcv-preview\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]
 function deny(): never { throw new Error('Development image storage operation refused'); }
 
 export function imageBoundary(sdk: typeof Cloud, env: NodeJS.ProcessEnv = process.env): typeof Cloud {
-  if (env.NODE_ENV === 'production' && env.MCV_PREVIEW_ROLES !== 'true') return sdk;
+  if (env.NODE_ENV === 'production' && (env.REPLIT_DEPLOYMENT === '1' || env.MCV_PREVIEW_ROLES !== 'true')) return sdk;
   function check() {
     if (env.NODE_ENV !== 'development' || env.REPLIT_DEPLOYMENT) deny();
     const cfg = sdk.config();

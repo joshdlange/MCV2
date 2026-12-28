@@ -23,18 +23,37 @@ export const conflict = (message: string, statusCode = 409) =>
 export async function definePicture() {
   if (!liveEnabled() && process.env.PICTURE_HISTORY_ENABLED !== "true")
     throw Error("Picture Perfect disabled");
-  await db.execute(sql`insert into badges(name,description,category,icon_url,requirement,rarity,points,unlock_hint)
+  await db.transaction(ensurePictureDefinition);
+}
+
+async function ensurePictureDefinition(tx: Executor) {
+  await tx.execute(sql`insert into badges(name,description,category,icon_url,requirement,rarity,points,unlock_hint)
     values(${picture.name},${picture.description},'Achievement',${picture.icon},${picture.requirement},${picture.rarity},${picture.points},${picture.hint})
     on conflict(name) do nothing`);
-  const b = await badgeService.getBadgeByName(picture.name);
-  if (
-    !b ||
-    b.requirement !== picture.requirement ||
-    b.points !== picture.points ||
-    b.rarity !== picture.rarity ||
-    !b.isActive
-  )
-    throw Error("Picture Perfect definition mismatch");
+  const { rows: [b] } = await tx.execute<{id: number}>(sql`
+    select id from badges where name=${picture.name} and is_active
+    and description=${picture.description} and icon_url=${picture.icon} and unlock_hint=${picture.hint}
+    and requirement=${picture.requirement} and points=${picture.points} and rarity=${picture.rarity} for share`);
+  if (!b) throw Error("Picture Perfect definition mismatch");
+  return b.id;
+}
+
+// The caller supplies only the fixed owner identity already used by the startup
+// avatar seed. No request input, collector history, trust or messaging involved.
+export async function awardOwnerPicture(ownerEmail: string) {
+  if (process.env.NODE_ENV !== 'production' || process.env.REPLIT_DEPLOYMENT !== '1') return 'disabled';
+  return db.transaction(async tx => {
+    await tx.execute(sql`set local lock_timeout='2s'`);
+    const marker = await tx.execute(sql`insert into startup_migrations(name)
+      values ('picture_perfect_owner_verification_v1') on conflict(name) do nothing returning name`);
+    if (!marker.rows.length) return 'complete';
+    const {rows} = await tx.execute<{id:number; linked:boolean; is_admin:boolean}>(sql`
+      select id, is_admin, nullif(trim(firebase_uid),'') is not null as linked from users
+      where lower(trim(email))=${ownerEmail} limit 2 for update`);
+    if (rows.length !== 1 || !rows[0].is_admin || !rows[0].linked) throw Error('Owner unavailable');
+    const badge = await ensurePictureDefinition(tx);
+    return await badgeService.insertAward(tx, rows[0].id, badge, true) ? 'awarded' : 'existing';
+  });
 }
 
 export async function lockCollector(tx: Executor, id: number) {

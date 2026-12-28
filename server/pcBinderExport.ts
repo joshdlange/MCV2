@@ -85,8 +85,9 @@ async function loadExport(db: Db, userId: number, binderId: number) {
     // Database clock and atomic upserts serialize concurrent instances on
     // these two account keys only. Any rejection rolls both increments back.
     for (const [seconds, maximum] of [
+      // Check the longer window first so simultaneous limits return the real wait.
+      [86400, 3],
       [60, 3],
-      [86400, 10],
     ]) {
       const key = `pc-export:${seconds}:${userId}`;
       const expired = sql`market_refresh_throttle.started_at <= statement_timestamp() - make_interval(secs => ${seconds})`;

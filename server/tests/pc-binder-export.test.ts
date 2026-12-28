@@ -182,18 +182,40 @@ test(
       await t.test(
         "concurrent retries across binders hit account limits, roll over, and never change collector or catalog data",
         async () => {
+          assert.equal((await q("select hits from market_refresh_throttle where key='pc-export:86400:1'"))[0].hits, 2);
           const burst = await Promise.all(Array.from({ length: 6 }, (_, i) => call(1, i % 2 ? 1 : 7)));
           assert.equal(burst.filter((r) => r.status === 200).length, 1);
           assert.equal(
-            burst.filter((r) => r.status === 429 && Number(r.headers.get("Retry-After")) > 0).length,
+            burst.filter((r) => r.status === 429 && Number(r.headers.get("Retry-After")) > 86000).length,
             5,
           );
-          await q(
-            "UPDATE market_refresh_throttle SET started_at=now()-interval '2 minutes',hits=10 WHERE key like '%:1'",
-          );
+          await q("UPDATE market_refresh_throttle SET started_at=now()-interval '2 minutes' WHERE key like '%:1'");
+          await q('insert into pc_binder_cards(binder_id,card_id) values(1,5)');
+          const fourth = await call(1,1);
+          assert.equal(fourth.status,429);
+          assert.match(fourth.text,/Try again in 1438 min/);
+          await q('delete from pc_binder_cards where binder_id=1 and card_id=5');
+          // Simulate a fresh instance without reusing the application pool or router.
+          const freshPool = new pg.Pool({...config,options:`-c search_path=${schema}`});
+          try {
+            const instance = express();
+            registerPcBinderExport(instance,(req:any,_res,next)=>{req.user={id:1};next()},drizzle(freshPool));
+            const second=instance.listen(0,'127.0.0.1');
+            await new Promise(resolve=>second.once('listening',resolve));
+            try {
+              const response=await fetch(`http://127.0.0.1:${(second.address() as any).port}/api/pc-binders/7/export`,{method:'POST'});
+              assert.equal(response.status,429);
+            } finally { second.close(); }
+          } finally { await freshPool.end(); }
           assert.ok(Number((await call(1, 1)).headers.get("retry-after")) > 80000);
           await q("UPDATE market_refresh_throttle SET started_at=now()-interval '25 hours'");
           assert.equal((await call(1, 1)).status, 200);
+          await q("UPDATE market_refresh_throttle SET hits=3 WHERE key='pc-export:60:1'");
+          const short=await call(1,1);
+          assert.equal(short.status,429);
+          assert.ok(Number(short.headers.get('retry-after'))<=60 && Number(short.headers.get('retry-after'))>0);
+          assert.equal((await q("select hits from market_refresh_throttle where key='pc-export:86400:1'"))[0].hits,1);
+          await q("UPDATE market_refresh_throttle SET started_at=now()-interval '61 seconds' WHERE key='pc-export:60:1'");
           assert.deepEqual(await integrity(), before);
         },
       );
