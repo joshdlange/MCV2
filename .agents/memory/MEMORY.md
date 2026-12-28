@@ -1,3 +1,4 @@
+- [Collector export boundaries](collector-export-scope.md) — owner limits exports to one owned PC Binder per SUPER_HERO request to protect proprietary catalog data.
 - [Social media scope](social-media-scope.md) — Appzoku is external; the social media strategy is reference only, not an MCV development request.
 - [Wolverine From Then 'Til Now](wolverine-then-til-now.md) — owner-approved 45-card Series I base-only scope; preserve Series II identities and distinguish the two box photos.
 - [Native vault direction](native-vault-direction.md) — user rejected still-image crossfades; prefers continuous footage and a replayable phone-size preview for periodic replacements.
