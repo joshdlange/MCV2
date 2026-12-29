@@ -4,6 +4,10 @@ Detailed implementation notes moved out of `replit.md` (July 2026) to keep it le
 Nothing here was deleted — these are the full original entries. When working on one
 of these areas, read the relevant entry below.
 
+### Manage Users — December 28, 2026 (development, not published)
+
+Account lists share one directory and user drawer. `/admin/users?view=billing` accepts a billing `status` (paying totals include scheduled cancellations); `view=followed` shows follower rankings, and `view=audit` shows the manually requested RevenueCat check. Opening the audit view does not start a scan or fix. Reports retain summary metrics and event records. Trusted upload controls and Image Admin access/history live in the drawer, not above operational tools. Stripe invoices are read only on the selected user's Payments tab in a deployed build. No new schema changes.
+
 ### Contextual Card Details — December 28, 2026 (development, not published)
 
 Mobile and touch tablet layouts now use adjacent artwork and an inline position count; desktop keeps arrows. Preview artwork comes from loaded rows or cached cards only. Focused browser simulations covered both layouts, not installed devices.

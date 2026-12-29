@@ -1,0 +1,51 @@
+/* Use the space left by the admin sidebar, not the full viewport. */
+.user-directory {
+  container-type: inline-size;
+}
+.directory-sort {
+  display: none;
+}
+@container (max-width: 1080px) {
+  .user-directory .directory-sort {
+    display: flex;
+  }
+  .user-directory table,
+  .user-directory tbody {
+    display: block;
+  }
+  .user-directory thead {
+    display: none;
+  }
+  .user-directory tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+  }
+  .user-directory td {
+    padding: 0;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .user-directory td:first-child {
+    flex: 1 0 100%;
+  }
+  .user-directory td:first-child button {
+    max-width: 100%;
+  }
+  .user-directory td:nth-child(4)::before {
+    content: "Cards: ";
+    color: #4b5563;
+  }
+  .user-directory td:nth-child(7)::before {
+    content: "Joined: ";
+  }
+  .user-directory td:nth-child(8)::before {
+    content: "Last login: ";
+  }
+  .user-directory td:last-child {
+    margin-left: auto;
+  }
+}

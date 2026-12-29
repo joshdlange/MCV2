@@ -5,12 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
-import { Clock, Rocket, Info, TrendingDown, RefreshCw, Search } from "lucide-react";
+import { Clock, Rocket, Info, TrendingDown, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import {
   SUBSCRIPTION_STATUSES,
-  matchesSubscriptionFilter,
-  SubscriptionStatusBadge,
   SubscriptionTruthUnavailable,
   type SubscriptionCustomerFilter,
   type SubscriptionStatus,
@@ -88,8 +86,6 @@ function formatTruthDate(value: string | null | undefined) {
 }
 
 function SubscriptionTruthPanel() {
-  const [statusFilter, setStatusFilter] = useState<SubscriptionCustomerFilter>("all");
-  const [search, setSearch] = useState("");
   const {
     data,
     isLoading,
@@ -110,14 +106,6 @@ function SubscriptionTruthPanel() {
     { status: "churned_declined", value: data.summary.churnedDeclined },
     { status: "unknown", value: data.summary.unknown },
   ] : [];
-  const normalizedSearch = search.trim().toLowerCase();
-  const visibleCustomers = (data?.customers ?? []).filter(customer => {
-    if (!matchesSubscriptionFilter(customer.status, statusFilter)) return false;
-    if (!normalizedSearch) return true;
-    return [customer.username, customer.email, customer.provider, customer.interval, customer.reason, String(customer.userId)]
-      .some(value => value?.toLowerCase().includes(normalizedSearch));
-  });
-
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -151,15 +139,9 @@ function SubscriptionTruthPanel() {
                 const definition = SUBSCRIPTION_STATUSES[status];
                 const filter: SubscriptionCustomerFilter = status === "paying" ? "paying_including_scheduled" : status;
                 return (
-                  <button
-                    type="button"
-                    key={status}
-                    onClick={() => setStatusFilter(current => current === filter ? "all" : filter)}
-                    className={`text-left rounded-lg border p-2.5 transition-shadow hover:shadow-sm ${definition.className} ${
-                      statusFilter === filter ? "ring-2 ring-blue-500 ring-offset-1" : ""
-                    }`}
-                    title={definition.help}
-                  >
+                  <a key={status} href={`/admin/users?view=billing&status=${filter}`}
+                    className={`text-left rounded-lg border p-2.5 hover:shadow-sm ${definition.className}`}
+                    title={`${definition.help}. View in Manage Users`}>
                     <p className="text-xl font-bold">{value.toLocaleString()}</p>
                     <p className="text-[11px] font-semibold leading-tight mt-0.5">
                       {status === "paying" ? "Paying (includes scheduled)" : definition.label}
@@ -167,11 +149,12 @@ function SubscriptionTruthPanel() {
                     {status === "cancellation_scheduled" && (
                       <p className="text-[10px] leading-tight mt-0.5">subset of paying</p>
                     )}
-                  </button>
+                  </a>
                 );
               })}
             </div>
 
+            <a className="block text-sm font-semibold text-blue-700 hover:underline" href="/admin/users?view=billing">Search all billing states in Manage Users →</a>
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Recent billing changes</h3>
               {data.events.length === 0 ? (
@@ -182,7 +165,7 @@ function SubscriptionTruthPanel() {
                     <div key={event.id} className="p-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900">
-                          {event.username || `User ${event.userId}`}
+                          <a className="hover:underline" href={`/admin/users?user=${event.userId}`}>{event.username || `User ${event.userId}`}</a>
                           <span className="font-normal text-gray-500"> · {event.type.replaceAll("_", " ")}</span>
                         </p>
                         <p className="text-xs text-gray-600 mt-0.5">{event.reason || "No reason supplied by provider"}</p>
@@ -197,83 +180,6 @@ function SubscriptionTruthPanel() {
               )}
             </div>
 
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-2">
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900">Customers by current billing state</h3>
-                  <p className="text-xs text-gray-500">{visibleCustomers.length} of {data.customers.length} customers shown</p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <label className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-gray-400" />
-                    <input
-                      type="search"
-                      value={search}
-                      onChange={event => setSearch(event.target.value)}
-                      placeholder="Search name, email, reason…"
-                      className="h-9 w-full sm:w-64 rounded-md border border-gray-300 bg-white pl-8 pr-3 text-sm"
-                    />
-                  </label>
-                  <select
-                    value={statusFilter}
-                    onChange={event => setStatusFilter(event.target.value as SubscriptionCustomerFilter)}
-                    className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm"
-                    aria-label="Filter customers by billing state"
-                  >
-                    <option value="all">All billing states</option>
-                    <option value="paying_including_scheduled">Paying (includes cancellation scheduled)</option>
-                    {Object.entries(SUBSCRIPTION_STATUSES).map(([status, definition]) => (
-                      status === "paying" ? null :
-                      <option key={status} value={status}>{definition.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full min-w-[760px] text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-600">
-                    <tr>
-                      <th className="text-left font-medium p-2.5">Customer</th>
-                      <th className="text-left font-medium p-2.5">Billing state</th>
-                      <th className="text-left font-medium p-2.5">Provider</th>
-                      <th className="text-left font-medium p-2.5">Reason</th>
-                      <th className="text-left font-medium p-2.5">Changed</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {visibleCustomers.map(customer => {
-                      return (
-                        <tr key={customer.userId}>
-                          <td className="p-2.5">
-                            <p className="font-medium text-gray-900"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${customer.userId}`}>{customer.username || `User ${customer.userId}`}</a></p>
-                            <p className="text-xs text-gray-500">{customer.email || `User ID ${customer.userId}`}</p>
-                          </td>
-                          <td className="p-2.5">
-                            <SubscriptionStatusBadge status={customer.status} />
-                            {customer.status === "payment_declined" && (
-                              <p className="text-[11px] text-gray-500 mt-1">
-                                {customer.recoveryEndsAt
-                                  ? `Provider recovery ends by ${formatTruthDate(customer.recoveryEndsAt)}`
-                                  : "Recovery timing not supplied"}
-                              </p>
-                            )}
-                          </td>
-                          <td className="p-2.5 capitalize text-gray-700">{customer.provider}{customer.provider==='stripe' && <> · {customer.interval ?? 'interval unverified'}{customer.pendingAnnual && <p className="normal-case text-xs">Annual scheduled {new Date(customer.pendingAnnual*1000).toLocaleDateString()}</p>}</>}</td>
-                          <td className="p-2.5 text-gray-600 max-w-xs">{customer.reason || "No reason supplied"}</td>
-                          <td className="p-2.5 text-xs text-gray-600">{formatTruthDate(customer.changedAt)}</td>
-                        </tr>
-                      );
-                    })}
-                    {visibleCustomers.length === 0 && (
-                      <tr><td colSpan={5} className="p-6 text-center text-gray-500">No customers match these filters.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-[11px] text-gray-500 mt-2">
-                Payment state does not by itself describe feature access. Apple controls its own billing and retry behavior; no retry countdown is promised here.
-              </p>
-            </div>
           </div>
         )}
       </CardContent>

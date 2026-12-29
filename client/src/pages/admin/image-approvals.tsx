@@ -203,8 +203,8 @@ export default function AdminImageApprovals() {
   if (isError) return <div role="alert" className="p-6 space-y-3"><p>The image queue could not load. Refresh to check which images are still pending.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button></div>;
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-6 space-y-5 text-gray-900 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
         <div>
           <h1 className="text-2xl font-bebas tracking-wide text-gray-900 dark:text-white">
             User Image Submissions
@@ -268,8 +268,8 @@ export default function AdminImageApprovals() {
           {pendingSubmissions.map((submission) => (
             <Card key={submission.id} className="border-2 border-orange-200 bg-orange-50/50 dark:bg-orange-950/20" data-testid={`submission-${submission.id}`}>
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-3">
+                <div className="flex flex-wrap gap-2 items-start justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
                     <Checkbox
                       checked={!isWrongImageReport(submission) && selectedIds.has(submission.id)}
                       disabled={isWrongImageReport(submission) || reviewBusy}
@@ -391,7 +391,7 @@ export default function AdminImageApprovals() {
                   <button
                     type="button"
                     onClick={() => setShowOverride(prev => ({ ...prev, [submission.id]: !prev[submission.id] }))}
-                    className="w-full flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="w-full flex flex-wrap gap-2 items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
                     <span className="flex items-center gap-1.5">
                       <Link2 className="w-3 h-3" />
@@ -427,11 +427,11 @@ export default function AdminImageApprovals() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-2 flex-wrap pt-2">
                   <Button
                     onClick={() => handleApprove(submission)}
                     disabled={reviewBusy || !canApproveImageReview(submission, overrideUrls[submission.id])}
-                    className="flex-1 bg-green-600 hover:bg-green-700"
+                    className="flex-1 h-auto min-h-10 whitespace-normal bg-green-600 hover:bg-green-700"
                     data-testid="button-approve"
                   >
                     {approveMutation.isPending ? (
@@ -445,7 +445,7 @@ export default function AdminImageApprovals() {
                     onClick={() => handleReject(submission)}
                     disabled={reviewBusy}
                     variant="destructive"
-                    className="flex-1"
+                    className="flex-1 min-w-24"
                     data-testid="button-reject"
                   >
                     {rejectMutation.isPending ? (
@@ -470,13 +470,13 @@ export default function AdminImageApprovals() {
             {reviewedSubmissions.slice(0, 10).map((submission) => (
               <Card key={submission.id} className={submission.status === 'approved' ? 'bg-green-50 dark:bg-green-950/20' : 'bg-red-50 dark:bg-red-950/20'}>
                 <CardContent className="py-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
                     <div className="flex-1">
                       <p className="font-medium text-gray-900 dark:text-white">
                         {submission.card.name} #{submission.card.cardNumber}
                       </p>
                       <p className="text-sm text-gray-600 dark:text-gray-300">
-                        Submitted by {submission.user.username}
+                        Submitted by <a href={`/admin/users?user=${submission.userId}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{submission.user.username}</a>
                       </p>
                       {isWrongImageReport(submission) && <p className="text-xs text-gray-600 dark:text-gray-300">Wrong image · {imageReportReasonLabel(submission.reviewReason ?? submission.source.replace(/^wrong_image:/, ""))}{!submission.frontImageUrl && " · No photo supplied"}</p>}
                     </div>

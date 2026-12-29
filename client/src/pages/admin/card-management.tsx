@@ -29,7 +29,7 @@ export default function AdminCardManagement() {
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 sm:p-6 space-y-5 text-gray-900">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bebas tracking-wide text-gray-900">Card Management</h1>
@@ -38,10 +38,10 @@ export default function AdminCardManagement() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-gray-100">
+        <TabsList className="grid h-auto w-full grid-cols-2 lg:grid-cols-4 gap-1 bg-gray-100 text-gray-700 [&>button]:whitespace-normal [&>button]:h-full [&>button]:px-1 [&>button>svg]:shrink-0">
           <TabsTrigger value="individual" className="flex items-center gap-2">
             <PlusCircle className="w-4 h-4" />
-            Add Individual Card
+            Add Card
           </TabsTrigger>
           <TabsTrigger value="set" className="flex items-center gap-2">
             <FolderPlus className="w-4 h-4" />
@@ -62,7 +62,7 @@ export default function AdminCardManagement() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <PlusCircle className="w-5 h-5 text-marvel-red" />
-                Add Individual Card
+                Add Card
               </CardTitle>
             </CardHeader>
             <CardContent>

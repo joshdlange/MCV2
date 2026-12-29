@@ -92,7 +92,7 @@ const ADMIN_SECTIONS: AdminSection[] = [
       },
       {
         title: "Subscription Truth & Conversion",
-        description: "Current provider-confirmed billing states, recent changes, customer lookup, and acquisition milestones",
+        description: "Billing summaries, recent changes, and acquisition milestones",
         href: "/admin/analytics",
         icon: BarChart2,
         color: "bg-yellow-500",
@@ -218,8 +218,8 @@ const ADMIN_SECTIONS: AdminSection[] = [
     tools: [
       {
         title: "RevenueCat Audit",
-        description: "Find iOS subscribers whose plan didn't activate — dry run first, then fix (lives on the Conversion Funnel page)",
-        href: "/admin/analytics",
+        description: "Find iOS subscribers whose plan didn't activate — review affected accounts in Manage Users",
+        href: "/admin/users?view=audit",
         icon: TrendingUp,
         color: "bg-blue-600",
         status: ["active"],
@@ -343,35 +343,35 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Sticky Stats Header */}
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-gray-800 to-gray-900 text-white px-6 py-4 shadow-lg">
-        <div className="flex items-center justify-between mb-3">
-          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+      <div className="bg-gradient-to-r from-gray-800 to-gray-900 text-white px-3 sm:px-6 py-4 shadow-lg">
+        <div className="flex flex-wrap gap-1 items-center justify-between mb-3">
+          <h1 className="text-xl sm:text-2xl font-bold">Admin Dashboard</h1>
           <span className="text-xs text-gray-400">Live stats • Auto-refreshing</span>
         </div>
         {/* Row 1: Engagement */}
-        <div className="grid grid-cols-3 gap-4 mb-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
           <div className="flex items-center gap-3">
-            <Users className="h-8 w-8 text-blue-400" />
+            <Users className="hidden sm:block h-8 w-8 text-blue-400" />
             <div>
-              <div className="text-2xl font-bold">
+              <div className="text-xl sm:text-2xl font-bold">
                 {statsLoading ? '...' : stats?.totalUsers?.toLocaleString() || '0'}
               </div>
               <div className="text-xs text-gray-400">Total Users</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Users className="h-8 w-8 text-purple-400" />
+            <Users className="hidden sm:block h-8 w-8 text-purple-400" />
             <div>
-              <div className="text-2xl font-bold">
+              <div className="text-xl sm:text-2xl font-bold">
                 {statsLoading ? '...' : stats?.monthlyActiveUsers?.toLocaleString() || '0'}
               </div>
               <div className="text-xs text-gray-400">Active Users</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <TrendingUp className="h-8 w-8 text-green-400" />
+            <TrendingUp className="hidden sm:block h-8 w-8 text-green-400" />
             <div>
-              <div className="text-2xl font-bold">
+              <div className="text-xl sm:text-2xl font-bold">
                 {statsLoading ? '...' : `${stats?.mauPercent || 0}%`}
               </div>
               <div className="text-xs text-gray-400">MAU (30 days)</div>
@@ -387,7 +387,7 @@ export default function AdminDashboard() {
             onClick={() => setShowSubscribers(!showSubscribers)}
             data-testid="button-toggle-subscribers"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-300 flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-300 flex flex-wrap items-center gap-x-2">
               Subscription truth
               <span className="text-sm font-bold normal-case tracking-normal text-green-400">
                 {subscriptionTruthLoading
@@ -432,7 +432,7 @@ export default function AdminDashboard() {
               </div>}
               <div className="mt-2 text-[11px] text-gray-500">
                 Paying includes cancellation scheduled; do not add those totals together. Payment status and feature access are tracked separately.
-                <Link href="/admin/analytics"><span className="ml-1 text-blue-400 hover:underline">View customers and recent changes →</span></Link>
+                <Link href="/admin/analytics"><span className="ml-1 text-blue-400 hover:underline">Recent changes →</span></Link>
               </div>
             </>
           )}
@@ -447,7 +447,7 @@ export default function AdminDashboard() {
             onClick={() => setShowCardStats(!showCardStats)}
             data-testid="button-toggle-card-stats"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-300 flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-300 flex flex-wrap items-center gap-x-2">
               Card Stats
               <span className="text-sm font-bold normal-case tracking-normal text-gray-100">
                 {statsLoading ? '...' : (stats?.totalCards ?? 0).toLocaleString()} cards
@@ -458,27 +458,27 @@ export default function AdminDashboard() {
           {showCardStats && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
             <div className="flex items-center gap-3">
-              <Layers className="h-8 w-8 text-orange-400" />
+              <Layers className="hidden sm:block h-8 w-8 text-orange-400" />
               <div>
-                <div className="text-2xl font-bold">
+                <div className="text-xl sm:text-2xl font-bold">
                   {statsLoading ? '...' : stats?.totalSets?.toLocaleString() || '0'}
                 </div>
                 <div className="text-xs text-gray-400">Total Sets</div>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <CreditCard className="h-8 w-8 text-red-400" />
+              <CreditCard className="hidden sm:block h-8 w-8 text-red-400" />
               <div>
-                <div className="text-2xl font-bold">
+                <div className="text-xl sm:text-2xl font-bold">
                   {statsLoading ? '...' : stats?.totalCards?.toLocaleString() || '0'}
                 </div>
                 <div className="text-xs text-gray-400">Total Cards</div>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <ImageOff className="h-8 w-8 text-gray-400" />
+              <ImageOff className="hidden sm:block h-8 w-8 text-gray-400" />
               <div>
-                <div className="text-2xl font-bold">
+                <div className="text-xl sm:text-2xl font-bold">
                   {statsLoading ? '...' : stats?.cardsWithoutImages?.toLocaleString() || '0'}
                 </div>
                 <div className="text-xs text-gray-400">Missing Images</div>
@@ -490,7 +490,14 @@ export default function AdminDashboard() {
       </div>
 
       {/* Categorized tool sections */}
-      <div className="px-6 pb-10 space-y-8">
+      <div className="px-3 sm:px-6 pb-10 space-y-8">
+        <nav className="grid grid-cols-2 lg:grid-cols-4 gap-2" aria-label="Admin shortcuts">
+          {['/admin/users','/admin/image-approvals','/admin/cards','/admin/main-sets'].map(href=>{
+            const tool=ADMIN_SECTIONS.flatMap(section=>section.tools).find(t=>t.href===href)!;
+            const Icon=tool.icon;
+            return <Link key={href} href={href} className="inline-flex gap-2 items-center rounded-lg bg-white border p-3 text-sm font-medium text-gray-900 hover:border-gray-500"><Icon className="w-4 h-4 shrink-0"/>{tool.title}</Link>
+          })}
+        </nav>
         {ADMIN_SECTIONS.map((section) => {
           const SectionIcon = section.icon;
           const isLegacySection = section.title === "Advanced / Legacy Tools";

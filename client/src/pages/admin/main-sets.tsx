@@ -411,6 +411,7 @@ function EditMainSetDialog({ mainSet }: { mainSet: MainSet }) {
                         placeholder="Optional notes about this main set"
                         className="resize-none"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -462,6 +463,7 @@ function EditMainSetDialog({ mainSet }: { mainSet: MainSet }) {
                         <Input 
                           placeholder="https://example.com/image.jpg"
                           {...field}
+                          value={field.value ?? ""}
                           data-testid="input-thumbnail-url"
                         />
                       </FormControl>
@@ -492,7 +494,7 @@ function EditMainSetDialog({ mainSet }: { mainSet: MainSet }) {
               <h3 className="text-lg font-semibold">Assign Card Sets</h3>
               
               {/* Search */}
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                   placeholder="Type 2+ chars to search all sets..."
@@ -708,18 +710,18 @@ export default function AdminMainSets() {
   const missingCount = mainSets.filter(set => !set.thumbnailImageUrl || set.thumbnailImageUrl.trim() === '').length;
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="p-3 sm:p-6 space-y-5 text-gray-900">
+      <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-3xl font-bold">Manage Main Sets</h1>
         <CreateMainSetDialog />
       </div>
 
       <Card>
         <CardHeader>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <CardTitle>Main Sets ({filteredSets.length} of {mainSets.length})</CardTitle>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <div className="relative">
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search sets..."
@@ -795,7 +797,7 @@ export default function AdminMainSets() {
               </Table>
               
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                <div className="flex flex-wrap gap-2 items-center justify-between mt-4 pt-4 border-t">
                   <span className="text-sm text-gray-600">
                     Page {currentPage} of {totalPages}
                   </span>

@@ -1,3 +1,6 @@
+import "@/components/admin/user-directory.css";
+import { DirectoryViews, DirectorySummary, useDirectoryView } from '@/components/admin/directory-views';
+import type { SubscriptionStatus } from '@/components/admin/subscription-truth-presentation';
 import { UserDetails } from '@/components/admin/user-details';
 import type { Editor } from '@/components/admin/user-access';
 import { ShieldCheck, ShieldAlert, ChevronRight } from 'lucide-react';
@@ -44,7 +47,7 @@ export interface AdminUser {
   photoHistory:boolean;
   displayName?:string;
   hasStripe:boolean;
-  billing?:{provider:string;status:string;interval?:string;reason:string;changedAt?:string;pendingAnnual?:number;recoveryEndsAt?:string};
+  billing?:{provider:string;status:SubscriptionStatus;interval?:string;reason:string;changedAt?:string;pendingAnnual?:number;recoveryEndsAt?:string};
   marketingOptIn:boolean;
   pushEnabled:boolean;
   profileVisibility:string;
@@ -78,6 +81,7 @@ export interface AdminUser {
 
 type User = AdminUser;
 export default function AdminUsers() {
+  const directory=useDirectoryView();
   const [detailId,setDetailId]=useState<number|null>(()=>Number(new URLSearchParams(window.location.search).get('user')) || null);
   const [limit,setLimit]=useState(100);
   const [access,setAccess]=useState('all');
@@ -183,6 +187,7 @@ export default function AdminUsers() {
   };
 
   const getSortIcon = (field: SortField) => {
+    if (directory.view==='followed') return null;
     if (sortField !== field) {
       return <ArrowUpDown className="w-4 h-4 ml-1 opacity-50" />;
     }
@@ -217,14 +222,17 @@ export default function AdminUsers() {
       default:return true;
     }
   };
+  const term=searchQuery.toLowerCase().trim();
   const filteredUsers = users
-    .filter((user: User) => 
-      (user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())) &&
+    .filter((user: User) =>
+      directory.matches(user) &&
+      (!term || [user.username,user.email,user.displayName,String(user.id),user.billing?.provider,user.billing?.interval,user.billing?.reason]
+        .some(value=>value?.toLowerCase().includes(term))) &&
       matchesLevelFilter(user) && matchesAccess(user) &&
       (stageFilter === 'all' || user.lifecycleStage === stageFilter)
     )
     .sort((a: User, b: User) => {
+      if (directory.view==='followed') return directory.ranks.get(a.id)!.rank-directory.ranks.get(b.id)!.rank;
       if (!sortField) return 0;
       
       let aValue: any;
@@ -279,11 +287,15 @@ export default function AdminUsers() {
         </Dialog>
       </div>
 
+      <DirectoryViews directory={directory} reset={()=>{
+        setAccess('all');setStageFilter('all');setLevelFilter('all');setSearchQuery('');setLimit(100);
+      }}/>
+      {directory.ready && <>
       {/* Search and Filters */}
       <div className="flex flex-wrap gap-3">
         <div className="w-full lg:flex-1 lg:min-w-64">
           <Input
-            placeholder="Search users by username or email..."
+            placeholder="Search name, email, ID or billing reason"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="bg-white"
@@ -338,12 +350,20 @@ export default function AdminUsers() {
 
       {editors.isError && <button className="text-red-700 underline" onClick={()=>void editors.refetch()}>Editor history unavailable. Retry</button>}
       <div className="flex flex-wrap gap-4 text-xs text-gray-600">
-        <strong>{filteredUsers.length.toLocaleString()} users</strong>
+        <strong>{filteredUsers.length.toLocaleString()} {filteredUsers.length===1?"user":"users"}</strong>
         <span className="inline-flex gap-1 items-center"><ShieldCheck size={16} className="text-emerald-700"/>Trusted uploader</span>
         <span className="inline-flex gap-1 items-center"><ShieldAlert size={16} className="text-amber-700"/>Restricted uploads</span>
       </div>
       {/* Users Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="user-directory bg-white rounded-lg border border-gray-200 overflow-hidden">
+        {directory.view!=='followed' && <div className="directory-sort gap-2 flex-wrap items-center bg-gray-50 p-3 text-sm border-b">
+          <label htmlFor="user-sort">Sort by</label>
+          <select id="user-sort" className="p-1.5 border bg-white rounded-md" value={sortField||'lastLogin'} onChange={e=>handleSort(e.target.value as SortField)}>
+            <option value="lastLogin">Last login</option><option value="createdAt">Joined</option>
+            <option value="cardsInCollection">Cards</option><option value="collectorLevel">Level</option><option value="plan">Plan</option>
+          </select>
+          <button type="button" className="inline-flex items-center p-1.5" onClick={()=>handleSort(sortField)}>{sortDirection==='desc'?'Descending':'Ascending'}{getSortIcon(sortField)}</button>
+        </div>}
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
@@ -352,7 +372,7 @@ export default function AdminUsers() {
                 <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
                 <th 
                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={() => handleSort('plan')}
+                  onClick={() => directory.view!=='followed' && handleSort('plan')}
                 >
                   <div className="flex items-center">
                     Plan
@@ -361,7 +381,7 @@ export default function AdminUsers() {
                 </th>
                 <th 
                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={() => handleSort('cardsInCollection')}
+                  onClick={() => directory.view!=='followed' && handleSort('cardsInCollection')}
                 >
                   <div className="flex items-center">
                     Cards
@@ -370,7 +390,7 @@ export default function AdminUsers() {
                 </th>
                 <th 
                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={() => handleSort('collectorLevel')}
+                  onClick={() => directory.view!=='followed' && handleSort('collectorLevel')}
                 >
                   <div className="flex items-center">
                     Level
@@ -380,7 +400,7 @@ export default function AdminUsers() {
                 <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stage</th>
                 <th 
                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={() => handleSort('createdAt')}
+                  onClick={() => directory.view!=='followed' && handleSort('createdAt')}
                 >
                   <div className="flex items-center">
                     Created
@@ -389,7 +409,7 @@ export default function AdminUsers() {
                 </th>
                 <th 
                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={() => handleSort('lastLogin')}
+                  onClick={() => directory.view!=='followed' && handleSort('lastLogin')}
                 >
                   <div className="flex items-center">
                     Last Login
@@ -415,8 +435,8 @@ export default function AdminUsers() {
               ) : (
                 filteredUsers.slice(0,limit).map((user: User) => (
                   <tr key={user.id} className="hover:bg-gray-50 cursor-pointer" onClick={()=>setDetailId(user.id)}>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      <button aria-label={`View details for ${user.username}`} className="flex items-center text-left group" onClick={()=>setDetailId(user.id)}>
+                    <td className="px-3 py-3 min-w-[15rem] [overflow-wrap:anywhere]">
+                      <button aria-label={`View details for ${user.username}`} className="flex items-start text-left group w-full max-w-[min(22rem,72vw)]" onClick={()=>setDetailId(user.id)}>
                         <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center mr-3 overflow-hidden flex-shrink-0">
                           {(avatarUrl(user.collectorAvatarKey) ?? user.photoURL) ? (
                             <img
@@ -429,13 +449,14 @@ export default function AdminUsers() {
                           )}
                         </div>
                         <div>
-                          <div className="flex gap-1.5 items-center text-sm font-semibold text-gray-900 group-hover:underline">
+                          <div className="flex flex-wrap gap-1.5 items-center text-sm font-semibold text-gray-900 group-hover:underline">
                             {user.username}
                             {user.trustedUploader && <span title="Trusted uploader"><ShieldCheck aria-label="Trusted uploader" className="w-4 h-4 text-emerald-700"/></span>}
                             {user.restricted && <span title="Restricted uploads"><ShieldAlert aria-label="Restricted uploads" className="w-4 h-4 text-amber-700"/></span>}
                             <ChevronRight className="w-4 h-4 text-gray-400"/>
                           </div>
                           <div className="text-xs text-gray-500">{user.email}</div>
+                          <DirectorySummary directory={directory} user={user}/>
                         </div>
                       </button>
                     </td>
@@ -520,6 +541,7 @@ export default function AdminUsers() {
       </div>
 
       {filteredUsers.length>limit && <Button variant="outline" onClick={()=>setLimit(n=>n+100)}>Show more ({limit} of {filteredUsers.length})</Button>}
+      </>}
       {detailId && !detail && !isLoading && !isError && <p role="status">This account is unavailable.</p>}
       {detail && <UserDetails key={detail.id} user={detail} editor={editorMap.get(detail.id)} onClose={()=>setDetailId(null)}
         onEdit={()=>{setSelectedUser(detail);setDetailId(null);setIsEditOpen(true)}}/>}

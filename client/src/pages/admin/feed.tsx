@@ -174,7 +174,7 @@ export default function AdminFeed() {
                 <div key={e.id} className={`flex items-center gap-3 text-sm border rounded-md px-3 py-2 ${e.hidden ? "opacity-50" : ""}`}>
                   <Badge variant="outline" className="shrink-0">{e.eventType}</Badge>
                   <span className="truncate flex-1">
-                    <span className="font-medium">{e.displayName || e.username || `User ${e.userId}`}</span> {e.title}
+                    <a className="font-medium hover:underline" href={`/admin/users?user=${e.userId}`}>{e.displayName || e.username || `User ${e.userId}`}</a> {e.title}
                   </span>
                   <span className="text-xs text-muted-foreground shrink-0">{new Date(e.createdAt).toLocaleString()}</span>
                   <Button
@@ -201,22 +201,8 @@ export default function AdminFeed() {
           ) : (
             <div className="space-y-4">
               <p className="text-sm"><span className="text-muted-foreground">Total follows:</span> <span className="font-bold">{followStats.totalFollows}</span></p>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <p className="text-sm font-semibold mb-2">Most followed</p>
-                  {followStats.topFollowed.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No follows yet.</p>
-                  ) : (
-                    <div className="space-y-1">
-                      {followStats.topFollowed.map((u) => (
-                        <div key={u.id} className="flex items-center justify-between text-sm border rounded-md px-3 py-1.5">
-                          <span className="font-medium"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${u.id}`}>@{u.username}</a></span>
-                          <span className="text-muted-foreground">{u.followers} followers</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              <a className="text-sm text-blue-700 hover:underline" href="/admin/users?view=followed">Most followed collectors in Manage Users →</a>
+              <div>
                 <div>
                   <p className="text-sm font-semibold mb-2">Recent follows</p>
                   {followStats.recentFollows.length === 0 ? (
