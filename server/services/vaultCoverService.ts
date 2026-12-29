@@ -16,6 +16,11 @@ import { notificationService } from "../notification-service";
 
 export const VAULT_COVER_NOTIFICATION_TYPE = "vault_cover_unlocked";
 
+// Anchor this announcement to the first gallery request on the new release,
+// not a guessed publish date. All instances share the same immutable cutoff.
+const releaseName = "vault-covers-level-30-pack";
+const releaseStart = sql`(SELECT run_at FROM startup_migrations WHERE name = ${releaseName})`;
+
 /**
  * Record every active cover the collector qualifies for at `level`.
  * Duplicate-safe (unique index + ON CONFLICT DO NOTHING); rows are never
@@ -85,15 +90,17 @@ export async function getVaultCoverState(userId: number): Promise<VaultCoverStat
   // Viewing the gallery makes current-level unlocks permanent and sets the
   // notification baseline, so launch never produces a backlog of notices.
   await recordLevelUnlocks(userId, level);
-  await db.execute(sql`UPDATE users SET vault_cover_notified_level = ${level}
+  await db.execute(sql`WITH release AS (
+    INSERT INTO startup_migrations (name) VALUES (${releaseName}) ON CONFLICT (name) DO NOTHING
+  ) UPDATE users SET vault_cover_notified_level = ${level}
     WHERE id = ${userId} AND (vault_cover_notified_level IS NULL OR vault_cover_notified_level < ${level})`);
 
   const [u] = await db
     .select({
       plan: users.plan,
       vaultCoverId: users.vaultCoverId,
-      announcedAt: users.vaultCoversAnnouncedAt,
-      seenAt: users.vaultCoversSeenAt,
+      announcementPending: sql<boolean>`vault_covers_announced_at IS NULL OR vault_covers_announced_at < ${releaseStart}`,
+      galleryNew: sql<boolean>`vault_covers_seen_at IS NULL OR vault_covers_seen_at < ${releaseStart}`,
     })
     .from(users)
     .where(eq(users.id, userId));
@@ -119,8 +126,8 @@ export async function getVaultCoverState(userId: number): Promise<VaultCoverStat
     unlockedCount: covers.filter((c) => c.unlocked && !c.unlock).length,
     totalCount: covers.filter((c) => !c.unlock).length,
     nextUnlock: next ? { id: next.id, name: next.name, level: next.level } : null,
-    announcementPending: !u?.announcedAt,
-    galleryNew: !u?.seenAt,
+    announcementPending: u?.announcementPending ?? false,
+    galleryNew: u?.galleryNew ?? false,
   };
 }
 
@@ -166,9 +173,9 @@ export async function selectVaultCover(userId: number, coverId: unknown): Promis
 
 export async function markVaultCoverFlag(userId: number, flag: "announced" | "seen"): Promise<void> {
   if (flag === "announced") {
-    await db.execute(sql`UPDATE users SET vault_covers_announced_at = now() WHERE id = ${userId} AND vault_covers_announced_at IS NULL`);
+    await db.execute(sql`UPDATE users SET vault_covers_announced_at = now() WHERE id = ${userId} AND (vault_covers_announced_at IS NULL OR vault_covers_announced_at < ${releaseStart})`);
   } else {
-    await db.execute(sql`UPDATE users SET vault_covers_seen_at = now() WHERE id = ${userId} AND vault_covers_seen_at IS NULL`);
+    await db.execute(sql`UPDATE users SET vault_covers_seen_at = now() WHERE id = ${userId} AND (vault_covers_seen_at IS NULL OR vault_covers_seen_at < ${releaseStart})`);
   }
 }
 

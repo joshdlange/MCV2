@@ -61,7 +61,7 @@ export function VaultCoversAnnouncement() {
 
   const username = profile?.username || currentUser?.username;
   const earned = earnedCovers;
-  const peek = data.covers.filter((c) => c.unlock === "free").slice(0, 3);
+  const peek = ["see-no-evil", "lunar-vengeance", "no-mercy"];
 
   const acknowledge = async () => {
     setClosed(true);
@@ -80,11 +80,11 @@ export function VaultCoversAnnouncement() {
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) acknowledge(); }}>
-      <DialogContent className="max-w-md w-[calc(100vw-1.5rem)] bg-zinc-950 border-zinc-800 text-zinc-100 p-0 overflow-hidden" data-testid="vault-covers-announcement">
-        <div className="grid grid-cols-3 h-20">
-          {peek.map((c) => (
-            <div key={c.id} className="relative bg-gradient-to-br from-red-800 to-red-500">
-              {vaultCoverThumb(c.id) && <img src={vaultCoverThumb(c.id)!} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+      <DialogContent className="max-w-md w-[calc(100vw-1.5rem)] bg-zinc-950 border-zinc-800 text-zinc-100 p-0 gap-0 max-h-[90dvh] overflow-y-auto overflow-x-hidden [&>button]:bg-black/80 [&>button]:p-1 [&>button]:text-white" data-testid="vault-covers-announcement">
+        <div className="grid grid-cols-3 h-24">
+          {peek.map((id) => (
+            <div key={id} className="relative bg-gradient-to-br from-red-800 to-red-500">
+              {vaultCoverThumb(id) && <img src={vaultCoverThumb(id)!} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             </div>
           ))}
         </div>
@@ -92,23 +92,23 @@ export function VaultCoversAnnouncement() {
           <DialogHeader>
             <DialogTitle className="text-xl font-black text-white flex items-center gap-2">
               <span className="bg-yellow-400 text-yellow-950 text-[10px] font-black px-1.5 py-0.5 rounded">NEW</span>
-              Customize Your Vault!
+              26 new Vault Covers
             </DialogTitle>
             <DialogDescription className="text-zinc-300">
-              Choose from 7 free covers, earn more as you level up, or explore the exclusive SUPER_HERO Cover Pack.
+              Try 8 free designs, earn 5 more at levels 26–30, or preview 13 exclusives in the SUPER_HERO Cover Pack.
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm text-zinc-300 flex items-start gap-2">
             <ComicBolt className="w-4 h-4 text-yellow-300 mt-0.5 shrink-0" />
             {earned > 0
-              ? <span>You've already unlocked <span className="font-bold text-yellow-300">{earned} Vault Cover{earned === 1 ? "" : "s"}</span>!</span>
-              : <span>You've already been collecting and earning XP — reach Level {data.nextUnlock?.level ?? 2} for your first level reward.</span>}
+              ? <span>You've already unlocked <span className="font-bold text-yellow-300">{earned} level cover{earned === 1 ? "" : "s"}</span>!</span>
+              : <span>Reach level {data.nextUnlock?.level ?? 2} for your first level reward.</span>}
           </p>
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
-            <Button onClick={explore} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold" data-testid="button-explore-vault-covers">
+            <Button onClick={explore} className="sm:flex-1 bg-red-600 hover:bg-red-700 text-white font-bold" data-testid="button-explore-vault-covers">
               Explore Vault Covers
             </Button>
-            <Button variant="ghost" onClick={acknowledge} className="flex-1 bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white" data-testid="button-maybe-later-vault-covers">
+            <Button variant="ghost" onClick={acknowledge} className="sm:flex-1 bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:text-white" data-testid="button-maybe-later-vault-covers">
               Maybe Later
             </Button>
           </div>

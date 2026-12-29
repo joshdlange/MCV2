@@ -50,7 +50,7 @@ interface UpgradeModalProps {
 
 const DEFAULT_UPGRADE_FEATURES: UpgradeFeature[] = [
   { label: "Add unlimited cards to your collection" },
-  { label: "Customize your Vault with 12 exclusive covers" },
+  { label: "Customize your Vault with 13 exclusive covers" },
   { label: "Show off your full binder to friends" },
   { label: "Track every set, subset, and variant" },
 ];
@@ -407,7 +407,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
               <div className="space-y-2.5">
                 {[
                   "Unlimited cards in your collection",
-                  "12 exclusive Vault Covers",
+                  "13 exclusive Vault Covers",
                   "Show off your full binder to friends",
                   "Track every set, subset, and variant",
                 ].map((feature, index) => (

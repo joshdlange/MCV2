@@ -469,7 +469,7 @@ function CollectorProfileView({ username }: { username: string }) {
       )}
 
       {isOwnProfile && coverUpgrade && <UpgradeModal isOpen currentPlan={user.plan} trigger="vault_covers"
-        title="Unlock the SUPER_HERO Cover Pack" description="Choose from 12 exclusive Vault Covers while you're a SUPER_HERO."
+        title="Unlock the SUPER_HERO Cover Pack" description="Choose from 13 exclusive Vault Covers while you're a SUPER_HERO."
         onClose={()=>{setCoverUpgrade(false);setCoverGalleryOpen(true)}}/>}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
         <ProfileSnapshot tiles={snapshot} />

@@ -114,14 +114,14 @@ Updated `weeklyDigestTemplate` to include iOS App Store section (https://apps.ap
 
 ## Vault Covers (earned profile banners) — Dec 2026
 
-One earned cover per Collector Level through 25, never subscription-gated. Dec 29, 2026 (development, not published): 7 additional free designs require no card. The separate 12-design SUPER_HERO pack can be previewed by everyone but saving and public display require the owner’s SUPER_HERO plan. On downgrade, the original red banner displays without erasing the saved preference. Neither group affects level counts, XP or notifications.
+One earned cover per Collector Level through 30, never subscription-gated. Dec 29, 2026 (development, not published): 8 additional free designs require no card. The separate 13-design SUPER_HERO pack can be previewed by everyone but saving and public display require the owner’s SUPER_HERO plan. On downgrade, the original red banner displays without erasing the saved preference. Neither group affects level counts, XP or notifications.
 
 - **Registry:** `shared/vaultCovers.ts` (id, name, description, level, order, active, focal). Server validation and gallery both read it.
 - **Artwork:** `client/src/assets/vault-covers/<id>.webp` (≈1800px wide banner) + `<id>-thumb.webp` (480×160 gallery thumb). Bundled by Vite with hashed, long-cacheable URLs; shared by every collector.
 - **DB:** `users.vault_cover_id` (null = original red), `vault_covers_announced_at`, `vault_covers_seen_at`, `vault_cover_notified_level`; table `user_vault_cover_unlocks` (unique user_id+cover_id). Created by idempotent startup SQL in `server/index.ts` and declared in `shared/schema.ts`.
 - **Unlocked =** recorded unlocks ∪ covers at/below current level. Rows are never deleted (except account deletion), so covers survive XP drops.
 - **Notifications:** `handleVaultCoverLevelUp` runs after card adds; it atomically advances `vault_cover_notified_level` and sends one consolidated in-app notification (`vault_cover_unlocked`). A null baseline is set silently, so existing collectors get no launch backlog.
-- **Launch announcement:** `VaultCoversAnnouncement` (mounted in App.tsx) — once per account, skipped on scan/checkout/auth/admin routes and while another dialog is open.
+- **Launch announcement:** `VaultCoversAnnouncement` (mounted in App.tsx) — once per eligible account per release (first gallery request records a shared cutoff in startup_migrations; no bulk reset), skipped on scan/checkout/auth/admin routes and while another dialog is open.
 - **Color covers:** registry entries with a CSS `swatch` and `unlock: "first_card"` (no artwork). They unlock for every collector once they have at least one collection card; on that check they are recorded as unlock rows, so they stay unlocked. They appear as a separate "Color Covers" group and are excluded from the unlocked/total counts and from "Next unlock". No notification is sent.
 - **API:** `GET /api/vault-covers`, `PUT /api/vault-covers/selection`, `POST /api/vault-covers/{seen|announced}`.
 - **Tests:** `npm run test:vault-covers`.

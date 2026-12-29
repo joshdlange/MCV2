@@ -1976,3 +1976,17 @@ mtime_ms = 1798559209935
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/bc3c89eb-5212-47bd-9e4a-2ba91ee3c967/ce702310-f36f-4c20-b50d-7b1fd7a5b9d0"
 storage_version_token = "1798559281796597"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "WhtmTGPZ6IOVOOuCIueOF"
+uri = "file://generated-artifacts/cover-announcement.jpg"
+type = "image"
+title = "New Vault Covers announcement"
+description = "Phone preview with a sample level 6 collector."
+logical_id = "b58dd9fc-59b9-4e64-849c-dda4f5daecf8"
+content_hash = "sha256:c0d54e4700869acfd1ae514a8d619b5dc5cc1ca8158ab847669982ddd9de6232"
+size = 29398
+mtime_ms = 1798569250876
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b58dd9fc-59b9-4e64-849c-dda4f5daecf8/27f786ed-8ab6-48f7-af49-08d5d66660a6"
+storage_version_token = "1798569292663195"
+content_type = "image/jpeg"

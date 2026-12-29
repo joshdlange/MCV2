@@ -201,15 +201,15 @@ test("announcement count shows level-earned covers only, at levels 1, 5, 10 and 
   }
 });
 
-test('free art needs no card, the 12-cover pack follows the owner plan, and neither counts as XP art', async () => {
+test('free art needs no card, the 13-cover pack follows the owner plan, and neither counts as XP art', async () => {
   const id = await createUser();
   const state = await getVaultCoverState(id);
   const free = state.covers.filter(c=>c.unlock==='free');
   const pack = state.covers.filter(c=>c.unlock==='super_hero');
-  assert.equal(free.length,7);
-  assert.equal(pack.length,12);
-  assert.equal(state.totalCount,25);
-  assert.equal(coversUnlockedBetween(1,50).length,24);
+  assert.equal(free.length,8);
+  assert.equal(pack.length,13);
+  assert.equal(state.totalCount,30);
+  assert.equal(coversUnlockedBetween(1,50).length,29);
   assert.ok(free.every(c=>c.unlocked));
   assert.ok(pack.every(c=>!c.unlocked));
   for (const c of free) assert.equal(await selectVaultCover(id,c.id),c.id);
@@ -228,4 +228,39 @@ test('free art needs no card, the 12-cover pack follows the owner plan, and neit
   const recorded=await db.select().from(userVaultCoverUnlocks).where(eq(userVaultCoverUnlocks.userId,id));
   assert.ok(!recorded.some(row=>[...free,...pack].some(c=>c.id===row.coverId)));
   assert.equal((await coverNotifications(id)).length,0);
+});
+
+test('levels 26–30 auto-qualify existing collectors without a notification backlog', async () => {
+  const rewards = coversUnlockedBetween(25, 30);
+  assert.deepEqual(rewards.map(c => c.name), ['Hell’s Kitchen', 'King of Atlantis', 'Lunar Vengeance', 'Microflight', 'X-Gene']);
+  for (let level = 25; level <= 30; level++) {
+    const id = await createUser();
+    await giveXp(id, xpForLevel(level));
+    const state = await getVaultCoverState(id);
+    assert.equal(state.unlockedCount, level);
+    assert.equal(state.nextUnlock?.level, level === 30 ? undefined : level + 1);
+    assert.equal(await selectVaultCover(id, 'see-no-evil'), 'see-no-evil');
+    await assert.rejects(selectVaultCover(id, 'no-mercy'), (e: any) => e.status === 403);
+    for (const reward of rewards) {
+      if (reward.level <= level) assert.equal(await selectVaultCover(id, reward.id), reward.id);
+      else await assert.rejects(selectVaultCover(id, reward.id), (e: any) => e.status === 403);
+    }
+    assert.equal((await coverNotifications(id)).length, 0);
+  }
+});
+
+test('previously dismissed announcements and gallery indicators refresh just once for this release', async () => {
+  const id = await createUser();
+  const old = new Date('2026-01-01T00:00:00Z');
+  await db.update(users).set({vaultCoversAnnouncedAt: old, vaultCoversSeenAt: old}).where(eq(users.id, id));
+  const before = await getVaultCoverState(id);
+  assert.ok(before.announcementPending && before.galleryNew);
+  await markVaultCoverFlag(id, 'announced');
+  const dismissed = await getVaultCoverState(id);
+  assert.equal(dismissed.announcementPending, false);
+  assert.equal(dismissed.galleryNew, true);
+  await markVaultCoverFlag(id, 'seen');
+  const final = await getVaultCoverState(id);
+  assert.equal(final.galleryNew, false);
+  assert.equal(final.announcementPending, false);
 });

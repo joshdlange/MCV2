@@ -62,6 +62,12 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "vault-chamber", name: "Vault Chamber", description: "A gleaming steel chamber lit in cool blue.", level: 24, active: true },
   { id: "fireworks", name: "Fireworks", description: "A burst of pink and gold fireworks.", level: 25, active: true, focal: "58% 5%" },
 
+  { id: "hells-kitchen", name: "Hell’s Kitchen", description: "A crimson skyline after dark.", level: 26, active: true, focal: "61% 50%" },
+  { id: "king-of-atlantis", name: "King of Atlantis", description: "A golden trident rises from the waves.", level: 27, active: true, focal: "70% 50%" },
+  { id: "lunar-vengeance", name: "Lunar Vengeance", description: "A white cloak in the moonlight.", level: 28, active: true, focal: "56% 44%" },
+  { id: "microflight", name: "Microflight", description: "Golden wings in flight.", level: 29, active: true, focal: "76% 43%" },
+  { id: "x-gene", name: "X-Gene", description: "A glowing red X.", level: 30, active: true, focal: "53% 50%" },
+
   // Standalone artwork, in supplied order. Neither group is an XP unlock.
   { id: "magnetic-dominion", name: "Magnetic Dominion", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 101, active: true, focal: "78% 50%" },
   { id: "mags-mags-mags", name: "Mags! Mags! Mags!", description: "Free for everyone.", level: 1, unlock: "free", order: 102, active: true, focal: "74% 50%" },
@@ -82,6 +88,9 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "behind-blue-eyes", name: "Behind Blue Eyes", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 117, active: true, focal: "61% 50%" },
   { id: "unbreakable-bub", name: "Unbreakable, bub.", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 118, active: true, focal: "65% 50%" },
   { id: "parks-wreck", name: "Parks & Wreck", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 119, active: true, focal: "70% 50%" },
+
+  { id: "see-no-evil", name: "See no Evil", description: "Free for everyone.", level: 1, unlock: "free", order: 120, active: true, focal: "57% 45%" },
+  { id: "no-mercy", name: "No Mercy", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 121, active: true, focal: "59% 55%" },
 
   // Color covers — free for every collector after their first card.
   { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },
