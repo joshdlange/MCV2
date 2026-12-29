@@ -1,3 +1,4 @@
+import { WebBilling } from "./WebBilling";
 import { useState, useEffect } from "react";
 import { SIDE_KICK_CARD_LIMIT } from "@shared/schema";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -250,33 +251,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
       return;
     }
 
-    // ── Web: Stripe checkout ────────────────────────────────────────────────
-    setIsLoading(true);
-    try {
-      const token = await user?.getIdToken();
-      const response = await fetch("/api/create-checkout-session", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { "Authorization": `Bearer ${token}` } : {}),
-        },
-        credentials: "include",
-      });
-      const data = await response.json();
-      if (response.ok && data.url) {
-        window.location.href = data.url;
-      } else if (response.status === 400 && data.message?.includes("already")) {
-        toast({ title: "You're already subscribed!", description: "You have an active Super Hero subscription." });
-        onClose();
-      } else {
-        throw new Error(data.message || "No checkout URL received");
-      }
-    } catch (error: any) {
-      console.error("Error creating checkout session:", error);
-      toast({ title: "Error", description: "Failed to start upgrade process. Please try again.", variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
+    // Browser checkout is handled by the shared plan selector below.
   };
 
   // ── Restore purchases (RevenueCat) ──────────────────────────────────────────
@@ -414,7 +389,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
   if (currentPlan === 'SUPER_HERO') {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-md w-[calc(100vw-2rem)] p-0 overflow-hidden border-0 rounded-2xl bg-gray-950 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100] [&>button]:text-white [&>button]:hover:text-gray-300" aria-describedby={undefined}>
+        <DialogContent className="max-w-md w-[calc(100vw-2rem)] p-0 max-h-[85dvh] overflow-y-auto overflow-x-hidden border-0 rounded-2xl bg-gray-950 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100] [&>button]:text-white [&>button]:hover:text-gray-300" aria-describedby={undefined}>
           <DialogTitle className="sr-only">Already a Super Hero</DialogTitle>
           <div className="bg-gradient-to-b from-gray-900 to-gray-950 px-5 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 flex flex-col items-center">
             <img src={logoImage} alt="Marvelous Card Vault" className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl mb-3" />
@@ -462,7 +437,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
   // ── Main upgrade modal ──────────────────────────────────────────────────────
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md w-[calc(100vw-2rem)] p-0 overflow-hidden border-0 rounded-2xl bg-gray-950 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100] [&>button]:text-white [&>button]:hover:text-gray-300" aria-describedby={undefined}>
+      <DialogContent className="max-w-md w-[calc(100vw-2rem)] p-0 max-h-[85dvh] overflow-y-auto overflow-x-hidden border-0 rounded-2xl bg-gray-950 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100] [&>button]:text-white [&>button]:hover:text-gray-300" aria-describedby={undefined}>
         <DialogTitle className="sr-only">Upgrade to Super Hero</DialogTitle>
         <div className="bg-gradient-to-b from-gray-900 to-gray-950 px-5 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 flex flex-col items-center">
           <img src={logoImage} alt="Marvelous Card Vault" className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl mb-3" />
@@ -493,7 +468,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
             </div>
           </div>
 
-          <div className="space-y-2">
+          {!Capacitor.isNativePlatform() ? <WebBilling onClick={()=>trackEvent('upgrade_clicked')}/> : <div className="space-y-2">
             <Button
               onClick={handleUpgrade}
               disabled={iapButtonDisabled}
@@ -534,7 +509,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
                 Have a promo code? You can enter it during web checkout.
               </p>
             )}
-          </div>
+          </div>}
 
           {/* Restore Purchases — RevenueCat only */}
           {useRC && (

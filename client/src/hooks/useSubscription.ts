@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { Capacitor } from '@capacitor/core';
 
 export interface SubscriptionStatus {
@@ -23,8 +22,7 @@ export function useSubscription() {
         window.open('https://app.marvelcardvault.com/subscribe', '_system');
         return null;
       }
-      const response = await apiRequest("POST", "/api/create-checkout-session");
-      return response.json();
+      return {url:"/subscribe"};
     },
     onSuccess: (data) => {
       if (data?.url) {

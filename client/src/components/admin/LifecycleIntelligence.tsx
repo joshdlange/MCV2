@@ -61,6 +61,7 @@ interface SubscriptionTruth {
     username: string | null;
     email: string | null;
     provider: "stripe" | "apple" | "complimentary" | "unknown";
+    interval?: string; pendingAnnual?: number;
     status: SubscriptionStatus;
     reason: string | null;
     changedAt: string | null;
@@ -113,7 +114,7 @@ function SubscriptionTruthPanel() {
   const visibleCustomers = (data?.customers ?? []).filter(customer => {
     if (!matchesSubscriptionFilter(customer.status, statusFilter)) return false;
     if (!normalizedSearch) return true;
-    return [customer.username, customer.email, customer.provider, customer.reason, String(customer.userId)]
+    return [customer.username, customer.email, customer.provider, customer.interval, customer.reason, String(customer.userId)]
       .some(value => value?.toLowerCase().includes(normalizedSearch));
   });
 
@@ -257,7 +258,7 @@ function SubscriptionTruthPanel() {
                               </p>
                             )}
                           </td>
-                          <td className="p-2.5 capitalize text-gray-700">{customer.provider}</td>
+                          <td className="p-2.5 capitalize text-gray-700">{customer.provider}{customer.provider==='stripe' && <> · {customer.interval ?? 'interval unverified'}{customer.pendingAnnual && <p className="normal-case text-xs">Annual scheduled {new Date(customer.pendingAnnual*1000).toLocaleDateString()}</p>}</>}</td>
                           <td className="p-2.5 text-gray-600 max-w-xs">{customer.reason || "No reason supplied"}</td>
                           <td className="p-2.5 text-xs text-gray-600">{formatTruthDate(customer.changedAt)}</td>
                         </tr>

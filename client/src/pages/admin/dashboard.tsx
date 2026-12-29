@@ -44,6 +44,7 @@ interface SubscriptionTruthSummary {
 }
 
 interface SubscriptionTruthResponse {
+  stripeMix?:{monthly:number;annual:number;pending:number;unverified:number;normalizedMonthly:number};
   summary: SubscriptionTruthSummary;
 }
 
@@ -425,6 +426,10 @@ export default function AdminDashboard() {
                   </div>
                 ))}
               </div>
+              {subscriptionTruth.stripeMix && <div className="mt-3 text-xs text-gray-300 space-y-1">
+                <p>Stripe paying · Monthly {subscriptionTruth.stripeMix.monthly} · Annual {subscriptionTruth.stripeMix.annual} · Interval unverified {subscriptionTruth.stripeMix.unverified} · Scheduled switches {subscriptionTruth.stripeMix.pending} (still monthly)</p>
+                <p>Monthly equivalent: ${subscriptionTruth.stripeMix.normalizedMonthly.toFixed(2)} · Verified Stripe list prices only, including scheduled cancellations. Not payments collected or net revenue.</p>
+              </div>}
               <div className="mt-2 text-[11px] text-gray-500">
                 Paying includes cancellation scheduled; do not add those totals together. Payment status and feature access are tracked separately.
                 <Link href="/admin/analytics"><span className="ml-1 text-blue-400 hover:underline">View customers and recent changes →</span></Link>

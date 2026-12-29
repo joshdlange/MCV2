@@ -1,3 +1,5 @@
+import { registerHeroBilling, deployedBilling } from "./heroBillingRoutes";
+import { ownSchedule, subscriptionInterval } from "./services/heroBilling";
 // The release build folds this constant and removes preview-only branches.
 declare const __MCV_RELEASE__: boolean;
 import { previewEnabled, acceptanceUser, allowedPreviewRequest, sampleImage } from "./devAcceptance";
@@ -7940,78 +7942,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   });
 
   // Stripe Subscription Routes
-  app.post("/api/create-checkout-session", authenticateUser, async (req: any, res) => {
-    try {
-      const user = req.user;
-      
-      // Don't allow already subscribed users to create new sessions
-      if (user.plan === 'SUPER_HERO' && user.subscriptionStatus === 'active') {
-        return res.status(400).json({ message: "User already has an active subscription" });
-      }
-
-      // Guard against double-charging: if this email already has an active Stripe
-      // subscription that just never got linked (missed webhook), link it and
-      // upgrade instead of letting them pay a second time (July 2026 duplicate cluster).
-      try {
-        const existingCustomers = await stripe.customers.list({ email: user.email, limit: 5 });
-        for (const customer of existingCustomers.data) {
-          const subs = await stripe.subscriptions.list({ customer: customer.id, status: 'active', limit: 5 });
-          if (subs.data.length) {
-            await storage.updateUser(user.id, {
-              plan: 'SUPER_HERO',
-              subscriptionStatus: 'active',
-              stripeCustomerId: customer.id,
-              stripeSubscriptionId: subs.data[0].id,
-            });
-            console.log(`Checkout blocked: user ${user.id} already had active sub ${subs.data[0].id}; linked instead of re-charging`);
-            return res.status(409).json({
-              alreadySubscribed: true,
-              message: "You already have an active subscription — your account has been upgraded. No new charge was made.",
-            });
-          }
-        }
-      } catch (guardErr) {
-        // Never block checkout on a guard failure; worst case is the old behavior.
-        console.error('Pre-checkout duplicate-subscription guard failed:', guardErr);
-      }
-
-      // Use the actual Stripe Price ID for Super Hero Plan ($5/month)
-      const SUPER_HERO_PRICE_ID = 'price_1ShZCvHUwjq8stIzSBgrMa10';
-      
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price: SUPER_HERO_PRICE_ID, // Use pre-defined Stripe price
-            quantity: 1,
-          },
-        ],
-        mode: 'subscription',
-        allow_promotion_codes: true, // Enable promo codes at checkout
-        success_url: `https://app.marvelcardvault.com/subscription-success?from_ios=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${req.headers.origin}/subscription-cancelled`,
-        // Redundant identification so the webhook can always link the payment:
-        // session metadata, client_reference_id, AND metadata on the subscription
-        // object itself (survives even if the checkout session is lost).
-        client_reference_id: user.id.toString(),
-        metadata: {
-          userId: user.id.toString(),
-          userEmail: user.email,
-        },
-        subscription_data: {
-          metadata: {
-            userId: user.id.toString(),
-            userEmail: user.email,
-          },
-        },
-      });
-
-      res.json({ sessionId: session.id, url: session.url });
-    } catch (error: any) {
-      console.error('Error creating checkout session:', error);
-      res.status(500).json({ message: 'Failed to create checkout session' });
-    }
-  });
+  registerHeroBilling(app,authenticateUser,stripe);
 
   // Diagnostic endpoint to test if webhook route is reachable
   app.get('/api/stripe/webhook', (req, res) => {
@@ -8169,7 +8100,15 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             const linkUserId = resolvedUserId;
             console.log(`Linking subscription ${session.subscription} to user ${linkUserId} via ${resolvedVia}`);
             const checkoutSubscription = await stripe.subscriptions.retrieve(session.subscription as string);
-            if (!['active', 'trialing'].includes(checkoutSubscription.status) || checkoutSubscription.cancel_at_period_end || checkoutSubscription.cancel_at) {
+            const linkedAccount = await storage.getUser(linkUserId);
+            if (!linkedAccount) throw new Error('Could not load billing account');
+            if (checkoutSubscription.customer !== session.customer ||
+                (checkoutSubscription.metadata.userId && checkoutSubscription.metadata.userId !== String(linkUserId)) ||
+                (linkedAccount.stripeSubscriptionId && linkedAccount.stripeSubscriptionId !== checkoutSubscription.id)) {
+              console.error('Conflicting Stripe checkout ownership; reconciliation required');
+              break;
+            }
+            if (!['active', 'trialing'].includes(checkoutSubscription.status)) {
               console.log(`Checkout ${session.id} is no longer an active renewing subscription; not granting access`);
               break;
             }
@@ -8178,12 +8117,13 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
               providerEventId: event.id,
               userId: linkUserId,
               type: 'activated',
-              status: 'paying',
+              status: checkoutSubscription.cancel_at_period_end || checkoutSubscription.cancel_at ? 'cancellation_scheduled' : 'paying',
               reason: 'Stripe checkout completed and subscription verified active',
               occurredAt: new Date(event.created * 1000),
             });
             if (!transition.applied) break;
-            // Update user to Super Hero plan
+            // Redelivery may need to finish a failed local update but never grant twice.
+            if (linkedAccount.stripeSubscriptionId === checkoutSubscription.id && linkedAccount.plan === 'SUPER_HERO' && linkedAccount.subscriptionStatus === 'active') break;
             await storage.updateUser(linkUserId, {
               plan: 'SUPER_HERO',
               subscriptionStatus: 'active',
@@ -8339,6 +8279,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           }
           break;
 
+        case 'customer.subscription.created':
         case 'customer.subscription.updated': {
           const payload = event.data.object as Stripe.Subscription;
           const allUsers = await storage.getAllUsers();
@@ -8346,7 +8287,15 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           if (!owner) break;
           // Webhooks can arrive out of order (and Stripe timestamps are only
           // second precision), so side effects use the authoritative object.
-          const changed = await stripe.subscriptions.retrieve(payload.id);
+          const changed = await stripe.subscriptions.retrieve(payload.id, {expand:['schedule']});
+          // Once the annual phase starts, keep its price but release our schedule
+          // so normal portal management is not constrained by an attached phase.
+          const completedSwitch = ownSchedule(changed,owner.id);
+          if (deployedBilling() && completedSwitch && subscriptionInterval(changed) === 'annual'
+              && ['active','past_due'].includes(changed.status) && !changed.cancel_at_period_end && !changed.cancel_at
+              && completedSwitch.current_phase?.start_date === completedSwitch.phases[1].start_date) {
+            await stripe.subscriptionSchedules.release(completedSwitch.id,{preserve_cancel_date:true},{idempotencyKey:`mcv-complete:${completedSwitch.id}`});
+          }
           if (changed.cancel_at_period_end || changed.cancel_at) {
             if (
               !changed.cancel_at_period_end
@@ -8402,6 +8351,8 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             console.log(`invoice.paid ${paidInvoice.id}: another invoice still owns recovery for ${subId}`);
             break;
           }
+          const paidSub = await stripe.subscriptions.retrieve(subId);
+          if (!['active','trialing'].includes(paidSub.status) || paidSub.cancel_at || paidSub.cancel_at_period_end) break;
           await recordSubscriptionTransition({
             provider: 'stripe',
             providerEventId: event.id,
@@ -8515,6 +8466,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         return res.status(400).json({ message: "Payment not completed", paymentStatus: session.payment_status });
       }
 
+      // A historical paid session is not evidence of current access.
+      const verified = session.mode === 'subscription' && typeof session.subscription === 'string' ? await stripe.subscriptions.retrieve(session.subscription) : null;
+      if (!verified || verified.customer !== session.customer || !['active','trialing'].includes(verified.status) || (verified.metadata.userId && verified.metadata.userId !== String(user.id)) || (user.stripeSubscriptionId && user.stripeSubscriptionId !== verified.id)) {
+        return res.status(409).json({message:'No current subscription verified for this account.'});
+      }
       // Upgrade the user to Super Hero plan
       const updatedUser = await storage.updateUser(user.id, {
         plan: 'SUPER_HERO',
@@ -8556,6 +8512,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   // Self-service subscription restore: looks up user's email in Stripe and upgrades if active sub found.
   // Catches missed webhooks (e.g. Android external-browser flow, server downtime during checkout).
   app.post("/api/restore-subscription", authenticateUser, async (req: any, res) => {
+    if (!deployedBilling()) return res.status(409).json({message:'Live subscription restore is disabled in development.'});
     try {
       const user = req.user;
 
@@ -8584,6 +8541,9 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         if (activeSub) break;
       }
 
+      if (activeSub && (activeSub.metadata.userId && activeSub.metadata.userId!==String(user.id) || user.stripeSubscriptionId && user.stripeSubscriptionId!==activeSub.id || user.stripeCustomerId && user.stripeCustomerId!==foundCustomerId)) {
+        return res.status(409).json({message:'Contact support to verify subscription ownership.'});
+      }
       if (!activeSub || !foundCustomerId) {
         return res.status(404).json({ message: "No active subscription found for this account. If you believe this is an error, contact support." });
       }
@@ -9012,6 +8972,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
   // Create customer portal session for billing management
   app.post("/api/create-portal-session", authenticateUser, async (req: any, res) => {
+    if (!deployedBilling()) return res.status(409).json({message:'Stripe management is disabled in development.'});
     try {
       const user = req.user;
       
@@ -9021,7 +8982,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
 
       const session = await stripe.billingPortal.sessions.create({
         customer: user.stripeCustomerId,
-        return_url: `${req.headers.origin}/profile`,
+        return_url: 'https://app.marvelcardvault.com/profile?tab=billing',
       });
 
       res.json({ url: session.url });

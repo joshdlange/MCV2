@@ -14,3 +14,9 @@ The user chose a maximum five-day payment recovery window, ending on customer ca
 **Why:** Competing retries or resetting the window on repeated provider notifications can cause unwanted charges. A hard decline can require customer action rather than another charge attempt.
 
 **How to apply:** Never charge from development verification. Test cancellation, duplicate/out-of-order notifications, recovery after a crash, hard declines, and cross-provider entitlements before changing billing automation.
+
+The owner authorizes annual purchases and monthly-to-annual switching on desktop and mobile web only. The public marketing website is an entirely separate project managed by the owner; do not access or modify it during MCV app work.
+
+**Why:** One premium membership serves all devices. Existing subscribers must keep their paid monthly time without a second subscription or immediate charge.
+
+**How to apply:** Keep native purchase options unchanged, recognize annual access everywhere, and distinguish a pending change from a collected payment.

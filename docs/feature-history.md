@@ -4,6 +4,12 @@ Detailed implementation notes moved out of `replit.md` (July 2026) to keep it le
 Nothing here was deleted — these are the full original entries. When working on one
 of these areas, read the relevant entry below.
 
+### Annual SUPER_HERO — December 28, 2026 (development, not published)
+
+Web-only interval selection on `/subscribe` and shared upgrades. Account Settings → Billing reads Stripe live. Only the existing $5 monthly and $50 yearly prices on the same product are accepted. Monthly-only promotion entry; no changes to Apple or RevenueCat products. The account's existing SUPER_HERO entitlement covers all devices. Stripe schedules attached to the original subscription preserve monthly coverage up to renewal. Only release a matching MCV schedule, never cancel the subscription to undo the switch. A conflicting schedule, ambiguous provider evidence, nonstandard terms or promotional invoice requires review. No new schema, jobs or migrations.
+
+Phone preview `/__dev/billing` is an isolated local UI simulation removed from production. Live Stripe price reads verified; schedule and payment operations simulated, not Stripe test-clock or installed-device verification. Before release confirm the deployed integration can verify Apple coverage and read/write Stripe subscription schedules. Publish only with owner approval. `MCV_ANNUAL_ENABLED=false` stops new annual checkout and scheduling without revoking coverage, undo, or existing provider schedules. Prefer that to reverting billing management; outstanding Stripe-hosted sessions and scheduled changes are not voided by the flag. Subscription Truth uses Stripe's current interval for normalized gross list prices, not receipts.
+
 ## Upcoming Sets Tracker
 Manages and displays upcoming Marvel card set releases with URL import, OpenGraph scraping, image caching, countdown timers, RSS auto-sync from Cardboard Connection (weekly, Mon 5 AM CT), auto-expire of released sets (daily 6 AM CT), seed data on startup, and admin manual trigger buttons. Uses `fast-xml-parser` for RSS parsing. Service: `server/services/upcomingSetsSync.ts`. sourceUrl is internal-only (stripped from public API). Admin inline edit button on public page for quick updates. Interest tracking via `upcoming_set_interests` table — on set launch, system messages sent to interested users from "Marvelous Card Vault" system account (auto-created, email: system@marvelcardvault.com).
 

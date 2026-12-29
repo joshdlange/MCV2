@@ -1,3 +1,4 @@
+import { subscriptionInterval,pendingAnnual,stripeMix } from "./heroBilling";
 import { randomUUID } from "node:crypto";
 import { CronJob } from "cron";
 import Stripe from "stripe";
@@ -22,6 +23,7 @@ export type SubscriptionTruthStatus =
   | "unknown";
 
 export interface SubscriptionTruthOverview {
+  stripeMix?:ReturnType<typeof stripeMix>;
   summary: {
     paying: number;
     complimentary: number;
@@ -37,6 +39,8 @@ export interface SubscriptionTruthOverview {
     email: string | null;
     provider: SubscriptionProvider;
     status: SubscriptionTruthStatus;
+    interval?: "monthly"|"annual";
+    pendingAnnual?: number;
     reason: string;
     changedAt: string | null;
     recoveryEndsAt: string | null;
@@ -307,6 +311,9 @@ export async function processStripePaymentFailure(input: {
 }
 
 function stripeStatus(sub: Stripe.Subscription): { status: SubscriptionTruthStatus; reason: string } {
+  if (sub.status === "canceled" || sub.status === "incomplete_expired") {
+    return { status: "churned_canceled", reason: `Stripe subscription is ${sub.status}` };
+  }
   if (sub.cancel_at_period_end || sub.cancel_at) {
     return { status: "cancellation_scheduled", reason: "Stripe cancellation is scheduled; recovery is stopped" };
   }
@@ -315,9 +322,6 @@ function stripeStatus(sub: Stripe.Subscription): { status: SubscriptionTruthStat
   }
   if (sub.status === "past_due" || sub.status === "unpaid" || sub.status === "incomplete") {
     return { status: "payment_declined", reason: `Stripe subscription is ${sub.status}` };
-  }
-  if (sub.status === "canceled" || sub.status === "incomplete_expired") {
-    return { status: "churned_canceled", reason: `Stripe subscription is ${sub.status}` };
   }
   return { status: "unknown", reason: `Unrecognized Stripe subscription status: ${sub.status}` };
 }
@@ -379,7 +383,7 @@ async function computeSubscriptionTruthOverview(): Promise<SubscriptionTruthOver
         current = chooseUnified([...nonStripeRows, { provider: "unknown", status: "unknown", reason: "Stripe verification unavailable", provider_occurred_at: null, recovery_ends_at: null }]);
       } else {
         try {
-          const sub = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+          const sub = await stripe.subscriptions.retrieve(user.stripeSubscriptionId,{expand:["schedule"]});
           const snapshotEnd = stripeSnapshot?.recovery_ends_at
             ? new Date(stripeSnapshot.recovery_ends_at).getTime()
             : null;
@@ -394,6 +398,7 @@ async function computeSubscriptionTruthOverview(): Promise<SubscriptionTruthOver
           current = chooseUnified([...nonStripeRows, {
             provider: "stripe",
             ...mapped,
+            interval:subscriptionInterval(sub), pendingAnnual:pendingAnnual(sub,user.id),
             provider_occurred_at: stripeSnapshot?.provider_occurred_at || null,
             recovery_ends_at: mapped.status === "payment_declined" ? stripeSnapshot?.recovery_ends_at || null : null,
           }]);
@@ -519,6 +524,7 @@ async function computeSubscriptionTruthOverview(): Promise<SubscriptionTruthOver
       email: user.email,
       provider: current.provider,
       status: current.status,
+      interval:current.interval, pendingAnnual:current.pendingAnnual,
       reason: current.reason,
       changedAt: current.provider_occurred_at ? new Date(current.provider_occurred_at).toISOString() : null,
       recoveryEndsAt: current.recovery_ends_at ? new Date(current.recovery_ends_at).toISOString() : null,
@@ -542,7 +548,7 @@ async function computeSubscriptionTruthOverview(): Promise<SubscriptionTruthOver
     occurredAt: new Date(e.occurred_at).toISOString(),
     provider: e.provider,
   }));
-  const value = { summary, customers, events };
+  const value = { summary, customers, events, stripeMix:stripeMix(customers) };
   overviewCache = { value, at: Date.now() };
   return value;
 }

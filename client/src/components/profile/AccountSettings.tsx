@@ -1,3 +1,4 @@
+import {WebBilling} from "@/components/subscription/WebBilling";
 import { avatarUrl } from "@/lib/collectorAvatars";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -492,32 +493,6 @@ export default function AccountSettings() {
     updateProfileMutation.mutate({ notifications: { [key]: next.notifications[key] } });
   };
 
-  // Open Stripe customer portal for subscription management
-  const portalMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest('POST', '/api/create-portal-session');
-      return res.json();
-    },
-    onSuccess: (data: any) => {
-      if (data?.url) {
-        window.location.href = data.url;
-      } else {
-        toast({
-          title: "Unable to open billing portal",
-          description: "Please try again in a moment.",
-          variant: "destructive"
-        });
-      }
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Unable to open billing portal",
-        description: error.message || "Please try again in a moment.",
-        variant: "destructive"
-      });
-    }
-  });
-
   const handleSaveProfile = () => {
     updateProfileMutation.mutate(profileData);
   };
@@ -587,7 +562,7 @@ export default function AccountSettings() {
 
   return (
     <>
-      <Tabs defaultValue="personal" className="space-y-6">
+      <Tabs defaultValue={new URLSearchParams(window.location.search).get('tab')==='billing'?'billing':'personal'} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-xl h-auto">
           <TabsTrigger value="personal" className="text-gray-600 font-medium rounded-lg py-2 data-[state=active]:text-gray-900 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all">
             <User className="w-4 h-4 mr-2" />
@@ -597,7 +572,7 @@ export default function AccountSettings() {
             <Users className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Social</span>
           </TabsTrigger>
-          <TabsTrigger value="billing" className="text-gray-600 font-medium rounded-lg py-2 data-[state=active]:text-gray-900 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all">
+          <TabsTrigger aria-label="Billing" value="billing" className="text-gray-600 font-medium rounded-lg py-2 data-[state=active]:text-gray-900 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all">
             <CreditCard className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Billing</span>
           </TabsTrigger>
@@ -879,27 +854,18 @@ export default function AccountSettings() {
             </CardHeader>
             <CardContent>
               <div className="space-y-5">
-                <div className="flex items-center justify-between p-4 bg-gray-50 border border-gray-100 rounded-xl">
-                  <div>
-                    <h3 className="font-semibold text-gray-900">Current Plan</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {userProfile?.plan === 'SUPER_HERO' ? 'SUPER HERO - $5/month' : 'SIDE KICK - Free'}
-                    </p>
-                  </div>
-                  {getPlanBadge(userProfile?.plan || 'SIDE_KICK')}
-                </div>
-
+                {userProfile?.plan === 'SUPER_HERO' && <WebBilling hasCustomer={userProfile.hasStripeCustomer}/>}
                 {userProfile?.plan === 'SIDE_KICK' && (
                   <div className="p-5 bg-gradient-to-br from-yellow-50 to-orange-50 border border-yellow-200 rounded-xl">
                     <h3 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
                       <Crown className="w-4 h-4" />
-                      Upgrade to SUPER HERO
+                      SIDE KICK · Free — Upgrade to SUPER HERO
                     </h3>
                     <ul className="text-sm text-yellow-700 space-y-1 mb-4">
                       <li>• Unlimited card collection</li>
-                      <li>• Access to community features</li>
-                      <li>• Advanced analytics</li>
-                      <li>• Priority support</li>
+                      <li>• Personalized PC Binders</li>
+                      <li>• Unlimited scans</li>
+
                     </ul>
                     <Button
                       onClick={() => setShowUpgradeModal(true)}
@@ -911,34 +877,6 @@ export default function AccountSettings() {
                   </div>
                 )}
 
-                {userProfile?.plan === 'SUPER_HERO' && (
-                  <div className="space-y-4">
-                    <Separator />
-                    <div>
-                      <h3 className="font-semibold mb-2 text-gray-900">Manage Subscription</h3>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Your Super Hero subscription is active.
-                        {userProfile?.hasStripeCustomer
-                          ? ' Update your payment method, view invoices, or cancel anytime through the secure Stripe billing portal.'
-                          : ' Manage or cancel it from wherever you signed up.'}
-                      </p>
-                      {userProfile?.hasStripeCustomer ? (
-                        <Button
-                          onClick={() => portalMutation.mutate()}
-                          disabled={portalMutation.isPending}
-                          className="bg-gray-900 hover:bg-gray-800 text-white rounded-lg"
-                        >
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          {portalMutation.isPending ? 'Opening…' : 'Manage Subscription'}
-                        </Button>
-                      ) : (
-                        <p className="text-sm text-gray-500">
-                          If you subscribed on iPhone or iPad, manage or cancel your subscription in the App Store (Settings → your name → Subscriptions). Otherwise, your access was granted directly and there's nothing to manage here.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -1128,6 +1066,8 @@ export default function AccountSettings() {
         isOpen={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
         currentPlan={userProfile?.plan || 'SIDE_KICK'}
+        title="Upgrade to SUPER_HERO"
+        description="Track unlimited cards, scan your collection and build personal binders."
         trigger="profile"
       />
 

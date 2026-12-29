@@ -1,7 +1,7 @@
 // Verify the actual compiler output, not the build machine's environment flags.
 import assert from 'node:assert/strict';
 import {readFile, readdir, access} from 'node:fs/promises';
-const forbidden = /previewAs|mcv-preview-role|x-mcv-preview|mcvqa_|MCV_PREVIEW_ROLES|__preview\/sample|acceptanceFixture|acceptanceUser|allowedPreviewRequest|dev_scan_review\/mcv-preview|CONFIRM-HISTORY|CONFIRM-DEFINITION/i;
+const forbidden = /billing-harness|Simulated Stripe Checkout|__dev\/billing|previewAs|mcv-preview-role|x-mcv-preview|mcvqa_|MCV_PREVIEW_ROLES|__preview\/sample|acceptanceFixture|acceptanceUser|allowedPreviewRequest|dev_scan_review\/mcv-preview|CONFIRM-HISTORY|CONFIRM-DEFINITION/i;
 const server = await readFile('dist/index.js','utf8');
 assert.ok(!forbidden.test(server),'Preview functionality or manual history command in production server');
 for (const key of ['verifyIdToken','/api/auth/sync','/api/picture-perfect','/api/pc-binders/:id/export']) {
