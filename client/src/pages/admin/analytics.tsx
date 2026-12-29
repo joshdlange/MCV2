@@ -538,7 +538,7 @@ export default function AdminAnalytics() {
                       {rcResults.users.map((u) => (
                         <tr key={u.userId} className="border-t border-gray-100">
                           <td className="px-4 py-2">
-                            <p className="font-medium text-gray-900">{u.username}</p>
+                            <p className="font-medium text-gray-900"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${u.userId}`}>{u.username}</a></p>
                             <p className="text-gray-400 text-xs">{u.email}</p>
                           </td>
                           <td className="px-4 py-2 text-gray-600 font-mono text-xs">{u.rcProduct}</td>

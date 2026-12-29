@@ -210,7 +210,7 @@ export default function AdminFeed() {
                     <div className="space-y-1">
                       {followStats.topFollowed.map((u) => (
                         <div key={u.id} className="flex items-center justify-between text-sm border rounded-md px-3 py-1.5">
-                          <span className="font-medium">@{u.username}</span>
+                          <span className="font-medium"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${u.id}`}>@{u.username}</a></span>
                           <span className="text-muted-foreground">{u.followers} followers</span>
                         </div>
                       ))}

@@ -15,14 +15,14 @@ Historical activity must be described as images **updated**, not newly added ima
 
 **How to apply:** Keep this distinction in reports and comparisons; unknown side information is an explicit coverage gap, not an assumed single image.
 
-Keep the entire Image Admin management and activity section under Image Automation, not Users.
+Centralize user permissions and individual activity in Manage Users, including Image Admins and trusted uploaders.
+
+**Why:** The owner wants one user backend, not separate user lists above operational tools.
+
+**How to apply:** Keep approvals focused on submissions, automation on image jobs and individual access controls in user details.
 
 2016 Masterpieces Silver Spectrum Autograph and Red Spectrum Foil must use manually approved images, not automatic search results. The owner authorized clearing their existing images: Silver retains supplied Fin Fang Foom #3 and Werewolf By Night #4; Red retains supplied Werewolf By Night #4 and Jean Grey #75.
 
 **Why:** The owner reported incorrect images and explicitly approved preventing automated searches from repopulating the cleared subset.
 
 **How to apply:** Preserve these subsets' manual-only policy in any future image-search or bulk-fill implementation; do not apply this clearing authorization to What If... or other parallels.
-
-**Why:** The user explicitly requested that image-editor controls and reporting belong with image automation.
-
-**How to apply:** Future image-editor reporting and role controls should stay together in that section.

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CheckCircle, XCircle, Image, User, Calendar, Loader2, AlertCircle, ScanLine, Link2, ChevronDown, ChevronUp, ShieldCheck, UserPlus, X } from "lucide-react";
+import { CheckCircle, XCircle, Image, User, Calendar, Loader2, AlertCircle, ScanLine, Link2, ChevronDown, ChevronUp } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { convertGoogleDriveUrl } from "@/lib/utils";
@@ -47,127 +47,6 @@ interface PendingSubmission {
       year: number;
     };
   };
-}
-
-interface TrustedUploader {
-  id: number;
-  username: string;
-  count:number; trusted:boolean; restricted:boolean; uncertain:boolean; review:boolean;
-  source:string|null; granted:string|null; revoked:string|null; earned:string|null; ambiguous:number; bypass:boolean;
-}
-
-function TrustedUploadersCard() {
-  const [identifier, setIdentifier] = useState("");
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
-  const [pages,setPages]=useState([0]);
-  const after=pages[pages.length-1];
-  const { data: trusted = [], isLoading, isError } = useQuery({
-    queryKey: ['/api/admin/trusted-uploaders',after],
-    queryFn: async () => {
-      const response = await apiRequest('GET', `/api/admin/trusted-uploaders?after=${after}`);
-      return (await response.json()) as TrustedUploader[];
-    }
-  });
-
-  const toggleMutation = useMutation({
-    mutationFn: async (payload: { identifier?: string; userId?: number; trusted: boolean; action?: "restore"|"clear" }) => {
-      const response = await apiRequest('POST', '/api/admin/trusted-uploaders', payload);
-      return await response.json();
-    },
-    onSuccess: (data, vars) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/trusted-uploaders'] });
-      setIdentifier("");
-      toast({
-        title: "Upload privileges updated",
-        description: vars.trusted && data.bypass
-          ? `${data.username}'s eligible new photos can skip review.`
-          : `${data.username}'s uploads will go through the approval queue again.`,
-      });
-    },
-    onError: (error: any) => {
-      toast({ title: "Update failed", description: error.message, variant: "destructive" });
-    }
-  });
-
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2 text-gray-900 dark:text-white">
-          <ShieldCheck className="w-5 h-5 text-green-600" />
-          Trusted Uploaders
-        </CardTitle>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
-          Only eligible new photos can skip review. Clearing a restriction permits a future pledge; it does not grant trust.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <Input
-            placeholder="Username or email…"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && identifier.trim()) {
-                toggleMutation.mutate({ identifier: identifier.trim(), trusted: true });
-              }
-            }}
-            className="bg-white text-gray-900 max-w-sm"
-            data-testid="input-trusted-identifier"
-          />
-          <Button
-            onClick={() => toggleMutation.mutate({ identifier: identifier.trim(), trusted: true })}
-            disabled={!identifier.trim() || toggleMutation.isPending}
-            className="bg-green-600 hover:bg-green-700"
-            data-testid="button-add-trusted"
-          >
-            {toggleMutation.isPending ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            ) : (
-              <UserPlus className="w-4 h-4 mr-2" />
-            )}
-            Add
-          </Button>
-          <Button variant="outline" disabled={!identifier.trim() || toggleMutation.isPending} onClick={()=>{
-            if(confirm(`Restrict ${identifier.trim()} until explicitly restored?`)) toggleMutation.mutate({identifier:identifier.trim(),trusted:false});
-          }}>Restrict</Button>
-        </div>
-        {isLoading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
-        ) : isError ? <p role="alert">Could not load upload privileges.</p> : trusted.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">No further upload privileges to review.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {trusted.map((u) => (
-              <div key={u.id} data-testid={`trusted-user-${u.id}`} className="w-full border-t py-3 text-sm break-words">
-                <strong>{u.username} · {u.trusted ? (u.bypass ? 'Trusted' : 'Trusted (bypass paused)') : u.restricted ? 'Restricted' : 'Manual review'}</strong>
-                <p>{u.count} qualifying · Picture Perfect: {u.earned ? new Date(u.earned).toLocaleDateString() : 'Not earned'}</p>
-                <p>{u.source || (u.trusted ? 'Legacy manual grant' : 'No recorded grant')}{u.granted && ` · ${new Date(u.granted).toLocaleDateString()}`}
-                  {u.revoked && ` · Last restricted ${new Date(u.revoked).toLocaleDateString()}`}</p>
-                {u.uncertain && <p>Owner review: prior revocation unknown. Invitation held.</p>}
-                {u.review && <p>Owner review: check invalidated or missing approvals.</p>}
-                {!!u.ambiguous && <p>{u.ambiguous} approvals without proof excluded.</p>}
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {!u.restricted && <Button variant="outline" disabled={toggleMutation.isPending} data-testid={`button-remove-trusted-${u.id}`} onClick={()=>{
-                    if(confirm(`Require review for ${u.username} until explicitly restored?`)) toggleMutation.mutate({userId:u.id,trusted:false});
-                  }}>{u.trusted?'Revoke':'Restrict'}</Button>}
-                  {u.restricted && <Button disabled={toggleMutation.isPending} onClick={()=>{
-                    if(confirm(`Restore trusted uploads for ${u.username}?`)) toggleMutation.mutate({userId:u.id,trusted:true,action:'restore'});
-                  }}>Restore trust</Button>}
-                  {(u.restricted || u.uncertain) && <Button variant="outline" disabled={toggleMutation.isPending} onClick={()=>{
-                    if(confirm(`Clear hold for ${u.username} after checking prior restrictions? Manual review stays on.`)) toggleMutation.mutate({userId:u.id,trusted:false,action:'clear'});
-                  }}>Clear hold only</Button>}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {pages.length>1 && <Button variant="outline" onClick={()=>setPages(pages.slice(0,-1))}>Previous</Button>}
-        {trusted.length===50 && <Button variant="outline" onClick={()=>setPages([...pages,trusted[49].id])}>Next</Button>}
-      </CardContent>
-    </Card>
-  );
 }
 
 export default function AdminImageApprovals() {
@@ -341,9 +220,6 @@ export default function AdminImageApprovals() {
         </div>
       </div>
 
-      {/* Trusted Uploaders */}
-      <TrustedUploadersCard />
-
       {/* Bulk actions toolbar */}
       {pendingSubmissions.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg border bg-white dark:bg-gray-900">
@@ -433,7 +309,7 @@ export default function AdminImageApprovals() {
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900 dark:text-white">{submission.user.username}</p>
+                    <p className="font-medium text-gray-900 dark:text-white"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${submission.userId}`}>{submission.user.username}</a></p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {new Date(submission.createdAt).toLocaleDateString()}

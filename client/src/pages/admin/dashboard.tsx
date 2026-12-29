@@ -84,7 +84,7 @@ const ADMIN_SECTIONS: AdminSection[] = [
     tools: [
       {
         title: "Manage Users",
-        description: "Look up users, edit plans and admin roles, grant lifetime Super Hero, troubleshoot accounts",
+        description: "View account activity and payments, manage plans, trusted uploaders and Image Admins",
         href: "/admin/users",
         icon: Users,
         color: "bg-blue-500",

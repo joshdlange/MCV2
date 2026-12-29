@@ -1,3 +1,6 @@
+import { UserDetails } from '@/components/admin/user-details';
+import type { Editor } from '@/components/admin/user-access';
+import { ShieldCheck, ShieldAlert, ChevronRight } from 'lucide-react';
 import { avatarUrl } from "@/lib/collectorAvatars";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,7 +38,20 @@ const STAGE_BADGE: Record<string, string> = {
   "Dormant": "bg-gray-200 text-gray-600 border-gray-300",
 };
 
-interface User {
+export interface AdminUser {
+  trustedUploader:boolean;
+  restricted:boolean;
+  photoHistory:boolean;
+  displayName?:string;
+  hasStripe:boolean;
+  billing?:{provider:string;status:string;interval?:string;reason:string;changedAt?:string;pendingAnnual?:number;recoveryEndsAt?:string};
+  marketingOptIn:boolean;
+  pushEnabled:boolean;
+  profileVisibility:string;
+  loginStreak:number;
+  nativeMobileLogins:number;
+  heardAbout?:string;
+  upgradedAt?:string;
   id: number;
   username: string;
   email: string;
@@ -60,7 +76,16 @@ interface User {
   totalLogins?: number;
 }
 
+type User = AdminUser;
 export default function AdminUsers() {
+  const [detailId,setDetailId]=useState<number|null>(()=>Number(new URLSearchParams(window.location.search).get('user')) || null);
+  const [limit,setLimit]=useState(100);
+  const [access,setAccess]=useState('all');
+  const editors=useQuery<Editor[]>({
+    queryKey:['/api/admin/image-admins'], staleTime:0,
+    queryFn:async()=> (await apiRequest('GET','/api/admin/image-admins')).json(),
+  });
+  const editorMap = new Map(editors.data?.map(e=>[e.id,e]));
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -73,8 +98,8 @@ export default function AdminUsers() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: users = [], isLoading } = useQuery({
-    queryKey: ['/api/admin/users'],
+  const { data: users = [], isLoading, isError, refetch } = useQuery<User[]>({
+    queryKey: ['/api/admin/users'], staleTime:0,
     queryFn: async () => {
       return apiRequest('GET', '/api/admin/users').then(res => res.json());
     }
@@ -176,11 +201,27 @@ export default function AdminUsers() {
     return true;
   };
 
+  const detail=users.find(u=>u.id===detailId);
+  const matchesAccess = (u:User) => {
+    switch(access){
+      case 'admin':return u.isAdmin;
+      case 'editor':return u.imageAdmin;
+      case 'former':return editorMap.has(u.id)&&!u.imageAdmin&&!u.isAdmin;
+      case 'trusted':return u.trustedUploader;
+      case 'restricted':return u.restricted;
+      case 'history':return u.photoHistory;
+      case 'comp':return !!u.complimentaryAccessGrantedAt || u.billing?.status==='complimentary';
+      case 'stripe':case 'apple':return u.billing?.provider===access;
+      case 'annual':case 'monthly':return u.billing?.interval===access;
+      case 'payment_declined':case 'cancellation_scheduled':case 'paying':return u.billing?.status===access;
+      default:return true;
+    }
+  };
   const filteredUsers = users
     .filter((user: User) => 
       (user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      matchesLevelFilter(user) &&
+      matchesLevelFilter(user) && matchesAccess(user) &&
       (stageFilter === 'all' || user.lifecycleStage === stageFilter)
     )
     .sort((a: User, b: User) => {
@@ -206,6 +247,7 @@ export default function AdminUsers() {
         bValue = b.collectorLevel || 0;
       }
       
+      if (aValue===bValue) return a.id-b.id;
       if (sortDirection === 'asc') {
         return aValue > bValue ? 1 : -1;
       } else {
@@ -214,11 +256,11 @@ export default function AdminUsers() {
     });
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-6 space-y-5 min-w-0 text-gray-900">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bebas tracking-wide text-gray-900">User Management</h1>
-          <p className="text-gray-600">Manage user accounts, permissions, and plans</p>
+          <h1 className="text-2xl font-bebas tracking-wide text-gray-900">Manage Users</h1>
+          <p className="text-gray-600">Select a user to view account details, payments and image permissions.</p>
         </div>
         
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -238,8 +280,8 @@ export default function AdminUsers() {
       </div>
 
       {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-        <div className="w-full sm:flex-1">
+      <div className="flex flex-wrap gap-3">
+        <div className="w-full lg:flex-1 lg:min-w-64">
           <Input
             placeholder="Search users by username or email..."
             value={searchQuery}
@@ -247,9 +289,29 @@ export default function AdminUsers() {
             className="bg-white"
           />
         </div>
-        <div className="flex gap-3 sm:gap-4">
+        <div className="flex flex-wrap w-full lg:w-auto gap-3">
+        <Select value={access} onValueChange={setAccess}>
+          <SelectTrigger aria-label="Filter by access" className="w-full sm:w-52 bg-white"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All access</SelectItem>
+            <SelectItem value="trusted">Trusted uploaders</SelectItem>
+            <SelectItem value="restricted">Restricted uploads</SelectItem>
+            <SelectItem value="history">Upload trust history</SelectItem>
+            <SelectItem value="editor">Image Admins</SelectItem>
+            <SelectItem value="former">Former image editors</SelectItem>
+            <SelectItem value="admin">Full admins</SelectItem>
+            <SelectItem value="comp">Complimentary</SelectItem>
+            <SelectItem value="stripe">Stripe</SelectItem>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="annual">Annual</SelectItem>
+            <SelectItem value="monthly">Monthly</SelectItem>
+            <SelectItem value="paying">Paying (renewing)</SelectItem>
+            <SelectItem value="cancellation_scheduled">Ending at renewal</SelectItem>
+            <SelectItem value="payment_declined">Payment recovery</SelectItem>
+          </SelectContent>
+        </Select>
         <Select value={levelFilter} onValueChange={setLevelFilter}>
-          <SelectTrigger className="flex-1 sm:flex-none sm:w-44 bg-white">
+          <SelectTrigger className="w-full sm:w-44 bg-white">
             <SelectValue placeholder="Collector Level" />
           </SelectTrigger>
           <SelectContent>
@@ -261,7 +323,7 @@ export default function AdminUsers() {
           </SelectContent>
         </Select>
         <Select value={stageFilter} onValueChange={setStageFilter}>
-          <SelectTrigger className="flex-1 sm:flex-none sm:w-52 bg-white">
+          <SelectTrigger className="w-full sm:w-52 bg-white">
             <SelectValue placeholder="Lifecycle Stage" />
           </SelectTrigger>
           <SelectContent>
@@ -274,16 +336,22 @@ export default function AdminUsers() {
         </div>
       </div>
 
+      {editors.isError && <button className="text-red-700 underline" onClick={()=>void editors.refetch()}>Editor history unavailable. Retry</button>}
+      <div className="flex flex-wrap gap-4 text-xs text-gray-600">
+        <strong>{filteredUsers.length.toLocaleString()} users</strong>
+        <span className="inline-flex gap-1 items-center"><ShieldCheck size={16} className="text-emerald-700"/>Trusted uploader</span>
+        <span className="inline-flex gap-1 items-center"><ShieldAlert size={16} className="text-amber-700"/>Restricted uploads</span>
+      </div>
       {/* Users Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
                 <th 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
                   onClick={() => handleSort('plan')}
                 >
                   <div className="flex items-center">
@@ -292,7 +360,7 @@ export default function AdminUsers() {
                   </div>
                 </th>
                 <th 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
                   onClick={() => handleSort('cardsInCollection')}
                 >
                   <div className="flex items-center">
@@ -301,7 +369,7 @@ export default function AdminUsers() {
                   </div>
                 </th>
                 <th 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
                   onClick={() => handleSort('collectorLevel')}
                 >
                   <div className="flex items-center">
@@ -309,12 +377,9 @@ export default function AdminUsers() {
                     {getSortIcon('collectorLevel')}
                   </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stage</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Platforms</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Onboarding</th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stage</th>
                 <th 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
                   onClick={() => handleSort('createdAt')}
                 >
                   <div className="flex items-center">
@@ -323,7 +388,7 @@ export default function AdminUsers() {
                   </div>
                 </th>
                 <th 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
                   onClick={() => handleSort('lastLogin')}
                 >
                   <div className="flex items-center">
@@ -331,27 +396,27 @@ export default function AdminUsers() {
                     {getSortIcon('lastLogin')}
                   </div>
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {isLoading ? (
+              {isError ? <tr><td colSpan={9} className="text-center p-5"><button className="underline text-red-700" onClick={()=>void refetch()}>Could not load users. Retry</button></td></tr> : isLoading || (access==='former' && editors.isLoading) ? (
                 <tr>
-                  <td colSpan={12} className="px-6 py-4 text-center text-gray-500">
+                  <td colSpan={9} className="px-3 py-3 text-center text-gray-500">
                     Loading users...
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="px-6 py-4 text-center text-gray-500">
+                  <td colSpan={9} className="px-3 py-3 text-center text-gray-500">
                     No users found
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((user: User) => (
-                  <tr key={user.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
+                filteredUsers.slice(0,limit).map((user: User) => (
+                  <tr key={user.id} className="hover:bg-gray-50 cursor-pointer" onClick={()=>setDetailId(user.id)}>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <button aria-label={`View details for ${user.username}`} className="flex items-center text-left group" onClick={()=>setDetailId(user.id)}>
                         <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center mr-3 overflow-hidden flex-shrink-0">
                           {(avatarUrl(user.collectorAvatarKey) ?? user.photoURL) ? (
                             <img
@@ -364,12 +429,17 @@ export default function AdminUsers() {
                           )}
                         </div>
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{user.username}</div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
+                          <div className="flex gap-1.5 items-center text-sm font-semibold text-gray-900 group-hover:underline">
+                            {user.username}
+                            {user.trustedUploader && <span title="Trusted uploader"><ShieldCheck aria-label="Trusted uploader" className="w-4 h-4 text-emerald-700"/></span>}
+                            {user.restricted && <span title="Restricted uploads"><ShieldAlert aria-label="Restricted uploads" className="w-4 h-4 text-amber-700"/></span>}
+                            <ChevronRight className="w-4 h-4 text-gray-400"/>
+                          </div>
+                          <div className="text-xs text-gray-500">{user.email}</div>
                         </div>
-                      </div>
+                      </button>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       {user.isAdmin ? (
                         <Badge className="bg-red-600 text-white border-red-600">
                           <Shield className="w-3 h-3 mr-1" />
@@ -384,7 +454,7 @@ export default function AdminUsers() {
                         <Badge className="bg-gray-100 text-gray-800 border-gray-300">User</Badge>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <Badge variant="secondary">{user.plan}</Badge>
                       {user.complimentaryAccessGrantedAt && (
                         <Badge className="ml-1 bg-blue-100 text-blue-800 border-blue-300" title="Complimentary access (protected from automatic billing downgrades)">
@@ -392,17 +462,17 @@ export default function AdminUsers() {
                         </Badge>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-3 py-3 whitespace-nowrap text-sm">
                       <span className={`font-medium ${(user.cardsInCollection || 0) > 0 ? 'text-green-700' : 'text-gray-400'}`}>
                         {user.cardsInCollection || 0}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-3 py-3 whitespace-nowrap text-sm">
                       <Badge className="bg-blue-100 text-blue-800 border-blue-300" title={`${user.totalXp ?? 0} XP`}>
                         Lv {user.collectorLevel || 1}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       {user.lifecycleStage ? (
                         <Badge className={STAGE_BADGE[user.lifecycleStage] || "bg-gray-100 text-gray-700 border-gray-300"}>
                           {user.lifecycleStage}
@@ -411,32 +481,16 @@ export default function AdminUsers() {
                         <span className="text-xs text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {user.platforms && user.platforms.length > 0 ? user.platforms.join(", ") : "—"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500" title="PC Binders · Wishlist · Images uploaded · Shared binders">
-                      {(user.pcBinderCount || 0) > 0 && <span className="mr-2">📁 {user.pcBinderCount}</span>}
-                      {(user.wishlistCount || 0) > 0 && <span className="mr-2">⭐ {user.wishlistCount}</span>}
-                      {(user.imagesUploaded || 0) > 0 && <span className="mr-2">🖼 {user.imagesUploaded}</span>}
-                      {(user.sharedBinders || 0) > 0 && <span>🔗 {user.sharedBinders}</span>}
-                      {!(user.pcBinderCount || user.wishlistCount || user.imagesUploaded || user.sharedBinders) && "—"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {user.onboardingComplete ? (
-                        <Badge className="bg-green-100 text-green-800 border-green-300">Complete</Badge>
-                      ) : (
-                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">Pending</Badge>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
                       {new Date(user.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
                       {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex justify-end gap-2">
+                    <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
+                      <div className="flex justify-end gap-2" onClick={e=>e.stopPropagation()}>
                         <Button
+                          aria-label={`Edit ${user.username}`}
                           variant="outline"
                           size="sm"
                           onClick={() => {
@@ -447,6 +501,7 @@ export default function AdminUsers() {
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button
+                          aria-label={`Delete ${user.username}`}
                           variant="destructive"
                           size="sm"
                           onClick={() => handleDeleteUser(user)}
@@ -464,6 +519,10 @@ export default function AdminUsers() {
         </div>
       </div>
 
+      {filteredUsers.length>limit && <Button variant="outline" onClick={()=>setLimit(n=>n+100)}>Show more ({limit} of {filteredUsers.length})</Button>}
+      {detailId && !detail && !isLoading && !isError && <p role="status">This account is unavailable.</p>}
+      {detail && <UserDetails key={detail.id} user={detail} editor={editorMap.get(detail.id)} onClose={()=>setDetailId(null)}
+        onEdit={()=>{setSelectedUser(detail);setDetailId(null);setIsEditOpen(true)}}/>}
       {/* Edit User Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">

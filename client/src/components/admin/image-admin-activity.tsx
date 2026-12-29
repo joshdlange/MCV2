@@ -55,9 +55,11 @@ function periodLabel(period: string, interval: Interval) {
 export default function ImageAdminActivity({
   imageAdmins,
   isLoading: editorsLoading = false,
+  fixedEditor = false,
 }: {
   imageAdmins: Editor[];
   isLoading?: boolean;
+  fixedEditor?: boolean;
 }) {
   const headingId = useId();
   const editorId = useId();
@@ -65,7 +67,7 @@ export default function ImageAdminActivity({
     try { return sessionStorage.getItem("image-admin-activity-editor"); } catch { return null; }
   });
   const [interval, setInterval] = useState<Interval>("day");
-  const editor = selectImageAdmin(imageAdmins, selectedId);
+  const editor = fixedEditor ? imageAdmins[0] : selectImageAdmin(imageAdmins, selectedId);
   const chooseEditor = (id: string) => {
     if (!id) return;
     setSelectedId(id);
@@ -97,7 +99,7 @@ export default function ImageAdminActivity({
 
   return (
     <section aria-labelledby={headingId} className="min-w-0 border-t border-gray-200 p-5">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex flex-col gap-4 flex-wrap md:flex-row md:items-start md:justify-between">
         <div>
           <h3 id={headingId} className="text-base font-semibold text-gray-900">Image activity</h3>
           <p className="mt-1 text-sm text-gray-600">
@@ -105,7 +107,7 @@ export default function ImageAdminActivity({
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="min-w-0 sm:w-64">
+          {!fixedEditor && <div className="min-w-0 sm:w-64">
             <label htmlFor={editorId} className="mb-1 block text-xs font-medium text-gray-600">Editor</label>
             <select id={editorId} value={editor ? String(editor.id) : ""}
               onChange={event => chooseEditor(event.target.value)}
@@ -114,7 +116,7 @@ export default function ImageAdminActivity({
               <option value="" disabled>Select an editor</option>
               {imageAdmins.map(item => <option key={item.id} value={String(item.id)}>{item.username}</option>)}
             </select>
-          </div>
+          </div>}
           <div role="group" aria-label="Activity interval" className="flex gap-1 rounded-md border border-gray-200 bg-gray-50 p-1">
             {(["day", "week"] as const).map((value) => (
               <Button key={value} type="button" size="sm" variant="ghost" aria-pressed={interval === value}

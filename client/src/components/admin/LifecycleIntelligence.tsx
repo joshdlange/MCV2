@@ -245,7 +245,7 @@ function SubscriptionTruthPanel() {
                       return (
                         <tr key={customer.userId}>
                           <td className="p-2.5">
-                            <p className="font-medium text-gray-900">{customer.username || `User ${customer.userId}`}</p>
+                            <p className="font-medium text-gray-900"><a className="hover:underline" target="_blank" rel="noopener noreferrer" title="Open in Manage Users" href={`/admin/users?user=${customer.userId}`}>{customer.username || `User ${customer.userId}`}</a></p>
                             <p className="text-xs text-gray-500">{customer.email || `User ID ${customer.userId}`}</p>
                           </td>
                           <td className="p-2.5">

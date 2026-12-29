@@ -1,3 +1,4 @@
+import { registerUserDetails } from "./adminUserDetails";
 import { registerHeroBilling, deployedBilling } from "./heroBillingRoutes";
 import { ownSchedule, subscriptionInterval } from "./services/heroBilling";
 // The release build folds this constant and removes preview-only branches.
@@ -847,6 +848,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   });
 
   // Admin users endpoint - matches frontend expectation
+  registerUserDetails(app, authenticateUser, stripe, deployedBilling);
   app.get("/api/admin/users", authenticateUser, async (req: any, res) => {
     try {
       if (!req.user.isAdmin) {
@@ -856,7 +858,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       // All aggregates are set-based (GROUP BY user_id) so this stays fast
       // regardless of user count — no per-user queries.
       const { getLifecycleUserRows } = await import('./services/lifecycleIntelligence');
-      const [users, cardCountsResult, badgeXpResult, imageCountResult, ledgerXpResult, lifecycleMap] = await Promise.all([
+      const [users, cardCountsResult, badgeXpResult, imageCountResult, ledgerXpResult, lifecycleMap, controls] = await Promise.all([
         storage.getAllUsers(),
         db.execute(sql`
           SELECT user_id, COUNT(*) as card_count 
@@ -864,7 +866,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           GROUP BY user_id
         `),
         db.execute(sql`
-          SELECT ub.user_id, SUM(
+          SELECT ub.user_id, bool_or(b.name='Picture Perfect') AS perfect, SUM(
             COALESCE(b.points, CASE LOWER(COALESCE(b.rarity, 'bronze'))
               WHEN 'bronze' THEN 10
               WHEN 'silver' THEN 25
@@ -886,22 +888,28 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         db.execute(sql`
           SELECT user_id, SUM(points) as ledger_xp
           FROM xp_events
-          WHERE event_type IN ('card_added', 'subset_binder_share_first', 'subset_binder_share_daily')
+          WHERE event_type IN ('card_added', 'subset_binder_share_first', 'subset_binder_share_daily', 'feed_reaction')
           GROUP BY user_id
         `),
         getLifecycleUserRows(),
+        db.execute(sql`select user_id, restricted from photo_controls`),
       ]);
+      const holds = new Map(controls.rows.map(c => [Number(c.user_id), Boolean(c.restricted)]));
 
       const cardCountMap = new Map<number, number>();
       for (const row of cardCountsResult.rows as any[]) {
         cardCountMap.set(row.user_id, parseInt(row.card_count));
       }
+      const perfect = new Set<number>();
       const badgeXpMap = new Map<number, number>();
       for (const row of badgeXpResult.rows as any[]) {
+        if (row.perfect) perfect.add(row.user_id);
         badgeXpMap.set(row.user_id, parseInt(row.badge_xp) || 0);
       }
+      const imageCountMap = new Map<number,number>();
       const imageXpMap = new Map<number, number>();
       for (const row of imageCountResult.rows as any[]) {
+        imageCountMap.set(row.user_id, Number(row.approved_count));
         imageXpMap.set(row.user_id, imageContributionXp(parseInt(row.approved_count) || 0));
       }
       const ledgerXpMap = new Map<number, number>();
@@ -915,7 +923,16 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           + (ledgerXpMap.get(user.id) || 0);
         const lc = lifecycleMap.get(user.id);
         return {
-          ...user,
+          id: user.id, username: user.username, email: user.email, displayName: user.displayName,
+          collectorAvatarKey: user.collectorAvatarKey, isAdmin: user.isAdmin, imageAdmin: user.imageAdmin,
+          trustedUploader: user.trustedUploader, restricted: holds.get(user.id) ?? false,
+          photoHistory: holds.has(user.id) || user.trustedUploader || (imageCountMap.get(user.id) || 0) >= 30 || perfect.has(user.id),
+          plan: user.plan, complimentaryAccessGrantedAt: user.complimentaryAccessGrantedAt,
+          onboardingComplete: user.onboardingComplete, createdAt: user.createdAt, lastLogin: user.lastLogin,
+          totalLogins: user.totalLogins, loginStreak: user.loginStreak, nativeMobileLogins: user.nativeMobileLogins,
+          marketingOptIn: user.marketingOptIn, pushEnabled: user.pushEnabled, profileVisibility: user.profileVisibility,
+          heardAbout: user.heardAbout, upgradedAt: user.upgradedAt, hasStripe: !!user.stripeCustomerId,
+          billing: lc?.billing,
           photoURL: normalizeTrustedAvatarUrl(user.photoURL),
           cardsInCollection: cardCountMap.get(user.id) || 0,
           totalXp,
@@ -930,7 +947,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         };
       });
       
-      res.json(usersWithCounts);
+      res.set("Cache-Control", "private, no-store").json(usersWithCounts);
     } catch (error) {
       console.error('Get admin users error:', error);
       res.status(500).json({ message: "Failed to fetch users" });
@@ -1009,8 +1026,12 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   app.post("/api/admin/image-admins", authenticateUser, async (req: any, res) => {
     try {
       if (!req.user.isAdmin) return res.status(403).json({ message: 'Admin access required' });
-      const { username } = z.object({ username: z.string().trim().min(1).max(100) }).strict().parse(req.body);
-      const [target] = await db.select().from(users).where(ilike(users.username, username)).limit(1);
+      const input = z.union([
+        z.object({ userId: z.number().int().positive() }).strict(),
+        z.object({ username: z.string().trim().min(1).max(100) }).strict(),
+      ]).parse(req.body);
+      const [target] = await db.select().from(users).where("userId" in input
+        ? eq(users.id, input.userId) : eq(users.username, input.username)).limit(1);
       if (!target) return res.status(404).json({ message: 'Username not found' });
 
       if (!target.imageAdmin) {

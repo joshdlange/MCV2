@@ -97,6 +97,7 @@ const PER_USER_CTE = sql`
 `;
 
 export interface LifecycleUserRow {
+  billing?: Omit<Awaited<ReturnType<typeof getSubscriptionTruthOverview>>['customers'][number], 'userId'|'email'|'username'>;
   userId: number;
   stage: string;
   pcBinderCount: number;
@@ -142,6 +143,8 @@ export async function getLifecycleUserRows(): Promise<Map<number, LifecycleUserR
   for (const customer of truth.customers) {
     const row = map.get(customer.userId);
     if (!row) continue;
+    const {userId, username, email, ...billing} = customer;
+    row.billing = billing;
     if (["paying", "complimentary", "cancellation_scheduled", "payment_declined"].includes(customer.status)) {
       row.stage = "Super Hero";
     } else if (["churned_canceled", "churned_declined"].includes(customer.status)) {
