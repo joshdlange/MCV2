@@ -13,6 +13,7 @@ import {
   handleVaultCoverLevelUp,
   markVaultCoverFlag,
   selectVaultCover,
+  publicVaultCoverId,
 } from "../services/vaultCoverService";
 
 const RUN_TAG = `vault-covers-test-${Date.now()}`;
@@ -66,7 +67,7 @@ test("registry ids are unique and slug-safe", () => {
   assert.equal(displayableCoverId("inferno"), "inferno");
 });
 
-test("new collector: original red only, announcement + NEW pending", async () => {
+test("new collector: original red by default, announcement + NEW pending", async () => {
   const id = await createUser();
   const s = await getVaultCoverState(id);
   assert.equal(s.level, 1);
@@ -85,12 +86,12 @@ test("existing mid/high collectors qualify immediately with no launch notificati
   const mid = await createUser("SIDE_KICK");
   const high = await createUser("SUPER_HERO");
   await giveXp(mid, xpForLevel(6));
-  await giveXp(high, xpForLevel(6)); // same level, different plan → identical rules
+  await giveXp(high, xpForLevel(6)); // same level, different plan → identical earned rewards
   const a = await getVaultCoverState(mid);
   const b = await getVaultCoverState(high);
   assert.equal(a.level, 6);
   assert.equal(a.unlockedCount, 6); // original + levels 2..6
-  assert.deepEqual(a.covers.map((c) => c.unlocked), b.covers.map((c) => c.unlocked));
+  assert.deepEqual(a.covers.filter(c=>c.unlock!=="super_hero"), b.covers.filter(c=>c.unlock!=="super_hero"));
   assert.equal(a.selectedCoverId, "original"); // nobody's banner changes automatically
   assert.equal((await coverNotifications(mid)).length, 0);
 
@@ -171,7 +172,7 @@ test("color covers unlock after the first card, stay unlocked, and never affect 
   const [card] = await db.select({ id: cards.id }).from(cards).limit(1);
   await db.insert(userCollections).values({ userId: id, cardId: card.id } as any);
   s = await getVaultCoverState(id);
-  assert.ok(s.covers.filter((c) => c.unlock).every((c) => c.unlocked));
+  assert.ok(s.covers.filter((c) => c.unlock === "first_card").every((c) => c.unlocked));
   assert.equal(s.unlockedCount, 1); // counts only level-earned art
   assert.equal(await selectVaultCover(id, colors[0].id), colors[0].id);
   assert.equal(displayableCoverId(colors[0].id), colors[0].id);
@@ -179,7 +180,7 @@ test("color covers unlock after the first card, stay unlocked, and never affect 
   // Emptying the collection keeps colors available.
   await db.delete(userCollections).where(eq(userCollections.userId, id));
   s = await getVaultCoverState(id);
-  assert.ok(s.covers.filter((c) => c.unlock).every((c) => c.unlocked));
+  assert.ok(s.covers.filter((c) => c.unlock === "first_card").every((c) => c.unlocked));
   assert.equal(s.selectedCoverId, colors[0].id);
 });
 
@@ -195,7 +196,36 @@ test("announcement count shows level-earned covers only, at levels 1, 5, 10 and 
     assert.equal(s.level, level);
     assert.equal(s.totalCount, levelArt);
     assert.equal(s.unlockedCount, level); // original + levels 2..level (unchanged gallery figure)
-    assert.equal(s.covers.filter((c) => c.unlock && c.unlocked).length, colors); // color covers still unlocked
+    assert.equal(s.covers.filter((c) => c.unlock === "first_card" && c.unlocked).length, colors); // color covers still unlocked
     assert.equal(earnedLevelCoverCount(s.covers), level - 1); // popup: earned beyond the original
   }
+});
+
+test('free art needs no card, the 12-cover pack follows the owner plan, and neither counts as XP art', async () => {
+  const id = await createUser();
+  const state = await getVaultCoverState(id);
+  const free = state.covers.filter(c=>c.unlock==='free');
+  const pack = state.covers.filter(c=>c.unlock==='super_hero');
+  assert.equal(free.length,7);
+  assert.equal(pack.length,12);
+  assert.equal(state.totalCount,25);
+  assert.equal(coversUnlockedBetween(1,50).length,24);
+  assert.ok(free.every(c=>c.unlocked));
+  assert.ok(pack.every(c=>!c.unlocked));
+  for (const c of free) assert.equal(await selectVaultCover(id,c.id),c.id);
+  await giveXp(id, xpForLevel(50));
+  for (const c of pack) await assert.rejects(selectVaultCover(id,c.id),(e:any)=>e.status===403);
+  assert.equal((await getVaultCoverState(id)).selectedCoverId,free.at(-1)!.id);
+  await db.update(users).set({plan:'SUPER_HERO'}).where(eq(users.id,id));
+  for(const c of pack) assert.equal(await selectVaultCover(id,c.id),c.id);
+  const member=await getVaultCoverState(id);
+  assert.ok(member.covers.filter(c=>c.unlock==='super_hero').every(c=>c.unlocked));
+  assert.equal(publicVaultCoverId(member.selectedCoverId,'SUPER_HERO'),pack.at(-1)!.id);
+  await db.update(users).set({plan:'SIDE_KICK'}).where(eq(users.id,id));
+  assert.equal(publicVaultCoverId(member.selectedCoverId,'SIDE_KICK'),null);
+  assert.equal((await getVaultCoverState(id)).selectedCoverId,'original');
+  await assert.rejects(selectVaultCover(id,member.selectedCoverId),(e:any)=>e.status===403);
+  const recorded=await db.select().from(userVaultCoverUnlocks).where(eq(userVaultCoverUnlocks.userId,id));
+  assert.ok(!recorded.some(row=>[...free,...pack].some(c=>c.id===row.coverId)));
+  assert.equal((await coverNotifications(id)).length,0);
 });

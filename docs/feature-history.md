@@ -114,7 +114,7 @@ Updated `weeklyDigestTemplate` to include iOS App Store section (https://apps.ap
 
 ## Vault Covers (earned profile banners) — Dec 2026
 
-One cover per Collector Level, earned only through XP levels (never subscription-gated, no XP awarded).
+One earned cover per Collector Level through 25, never subscription-gated. Dec 29, 2026 (development, not published): 7 additional free designs require no card. The separate 12-design SUPER_HERO pack can be previewed by everyone but saving and public display require the owner’s SUPER_HERO plan. On downgrade, the original red banner displays without erasing the saved preference. Neither group affects level counts, XP or notifications.
 
 - **Registry:** `shared/vaultCovers.ts` (id, name, description, level, order, active, focal). Server validation and gallery both read it.
 - **Artwork:** `client/src/assets/vault-covers/<id>.webp` (≈1800px wide banner) + `<id>-thumb.webp` (480×160 gallery thumb). Bundled by Vite with hashed, long-cacheable URLs; shared by every collector.

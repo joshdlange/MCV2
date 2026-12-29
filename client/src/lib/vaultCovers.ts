@@ -1,3 +1,4 @@
+import type { VaultCover } from "@shared/vaultCovers";
 /**
  * Vault Cover artwork lookup. Covers are defined in shared/vaultCovers.ts;
  * artwork lives in client/src/assets/vault-covers/<id>.webp (banner) and
@@ -31,7 +32,7 @@ export const VAULT_COVERS_QUERY_KEY = ["/api/vault-covers"] as const;
 export interface VaultCoverStateDto {
   level: number;
   selectedCoverId: string;
-  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: "first_card"; unlocked: boolean }>;
+  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: VaultCover["unlock"]; unlocked: boolean }>;
   unlockedCount: number;
   totalCount: number;
   nextUnlock: { id: string; name: string; level: number } | null;

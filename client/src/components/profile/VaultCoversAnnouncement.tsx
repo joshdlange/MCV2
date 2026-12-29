@@ -61,7 +61,7 @@ export function VaultCoversAnnouncement() {
 
   const username = profile?.username || currentUser?.username;
   const earned = earnedCovers;
-  const peek = data.covers.filter((c) => c.id !== "original").slice(0, 3);
+  const peek = data.covers.filter((c) => c.unlock === "free").slice(0, 3);
 
   const acknowledge = async () => {
     setClosed(true);
@@ -95,15 +95,14 @@ export function VaultCoversAnnouncement() {
               Customize Your Vault!
             </DialogTitle>
             <DialogDescription className="text-zinc-300">
-              Your collection isn't the only thing worth showing off. Unlock exclusive profile backgrounds as you
-              level up and make your Vault uniquely yours.
+              Choose from 7 free covers, earn more as you level up, or explore the exclusive SUPER_HERO Cover Pack.
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm text-zinc-300 flex items-start gap-2">
             <ComicBolt className="w-4 h-4 text-yellow-300 mt-0.5 shrink-0" />
             {earned > 0
               ? <span>You've already unlocked <span className="font-bold text-yellow-300">{earned} Vault Cover{earned === 1 ? "" : "s"}</span>!</span>
-              : <span>You've already been collecting and earning XP — reach Level {data.nextUnlock?.level ?? 2} for your first new cover.</span>}
+              : <span>You've already been collecting and earning XP — reach Level {data.nextUnlock?.level ?? 2} for your first level reward.</span>}
           </p>
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <Button onClick={explore} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold" data-testid="button-explore-vault-covers">

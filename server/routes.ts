@@ -6417,7 +6417,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           sellerRating: targetUser.sellerRating,
           collectorAvatarKey: targetUser.collectorAvatarKey,
           collectorFocus: targetUser.collectorFocus,
-          vaultCoverId: publicVaultCoverId(targetUser.vaultCoverId),
+          vaultCoverId: publicVaultCoverId(targetUser.vaultCoverId, targetUser.plan),
         },
         stats: publicStats,
         xp,

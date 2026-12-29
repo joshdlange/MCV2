@@ -1,7 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { users, userCollections, userVaultCoverUnlocks } from "../../shared/schema";
 import {
+  type VaultCover,
   ORIGINAL_COVER_ID,
   activeVaultCovers,
   coversForLevel,
@@ -70,7 +71,7 @@ async function unlockedSet(userId: number, level: number): Promise<Set<string>> 
 export interface VaultCoverState {
   level: number;
   selectedCoverId: string | null;
-  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: "first_card"; unlocked: boolean }>;
+  covers: Array<{ id: string; name: string; description: string; level: number; focal?: string; swatch?: string; unlock?: VaultCover["unlock"]; unlocked: boolean }>;
   unlockedCount: number;
   totalCount: number;
   nextUnlock: { id: string; name: string; level: number } | null;
@@ -89,6 +90,7 @@ export async function getVaultCoverState(userId: number): Promise<VaultCoverStat
 
   const [u] = await db
     .select({
+      plan: users.plan,
       vaultCoverId: users.vaultCoverId,
       announcedAt: users.vaultCoversAnnouncedAt,
       seenAt: users.vaultCoversSeenAt,
@@ -105,13 +107,13 @@ export async function getVaultCoverState(userId: number): Promise<VaultCoverStat
     focal: c.focal,
     swatch: c.swatch,
     unlock: c.unlock,
-    unlocked: unlocked.has(c.id),
+    unlocked: c.unlock === "super_hero" ? u?.plan === "SUPER_HERO" : c.unlock === "free" || unlocked.has(c.id),
   }));
   const next = covers.filter((c) => !c.unlocked && !c.unlock).sort((a, b) => a.level - b.level)[0] ?? null;
 
   return {
     level,
-    selectedCoverId: displayableCoverId(u?.vaultCoverId) ?? ORIGINAL_COVER_ID,
+    selectedCoverId: displayableCoverId(u?.vaultCoverId, u?.plan) ?? ORIGINAL_COVER_ID,
     covers,
     // Counts cover level-earned art; color covers are shown as their own group.
     unlockedCount: covers.filter((c) => c.unlocked && !c.unlock).length,
@@ -136,7 +138,15 @@ export async function selectVaultCover(userId: number, coverId: unknown): Promis
   const cover = getVaultCover(coverId);
   if (!cover || !cover.active) throw new VaultCoverError(404, "Cover not available");
 
-  if (cover.id !== ORIGINAL_COVER_ID) {
+  // Membership can change between opening the gallery and saving. Check it
+  // on the write itself. No permanent unlock row is created for pack covers.
+  if (cover.unlock === "super_hero") {
+    const [saved] = await db.update(users).set({ vaultCoverId: cover.id })
+      .where(and(eq(users.id, userId), eq(users.plan, "SUPER_HERO"))).returning({ id: users.id });
+    if (!saved) throw new VaultCoverError(403, "This cover requires SUPER_HERO membership.");
+    return cover.id;
+  }
+  if (cover.id !== ORIGINAL_COVER_ID && cover.unlock !== "free") {
     const { progress } = await computeUserXp(userId);
     await recordLevelUnlocks(userId, progress.level);
     const unlocked = await unlockedSet(userId, progress.level);
@@ -199,7 +209,7 @@ export async function handleVaultCoverLevelUp(userId: number, level: number): Pr
 }
 
 /** Public display value for a profile banner (null = original red). */
-export function publicVaultCoverId(selected: string | null | undefined): string | null {
-  return displayableCoverId(selected);
+export function publicVaultCoverId(selected: string | null | undefined, ownerPlan: string): string | null {
+  return displayableCoverId(selected, ownerPlan);
 }
 

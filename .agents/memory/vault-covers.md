@@ -5,7 +5,11 @@ description: Owner decisions for level-earned profile banners and how unlock not
 
 One cover per Collector Level (owner's change to the original brief); level 1 = original red. Owner supplies more art as collectors reach higher levels; ask who is highest when asked.
 **Why:** owner wants every level to unlock something and plans to keep adding art.
-**How to apply:** new covers = registry entry + webp pair only; never gate by subscription or award XP; level→art mapping was the agent's choice and owner may reorder.
+**How to apply:** level covers = registry entry + webp pair only; never gate earned rewards by subscription or award XP; level→art mapping was the agent's choice and owner may reorder.
+
+The owner chose “SUPER_HERO exclusive” rather than early access for the 12 unmarked designs in the December 29 pack. The 7 marked Free need no collection activity.
+**Why:** encourage collectors to change artwork and offer a distinct upgrade benefit.
+**How to apply:** keep pack and free art separate from XP level rewards, including in counts and notifications.
 
 Notification baseline: a null notified-level is set silently, so existing collectors never get a backlog; only later level gains notify (one consolidated notice).
 **Why:** brief forbids launch notification floods and mass backfill writes.

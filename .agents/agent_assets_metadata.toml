@@ -1962,3 +1962,17 @@ mtime_ms = 1798507527767
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/ae1dbb05-3a2e-472d-9ed5-2c243ac3222c/38b3619a-09c8-4642-b947-c6fd9a7d2e57"
 storage_version_token = "1798507533438284"
 content_type = "image/png"
+
+[[outputs]]
+id = "R7mEERbRoPx3ARWRgvUcW"
+uri = "file://generated-artifacts/cover-preview.jpg"
+type = "image"
+title = "Vault Cover gallery preview"
+description = "Free covers, Side Kick pack preview and SUPER_HERO member selection, using sample accounts."
+logical_id = "bc3c89eb-5212-47bd-9e4a-2ba91ee3c967"
+content_hash = "sha256:9579ef61a4b506a14fd828021d345f9f10b400b8e0d18ddcfc9634ad91a12c11"
+size = 257057
+mtime_ms = 1798559209935
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/bc3c89eb-5212-47bd-9e4a-2ba91ee3c967/ce702310-f36f-4c20-b50d-7b1fd7a5b9d0"
+storage_version_token = "1798559281796597"
+content_type = "image/jpeg"

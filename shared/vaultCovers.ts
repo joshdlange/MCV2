@@ -29,7 +29,7 @@ export interface VaultCover {
    * They unlock once the collector adds their first card (`unlock`), not by level.
    */
   swatch?: string;
-  unlock?: "first_card";
+  unlock?: "first_card" | "free" | "super_hero";
 }
 
 /** Solid comic-style color: dark-to-bright diagonal so white banner buttons always read. */
@@ -61,6 +61,27 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "symbiote-maw", name: "Symbiote Maw", description: "Fangs, drool and a very long tongue.", level: 23, active: true },
   { id: "vault-chamber", name: "Vault Chamber", description: "A gleaming steel chamber lit in cool blue.", level: 24, active: true },
   { id: "fireworks", name: "Fireworks", description: "A burst of pink and gold fireworks.", level: 25, active: true, focal: "58% 5%" },
+
+  // Standalone artwork, in supplied order. Neither group is an XP unlock.
+  { id: "magnetic-dominion", name: "Magnetic Dominion", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 101, active: true, focal: "78% 50%" },
+  { id: "mags-mags-mags", name: "Mags! Mags! Mags!", description: "Free for everyone.", level: 1, unlock: "free", order: 102, active: true, focal: "74% 50%" },
+  { id: "mystic-dimensions", name: "Mystic Dimensions", description: "Free for everyone.", level: 1, unlock: "free", order: 103, active: true, focal: "74% 50%" },
+  { id: "the-great-hunt", name: "The Great Hunt", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 104, active: true, focal: "62% 50%" },
+  { id: "jarvis", name: "Jarvis? You there?", description: "Free for everyone.", level: 1, unlock: "free", order: 105, active: true, focal: "65% 50%" },
+  { id: "fallen-grace", name: "Fallen Grace", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 106, active: true, focal: "54% 50%" },
+  { id: "different-vault", name: "A different vault", description: "Free for everyone.", level: 1, unlock: "free", order: 107, active: true, focal: "60% 50%" },
+  { id: "you-smell-that", name: "You smell that?", description: "Free for everyone.", level: 1, unlock: "free", order: 108, active: true, focal: "65% 50%" },
+  { id: "burnt-rubber", name: "Burnt Rubber", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 109, active: true, focal: "71% 50%" },
+  { id: "doom-reigns", name: "Doom Reigns", description: "Free for everyone.", level: 1, unlock: "free", order: 110, active: true, focal: "65% 50%" },
+  { id: "wakanda-forever", name: "Wakanda Forever", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 111, active: true, focal: "61% 50%" },
+  { id: "mindblade", name: "Mindblade", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 112, active: true, focal: "65% 50%" },
+  { id: "reality-unbound", name: "Reality unbound", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 113, active: true, focal: "70% 50%" },
+  { id: "infinity-ascendant", name: "Infinity Ascendant", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 114, active: true, focal: "74% 50%" },
+  { id: "gobbys-grin", name: "Gobby's Grin", description: "Free for everyone.", level: 1, unlock: "free", order: 115, active: true, focal: "78% 50%" },
+  { id: "hypnotic-fishbowl", name: "Hypnotic Fishbowl", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 116, active: true, focal: "55% 50%" },
+  { id: "behind-blue-eyes", name: "Behind Blue Eyes", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 117, active: true, focal: "61% 50%" },
+  { id: "unbreakable-bub", name: "Unbreakable, bub.", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 118, active: true, focal: "65% 50%" },
+  { id: "parks-wreck", name: "Parks & Wreck", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 119, active: true, focal: "70% 50%" },
 
   // Color covers — free for every collector after their first card.
   { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },
@@ -119,8 +140,8 @@ export function coversUnlockedBetween(fromLevel: number, toLevel: number): Vault
  * The cover id a profile should actually display: a selected, still-active
  * cover, otherwise the original red banner (represented as null).
  */
-export function displayableCoverId(selected: string | null | undefined): string | null {
+export function displayableCoverId(selected: string | null | undefined, ownerPlan?: string): string | null {
   const c = getVaultCover(selected);
-  if (!c || !c.active || c.id === ORIGINAL_COVER_ID) return null;
+  if (!c || !c.active || c.id === ORIGINAL_COVER_ID || (c.unlock === "super_hero" && ownerPlan !== "SUPER_HERO")) return null;
   return c.id;
 }

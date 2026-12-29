@@ -16,6 +16,7 @@ import type { XpProgress } from "@shared/xp";
 import { XP_PER_APPROVED_IMAGE, XP_FIRST_APPROVED_IMAGE_BONUS } from "@shared/xp";
 import BadgeIcon from "@/components/profile/BadgeIcon";
 import { avatarUrl } from "@/lib/collectorAvatars";
+import { UpgradeModal } from "@/components/subscription/upgrade-modal";
 import { VaultCoverGallery } from "@/components/profile/VaultCoverGallery";
 import { VAULT_COVERS_QUERY_KEY, type VaultCoverStateDto } from "@/lib/vaultCovers";
 import { CollectionValueList } from "@/components/collection/collection-value-list";
@@ -157,6 +158,7 @@ function CollectorProfileView({ username }: { username: string }) {
   // Tab switches only change this state; nothing remounts above the panels,
   // so the entrance sequence never replays on a tab change or refetch.
   // Vault Covers: ?vaultCovers=open[&highlight=<id>] opens the gallery (announcement / notifications).
+  const [coverUpgrade,setCoverUpgrade] = useState(false);
   const [coverGalleryOpen, setCoverGalleryOpen] = useState(() =>
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("vaultCovers") === "open");
   const [coverHighlight, setCoverHighlight] = useState<string | null>(() =>
@@ -462,9 +464,13 @@ function CollectorProfileView({ username }: { username: string }) {
           open={coverGalleryOpen}
           onOpenChange={(o) => { setCoverGalleryOpen(o); if (!o) setCoverHighlight(null); }}
           highlightId={coverHighlight}
+          onUpgrade={()=>{setCoverGalleryOpen(false); setCoverUpgrade(true)}}
         />
       )}
 
+      {isOwnProfile && coverUpgrade && <UpgradeModal isOpen currentPlan={user.plan} trigger="vault_covers"
+        title="Unlock the SUPER_HERO Cover Pack" description="Choose from 12 exclusive Vault Covers while you're a SUPER_HERO."
+        onClose={()=>{setCoverUpgrade(false);setCoverGalleryOpen(true)}}/>}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
         <ProfileSnapshot tiles={snapshot} />
 

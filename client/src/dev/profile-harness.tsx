@@ -100,7 +100,7 @@ const profile = {
     bio: empty ? undefined : "Chasing every 90s Marvel insert I can find. Masterpieces, Flair Powerblast and anything Spider-Man.",
     location: empty ? undefined : "Chicago, IL", website: empty ? undefined : "https://example.com/vault",
     instagramUrl: empty ? undefined : "https://instagram.com/sample", whatnotUrl: undefined,
-    isAdmin: false, plan: scenario === "visitor" || empty ? "SIDE_KICK" : "SUPER_HERO", createdAt: "2025-03-14T00:00:00Z",
+    isAdmin: false, plan: scenario === "visitor" || empty || params.has("sidekick") ? "SIDE_KICK" : "SUPER_HERO", createdAt: "2025-03-14T00:00:00Z",
     collectorAvatarKey: null, photoURL: undefined,
     collectorFocus: empty ? null : "1990s Marvel inserts and Spider-Man",
     vaultCoverId: params.get("cover") ?? (empty ? null : scenario === "visitor" ? "electric-surge" : scenario === "max" ? "cosmic-power" : "crimson-city"),
@@ -267,6 +267,7 @@ const previewFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   // ?live: no sample data at all; every request reaches the dev server (the
   // QA script attaches a real collector's token), for functional tests.
   if (APP_MODE && params.has("live")) return realFetch(input as any, init);
+  if (!APP_MODE && url.pathname === "/api/vault-covers") return json(queryClient.getQueryData(VAULT_COVERS_QUERY_KEY));
   if (url.pathname.endsWith("/top-cards") || url.pathname === "/api/collection/value") return json(valueResponse(url.searchParams));
   if (APP_MODE && url.pathname === "/api/card-sets") return realFetch(input as any, init);
   if (APP_MODE && url.pathname.startsWith("/api/favorite-sets")) return previewFavoriteSets(url, init);
@@ -290,10 +291,10 @@ export function mountProfilePreview() {
   queryClient.setQueryData(k("contributions"), { approved: profile.approvedContributions, pending: isOwner && !empty ? 3 : 0, xpEarned: profile.approvedContributions * 50, showAttribution: true });
   queryClient.setQueryData(k("follow-info"), follow);
   queryClient.setQueryData(["/api/badges/unlock-stats"], Object.fromEntries(BADGES.map(([id], i) => [id, { earnedCount: 40 - i, percent: 62 - i * 2 }])));
-  const covers = VAULT_COVERS.filter((c) => c.active).map((c) => ({ id: c.id, name: c.name, description: c.description, level: c.level, focal: c.focal, swatch: c.swatch, unlocked: c.level <= profile.xp.level }));
+  const covers = VAULT_COVERS.filter((c) => c.active).map((c) => ({ id: c.id, name: c.name, description: c.description, level: c.level, focal: c.focal, swatch: c.swatch, unlock: c.unlock, unlocked: c.unlock === "super_hero" ? profile.user.plan === "SUPER_HERO" : c.unlock === "first_card" ? !empty : c.level <= profile.xp.level }));
   queryClient.setQueryData(VAULT_COVERS_QUERY_KEY, {
     level: profile.xp.level, selectedCoverId: profile.user.vaultCoverId ?? "original", covers,
-    unlockedCount: covers.filter((c) => c.unlocked).length, totalCount: covers.length, nextUnlock: null, announcementPending: false, galleryNew: true,
+    unlockedCount: covers.filter((c) => !c.unlock && c.unlocked).length, totalCount: covers.filter(c=>!c.unlock).length, nextUnlock: null, announcementPending: false, galleryNew: true,
   });
 
   const social = params.has("social") || window.location.pathname.startsWith("/__dev/profile/social");
