@@ -1,4 +1,4 @@
-import { optimizedImageUrl } from "@/lib/utils";
+import { SearchCardImage } from "@/components/cards/search-card-image";
 import { useFavoriteSets } from "@/hooks/use-favorite-sets";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -544,16 +544,6 @@ export default function BrowseCards() {
 
   const handleFavoriteSet = (setId: number) => toggleFavoriteSet(setId);
 
-  const convertGoogleDriveUrl = (url: string) => {
-    if (url.includes('drive.google.com')) {
-      const fileId = url.match(/\/d\/([a-zA-Z0-9-_]+)/)?.[1];
-      if (fileId) {
-        return `https://drive.google.com/uc?export=view&id=${fileId}`;
-      }
-    }
-    return url;
-  };
-
   const handleAddAllToCollection = (setId: number) => {
     addAllMutation.mutate(setId);
   };
@@ -988,19 +978,7 @@ export default function BrowseCards() {
                       onClick={() => setSelectedCard(card)}
                     >
                       <div className="aspect-[2.5/3.5] bg-gray-100 rounded-t-lg overflow-hidden shrink-0">
-                        {card.frontImageUrl ? (
-                          <img
-                            src={optimizedImageUrl(card.frontImageUrl, 300)}
-                            alt={card.name}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            No Image
-                          </div>
-                        )}
+                        <SearchCardImage src={card.frontImageUrl} alt={card.name} />
                       </div>
                       <div className="p-2 flex flex-col flex-1 min-w-0">
                         <p className="text-xs font-medium text-gray-900 truncate mb-1" title={card.name}>{card.name}</p>
