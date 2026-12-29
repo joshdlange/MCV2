@@ -1934,3 +1934,31 @@ mtime_ms = 1798506196046
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/79981003-bb2d-4480-99d5-b5b495bd8139/bd0717d6-4824-41cd-8aea-26662f36885d"
 storage_version_token = "1798506281166092"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "gOx61eejjx5MrkF0M9uAw"
+uri = "file://generated-artifacts/monthly-switch.png"
+type = "image"
+title = "Monthly subscriber — Switch to Annual"
+description = "Web billing preview with a sample renewal date."
+logical_id = "d8f49a96-0786-4731-99fa-1413f3847eda"
+content_hash = "sha256:5b207309b882d13906d83ec548eee0d9224e4056976cace387c3397240ac4c86"
+size = 123451
+mtime_ms = 1798507527767
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/d8f49a96-0786-4731-99fa-1413f3847eda/6d012bed-7047-4f8f-b877-e6a4251bd5bd"
+storage_version_token = "1798507533002158"
+content_type = "image/png"
+
+[[outputs]]
+id = "YkIotZBU_7XbvJDH3Ook2"
+uri = "file://generated-artifacts/annual-pending.png"
+type = "image"
+title = "After confirmation — annual billing scheduled"
+description = "The member can undo the switch before renewal."
+logical_id = "ae1dbb05-3a2e-472d-9ed5-2c243ac3222c"
+content_hash = "sha256:e69c5a974f068ce75116095971487374c1918cae86196a41942f380ce721e706"
+size = 169532
+mtime_ms = 1798507527767
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/ae1dbb05-3a2e-472d-9ed5-2c243ac3222c/38b3619a-09c8-4642-b947-c6fd9a7d2e57"
+storage_version_token = "1798507533438284"
+content_type = "image/png"
