@@ -1,3 +1,4 @@
+- [Card Details navigation](card-art-navigation.md) — owner wants artwork, not arrow buttons, to invite swiping on phones and touch tablets.
 - [Picture Perfect consent](photo-pledge.md) — the owner added a collector pledge after the brief; never infer permission from an award or ambiguous history.
 - [Collector export boundaries](collector-export-scope.md) — owner limits exports to one owned PC Binder per SUPER_HERO request to protect proprietary catalog data.
 - [Social media scope](social-media-scope.md) — Appzoku is external; the social media strategy is reference only, not an MCV development request.

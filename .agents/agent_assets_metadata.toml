@@ -1892,3 +1892,45 @@ mtime_ms = 1798505725133
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7a8e7b14-e522-424b-822d-828e4783628b/bc424703-d700-40ec-bd50-d5a786454d51"
 storage_version_token = "1798505741709022"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "9l1_TC4IXQPA6p-YmViAd"
+uri = "file://generated-artifacts/card-art-mobile.jpg"
+type = "image"
+title = "Mobile · neighboring artwork"
+description = "Card Details development preview with sample collection data."
+logical_id = "91aa61f6-ee2e-4af4-ae61-e93b3e495f72"
+content_hash = "sha256:76c94ade399eb24fd5919c6a9693ce770baf91d1956b341a2d0a25c6e33631a3"
+size = 54296
+mtime_ms = 1798506193706
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/91aa61f6-ee2e-4af4-ae61-e93b3e495f72/8386c36e-79b4-4ca0-872f-b7e7568ac4f6"
+storage_version_token = "1798506280167839"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "mNtCcwEx6BP4Pf7g5fmyf"
+uri = "file://generated-artifacts/card-art-tablet.jpg"
+type = "image"
+title = "Touch tablet · simulated"
+description = "Card Details development preview with sample collection data."
+logical_id = "cefe8abf-7904-4190-acef-487960a4d043"
+content_hash = "sha256:abf3740578fdf31142dd5c6e42b4dbb47bde643fa8c867617c60ee3cd719c3d0"
+size = 76118
+mtime_ms = 1798506194922
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/cefe8abf-7904-4190-acef-487960a4d043/b72698e2-72bd-4b80-a87a-92414906ed70"
+storage_version_token = "1798506280611273"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "YzZPk0iPMVD2HAo4zG5DW"
+uri = "file://generated-artifacts/card-art-desktop.jpg"
+type = "image"
+title = "Desktop · navigation arrows"
+description = "Card Details development preview with sample collection data."
+logical_id = "79981003-bb2d-4480-99d5-b5b495bd8139"
+content_hash = "sha256:a57567d929bbf1bccac77779f2b7bae45af7008e855439abd2b7661a17c01f96"
+size = 62350
+mtime_ms = 1798506196046
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/79981003-bb2d-4480-99d5-b5b495bd8139/bd0717d6-4824-41cd-8aea-26662f36885d"
+storage_version_token = "1798506281166092"
+content_type = "image/jpeg"

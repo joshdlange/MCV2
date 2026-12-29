@@ -1,5 +1,13 @@
 import "./card-navigation.css";
-import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { Capacitor } from "@capacitor/core";
+import { optimizedImageUrl } from "@/lib/utils";
+import {
+  useRef,
+  useState,
+  useEffect,
+  type KeyboardEvent,
+  type TouchEvent,
+} from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,17 +19,58 @@ import {
 
 const interactive =
   "input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=combobox],[role=listbox],[role=slider],[role=menu],[role=tablist],[role=spinbutton],[role=radiogroup],[aria-haspopup],[data-no-card-nav]";
-const hintKey = "mcv:card-swipe-seen";
+const hintKey = "mcv:card-art-swipe-seen";
+const swipeLayout =
+  "(max-width: 640px), (pointer: coarse), (any-pointer: coarse) and (hover: none)";
+function useSwipeLayout() {
+  const [mobile, setMobile] = useState(
+    () =>
+      Capacitor.isNativePlatform() || window.matchMedia(swipeLayout).matches,
+  );
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+    const media = window.matchMedia(swipeLayout);
+    const update = () => setMobile(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return mobile;
+}
 function canShowHint() {
   try {
-    return (
-      matchMedia("(any-pointer: coarse)").matches &&
-      !localStorage.getItem(hintKey)
-    );
+    return !localStorage.getItem(hintKey);
   } catch {
-    return false;
+    return true;
   }
 }
+
+// Only the visible edge of each neighbor is painted. Never fetch a detail
+// record or another result page for the sake of a preview.
+function Peek({
+  side,
+  src,
+}: {
+  side: "previous" | "next";
+  src?: string | null;
+}) {
+  return (
+    <div className="card-peek" data-peek={side}>
+      {src && (
+        <img
+          key={src}
+          alt=""
+          draggable={false}
+          decoding="async"
+          src={optimizedImageUrl(src, 160)}
+          onError={(e) => {
+            e.currentTarget.hidden = true;
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 function blocked(root: HTMLElement, element: EventTarget | null) {
   if (
     !(element instanceof Element) ||
@@ -44,8 +93,18 @@ export function useCardNavigation(
   total?: number,
 ) {
   const gesture = useRef<(Point & { time: number; id: number }) | null>(null);
+  const mobile = useSwipeLayout();
   const [hint, setHint] = useState(canShowHint);
   const show = index >= 0 && (count > 1 || more);
+  const discover = show && mobile && hint;
+  useEffect(() => {
+    if (discover)
+      try {
+        localStorage.setItem(hintKey, "1");
+      } catch {
+        /* private browsing */
+      }
+  }, [discover]);
   const allowed = (step: Step) =>
     show && !locked && (step < 0 ? index > 0 : index + 1 < count || more);
   function go(step: Step) {
@@ -56,6 +115,7 @@ export function useCardNavigation(
   }
   function unsafeTouch(e: TouchEvent<HTMLElement>) {
     return (
+      !mobile ||
       !show ||
       locked ||
       e.defaultPrevented ||
@@ -137,33 +197,47 @@ export function useCardNavigation(
     );
   }
   const size = total ?? (more ? undefined : count);
-  const bar = show ? (
-    <nav
-      aria-label="Card navigation"
-      className="shrink-0 bg-gray-900 text-white flex items-center justify-center gap-3 px-2 py-1 border-b border-gray-700"
-    >
-      {arrow(-1)}
-      <div className="min-w-0 text-center text-xs text-gray-300 tabular-nums">
-        <span aria-live="polite" aria-atomic="true">
-          Card {index + 1}
-          {size != null && size >= count ? ` of ${size}` : ""}
-        </span>
-        {hint && (
-          <div
-            className="text-[11px] text-gray-400"
-            ref={(node) => {
-              if (node)
-                try {
-                  localStorage.setItem(hintKey, "1");
-                } catch {}
-            }}
-          >
-            Swipe left or right to explore
-          </div>
-        )}
+  const position =
+    show && mobile ? (
+      <span
+        className="text-xs text-gray-400 tabular-nums"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <span className="sr-only">Card </span>
+        {index + 1}
+        {size != null && size >= count ? ` of ${size}` : ""}
+      </span>
+    ) : null;
+  function previews(image: (step: Step) => string | null | undefined) {
+    if (!show || !mobile) return null;
+    return (
+      <div className="card-peeks" aria-hidden="true">
+        {index > 0 && <Peek side="previous" src={image(-1)} />}
+        {(index + 1 < count || more) && <Peek side="next" src={image(1)} />}
       </div>
-      {arrow(1)}
-    </nav>
+    );
+  }
+  const bar =
+    show && !mobile ? (
+      <nav
+        aria-label="Card navigation"
+        className="shrink-0 bg-gray-900 text-white flex items-center justify-center gap-3 px-2 py-1 border-b border-gray-700"
+      >
+        {arrow(-1)}
+        <div className="min-w-0 text-center text-xs text-gray-300 tabular-nums">
+          <span aria-live="polite" aria-atomic="true">
+            Card {index + 1}
+            {size != null && size >= count ? ` of ${size}` : ""}
+          </span>
+        </div>
+        {arrow(1)}
+      </nav>
+    ) : null;
+  const instruction = discover ? (
+    <p className="mt-2 text-center text-xs text-gray-400">
+      Swipe left or right to explore cards
+    </p>
   ) : null;
-  return { handlers, bar };
+  return { handlers, bar, position, previews, instruction };
 }

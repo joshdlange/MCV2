@@ -1667,7 +1667,8 @@ export default function Social() {
         </Tabs>
       </div>
       {/* Card Detail Modal */}
-      <CardDetailModal sequence={cardSequence}
+      <CardDetailModal previewImage={id => friendCollection.find((row: any) => row.card.id === id)?.card.imageUrl}
+        sequence={cardSequence}
         card={selectedCard}
         isOpen={showCardDetail}
         onClose={() => {

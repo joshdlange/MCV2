@@ -152,7 +152,8 @@ export function RecentCards() {
       </div>
 
       {/* Card Detail Modal */}
-      <CardDetailModal sequence={eligible.slice(0, grid.count).map(item => item.cardId)}
+      <CardDetailModal previewImage={id => eligible.find(row => row.cardId === id)?.frontImageUrl}
+        sequence={eligible.slice(0, grid.count).map(item => item.cardId)}
         card={selectedCard ? {
           id: selectedCard.cardId,
           name: selectedCard.cardName,

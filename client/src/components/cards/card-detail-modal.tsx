@@ -32,6 +32,7 @@ import { invalidateCollectionValues } from "@/lib/collectionValue";
 
 interface CardDetailModalProps {
   sequence?: readonly Entry[];
+  previewImage?: (id: number) => string | null | undefined;
   pagination?: { total?: number; load: (page: number) => Promise<{ rows: Entry[]; more: boolean; inList?: boolean }> };
   card: CardWithSet | null;
   isOpen: boolean;
@@ -130,30 +131,38 @@ function CardSession(props: CardDetailModalProps & { card: CardWithSet }) {
       <DialogTitle className="sr-only">{card?.name} card details</DialogTitle>
       <DialogDescription className="sr-only">View card details and manage copies in your collection or wishlist.</DialogDescription>
       {nav.bar}
-      {error && <p className="text-center text-sm p-2" role="alert">Couldn't load more cards. Press Next to retry.</p>}
+      {error && <p className="text-center text-sm p-2" role="alert">Couldn't load more cards. Try moving forward again.</p>}
       {loading || !card || card.id !== current ? <>
-        <div className="order-first bg-gray-900 px-3 py-2 sm:px-4">
+        <div className="order-first grid grid-cols-[40px_1fr_40px] items-center bg-gray-900 px-3 py-2 sm:px-4">
           <Button aria-label="Close card details" onClick={onClose} className="h-10 w-10 p-0 rounded-full bg-red-600 hover:bg-red-700 text-white"><X /></Button>
+          <div className="text-center">{nav.position}</div>
         </div>
         <div className="h-[84dvh] min-h-0 grid place-items-center text-center">
         {!loading && detail.isError ? <div role="alert">Couldn't load this card. <Button onClick={() => void detail.refetch()}>Retry</Button></div> : <p role="status">Loading card…</p>}
         </div>
       </> : <CardBody key={current} card={card} isOpen onClose={onClose} onCardUpdate={update}
         isInCollection={current === first.id && props.isInCollection} isInWishlist={current === first.id && props.isInWishlist}
+        position={nav.position} instruction={nav.instruction}
+        peeks={nav.previews(step => {
+          const id = visible[index + step];
+          if (id == null) return null;
+          const neighbor = edited.get(id) ?? entries.get(id);
+          return typeof neighbor === 'number' ? (client.getQueryData<CardWithSet>(['/api/cards', id])?.frontImageUrl ?? props.previewImage?.(id)) : neighbor?.frontImageUrl;
+        })}
         direction={direction} setLocked={setLocked} setFooterLocked={setFooterLocked} />}
     </DialogContent>
   </Dialog>;
 }
 
 function CardBody({
-  direction, setLocked, setFooterLocked,
+  direction, setLocked, setFooterLocked, position, peeks, instruction,
   card,
   isOpen,
   onClose,
   isInCollection: initialInCollection = false,
   isInWishlist: initialInWishlist = false,
   onCardUpdate,
-}: CardDetailModalProps & { card: CardWithSet; direction: Step | 0; setLocked: (v: boolean) => void; setFooterLocked: (v: boolean) => void }) {
+}: CardDetailModalProps & { card: CardWithSet; position: React.ReactNode; peeks: React.ReactNode; instruction: React.ReactNode; direction: Step | 0; setLocked: (v: boolean) => void; setFooterLocked: (v: boolean) => void }) {
   const [showBack, setShowBack] = useState(false);
   const [salePrice, setSalePrice] = useState("");
   const [isForSale, setIsForSale] = useState(false);
@@ -539,7 +548,7 @@ function CardBody({
             <h2 className="text-base sm:text-lg font-bebas tracking-wide break-words text-white">
               {isEditing ? 'Edit Card' : isImageEditing ? 'Edit Card Images' : formatCardName(card.name)}
             </h2>
-            <p className="text-xs text-gray-400">#{card.cardNumber}</p>
+            <p className="text-xs text-gray-400">#{card.cardNumber}{position && <> · {position}</>}</p>
           </div>
           
           {/* Admin Tools Toggle or Empty Space */}
@@ -805,7 +814,9 @@ function CardBody({
               );
               
               return (
-                <div className="flex justify-center py-3">
+                <div className="py-3">
+                  <div className="card-art-stage flex justify-center">
+                  {peeks}
                   {/* Card Container with Aura */}
                   <CardDetailImage
                     src={(showBack ? convertGoogleDriveUrl(card.backImageUrl || '') : convertGoogleDriveUrl(card.frontImageUrl || '')) || noCardImagePlaceholder}
@@ -847,6 +858,8 @@ function CardBody({
                         </Button>
                       )}
                   </CardDetailImage>
+                  </div>
+                  {instruction}
                 </div>
               );
             })()}

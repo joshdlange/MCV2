@@ -65,7 +65,8 @@ export function TopCardsPreview({ username, onSeeAll }: { username: string; onSe
       {!query.isLoading && !query.isError && cards.length === 0 && (
         <p className="cc-panel cc-panel--quiet cc-panel--sm cc-empty-note"><TrendingUp aria-hidden="true" /> No priced cards yet.</p>
       )}
-      {selected && (detail.data ? <CardDetailModal sequence={cards.slice(0, grid.count).map(item => item.id)} card={detail.data} isOpen onClose={() => setSelected(null)} /> :
+      {selected && (detail.data ? <CardDetailModal previewImage={id => cards.find(row => row.id === id)?.frontImageUrl}
+        sequence={cards.slice(0, grid.count).map(item => item.id)} card={detail.data} isOpen onClose={() => setSelected(null)} /> :
         <Dialog open onOpenChange={(open) => { if (!open) setSelected(null); }}>
           <DialogContent className="w-[95vw] max-w-lg bg-gray-50 text-gray-900">
             <DialogHeader><DialogTitle>{formatCardName(selected.name)}</DialogTitle></DialogHeader>

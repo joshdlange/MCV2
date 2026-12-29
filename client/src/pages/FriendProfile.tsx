@@ -733,6 +733,7 @@ export default function FriendProfile() {
 
       {/* Card Detail Modal */}
       <CardDetailModal
+        previewImage={id => (cardSource === 'collection' ? filteredCollection : friendWishlist).find((row: CollectionItem) => row.cardId === id)?.frontImageUrl}
         sequence={showCardDetail ? (cardSource === 'collection' ? filteredCollection : friendWishlist.slice(0,12)).map((item: CollectionItem) => item.cardId) : undefined}
         card={selectedCard}
         isOpen={showCardDetail}

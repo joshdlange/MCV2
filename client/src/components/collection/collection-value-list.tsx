@@ -130,6 +130,7 @@ export function CollectionValueList({
         <p className="text-sm text-gray-500">{summary.unpricedCards.toLocaleString()} cards don't have a price yet</p>
       </div>}
       {selected && (detail.data ? <CardDetailModal
+        previewImage={id => cards.find(row => row.id === id)?.frontImageUrl}
         sequence={cards.map(card => card.id)}
         pagination={!preview && query.hasNextPage ? { total, load: async () => {
           const result = await query.fetchNextPage({ cancelRefetch: false });

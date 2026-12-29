@@ -19,14 +19,18 @@ import PcBinderDetail from "@/pages/pc-binder-detail";
 import { RecentCards } from "@/components/dashboard/recent-cards";
 
 const mode = new URLSearchParams(location.search).get("view");
+// Simulate a touch-primary tablet in desktop screenshot browsers.
+if (mode === "tablet" || mode === "tablet-test") {
+  const match = window.matchMedia.bind(window);
+  window.matchMedia = (query) =>
+    match(query.includes("(pointer: coarse)") ? "all" : query);
+}
 const cards = valueFixtureCards.slice(0, 5).map(
   (row, i) =>
     ({
       ...row,
-      frontImageUrl: row.frontImageUrl?.replace(
-        encodeURIComponent('y="230"'),
-        encodeURIComponent('y="20"'),
-      ),
+      name: ["Wolverine", "Spider-Man", "Storm", "Silver Surfer", "Deadpool"][i],
+      frontImageUrl: `/vault-updating/card-${[2, 1, 8, 4, 5][i]}.webp`,
       backImageUrl: valueFixtureCards[i + 1].frontImageUrl,
       setName: row.set.name,
       estimatedValue: "12.50",
@@ -109,7 +113,7 @@ window.fetch = async (input, init) => {
 export function CardPreview() {
   const [open, setOpen] = useState(true);
   useEffect(() => {
-    if (mode === "test") void exercise();
+    if (mode === "test" || mode === "tablet-test") void exercise();
   }, []);
   if (lists)
     return (
@@ -151,6 +155,14 @@ async function exercise() {
   const img = () => el("card-detail-image") as HTMLImageElement;
   const arrow = (side: string) =>
     document.querySelector<HTMLButtonElement>(`[aria-label="${side} card"]`)!;
+  const mobile =
+    window.innerWidth <= 640 || matchMedia("(pointer: coarse)").matches;
+  const step = (side: string) => {
+    if (!mobile) return arrow(side).click();
+    const target =
+      img() || document.querySelector<HTMLElement>("[role=dialog]")!;
+    key(side === "Next" ? "ArrowRight" : "ArrowLeft", target);
+  };
   const key = (key: string, target: HTMLElement = img()) =>
     target.dispatchEvent(
       new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
@@ -185,7 +197,26 @@ async function exercise() {
   let error = "";
   try {
     await wait(() => !!img());
-    check("position", document.body.innerText.includes("Card 2 of 5"));
+    check("position", document.body.textContent!.includes("2 of 5"));
+    check(
+      "width",
+      document.documentElement.scrollWidth <= innerWidth &&
+        el("card-detail-scroll")!.scrollWidth <=
+          el("card-detail-scroll")!.clientWidth,
+    );
+    check(
+      "layout",
+      mobile
+        ? !arrow("Next") &&
+            !arrow("Previous") &&
+            document
+              .querySelector("[data-peek=previous] img")
+              ?.getAttribute("src") === cards[0].frontImageUrl &&
+            document
+              .querySelector("[data-peek=next] img")
+              ?.getAttribute("src") === cards[2].frontImageUrl
+        : !!arrow("Next") && !document.querySelector("[data-peek]"),
+    );
     el("button-flip-card")!.click();
     await delay(5);
     check("flip", img().alt.endsWith("back"));
@@ -195,12 +226,16 @@ async function exercise() {
     touch(5, 180, 130, 180);
     await delay(5);
     check("tap, scroll, pinch, edge ignored", img().alt.endsWith("back"));
-    touch(120, 180, 230, 180);
+    if (mobile) touch(120, 180, 230, 180);
+    else arrow("Previous").click();
     await delay(6);
     check("right and front reset", img().alt === "Wolverine");
     check(
       "first bound",
-      arrow("Previous").getAttribute("aria-disabled") === "true",
+      mobile
+        ? !document.querySelector("[data-peek=previous]") &&
+            !!document.querySelector("[data-peek=next]")
+        : arrow("Previous").getAttribute("aria-disabled") === "true",
     );
     key("ArrowRight");
     await delay(5);
@@ -211,7 +246,8 @@ async function exercise() {
     field.remove();
     el("card-detail-scroll")!.scrollTop = 85;
     check("scrollable", el("card-detail-scroll")!.scrollTop > 0);
-    touch(230, 180, 120, 184);
+    if (mobile) touch(230, 180, 120, 184);
+    else arrow("Next").click();
     await delay(6);
     check("left", img().alt === "Storm");
     el("button-add-to-collection")!.click();
@@ -246,23 +282,26 @@ async function exercise() {
     check("nested dialog", img().alt === "Storm");
     cancel.click();
     await delay(10);
-    arrow("Next").click();
+    step("Next");
     await delay(8);
     check(
       "bounded page",
-      document.body.innerText.includes("Card 4 of 5") && !img(),
+      document.body.textContent!.includes("4 of 5") && !img(),
     );
-    arrow("Next").click();
-    await wait(() => img()?.alt === "Silver Surfer");
+    step("Next");
+    await wait(() => img()?.alt === "Deadpool");
     await delay(56);
     check(
       "race and end",
-      img().alt === "Silver Surfer" &&
-        arrow("Next").getAttribute("aria-disabled") === "true",
+      img().alt === "Deadpool" &&
+        (mobile
+          ? !document.querySelector("[data-peek=next]") &&
+            !!document.querySelector("[data-peek=previous]")
+          : arrow("Next").getAttribute("aria-disabled") === "true"),
     );
     key("ArrowLeft");
-    await wait(() => img()?.alt === "Jean Grey");
-    check("previous", img().alt === "Jean Grey");
+    await wait(() => img()?.alt === "Silver Surfer");
+    check("previous", img().alt === "Silver Surfer");
     el("button-close-modal")!.click();
     await delay(8);
     check("close", !img());
@@ -393,7 +432,7 @@ function ListChecks() {
         const dialog = await until<HTMLElement | null | undefined>(() =>
           document
             .querySelector<HTMLElement>("[role=dialog]")
-            ?.innerText.includes("Card 2 of 3")
+            ?.innerText.includes("2 of 3")
             ? document.querySelector<HTMLElement>("[role=dialog]")
             : null,
         );
@@ -403,12 +442,16 @@ function ListChecks() {
         )
           throw Error("private controls");
         stage = "next";
-        dialog
-          .querySelector<HTMLButtonElement>('[aria-label="Next card"]')!
-          .click();
+        dialog.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowRight",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
         await until(
           () =>
-            dialog.innerText.includes("Card 3 of 3") &&
+            dialog.innerText.includes("3 of 3") &&
             dialog.innerText.toLowerCase().includes(expected.toLowerCase()),
         );
         if (name === "PC binder") {
@@ -417,10 +460,14 @@ function ListChecks() {
             ...binder,
             cards: binder.cards.filter((c) => c.id !== 102),
           });
-          await until(() => dialog.innerText.includes("Card 2 of 2"));
-          dialog
-            .querySelector<HTMLButtonElement>('[aria-label="Previous card"]')!
-            .click();
+          await until(() => dialog.innerText.includes("2 of 2"));
+          dialog.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "ArrowLeft",
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
           await until(() => dialog.innerText.toLowerCase().includes("storm"));
         }
         stage = "return";

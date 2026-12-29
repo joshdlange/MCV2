@@ -6,6 +6,8 @@ of these areas, read the relevant entry below.
 
 ### Contextual Card Details — December 28, 2026 (development, not published)
 
+Mobile and touch tablet layouts now use adjacent artwork and an inline position count; desktop keeps arrows. Preview artwork comes from loaded rows or cached cards only. Focused browser simulations covered both layouts, not installed devices.
+
 Follow the displayed list, never adjacent catalog IDs. The Aura dialog pins the opening order, skips removed neighbors, and uses the existing detail cache for slim rows. General search extends one page at a time with the existing within-page sort; value lists reuse their infinite query. Public shares use only the read-only share payload. Market Trends links out; isolated feed and Intel cards have no artificial neighbors. No migration or native change. Browser fixtures passed; installed iOS/Android gestures and hardware Back remain unverified. Owner acceptance and publication pending.
 
 ### Annual SUPER_HERO — December 28, 2026 (development, not published)

@@ -1111,7 +1111,8 @@ export default function PcBinderDetail() {
         binderName={binder.name}
       />
 
-      <CardDetailModal sequence={isCardModalOpen ? visibleCards.map(card => card.id) : undefined}
+      <CardDetailModal previewImage={id => visibleCards.find(row => row.id === id)?.frontImageUrl}
+        sequence={isCardModalOpen ? visibleCards.map(card => card.id) : undefined}
         card={selectedCard}
         isOpen={isCardModalOpen}
         onClose={() => setIsCardModalOpen(false)}

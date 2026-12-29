@@ -83,6 +83,11 @@ function PublicSession({
           card={cards[index]}
           source={source}
           direction={direction}
+          position={nav.position}
+          instruction={nav.instruction}
+          peeks={nav.previews((step) =>
+            usable(cards[index + step]?.frontImageUrl),
+          )}
         />
       </DialogContent>
     </Dialog>
@@ -93,7 +98,13 @@ function PublicBody({
   card,
   source,
   direction,
+  position,
+  instruction,
+  peeks,
 }: {
+  position: React.ReactNode;
+  instruction: React.ReactNode;
+  peeks: React.ReactNode;
   card: SharedWishlistCard;
   source: string;
   direction: number;
@@ -114,6 +125,7 @@ function PublicBody({
         </p>
         <p className="text-xs text-zinc-400 mt-0.5 break-words">
           {id.subsetLabel}
+          {position && <> · {position}</>}
         </p>
         <DialogTitle className="mt-2 font-bebas text-3xl tracking-wide leading-none break-words">
           <span className="text-amber-400">#{card.cardNumber}</span>{" "}
@@ -125,27 +137,31 @@ function PublicBody({
       </div>
 
       <div className="px-5 pt-4">
-        <div
-          className="mx-auto w-full max-w-[260px] rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/10"
-          style={{ aspectRatio: "2.5 / 3.5" }}
-        >
-          {shown ? (
-            <img
-              src={optimizedImageUrl(shown, 300)}
-              alt={`${card.name} ${side}`}
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500 text-sm">
+        <div className="card-art-stage card-art-public">
+          {peeks}
+          <div
+            className="relative mx-auto w-full max-w-[260px] rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/10"
+            style={{ aspectRatio: "2.5 / 3.5" }}
+          >
+            {shown ? (
               <img
-                src={marvelCardVaultLogo}
-                alt=""
-                className="w-14 h-14 opacity-40 grayscale"
+                src={optimizedImageUrl(shown, 300)}
+                alt={`${card.name} ${side}`}
+                className="w-full h-full object-contain"
               />
-              No image yet
-            </div>
-          )}
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500 text-sm">
+                <img
+                  src={marvelCardVaultLogo}
+                  alt=""
+                  className="w-14 h-14 opacity-40 grayscale"
+                />
+                No image yet
+              </div>
+            )}
+          </div>
         </div>
+        {instruction}
         {back && front && (
           <div
             className="flex justify-center gap-1 mt-3"
