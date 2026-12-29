@@ -19,7 +19,7 @@ interface BinderViewProps {
   allCardsInSet: CardWithSet[];
   totalCardsInSet: number;
   setName: string;
-  onCardClick: (item: CollectionItem | CardWithSet) => void;
+  onCardClick: (item: CollectionItem | CardWithSet, sequence: CardWithSet[]) => void;
 }
 
 interface BinderSlotProps {
@@ -162,11 +162,7 @@ export function BinderView({
   };
 
   const handleCardClick = (card: BinderCard) => {
-    if (card.item) {
-      onCardClick(card.item);
-    } else if (card.card) {
-      onCardClick(card.card);
-    }
+    if (card.card) onCardClick(card.card, binderCards.map(slot => slot.card!));
   };
 
   const pageVariants = {

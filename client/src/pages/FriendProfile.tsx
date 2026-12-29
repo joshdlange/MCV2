@@ -70,6 +70,7 @@ export default function FriendProfile() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSet, setSelectedSet] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [cardSource, setCardSource] = useState<"collection" | "wishlist">("collection");
   const [selectedCard, setSelectedCard] = useState<CardWithSet | null>(null);
   const [showCardDetail, setShowCardDetail] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -250,10 +251,12 @@ export default function FriendProfile() {
     return matchesSearch && matchesSet;
   });
 
-  const handleCardClick = (item: CollectionItem) => {
+  const handleCardClick = (item: CollectionItem, source: "collection" | "wishlist" = "collection") => {
+    setCardSource(source);
     // Convert CollectionItem to CardWithSet format for the modal
     const cardWithSet: CardWithSet = {
       id: item.cardId,
+      setName: item.setName,
       setId: 0, // We don't have setId in CollectionItem
       cardNumber: item.cardNumber,
       name: item.cardName,
@@ -699,7 +702,7 @@ export default function FriendProfile() {
                       <div 
                         key={item.id} 
                         className="bg-white rounded-lg border-2 border-gray-200 p-4 hover:shadow-lg transition-shadow cursor-pointer hover:border-purple-300"
-                        onClick={() => handleCardClick(item)}
+                        onClick={() => handleCardClick(item, "wishlist")}
                       >
                         <div className="flex items-center space-x-3">
                           <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
@@ -730,6 +733,7 @@ export default function FriendProfile() {
 
       {/* Card Detail Modal */}
       <CardDetailModal
+        sequence={showCardDetail ? (cardSource === 'collection' ? filteredCollection : friendWishlist.slice(0,12)).map((item: CollectionItem) => item.cardId) : undefined}
         card={selectedCard}
         isOpen={showCardDetail}
         onClose={() => {

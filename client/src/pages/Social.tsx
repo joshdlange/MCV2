@@ -194,6 +194,7 @@ export default function Social() {
   const [selectedCollectionSet, setSelectedCollectionSet] = useState("all");
   const [collectionViewMode, setCollectionViewMode] = useState<"grid" | "list">("grid");
   const [showCardDetail, setShowCardDetail] = useState(false);
+  const [cardSequence, setCardSequence] = useState<number[]>([]);
   const [selectedCard, setSelectedCard] = useState<any>(null);
   
   // Block state
@@ -1570,7 +1571,8 @@ export default function Social() {
                             }
                           };
                           
-                          setSelectedCard(cardWithSet);
+                          setCardSequence(filteredCollection.map((row: any) => row.card.id));
+                          setSelectedCard({ ...cardWithSet, set: cardWithSet.cardSet });
                           setShowCardDetail(true);
                         };
 
@@ -1665,7 +1667,7 @@ export default function Social() {
         </Tabs>
       </div>
       {/* Card Detail Modal */}
-      <CardDetailModal
+      <CardDetailModal sequence={cardSequence}
         card={selectedCard}
         isOpen={showCardDetail}
         onClose={() => {

@@ -1,3 +1,4 @@
+import { SharedWishlistCardDialog } from "@/components/sharing/shared-wishlist-card-dialog";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
@@ -181,6 +182,7 @@ function SocialShareButtons({ shareUrl, setName, sharerName, mainSetName }: { sh
 export default function SharedBinder() {
   const params = useParams<{ token: string }>();
   const token = params.token;
+  const [openedId, setOpenedId] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [flipDirection, setFlipDirection] = useState<"left" | "right">("right");
   const cardsPerPage = 9;
@@ -287,6 +289,9 @@ export default function SharedBinder() {
   }
 
   const { setInfo, stats, sharerName } = data;
+  const publicCards = openedId === null ? [] : ownedCards.map(card => ({
+    ...card, setName: setInfo.name, year: setInfo.year, mainSetName: setInfo.mainSetName,
+  }));
   const displaySetName = formatSetName(setInfo.name);
   const fullDisplayName = (() => {
     if (!setInfo.mainSetName) return displaySetName;
@@ -413,12 +418,13 @@ export default function SharedBinder() {
                         style={{ maxWidth: '400px' }}
                       >
                         {currentCards.map((card, index) => (
+                          <button key={card.id} type="button" aria-label={`View ${card.name} #${card.cardNumber}`} onClick={() => setOpenedId(card.id)}>
                           <SharedBinderSlot
-                            key={`${currentPage}-${card.id}`}
                             card={card}
                             owned={true}
                             slotIndex={index}
                           />
+                          </button>
                         ))}
                         {currentCards.length < cardsPerPage &&
                           [...Array(cardsPerPage - currentCards.length)].map((_, i) => (
@@ -486,6 +492,8 @@ export default function SharedBinder() {
         </div>
       </div>
 
+      <SharedWishlistCardDialog key={token} source="binder" sequence={publicCards}
+        card={publicCards.find(row => row.id === openedId) ?? null} onClose={() => setOpenedId(null)} />
       <div className="relative z-10 mt-auto">
         <div className="border-t border-red-900/30">
           <div

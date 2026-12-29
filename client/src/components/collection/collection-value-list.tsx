@@ -129,7 +129,15 @@ export function CollectionValueList({
         {query.isError && query.data && <div role="alert"><p className="text-sm text-red-700">Couldn't load the latest values.</p><Button variant="outline" className="mt-2 bg-white text-gray-900" onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>Retry</Button></div>}
         <p className="text-sm text-gray-500">{summary.unpricedCards.toLocaleString()} cards don't have a price yet</p>
       </div>}
-      {selected && (detail.data ? <CardDetailModal card={detail.data} isOpen onClose={() => setSelected(null)} /> :
+      {selected && (detail.data ? <CardDetailModal
+        sequence={cards.map(card => card.id)}
+        pagination={!preview && query.hasNextPage ? { total, load: async () => {
+          const result = await query.fetchNextPage({ cancelRefetch: false });
+          if (result.isError || !result.data) throw new Error('Could not load more values');
+          const next = result.data.pages.at(-1)!;
+          return { rows: next.cards.map(card => card.id), more: !!result.hasNextPage, inList: true };
+        }} : undefined}
+        card={detail.data} isOpen onClose={() => setSelected(null)} /> :
         <Dialog open onOpenChange={open => { if (!open) setSelected(null); }}>
           <DialogContent className="w-[95vw] max-w-lg bg-gray-50 text-gray-900">
             <DialogHeader><DialogTitle>{formatCardName(selected.name)}</DialogTitle></DialogHeader>

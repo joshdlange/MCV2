@@ -1864,3 +1864,31 @@ mtime_ms = 1798491523578
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/a45edfb1-353a-4be4-9482-163faddfc7c6/0a1a3c1f-3ec4-4293-a6c2-1cc8f616098a"
 storage_version_token = "1798491524368855"
 content_type = "text/html"
+
+[[outputs]]
+id = "DoucKDnLSIR11mvozx8My"
+uri = "file://generated-artifacts/nav-desktop.jpg"
+type = "image"
+title = "Card Details — desktop"
+description = "1280 × 960 development browser preview with sample card artwork and pricing."
+logical_id = "6ca552fa-c603-4057-80bd-beb36be3192f"
+content_hash = "sha256:d227665cc3c3da8abd83e3a3dde70a1d1ad2b773c88e8dc3ed7c8b6e2582df84"
+size = 47357
+mtime_ms = 1798505724046
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/6ca552fa-c603-4057-80bd-beb36be3192f/bb087b56-f1b5-478b-9bd8-e14bc789836e"
+storage_version_token = "1798505741237971"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "6x8eixWpweV7JIn8FWTJk"
+uri = "file://generated-artifacts/nav-mobile.jpg"
+type = "image"
+title = "Card Details — mobile"
+description = "375 × 812 development browser preview with sample card artwork and pricing."
+logical_id = "7a8e7b14-e522-424b-822d-828e4783628b"
+content_hash = "sha256:0a0a55b3b9e5db8b090cd731afe4e2fbd5262442e58135d1769f7228b5aabff8"
+size = 30810
+mtime_ms = 1798505725133
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/7a8e7b14-e522-424b-822d-828e4783628b/bc424703-d700-40ec-bd50-d5a786454d51"
+storage_version_token = "1798505741709022"
+content_type = "image/jpeg"

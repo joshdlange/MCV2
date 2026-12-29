@@ -381,7 +381,7 @@ export default function Wishlist() {
         )}
       </div>
 
-      <CardDetailModal
+      <CardDetailModal sequence={isModalOpen ? filteredWishlist.map(item => item.card) : undefined}
         card={selectedCard}
         isOpen={isModalOpen}
         onClose={() => {

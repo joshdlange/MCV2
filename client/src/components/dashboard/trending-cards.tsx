@@ -275,7 +275,7 @@ export function TrendingCards() {
       </section>
 
       {/* Card Detail Modal */}
-      <CardDetailModal
+      <CardDetailModal sequence={trendingCards.filter(card => !failedImageIds.has(card.id)).slice(0, 8)}
         card={selectedCard}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

@@ -152,7 +152,7 @@ export function RecentCards() {
       </div>
 
       {/* Card Detail Modal */}
-      <CardDetailModal
+      <CardDetailModal sequence={eligible.slice(0, grid.count).map(item => item.cardId)}
         card={selectedCard ? {
           id: selectedCard.cardId,
           name: selectedCard.cardName,

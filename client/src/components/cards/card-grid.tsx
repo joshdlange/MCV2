@@ -9,7 +9,7 @@ import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import { CardPricing } from "@/components/cards/card-pricing";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { CardWithSet, CollectionItem, WishlistItem } from "@/types/schema";
+import type { CardWithSet, CollectionItem, WishlistItem } from "@shared/schema";
 import SimpleImage from "@/components/ui/simple-image";
 import { CardFilters } from "@/types";
 import { formatCardName } from "@/lib/formatTitle";
@@ -77,7 +77,7 @@ export function CardGrid({
     enabled: !!filters.setId,
   });
 
-  const { data: cardsResponse, isLoading: generalCardsLoading } = useQuery<{ items?: CardWithSet[]; cards?: CardWithSet[] }>({
+  const { data: cardsResponse, isLoading: generalCardsLoading } = useQuery<{ items?: CardWithSet[]; cards?: CardWithSet[]; totalCount?: number; hasNext?: boolean; pageSize?: number }>({
     queryKey: [`${apiEndpoint}?${queryParams.toString()}`],
     enabled: !filters.setId,
   });
@@ -85,7 +85,7 @@ export function CardGrid({
   const isLoading = filters.setId ? setCardsLoading : generalCardsLoading;
   const cards = filters.setId 
     ? (allSetCards || []) 
-    : (cardsResponse?.items || cardsResponse?.cards || cardsResponse || []);
+    : (cardsResponse?.items || cardsResponse?.cards || (Array.isArray(cardsResponse) ? cardsResponse as CardWithSet[] : []));
 
   // Fetch user's collection and wishlist to show status indicators
   const { data: collection } = useQuery<CollectionItem[]>({
@@ -497,6 +497,25 @@ export function CardGrid({
         </div>
       )}
       <CardDetailModal
+        sequence={sortedCards}
+        pagination={!filters.setId && cardsResponse?.hasNext ? {
+          total: cardsResponse.totalCount,
+          load: async page => {
+            const params = new URLSearchParams(queryParams);
+            params.set('page', String(page));
+            params.set('pageSize', String(cardsResponse.pageSize ?? 50));
+            const url = `${apiEndpoint}?${params}`;
+            const result = await queryClient.fetchQuery<{items: CardWithSet[]; hasNext: boolean}>({
+              queryKey: [url], staleTime: 60_000,
+              queryFn: async ({signal}) => {
+                const data = await (await apiRequest('GET', url, undefined, signal)).json();
+                if (!data.items?.length) throw new Error('Page unavailable');
+                return data;
+              },
+            });
+            return { rows: [...result.items].sort((a,b) => compareCardNumbers(a.cardNumber,b.cardNumber)), more: result.hasNext };
+          },
+        } : undefined}
         card={selectedCard}
         isOpen={isModalOpen}
         onClose={handleCloseModal}

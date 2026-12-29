@@ -142,7 +142,7 @@ export function ScanIdle({ authenticated, count, atLimit, ready, onScan, onRapid
         <Link href="/my-collection">View collection<ArrowRight aria-hidden="true" /></Link>
       </footer>
     </section>}
-    {selected && <CardDetailModal card={selected.card} isOpen onClose={() => setSelected(null)}
+    {selected && <CardDetailModal sequence={recent.map(item => item.card)} card={selected.card} isOpen onClose={() => setSelected(null)}
       isInCollection collectionItemId={selected.id} collectionQuantity={selected.quantity}
       onRemoveFromCollection={() => {
         if (!detailAction.isPending && window.confirm(`Remove ${selected.card.name} from your collection?`)) {

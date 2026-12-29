@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { availableIds, orderedIds, type Step } from "./card-sequence";
+import { useCardNavigation } from "./card-navigation";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { evidenceLabel, priceBasisLabel } from "@/lib/pricingLabels";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,8 @@ import { CardCollectionFooter } from "./card-collection-footer";
 import { invalidateCollectionValues } from "@/lib/collectionValue";
 
 interface CardDetailModalProps {
+  sequence?: readonly Entry[];
+  pagination?: { total?: number; load: (page: number) => Promise<{ rows: Entry[]; more: boolean; inList?: boolean }> };
   card: CardWithSet | null;
   isOpen: boolean;
   onClose: () => void;
@@ -43,18 +47,118 @@ interface CardDetailModalProps {
   onCardUpdate?: (updatedCard: CardWithSet) => void;
 }
 
-export function CardDetailModal({
+export function CardDetailModal(props: CardDetailModalProps) {
+  if (!props.isOpen || !props.card) return null;
+  return <CardSession key={props.card.id} {...props} card={props.card} />;
+}
+
+type Entry = CardWithSet | number;
+const entryId = (entry: Entry) => typeof entry === 'number' ? entry : entry.id;
+function CardSession(props: CardDetailModalProps & { card: CardWithSet }) {
+  const { card: first, sequence = [], pagination, onClose } = props;
+  const [order, setOrder] = useState(() => orderedIds(sequence.map(entryId), first.id));
+  const [current, setCurrent] = useState(first.id);
+  const [direction, setDirection] = useState<Step | 0>(0);
+  const [edited, setEdited] = useState(new Map<number, CardWithSet>());
+  const [locked, setLocked] = useState(false);
+  const [footerLocked, setFooterLocked] = useState(false);
+  const [extra, setExtra] = useState<Entry[]>([]);
+  const [page, setPage] = useState(1);
+  const [finished, setFinished] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const fetching = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  const client = useQueryClient();
+  const entries = useMemo(() => new Map([...sequence, ...extra].map(row => [entryId(row), row])), [sequence, extra]);
+  const visible = useMemo(() => availableIds(order, current, new Set(entries.keys())), [order, current, entries]);
+  const index = visible.indexOf(current);
+  const more = !!pagination && !finished && order.length > 0;
+  // Keep a removed card available until the collector moves away from it.
+  const last = useRef<Entry>(first);
+  const entry = entries.get(current);
+  const row = edited.get(current) ?? (current === first.id && (!entry || typeof entry === 'number') ? first : entry)
+    ?? (entryId(last.current) === current ? last.current : current);
+  useLayoutEffect(() => { last.current = row; }, [row]);
+  const detail = useQuery<CardWithSet>({
+    queryKey: ['/api/cards', current], enabled: typeof row === 'number', staleTime: 60_000, retry: false,
+    queryFn: async ({signal}) => {
+      const result = await (await apiRequest('GET', `/api/cards/${current}`, undefined, signal)).json();
+      if (result.id !== current) throw new Error('Unexpected card');
+      return result;
+    },
+  });
+  const card = typeof row === 'number' ? detail.data : row;
+  async function move(step: Step) {
+    if (fetching.current) return;
+    setError(false);
+    let next = visible[index + step];
+    if (next === undefined && step === 1 && more && pagination) {
+      fetching.current = true;
+      setLoading(true);
+      try {
+        const result = await pagination.load(page + 1);
+        const ids = [...new Set([...order, ...result.rows.map(entryId)])];
+        next = ids[order.length];
+        if (next === undefined && result.more) throw new Error('Page contained no new cards');
+        setOrder(ids);
+        // Infinite lists already retain the new page. Only standalone searches
+        // need to keep their additional rows locally.
+        if (!result.inList) setExtra(old => old.concat(result.rows.filter(item => !entries.has(entryId(item)))));
+        setFinished(!result.more);
+        setPage(page + 1);
+      } catch { setError(true); return; }
+      finally { fetching.current = false; setLoading(false); }
+    }
+    if (next === undefined) return;
+    setDirection(step);
+    setCurrent(next);
+    if (!document.activeElement?.closest('nav')) root.current?.focus({preventScroll:true});
+  }
+  const nav = useCardNavigation(index, visible.length, move, locked || footerLocked || loading, more,
+    more && visible.length === order.length ? pagination?.total : undefined);
+  function update(updated: CardWithSet) {
+    if (updated.id !== current) return;
+    setEdited(old => new Map(old).set(current, updated));
+    client.setQueryData(['/api/cards', current], updated);
+    if (current === first.id) props.onCardUpdate?.(updated);
+  }
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
+    <DialogContent ref={root} {...nav.handlers}
+      style={{ maxHeight: 'min(95dvh, calc(100dvh - 2 * max(var(--safe-area-top, 0px), var(--safe-area-bottom, 0px))))' }}
+      className="max-w-lg w-[95vw] sm:w-full max-h-[95vh] max-h-[95dvh] p-0 gap-0 overflow-hidden flex flex-col [&>button.absolute]:hidden">
+      <DialogTitle className="sr-only">{card?.name} card details</DialogTitle>
+      <DialogDescription className="sr-only">View card details and manage copies in your collection or wishlist.</DialogDescription>
+      {nav.bar}
+      {error && <p className="text-center text-sm p-2" role="alert">Couldn't load more cards. Press Next to retry.</p>}
+      {loading || !card || card.id !== current ? <>
+        <div className="order-first bg-gray-900 px-3 py-2 sm:px-4">
+          <Button aria-label="Close card details" onClick={onClose} className="h-10 w-10 p-0 rounded-full bg-red-600 hover:bg-red-700 text-white"><X /></Button>
+        </div>
+        <div className="h-[84dvh] min-h-0 grid place-items-center text-center">
+        {!loading && detail.isError ? <div role="alert">Couldn't load this card. <Button onClick={() => void detail.refetch()}>Retry</Button></div> : <p role="status">Loading card…</p>}
+        </div>
+      </> : <CardBody key={current} card={card} isOpen onClose={onClose} onCardUpdate={update}
+        isInCollection={current === first.id && props.isInCollection} isInWishlist={current === first.id && props.isInWishlist}
+        direction={direction} setLocked={setLocked} setFooterLocked={setFooterLocked} />}
+    </DialogContent>
+  </Dialog>;
+}
+
+function CardBody({
+  direction, setLocked, setFooterLocked,
   card,
   isOpen,
   onClose,
   isInCollection: initialInCollection = false,
   isInWishlist: initialInWishlist = false,
   onCardUpdate,
-}: CardDetailModalProps) {
+}: CardDetailModalProps & { card: CardWithSet; direction: Step | 0; setLocked: (v: boolean) => void; setFooterLocked: (v: boolean) => void }) {
   const [showBack, setShowBack] = useState(false);
   const [salePrice, setSalePrice] = useState("");
   const [isForSale, setIsForSale] = useState(false);
   const [condition, setCondition] = useState("Near Mint");
+  const [dirty, setDirty] = useState(false);
   const [notes, setNotes] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isImageEditing, setIsImageEditing] = useState(false);
@@ -117,6 +221,7 @@ export function CardDetailModal({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cards'] });
       queryClient.invalidateQueries({ queryKey: ['/api/cards/search'] });
+      if (card) onCardUpdate?.({ ...card, ...editedCard });
       toast({ title: "Card updated successfully" });
       setIsEditing(false);
     },
@@ -261,6 +366,7 @@ export function CardDetailModal({
       });
     },
     onSuccess: () => {
+      setDirty(false);
       toast({ title: "Marketplace settings saved" });
       queryClient.invalidateQueries({ queryKey: ['/api/collection'] });
       queryClient.invalidateQueries({ queryKey: ['/api/marketplace'] });
@@ -385,7 +491,9 @@ export function CardDetailModal({
     uploadImageMutation.mutate({ cardId: card.id, formData });
   };
 
-  if (!card) return null;
+  const busy = isEditing || isImageEditing || !!frontImageFile || !!backImageFile || dirty || isCheckingValue ||
+    [updateCardMutation, updateCardImagesMutation, deleteCardMutation, updateImageMutation, uploadImageMutation, saveMarketplaceSettingsMutation].some(m => m.isPending);
+  useLayoutEffect(() => { setLocked(busy); }, [busy, setLocked]);
   const setIdentity = getCardSetIdentity(
     card.set?.name || (card as any).setName || "Unknown Set",
     mainSets?.find(set => set.id === card.set?.mainSetId)?.name,
@@ -412,26 +520,23 @@ export function CardDetailModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg w-[95vw] sm:w-full max-h-[95vh] max-h-[95dvh] p-0 gap-0 overflow-hidden flex flex-col">
-        <DialogTitle className="sr-only">{card.name} card details</DialogTitle>
-        <DialogDescription className="sr-only">View card details and manage copies in your collection or wishlist.</DialogDescription>
+    <>
         {/* Sticky Header - Mobile Optimized */}
-        <div className="shrink-0 z-10 bg-gray-900 border-b border-gray-700 flex items-center justify-between px-3 py-2 sm:px-4">
+        <div className="order-first shrink-0 z-10 bg-gray-900 border-b border-gray-700 flex items-center justify-between px-3 py-2 sm:px-4">
           {/* Large Close Button on Left */}
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
             className="h-10 w-10 p-0 rounded-full bg-red-600 hover:bg-red-700 text-white"
-            data-testid="button-close-modal"
+            aria-label="Close card details" data-testid="button-close-modal"
           >
             <X className="h-6 w-6 text-white" />
           </Button>
           
           {/* Card Title - Centered */}
           <div className="flex-1 text-center px-2 min-w-0">
-            <h2 className="text-base sm:text-lg font-bebas tracking-wide truncate text-white">
+            <h2 className="text-base sm:text-lg font-bebas tracking-wide break-words text-white">
               {isEditing ? 'Edit Card' : isImageEditing ? 'Edit Card Images' : formatCardName(card.name)}
             </h2>
             <p className="text-xs text-gray-400">#{card.cardNumber}</p>
@@ -454,7 +559,7 @@ export function CardDetailModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="card-detail-scroll">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-card-step={direction} data-testid="card-detail-scroll">
           <div className="p-3 sm:p-4 space-y-3">
             
             {/* Admin Tools Dropdown - Only visible when toggled */}
@@ -984,7 +1089,7 @@ export function CardDetailModal({
                         <select 
                           id="condition"
                           value={condition}
-                          onChange={(e) => setCondition(e.target.value)}
+                          onChange={(e) => { setDirty(true); setCondition(e.target.value); }}
                           className="w-full mt-1 px-2 py-2 text-sm border border-gray-600 rounded-md bg-white text-black"
                         >
                           <option value="Mint">Mint</option>
@@ -1004,7 +1109,7 @@ export function CardDetailModal({
                           step="0.01"
                           placeholder="0.00"
                           value={salePrice}
-                          onChange={(e) => setSalePrice(e.target.value)}
+                          onChange={(e) => { setDirty(true); setSalePrice(e.target.value); }}
                           className="mt-1 text-sm h-9 bg-white text-black border-gray-600"
                         />
                       </div>
@@ -1014,7 +1119,7 @@ export function CardDetailModal({
                       <Switch
                         id="forSale"
                         checked={isForSale}
-                        onCheckedChange={setIsForSale}
+                        onCheckedChange={value => { setDirty(true); setIsForSale(value); }}
                       />
                       <Label htmlFor="forSale" className="text-sm text-white">List for sale</Label>
                     </div>
@@ -1025,7 +1130,7 @@ export function CardDetailModal({
                         id="notes"
                         placeholder="Personal notes about this card..."
                         value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
+                        onChange={(e) => { setDirty(true); setNotes(e.target.value); }}
                         className="mt-1 text-sm bg-white text-black border-gray-600"
                         rows={2}
                       />
@@ -1050,9 +1155,8 @@ export function CardDetailModal({
 
         {/* Outside the scroll region so collection actions never scroll away. */}
         {!isEditing && (
-          <CardCollectionFooter cardId={card.id} cardName={card.name} isOpen={isOpen} />
+          <CardCollectionFooter setNavigationLocked={setFooterLocked} cardId={card.id} cardName={card.name} isOpen={isOpen} />
         )}
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }

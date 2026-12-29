@@ -4,6 +4,10 @@ Detailed implementation notes moved out of `replit.md` (July 2026) to keep it le
 Nothing here was deleted — these are the full original entries. When working on one
 of these areas, read the relevant entry below.
 
+### Contextual Card Details — December 28, 2026 (development, not published)
+
+Follow the displayed list, never adjacent catalog IDs. The Aura dialog pins the opening order, skips removed neighbors, and uses the existing detail cache for slim rows. General search extends one page at a time with the existing within-page sort; value lists reuse their infinite query. Public shares use only the read-only share payload. Market Trends links out; isolated feed and Intel cards have no artificial neighbors. No migration or native change. Browser fixtures passed; installed iOS/Android gestures and hardware Back remain unverified. Owner acceptance and publication pending.
+
 ### Annual SUPER_HERO — December 28, 2026 (development, not published)
 
 Web-only interval selection on `/subscribe` and shared upgrades. Account Settings → Billing reads Stripe live. Only the existing $5 monthly and $50 yearly prices on the same product are accepted. Monthly-only promotion entry; no changes to Apple or RevenueCat products. The account's existing SUPER_HERO entitlement covers all devices. Stripe schedules attached to the original subscription preserve monthly coverage up to renewal. Only release a matching MCV schedule, never cancel the subscription to undo the switch. A conflicting schedule, ambiguous provider evidence, nonstandard terms or promotional invoice requires review. No new schema, jobs or migrations.

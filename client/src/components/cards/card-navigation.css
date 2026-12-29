@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes card-arrival {
+    from {
+      transform: translateX(var(--card-shift));
+      opacity: 0.7;
+    }
+  }
+  [data-card-step="1"] {
+    --card-shift: 18px;
+  }
+  [data-card-step="-1"] {
+    --card-shift: -18px;
+  }
+  [data-card-step]:not([data-card-step="0"]) {
+    animation: card-arrival 155ms ease-out;
+  }
+}

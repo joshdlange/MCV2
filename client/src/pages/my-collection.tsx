@@ -48,6 +48,7 @@ export default function MyCollection() {
     if (deepLink) window.history.replaceState(window.history.state, "", window.location.pathname);
   }, []);
   const { currentUser } = useAppStore();
+  const [binderSequence, setBinderSequence] = useState<CardWithSet[] | null>(null);
   const [selectedCard, setSelectedCard] = useState<CardWithSet | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
@@ -440,38 +441,9 @@ export default function MyCollection() {
     removeFromCollectionMutation.mutate(itemId);
   };
 
-  const handleCardClick = (item: CardWithSet | CollectionItem) => {
-    // Handle both CardWithSet (missing cards) and CollectionItem (owned cards)
-    let cardData: CardWithSet;
-    
-    if ('card' in item && item.card) {
-      // This is a CollectionItem with nested card data
-      cardData = {
-        id: item.card.id,
-        name: item.card.name,
-        cardNumber: item.card.cardNumber,
-        frontImageUrl: item.card.frontImageUrl,
-        estimatedValue: item.card.estimatedValue,
-        isInsert: item.card.isInsert,
-        rarity: item.card.rarity,
-        description: '',
-        createdAt: new Date(),
-        setId: item.card.set.id,
-        variation: null,
-        backImageUrl: null,
-        set: item.card.set,
-        alternateImages: null,
-        lastImageSearchAttempt: null
-      };
-    } else if ('setId' in item) {
-      // This is a CardWithSet (missing card or card from allCardsInSet)
-      cardData = item as CardWithSet;
-    } else {
-      console.warn('Unexpected data structure in collection item:', item);
-      return;
-    }
-    
-    setSelectedCard(cardData);
+  const handleCardClick = (item: CardWithSet | CollectionItem, binder: CardWithSet[] | null = null) => {
+    setBinderSequence(binder);
+    setSelectedCard('card' in item ? item.card : item);
     setIsModalOpen(true);
   };
 
@@ -815,14 +787,7 @@ export default function MyCollection() {
                   allCardsInSet={allSetCards || []}
                   totalCardsInSet={allSetCards?.length || 0}
                   setName={cardSets?.find(s => s.id.toString() === selectedSet)?.name || ""}
-                  onCardClick={(item) => {
-                    if ('card' in item) {
-                      handleCardClick(item as CollectionItem);
-                    } else {
-                      setSelectedCard(item as CardWithSet);
-                      setIsModalOpen(true);
-                    }
-                  }}
+                  onCardClick={handleCardClick}
                 />
               )
             ) : cardsViewMode === "missing" && missingCardsLoading ? (
@@ -1535,10 +1500,12 @@ export default function MyCollection() {
       </div>
 
       <CardDetailModal
+        sequence={isModalOpen ? binderSequence ?? (isSearchingSetsView ? cappedSearchMatches : filteredCards).map(item => 'card' in item ? item.card : item) : undefined}
         card={selectedCard}
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
+          setBinderSequence(null);
           setSelectedCard(null);
         }}
         isInCollection={selectedCard ? !!collection?.find(item => item.card.id === selectedCard.id) : false}

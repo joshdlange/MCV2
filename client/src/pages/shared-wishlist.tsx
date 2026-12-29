@@ -189,7 +189,7 @@ export default function SharedWishlist() {
         </div>
       </div>
 
-      <SharedWishlistCardDialog card={selected} onClose={() => setSelected(null)} />
+      <SharedWishlistCardDialog sequence={selected ? releases.flatMap(release => release.subsets.flatMap(subset => subset.cards)) : undefined} card={selected} onClose={() => setSelected(null)} />
 
       <div className="relative z-10 mt-auto">
         <div className="border-t border-red-900/30">

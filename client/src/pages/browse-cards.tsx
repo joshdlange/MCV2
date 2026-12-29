@@ -1088,7 +1088,7 @@ export default function BrowseCards() {
       </div>
 
       {selectedCard && (
-        <CardDetailModal
+        <CardDetailModal sequence={searchResults?.cards}
           card={selectedCard}
           isOpen={!!selectedCard}
           onClose={() => setSelectedCard(null)}

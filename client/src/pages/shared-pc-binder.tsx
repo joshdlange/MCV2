@@ -1,3 +1,4 @@
+import { SharedWishlistCardDialog } from "@/components/sharing/shared-wishlist-card-dialog";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
@@ -25,6 +26,7 @@ interface SharedPcBinderData {
 export default function SharedPcBinder() {
   const params = useParams<{ token: string }>();
   const token = params.token;
+  const [openedId, setOpenedId] = useState<number | null>(null);
   const [view, setView] = useState<"all" | "owned" | "chasing">("all");
 
   const { data, isLoading, error } = useQuery<SharedPcBinderData>({
@@ -198,12 +200,12 @@ export default function SharedPcBinder() {
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
                 {visibleCards.map((card, i) => (
-                  <div key={card.id}>
+                  <button key={card.id} type="button" className="min-w-0" onClick={() => setOpenedId(card.id)}>
                     <SharedPcCardTile card={card} owned={ownedSet.has(card.id)} index={i} />
                     <p className="text-gray-500 text-[10px] mt-1 text-center truncate px-0.5">
                       {formatCardName(card.name)}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -216,6 +218,8 @@ export default function SharedPcBinder() {
         </div>
       </div>
 
+      <SharedWishlistCardDialog key={token} source="binder" sequence={visibleCards}
+        card={visibleCards.find(row => row.id === openedId) ?? null} onClose={() => setOpenedId(null)} />
       <div className="relative z-10 mt-auto">
         <div className="border-t border-red-900/30">
           <div

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { CardDetailActions } from "./card-detail-actions";
 import { useCardCollectionControls } from "@/hooks/useCardCollectionControls";
 import { useAppStore } from "@/lib/store";
@@ -9,13 +9,16 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 
-export function CardCollectionFooter({ cardId, cardName, isOpen }: {
+export function CardCollectionFooter({ cardId, cardName, isOpen, setNavigationLocked }: {
+  setNavigationLocked?: (locked: boolean) => void;
   cardId: number; cardName: string; isOpen: boolean;
 }) {
   const { currentUser } = useAppStore();
   const controls = useCardCollectionControls(cardId, isOpen && !!currentUser);
   const [confirmRemove, setConfirmRemove] = useState(false);
   useEffect(() => { setConfirmRemove(false); }, [cardId, isOpen]);
+  const locked = controls.busy || controls.wishlistBusy || controls.upgradeOpen || confirmRemove;
+  useLayoutEffect(() => { setNavigationLocked?.(locked); }, [locked, setNavigationLocked]);
   const quantity = controls.owned?.quantity ?? 0;
   return (
     <>
