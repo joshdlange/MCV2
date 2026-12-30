@@ -6,7 +6,7 @@ import { CardDetailModal } from "@/components/cards/card-detail-modal";
 import { Star, Plus, Heart, Check } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { convertGoogleDriveUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useCardPricing } from "@/hooks/useCardPricing";
 import type { CardWithSet, CollectionItem, InsertUserCollection, InsertUserWishlist, WishlistItem } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
@@ -45,8 +45,8 @@ function TrendingCard({ card, isInCollection, onClick, onImageError }: TrendingC
         {/* Front of Card */}
         <div className="absolute inset-0 w-full h-full backface-hidden bg-gradient-to-br from-gray-900 to-black rounded-lg overflow-hidden shadow-lg">
           {card.frontImageUrl ? (
-            <img 
-              src={convertGoogleDriveUrl(card.frontImageUrl)} 
+            <CardThumbnail size="large"
+              src={card.frontImageUrl}
               alt={card.name}
               className="w-full h-full object-contain"
               onError={() => {

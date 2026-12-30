@@ -1990,3 +1990,17 @@ mtime_ms = 1798569250876
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/b58dd9fc-59b9-4e64-849c-dda4f5daecf8/27f786ed-8ab6-48f7-af49-08d5d66660a6"
 storage_version_token = "1798569292663195"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "kny-E1pKMktyOI6xadgXw"
+uri = "file://generated-artifacts/MCV-Cloudinary-review.zip"
+type = "unspecified"
+title = "MCV Cloudinary storage review"
+description = "Read-only inventory, 9,594 possible catalog duplicates and safety checks. No images are approved for deletion."
+logical_id = "584c3ba3-b3e4-4482-a2b6-16c6773b2762"
+content_hash = "sha256:06b07a73b0ce08b43dae9e65ca0fa1d64a4f631e2ee06f53256094accf0eb43e"
+size = 1146511
+mtime_ms = 1798642982727
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/584c3ba3-b3e4-4482-a2b6-16c6773b2762/702d5291-dd5c-4ff8-a802-a6d73eff29e2"
+storage_version_token = "1798643005593857"
+content_type = "application/octet-stream"

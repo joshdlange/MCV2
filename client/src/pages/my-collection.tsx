@@ -17,7 +17,7 @@ import { ShareBinderModal } from "@/components/collection/share-binder-modal";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { convertGoogleDriveUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { compareCardNumbers } from "@shared/cardNumberSort";
 import type { CollectionItem, CardWithSet, CardSet, MainSet } from "@shared/schema";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
@@ -876,7 +876,7 @@ export default function MyCollection() {
                 {/* Card Image */}
                 <div className="relative aspect-[2.5/3.5] bg-gray-100 rounded-t-lg overflow-hidden">
                   {getImageUrl(item) ? (
-                    <img
+                    <CardThumbnail size="grid"
                       src={getImageUrl(item) ?? ''}
                       alt={getCardName(item)}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
@@ -993,8 +993,8 @@ export default function MyCollection() {
                       {/* Card Thumbnail */}
                       <div className="w-14 h-20 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                         {('card' in item ? item.card.frontImageUrl : item.frontImageUrl) ? (
-                          <img
-                            src={('card' in item ? item.card.frontImageUrl : item.frontImageUrl) ?? ''}
+                          <CardThumbnail size="compact"
+                            src={getImageUrl(item)}
                             alt={'card' in item ? formatCardName(item.card.name) : formatCardName(item.name)}
                             className="w-full h-full object-cover"
                           />
@@ -1167,10 +1167,9 @@ export default function MyCollection() {
                     <CardContent className="p-0">
                       <div className="relative aspect-[2.5/3.5] bg-gray-100 rounded-t-lg overflow-hidden">
                         {item.card?.frontImageUrl ? (
-                          <img
+                          <CardThumbnail size="grid"
                             src={item.card.frontImageUrl}
                             alt={item.card?.name || ''}
-                            loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                           />
                         ) : (
@@ -1210,7 +1209,7 @@ export default function MyCollection() {
                       <div className="flex items-center gap-3 sm:gap-4">
                         <div className="w-12 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                           {item.card?.frontImageUrl ? (
-                            <img src={item.card.frontImageUrl} alt={item.card?.name || ''} loading="lazy" className="w-full h-full object-cover" />
+                            <CardThumbnail size="compact" src={item.card.frontImageUrl} alt={item.card?.name || ''} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full bg-gradient-to-br from-red-100 to-red-200" />
                           )}
@@ -1272,7 +1271,7 @@ export default function MyCollection() {
                   {/* Set Image */}
                   <div className="relative aspect-[3/4] bg-gray-100 rounded-t-lg overflow-hidden">
                     {set.firstCardImage ? (
-                      <img
+                      <CardThumbnail size="grid"
                         src={set.firstCardImage}
                         alt={formatSetName(set.name)}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
@@ -1406,7 +1405,7 @@ export default function MyCollection() {
                       {/* Set Thumbnail */}
                       <div className="w-20 h-28 md:w-16 md:h-22 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                         {set.firstCardImage ? (
-                          <img
+                          <CardThumbnail size="compact"
                             src={set.firstCardImage}
                             alt={formatSetName(set.name)}
                             className="w-full h-full object-cover"

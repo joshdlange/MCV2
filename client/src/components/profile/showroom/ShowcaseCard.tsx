@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { accentStyle, type CcAccent } from "@/components/command-center/primitives";
-import { convertGoogleDriveUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 
 /** Catalog stand-in for "no image yet" (the Cloudinary placeholder file 404s). */
 const isPlaceholderImage = (url: string) => url.includes("card-placeholder_ysozlo");
@@ -45,11 +45,9 @@ export function ShowcaseCard({
         ) : (
           <>
             {!loaded && <span className="cc-showcase__loading" aria-hidden="true" />}
-            <img
-              src={convertGoogleDriveUrl(imageUrl!)}
+            <CardThumbnail size="grid"
+              src={imageUrl!}
               alt={name}
-              loading="lazy"
-              decoding="async"
               className={loaded ? undefined : "opacity-0"}
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}

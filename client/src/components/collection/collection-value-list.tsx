@@ -9,7 +9,7 @@ import { useCollectionValue } from "@/hooks/use-collection-value";
 import { formatMarketValue, type ValueCard, type ValueFilters } from "@/lib/collectionValue";
 import { apiRequest } from "@/lib/queryClient";
 import type { CardWithSet } from "@shared/schema";
-import { convertGoogleDriveUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { formatCardName, formatSetName } from "@/lib/formatTitle";
 import "./collection-value.css";
 
@@ -18,7 +18,7 @@ function ValueThumbnail({ card, size = "compact" }: { card: ValueCard; size?: "c
   return (
     <div className={size === "compact" ? "h-20 w-14 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-100 flex items-center justify-center" : `value-image value-image-${size}`}>
       {card.frontImageUrl && !failed ? (
-        <img src={convertGoogleDriveUrl(card.frontImageUrl)} alt="" loading="lazy" className="h-full w-full object-contain" onError={() => setFailed(true)} />
+        <CardThumbnail size={size === "compact" ? "compact" : size === "grail" ? "large" : "grid"} src={card.frontImageUrl} alt="" className="h-full w-full object-contain" onError={() => setFailed(true)} />
       ) : <ImageOff className="h-5 w-5 text-gray-400" aria-label="No card image" />}
     </div>
   );

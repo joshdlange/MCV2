@@ -1,6 +1,6 @@
 import { isDisplayableCardImageUrl } from '@shared/cardImageUrls';
 import { convertGoogleDriveUrl, optimizedImageUrl } from '@/lib/utils';
-import mcvPlaceholder from '@assets/image_1784478496002.png';
+import mcvPlaceholder from '@/assets/missing-card-tile.webp';
 
 export function SearchCardImage({ src, alt }: { src?: string | null; alt: string }) {
   const front = isDisplayableCardImageUrl(src) ? convertGoogleDriveUrl(src.trim()) : '';
