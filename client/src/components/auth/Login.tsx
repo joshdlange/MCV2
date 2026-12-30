@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -223,14 +224,8 @@ export function Login() {
             <div className="relative z-10 w-full max-w-xs lg:max-w-sm">
               <div className="relative group">
                 <div className="relative w-56 h-72 lg:w-64 lg:h-80 mx-auto rounded-xl overflow-hidden shadow-2xl shadow-red-500/20 border border-red-500/20 transform transition-all duration-500 hover:scale-105">
-                  <img
-                    src={allCards[currentImageIndex]?.frontImageUrl}
-                    alt={allCards[currentImageIndex]?.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = '/placeholder-card.jpg';
-                    }}
-                  />
+                  <CardThumbnail size="large" src={allCards[currentImageIndex]?.frontImageUrl}
+                    alt={allCards[currentImageIndex]?.name ?? 'Card'} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
                   <div className="absolute bottom-0 left-0 right-0 p-4">
                     <h3 className="text-white font-bold text-lg leading-tight">

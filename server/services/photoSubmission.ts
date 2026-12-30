@@ -48,11 +48,23 @@ export async function submitPhoto(data: InsertPendingCardImage, scan = false) {
   }
   return db.transaction(async (tx) => {
     const u = await lockCollector(tx, userId);
-    const [pendingImage] = await tx.insert(pendingCardImages).values(data).returning();
     const response = (record: typeof pendingImage, skipsQueue: boolean) => {
       const { frontDigest, backDigest, reviewMethod, ...submission } = record;
       return { pendingImage: submission, skipsQueue };
     };
+    // A lost HTTP response or concurrent submit must not double-queue or award
+    // an identical photo. Lock and compare both sides, not just one digest.
+    if (!scan && (data.frontDigest || data.backDigest)) {
+      const [existing] = await tx.select().from(pendingCardImages).where(sql`
+        user_id = ${userId} and card_id = ${cardId} and source = ${data.source}
+        and front_image_url is not distinct from ${front ?? null}
+        and back_image_url is not distinct from ${back ?? null}
+        and front_digest is not distinct from ${data.frontDigest ?? null}
+        and back_digest is not distinct from ${data.backDigest ?? null}
+        and status = 'pending'`).limit(1);
+      if (existing) return response(existing, false);
+    }
+    const [pendingImage] = await tx.insert(pendingCardImages).values(data).returning();
     const queued = response(pendingImage, false);
     const admin = !!u.is_admin;
     if (

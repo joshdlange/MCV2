@@ -36,41 +36,34 @@ export function convertGoogleDriveUrl(url: string): string {
   return url;
 }
 
-/**
- * Delivery-optimize an image URL for a given display width.
- * - Cloudinary URLs get f_auto,q_auto,w_<width>,c_limit transformations injected
- *   (auto format like WebP/AVIF, auto quality, downscaled to what the grid cell needs).
- * - Google Drive URLs are normalized via convertGoogleDriveUrl.
- * - All other URLs are returned unchanged.
- */
-/** Default delivery transformation baked into bulk-imported catalog scan URLs (scripts/catalog-images). */
+// Exact established delivery paths. Only replace the known bulk-import default;
+// signatures, custom transforms (including chains) and other clouds are opaque.
 export const CATALOG_SCAN_DELIVERY = "f_auto,q_auto,c_limit,w_1600";
+const uploadRoot = "https://res.cloudinary.com/dgu7hjfvn/image/upload/";
+const heavyFolder = /^(?:mcv\/sets|image-admin\/catalog-imports|owner-catalog|marvel-cards\/catalog-standard)\//;
 
-/** Sizes bulk-imported catalog scans (which default to a 1600px delivery) for small tiles. Every other
- * URL is returned unchanged, so existing images do not trigger new Cloudinary transformations. */
-export function catalogScanImageUrl(url: string | null | undefined, width: number): string {
-  if (!url) return "";
-  return url.includes(`/image/upload/${CATALOG_SCAN_DELIVERY}/`) ? optimizedImageUrl(url, width) : url;
+export function deliverySource(url: string) {
+  if (!url.startsWith(uploadRoot) || /[?#]/.test(url)) return null;
+  const raw = url.slice(uploadRoot.length);
+  const bulk = raw.startsWith(CATALOG_SCAN_DELIVERY + '/');
+  const path = bulk ? raw.slice(CATALOG_SCAN_DELIVERY.length + 1) : raw;
+  const id = path.replace(/^v\d+\//, '');
+  const heavy = heavyFolder.test(id) || /^(?:user_uploads|marvel-cards\/image-admin|scan_uploads)\//.test(id);
+  if (!id || (path === id && !heavy)) return null;
+  return { path, heavy: heavy || bulk };
 }
 
+export type DeliveryWidth = 200 | 320 | 480 | 600 | 800;
+export function deliveryUrl(path: string, width: DeliveryWidth) {
+  const recipe = width === 200 ? 'w_200,q_auto,f_auto' : `f_auto,q_auto,w_${width},c_limit`;
+  return `${uploadRoot}${recipe}/${path}`;
+}
+
+// Compatibility for non-card callers (set art and dialog previews). CSS pixels.
 export function optimizedImageUrl(url: string | null | undefined, width: number): string {
-  if (!url) return "";
-
-  const marker = "/image/upload/";
-  const idx = url.indexOf(marker);
-  if (url.includes("res.cloudinary.com") && idx !== -1) {
-    let afterUpload = url.slice(idx + marker.length);
-    // Bulk-imported catalog scans store a full-size delivery default; swap it for the size needed here.
-    if (afterUpload.startsWith(CATALOG_SCAN_DELIVERY + "/")) afterUpload = afterUpload.slice(CATALOG_SCAN_DELIVERY.length + 1);
-    // Don't double-transform URLs that already carry a transformation segment
-    // (e.g. ".../upload/w_400,q_auto/..." or ".../upload/t_thumb/...").
-    const firstSegment = afterUpload.split("/")[0];
-    const hasTransform = /(^|,)[a-z]{1,3}_[^/]*/.test(firstSegment) && !firstSegment.startsWith("v");
-    if (hasTransform) return url;
-    // Serve 2x the CSS width so images stay sharp on high-DPI screens.
-    const w = Math.round(width * 2);
-    return `${url.slice(0, idx + marker.length)}f_auto,q_auto,w_${w},c_limit/${afterUpload}`;
-  }
-
-  return convertGoogleDriveUrl(url);
+  if (!url) return '';
+  const source = deliverySource(url);
+  if (!source) return convertGoogleDriveUrl(url);
+  if (width > 400) return url;
+  return deliveryUrl(source.path, width <= 100 ? 200 : width <= 160 ? 320 : width <= 240 ? 480 : width <= 300 ? 600 : 800);
 }

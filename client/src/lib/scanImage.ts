@@ -2,12 +2,12 @@ import { boundedScanDimensions, scanFileError } from "./scanRecovery";
 
 export type HeicScanConverter = (options: { blob: Blob; toType: string; quality: number }) => Promise<Blob | Blob[]>;
 
-export async function convertHeicScanFile(file: File, converter?: HeicScanConverter): Promise<Blob> {
+export async function convertHeicScanFile(file: File, converter?: HeicScanConverter, lossless = false): Promise<Blob> {
   if (!/\.(heic|heif)$/i.test(file.name) && !/image\/hei[cf]/i.test(file.type)) return file;
   try {
     // Loaded only by the visual-v1 path; conversion stays on this device.
     const convert = converter ?? (await import("heic2any")).default;
-    const result = await convert({ blob: file, toType: "image/jpeg", quality: 0.88 });
+    const result = await convert({ blob: file, toType: lossless ? "image/png" : "image/jpeg", quality: 0.88 });
     const blob = Array.isArray(result) ? result[0] : result;
     if (!blob || !blob.size) throw new Error("Empty conversion");
     return blob;
@@ -77,22 +77,29 @@ export function scanCanvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-export async function prepareScanImage(file: File, rotation: number): Promise<HTMLCanvasElement> {
+export async function prepareScanImage(file: File, rotation: number, review?: {
+  onSource: (blob: Blob, width: number, height: number) => void;
+}): Promise<HTMLCanvasElement> {
   const error = scanFileError(file);
   if (error) throw new Error(error);
-  const decodedFile = await convertHeicScanFile(file);
+  const decodedFile = await convertHeicScanFile(file, undefined, !!review);
   let source: ImageBitmap | HTMLImageElement | null = null;
   let sourceUrl: string | null = null;
   let canvas: HTMLCanvasElement | null = null;
   try {
+    const dimensions = await scanImageDimensions(decodedFile);
     if (typeof createImageBitmap === "function") {
-      const dimensions = await scanImageDimensions(decodedFile);
       // Decode directly to a bounded surface when the header provides dimensions.
       // Only a width is supplied for unknown formats so the aspect ratio stays intact.
       const resize = dimensions ? boundedScanDimensions(dimensions.width, dimensions.height) : null;
+      if (review && resize) {
+        const scale = Math.min(1, 1024 / Math.max(resize.width, resize.height));
+        resize.width = Math.max(1, Math.round(resize.width * scale));
+        resize.height = Math.max(1, Math.round(resize.height * scale));
+      }
       try {
         source = await createImageBitmap(decodedFile, {
-          ...(resize ? { resizeWidth: resize.width, resizeHeight: resize.height } : { resizeWidth: 1600 }),
+          ...(resize ? { resizeWidth: resize.width, resizeHeight: resize.height } : review ? {} : { resizeWidth: 1600 }),
           resizeQuality: "high", imageOrientation: "from-image",
         });
       } catch { /* Native image decode is the fallback on browsers without bitmap support. */ }
@@ -114,6 +121,9 @@ export async function prepareScanImage(file: File, rotation: number): Promise<HT
     }
     const originalWidth = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
     const originalHeight = source instanceof HTMLImageElement ? source.naturalHeight : source.height;
+    if (review) {
+      review.onSource(decodedFile, dimensions?.width ?? originalWidth, dimensions?.height ?? originalHeight);
+    }
     const { width, height } = boundedScanDimensions(originalWidth, originalHeight);
     canvas = document.createElement("canvas");
     const sideways = rotation % 180 !== 0;

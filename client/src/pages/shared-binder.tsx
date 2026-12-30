@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { SharedWishlistCardDialog } from "@/components/sharing/shared-wishlist-card-dialog";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -65,11 +66,10 @@ function SharedBinderSlot({ card, owned, slotIndex }: { card: SharePageCard; own
     >
       {imageUrl ? (
         <div className="relative w-full h-full">
-          <img
+          <CardThumbnail size="grid"
             src={imageUrl}
             alt={`Card #${card.cardNumber}`}
             className={`w-full h-full object-cover ${!owned ? 'grayscale opacity-30' : ''}`}
-            loading="lazy"
           />
           {owned && card.isInsert && (
             <div className="absolute bottom-1 left-1 bg-purple-600/90 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-lg">

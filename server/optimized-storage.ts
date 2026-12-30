@@ -1,3 +1,4 @@
+import { tileFront, visibleCard } from "./services/catalogArtwork";
 import { db } from './db';
 import { getCollectionValueSummary } from './services/collectionValue';
 import { cards, cardSets, userCollections, userWishlists, cardPriceCache } from '../shared/schema';
@@ -94,7 +95,7 @@ export class OptimizedStorage {
 
       // Normal browse excludes retired cards and their retired subsets, with or without search.
       const conditions: any[] = [
-        isNull(cards.archivedAt),
+        visibleCard,
         eq(cardSets.isActive, true),
         isNull(cardSets.archivedAt),
       ];
@@ -275,7 +276,7 @@ export class OptimizedStorage {
           notes: userCollections.notes,
           cardName: cards.name,
           cardNumber: cards.cardNumber,
-          frontImageUrl: cards.frontImageUrl,
+          frontImageUrl: tileFront,
           setName: cardSets.name,
           setYear: cardSets.year,
           isInsert: cards.isInsert,
@@ -440,7 +441,7 @@ export class OptimizedStorage {
         .innerJoin(cardSets, eq(cards.setId, cardSets.id));
 
       const conditions = [
-        sql`${cards.archivedAt} IS NULL`,
+        visibleCard,
         or(
           ilike(cards.name, `%${query}%`),
           ilike(cardSets.name, `%${query}%`),
@@ -493,7 +494,7 @@ export class OptimizedStorage {
         .select({ id: cards.id })
         .from(cards)
         .where(and(
-          eq(cards.isInsert, true),
+          visibleCard, eq(cards.isInsert, true),
           isNotNull(cards.frontImageUrl),
           ilike(cards.frontImageUrl, '%cloudinary%')
         ))
@@ -542,7 +543,7 @@ export class OptimizedStorage {
         })
         .from(cards)
         .innerJoin(cardSets, eq(cards.setId, cardSets.id))
-        .where(inArray(cards.id, todaysIds));
+        .where(and(visibleCard, inArray(cards.id, todaysIds)));
 
       // Ensure master set diversity in final ordering
       const diverseResults = this.ensureMasterSetDiversity(todaysCards, limit);
@@ -635,7 +636,7 @@ export class OptimizedStorage {
         .innerJoin(cardSets, eq(cards.setId, cardSets.id))
         .leftJoin(userCollections, eq(cards.id, userCollections.cardId))
         .leftJoin(cardPriceCache, eq(cards.id, cardPriceCache.cardId))
-        .where(and(isNotNull(cards.frontImageUrl), ilike(cards.frontImageUrl, '%cloudinary%')))
+        .where(and(visibleCard, isNotNull(cards.frontImageUrl), ilike(cards.frontImageUrl, '%cloudinary%')))
         .groupBy(cards.id, cardSets.id, cardSets.name, cardSets.year, cards.name, cards.cardNumber, cards.frontImageUrl, cards.isInsert, cards.rarity, cardPriceCache.avgPrice, cardPriceCache.createdAt)
         .orderBy(sql`COUNT(${userCollections.id}) DESC`)
         .limit(Math.min(limit, 20));
@@ -670,7 +671,7 @@ export class OptimizedStorage {
         .from(userCollections)
         .innerJoin(cards, eq(userCollections.cardId, cards.id))
         .innerJoin(cardSets, eq(cards.setId, cardSets.id))
-        .where(eq(userCollections.userId, userId))
+        .where(and(visibleCard, eq(userCollections.userId, userId)))
         .orderBy(desc(userCollections.acquiredDate))
         .limit(Math.min(limit, 20));
 

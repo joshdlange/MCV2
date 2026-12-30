@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -158,11 +159,10 @@ export function OptimizedDashboard() {
                 <Card key={item.id} className="overflow-hidden">
                   <div className="aspect-[3/4] bg-gray-100">
                     {item.frontImageUrl ? (
-                      <img
+                      <CardThumbnail size="grid"
                         src={item.frontImageUrl}
                         alt={item.cardName}
                         className="w-full h-full object-cover"
-                        loading="lazy"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
@@ -203,11 +203,10 @@ export function OptimizedDashboard() {
                 <Card key={card.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="aspect-[3/4] bg-gray-100">
                     {card.frontImageUrl ? (
-                      <img
+                      <CardThumbnail size="grid"
                         src={card.frontImageUrl}
                         alt={card.name}
                         className="w-full h-full object-cover"
-                        loading="lazy"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">

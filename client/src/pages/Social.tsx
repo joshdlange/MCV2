@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { PicturePerfect } from "@/components/badges/PicturePerfect";
 import { getRarityStyle as ring, getRarityGlow as glow } from "@/components/profile/BadgeIcon";
 import { avatarUrl } from "@/lib/collectorAvatars";
@@ -1592,8 +1593,8 @@ export default function Social() {
                               >
                                 <div className="aspect-[3/4] bg-gray-100 rounded-lg mb-2 overflow-hidden">
                                   {item.card.imageUrl ? (
-                                    <img 
-                                      src={item.card.imageUrl} 
+                                    <CardThumbnail size="compact"
+                                      src={item.card.imageUrl}
                                       alt={item.card.name}
                                       className="w-full h-full object-cover"
                                     />
@@ -1625,7 +1626,7 @@ export default function Social() {
                                 <div className="flex items-center space-x-4">
                                   <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                                     {item.card.imageUrl ? (
-                                      <img src={item.card.imageUrl} alt={item.card.name} className="w-full h-full object-cover rounded" />
+                                      <CardThumbnail size="compact" src={item.card.imageUrl} alt={item.card.name} className="w-full h-full object-cover rounded" />
                                     ) : (
                                       <span className="text-xs text-gray-500">No Image</span>
                                     )}

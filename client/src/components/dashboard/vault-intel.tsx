@@ -1,6 +1,6 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { optimizedImageUrl } from "@/lib/utils";
 
 /**
  * Vault Intel — one personalized, factual insight about the collector's own
@@ -50,7 +50,7 @@ function Visual({ insight }: { insight: VaultIntelInsight }) {
     return (
       <div className={`cc-intel__cards${images.length > 1 ? " is-fan" : ""}`} data-count={images.length} aria-hidden="true">
         {images.map((img, i) => (
-          <img key={img.src} src={optimizedImageUrl(img.src, 160)} alt="" loading="lazy" decoding="async" style={{ ["--i" as any]: i }} />
+          <CardThumbnail size="preview" key={img.src} src={img.src} alt="" style={{ ["--i" as any]: i }} />
         ))}
       </div>
     );

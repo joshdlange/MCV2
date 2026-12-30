@@ -3,7 +3,7 @@ name: Image Admin boundary
 description: Security and accounting invariants for restricted card-image editors.
 ---
 
-Card image URL replacements must go through the dedicated Image Admin workflow. The server normally downloads bytes itself using a validated, pinned public destination, re-hosts them to Cloudinary, then atomically updates the card and writes one audit event. Generic metadata-write routes must not accept image fields. The narrow exception is verified HTTPS `img.comc.com/i/` URLs: COMC blocks application-server downloads, so these use Cloudinary remote fetch after public-host validation.
+Card image URL replacements must go through the dedicated Image Admin workflow. The server normally downloads bytes itself using a validated, pinned public destination, re-hosts them to Cloudinary, then atomically updates the card and writes one audit event. Generic metadata-write routes must not accept image fields. For new imports the narrow exception is verified HTTPS `img.comc.com/i/` URLs: COMC blocks application-server downloads, so these use Cloudinary remote fetch after public-host validation.
 
 **Why:** Passing arbitrary URLs directly to a remote fetcher allows redirect/DNS SSRF gaps, and alternative write paths can leave external URLs behind or bypass per-editor counters. COMC's Cloudflare policy makes the allowlisted exception necessary. Successful operations must remain recoverable, attributable, and all-or-nothing.
 
@@ -26,3 +26,5 @@ Centralize user permissions and individual activity in Manage Users, including I
 **Why:** The owner reported incorrect images and explicitly approved preventing automated searches from repopulating the cleared subset.
 
 **How to apply:** Preserve these subsets' manual-only policy in any future image-search or bulk-fill implementation; do not apply this clearing authorization to What If... or other parallels.
+
+The owner also permits reuse of verified internal Cloudinary artwork already published in the active catalog, not arbitrary same-host URLs. **Why:** Avoid a duplicate original while retaining approval and recovery guarantees. **How to apply:** Confirm the exact asset and version, retain the same audited edit boundary, and never treat a reused asset as disposable after a failed edit.

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, RotateCw } from "lucide-react";
 import { cardCropRatio, cropForCard, moveCrop, resizeCrop, type CardOrientation, type CardCropFormat, type CropRect } from "@/lib/cardCrop";
-import { boundedScanDimensions, scanFailureMessage } from "@/lib/scanRecovery";
+import { encodePhotoCrop, photoRegion } from "@/lib/photoCrop";
+import { scanFailureMessage } from "@/lib/scanRecovery";
 import { prepareScanImage, scanCanvasBlob } from "@/lib/scanImage";
 
 type OrientedImage = { canvas: HTMLCanvasElement; url: string };
@@ -32,6 +33,7 @@ export function CardCrop({
   const [rotation, setRotation] = useState(0);
   const [orientation, setOrientation] = useState<CardOrientation>("portrait");
   const [error, setError] = useState("");
+  const [source, setSource] = useState<{blob: Blob; width: number; height: number} | null>(null);
   const [suggested, setSuggested] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -49,6 +51,7 @@ export function CardCrop({
   useEffect(() => {
     let active = true;
     setImage(null);
+    setSource(null);
     setCrop(null);
     if (format === "visual-v1") {
       setError("");
@@ -56,7 +59,9 @@ export function CardCrop({
       let preview: string | null = null;
       void (async () => {
         try {
-          prepared = await prepareScanImage(file, rotation);
+          prepared = await prepareScanImage(file, rotation, {
+            onSource: (blob, width, height) => { if (active) setSource({blob, width, height}); },
+          });
           if (!active) { prepared.width = prepared.height = 0; return; }
           const blob = await scanCanvasBlob(prepared);
           if (!active) { prepared.width = prepared.height = 0; return; }
@@ -145,15 +150,8 @@ export function CardCrop({
       setError("");
       void (async () => {
         try {
-          const output = document.createElement("canvas");
-          const dimensions = boundedScanDimensions(crop.width, crop.height);
-          output.width = Math.max(2, dimensions.width);
-          output.height = Math.max(2, dimensions.height);
-          const ctx = output.getContext("2d");
-          if (!ctx) throw new Error("Could not crop this image. Please try again.");
-          ctx.drawImage(image.canvas, crop.x, crop.y, crop.width, crop.height, 0, 0, output.width, output.height);
-          const blob = await scanCanvasBlob(output);
-          output.width = output.height = 0;
+          if (!source) throw new Error("The original photo isn't ready.");
+          const blob = await encodePhotoCrop(source.blob, image.canvas, crop, rotation);
           if (!activeRef.current) return;
           onConfirm(new File([blob], "card-scan.jpg", { type: "image/jpeg" }), URL.createObjectURL(blob));
         } catch (error) {
@@ -188,6 +186,7 @@ export function CardCrop({
     }, "image/jpeg", 0.88);
   }
 
+  const region = image && crop && source ? photoRegion(source, image.canvas, crop, rotation) : null;
   return (
     <div className="space-y-4">
       <div>
@@ -272,13 +271,16 @@ export function CardCrop({
               className="w-full accent-red-600"
             />
           </label>
+          {region?.small && <p role="status" className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            Low resolution ({region.output.width} × {region.output.height}). Fine print may look blurry. For a sharper image, retake the photo closer to the card.
+          </p>}
         </>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" type="button" onClick={() => setRotation((r) => (r + 90) % 360)}>
+        <Button variant="outline" type="button" disabled={processing} onClick={() => setRotation((r) => (r + 90) % 360)}>
           <RotateCw className="w-4 h-4 mr-1" /> Rotate
         </Button>
-        <Button variant="outline" type="button" onClick={() => changeOrientation(orientation === "portrait" ? "landscape" : "portrait")}>
+        <Button variant="outline" type="button" disabled={processing} onClick={() => changeOrientation(orientation === "portrait" ? "landscape" : "portrait")}>
           {orientation === "portrait"
             ? `Landscape ${format === "visual-v1" ? "7:5" : "3:2"}`
             : `Portrait ${format === "visual-v1" ? "5:7" : "2:3"}`}

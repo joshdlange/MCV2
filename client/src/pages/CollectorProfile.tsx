@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useSearch } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -587,7 +588,7 @@ function CollectorProfileView({ username }: { username: string }) {
                   >
                     <div className="h-36 flex items-center justify-center overflow-hidden p-2">
                       {binder.coverImageUrl ? (
-                        <img src={binder.coverImageUrl} alt={binder.name} loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]" />
+                        <CardThumbnail size="grid" src={binder.coverImageUrl} alt={binder.name} className="max-h-full max-w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]" />
                       ) : (
                         <ShoppingBag className="w-10 h-10 text-[var(--cc-violet)] opacity-60" aria-hidden="true" />
                       )}

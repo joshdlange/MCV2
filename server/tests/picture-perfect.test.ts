@@ -510,6 +510,31 @@ test(
         assert.ok(exportFeedback(result.suggestions).includes("test"));
       },
     );
+    await t.test("concurrent retries only submit one review; changed bytes are separate", async () => {
+      const [a,b] = await Promise.all([upload(23,195), upload(23,195)]);
+      assert.equal(a.pendingImage.id, b.pendingImage.id);
+      const changed = await submitPhoto({userId:23,cardId:195,source:"manual_upload",
+        frontDigest:"new",frontImageUrl:"https://fixture.invalid/new"});
+      assert.notEqual(a.pendingImage.id,changed.pendingImage.id);
+    });
+    await t.test("retired cards and subgroups suppress artwork without dropping ownership", async () => {
+      const {tileFront, tileBack} = await import('../services/catalogArtwork');
+      const {cards} = await import('../../shared/schema');
+
+      await q(`insert into card_sets(name,slug,year) values('hidden','hidden',2026);
+        update cards set set_id=(select id from card_sets where slug='hidden'), front_image_url='front', back_image_url='back' where id=196`);
+      const read = async () => (await db.select({front:tileFront,back:tileBack}).from(cards).where(eq(cards.id,196)))[0];
+      assert.deepEqual(await read(),{front:'front',back:'back'});
+      await q(`update cards set archived_at=now() where id=196`);
+      assert.deepEqual(await read(),{front:null,back:null});
+      await q(`update cards set archived_at=null where id=196;update card_sets set is_active=false where slug='hidden'`);
+      assert.deepEqual(await read(),{front:null,back:null});
+      await q(`insert into main_sets(name,slug,is_active) values('hidden','hidden',false);
+        update card_sets set is_active=true,main_set_id=(select id from main_sets where slug='hidden') where slug='hidden'`);
+      assert.deepEqual(await read(),{front:null,back:null});
+      await q(`update main_sets set is_active=true where slug='hidden'`);
+      assert.deepEqual(await read(),{front:'front',back:'back'});
+    });
     await t.test("paired photos: select either side, preserve its opposite, and record only the accepted side", async () => {
       for (const [card, side] of [[197, "back"], [198, "front"]] as const) {
         const id = await pending(23, card, "manual_upload", true);

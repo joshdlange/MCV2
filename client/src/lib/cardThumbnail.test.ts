@@ -35,3 +35,15 @@ test('reuses a larger already requested variant, but not one smaller than requir
   assert.equal(cardThumbnail(original,'compact'),grid);
   assert.equal(cardThumbnail(original,'large'),optimizedImageUrl(original,300));
 });
+
+test('every delivery helper leaves opaque URLs untouched and reuses established recipes', () => {
+  for (const url of [base+'t_detail/'+path,base+'s--sign--/'+path,base+'c_crop,w_100/q_auto/'+path,
+    base+CATALOG_SCAN_DELIVERY+'/t_other/'+path,original+'?token=x', 'https://example.org/image/upload/'+path]) {
+    assert.equal(optimizedImageUrl(url, 60), url);
+    assert.equal(cardThumbnail(url,'large'),url);
+  }
+  assert.equal(cardThumbnail(base+'mcv/sets/A%20B/one.jpg','compact'),base+'w_200,q_auto,f_auto/mcv/sets/A%20B/one.jpg');
+  assert.equal(optimizedImageUrl(original, 48),cardThumbnail(original,'compact'));
+  assert.equal(optimizedImageUrl(original, 250),cardThumbnail(original,'large'));
+  assert.equal(optimizedImageUrl(original, 160),cardThumbnail(original,'preview'));
+});

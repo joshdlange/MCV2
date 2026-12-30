@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState } from "react";
 import { ImageOff, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,7 @@ export function ScanResultTile({ family, pending, onAdd, onSelect, compact = fal
         <div className="scan-identity-row">
           <button className="scan-identity" data-testid="scan-set-row" data-card-id={card.cardId} aria-label={`${actionLabel} ${label}`} disabled={pending || !action} onClick={() => action?.(card, missing)}>
             <div className="scan-art">{!missing
-              ? <img src={card.imageUrl!} alt={card.name} onError={() => setBroken(old => ({ ...old, [card.cardId]: true }))} />
+              ? <CardThumbnail size="compact" src={card.imageUrl!} alt={card.name} onError={() => setBroken(old => ({ ...old, [card.cardId]: true }))} />
               : <div className="flex flex-col items-center gap-1 p-1 text-center text-[10px] text-gray-600"><ImageOff className="h-5 w-5" />No photo</div>}</div>
             <div className="scan-identity-copy">
               <h3>{card.name}</h3>

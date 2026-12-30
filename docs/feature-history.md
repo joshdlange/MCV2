@@ -189,3 +189,8 @@ One earned cover per Collector Level through 30, never subscription-gated. Dec 2
 
 ## Collector contrast — December 30, 2026 (development)
 Privacy and notification switches pair white icons/text with red on or outlined charcoal off. Preserved handlers and admin theme. Checked seven controls with isolated settings markup at 375 and 1024 px and a simulated toggle. 90 explicit collector foreground/background combinations tested against built CSS; seven below 4.5:1 initially, zero after fixes. Not complete authenticated/device coverage or an audit of gradients and inherited styles.
+
+### December 30, 2026 — Cloudinary delivery and upload efficiency (development only)
+Shared near-viewport thumbnails, active-catalog image filters, immutable collector upload retry IDs, verified published admin asset reuse and source-coordinate review crops. No schema or historical operations. Release/rollback by app version; submitted URLs remain valid. See replit.md for conventions.
+
+Isolated QA: 73 passed after limiting duplicate queue suppression to pending reviews. Local browser comparison of pre/post search tiles (96 entries) and 9 shared binder slots; synthetic 1200×1680 JPEG and 600px WebP, first viewport, unscrolled, not provider traffic. Phone search: 14→8 requests, 1,303,932→745,104 transfer bytes. Desktop search: 42→18, 3,911,796→1,676,484. Phone binder: 9→9, 4,547,646→838,242. Desktop binder confirmed same encoded bodies with some warm cache hits. Browser crop outputs: 857×1200 and warned 430×602. No installed device or live provider validation; first-time rendition costs and real usage mix unknown.

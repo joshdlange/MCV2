@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -254,11 +255,10 @@ export function OptimizedCardGrid({
                   <>
                     <div className="aspect-[3/4] mb-3 bg-gray-100 rounded-lg overflow-hidden">
                       {card.frontImageUrl ? (
-                        <img
+                        <CardThumbnail size="grid"
                           src={card.frontImageUrl}
                           alt={card.name}
                           className="w-full h-full object-cover"
-                          loading="lazy"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-400">
@@ -286,11 +286,10 @@ export function OptimizedCardGrid({
                   <div className="flex gap-4">
                     <div className="w-16 h-20 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                       {card.frontImageUrl ? (
-                        <img
+                        <CardThumbnail size="compact"
                           src={card.frontImageUrl}
                           alt={card.name}
                           className="w-full h-full object-cover"
-                          loading="lazy"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">

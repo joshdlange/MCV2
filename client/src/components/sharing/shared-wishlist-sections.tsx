@@ -1,5 +1,5 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { formatCardName } from "@/lib/formatTitle";
-import { optimizedImageUrl } from "@/lib/utils";
 import { releaseTitle, type SharedWishlistCard, type WishlistReleaseGroup } from "@/lib/sharedWishlistGroups";
 import { PLACEHOLDER_IMAGE } from "./shared-page-parts";
 import marvelCardVaultLogo from "@assets/Marvelous_Card_Valut_-_Trans_1772678671637.png";
@@ -24,7 +24,7 @@ function WishlistCardTile({ card, onSelect }: { card: SharedWishlistCard; onSele
         style={{ aspectRatio: "2.5 / 3.5" }}
       >
         {image ? (
-          <img src={optimizedImageUrl(image, 160)} alt={name} loading="lazy" className="w-full h-full object-cover" />
+          <CardThumbnail size="preview" src={image} alt={name} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
             <img src={marvelCardVaultLogo} alt="" className="w-9 h-9 mb-1 grayscale opacity-30" />

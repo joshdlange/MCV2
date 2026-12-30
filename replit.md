@@ -72,3 +72,9 @@ Modern, clean interface with visual consistency. Uses Marvel red themes (red-500
 - **Brevo**: contact-list management only (not email sending)
 - **Google Drive API**: read-only card image sync (service account)
 - **OpenAI (GPT-4o-mini)**: Scan-to-Add card recognition
+
+### Cloudinary delivery and upload conventions
+- Keep one catalog asset per side. Use `CardThumbnail` in a reserved frame for browsing; it defers requests until near the viewport. Use compact (200) for small tiles, preview (320) for mid-size previews, grid (reuse ≥320, otherwise 600 for large sources), large (600) for inspection tiles and cover (800) only for wide covers. Set art uses the existing 480 recipe. Reuse `cardThumbnail` / `deliverySource` and `deliveryUrl` rather than composing URLs, guessing sizes from devices, prefetching, or stacking transformations. Signed, external and customized URLs stay opaque. Only swap the exact catalog import default. Never save tile URLs on cards. Details, zoom, exports and recognition keep their canonical sources.
+- Filter collector discovery with `visibleCard` / `visibleSetIds`; use `tileFront` / `tileBack` to keep historical ownership and binder membership without fetching retired artwork. Do not hide originals in moderation or recovery tools.
+- Keep review cropping separate from recognition. Map preview coordinates to the local original, resize only the selected region, warn below 560px short side, never enlarge. Upload only confirmed sides. Scope retry reuse to the collector, card, side and identical bytes; don't bypass review for prior approvals. Verify internal replacements against published active artwork and provider metadata. Reused IDs must never enter failed-upload cleanup.
+- Aim for 70–75% of 225 credits through measured recurring efficiency, not a hard cap on collectors. No bulk derivation, deletion, migration or production changes without separate approval.

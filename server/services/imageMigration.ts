@@ -1,3 +1,5 @@
+import { reusableCatalogUrl } from "./imageReuse";
+import { visibleCard } from "./catalogArtwork";
 import { db } from '../db';
 import { cards } from '../../shared/schema';
 import { sql, eq, and } from 'drizzle-orm';
@@ -302,8 +304,23 @@ export async function uploadImageAdminUrl(
   rawUrl: string,
   cardId: number,
   side: 'front' | 'back',
-): Promise<{ url: string; publicId: string }> {
+): Promise<{ url: string; publicId: string | null }> {
   const validatedUrl = await assertPublicImageUrl(rawUrl);
+  const reuse = await reusableCatalogUrl(rawUrl, async url => {
+    const [source] = await db.select({id: cards.id}).from(cards).where(and(visibleCard,
+      sql`(${cards.frontImageUrl} = ${url} or ${cards.backImageUrl} = ${url})`)).limit(1);
+    return !!source;
+  }, async (id, original) => {
+    // The development boundary intentionally exposes no resource metadata API.
+    if (!cloudinary.api.resource) {
+      await downloadPublicImage(original);
+      return true;
+    }
+    const asset = await cloudinary.api.resource(id, {resource_type: 'image', type: 'upload'});
+    return asset.public_id === id && asset.secure_url === original && asset.bytes > 0;
+  });
+  // Null cannot be confused with a disposable upload in rollback paths.
+  if (reuse) return {url: rawUrl, publicId: null};
   const publicId = `card_${cardId}_${side}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   const isComcImage = validatedUrl.protocol === 'https:'
     && validatedUrl.hostname.toLowerCase() === 'img.comc.com'
@@ -332,7 +349,8 @@ export async function uploadImageAdminUrl(
   return { url: result.secure_url, publicId: result.public_id };
 }
 
-export async function deleteImageAdminUpload(publicId: string): Promise<void> {
+export async function deleteImageAdminUpload(publicId: string | null): Promise<void> {
+  if (!publicId) return;
   try {
     await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true });
   } catch (error) {

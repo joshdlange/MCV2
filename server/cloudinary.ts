@@ -1,3 +1,4 @@
+import { retryWindow, uploadIdentity } from "./services/imageReuse";
 // The release build folds this constant and removes preview-only branches.
 declare const __MCV_RELEASE__: boolean;
 import { v2 as provider } from 'cloudinary';
@@ -113,6 +114,8 @@ export async function uploadImage(filePathOrBuffer: string | Buffer, folder: str
 }
 
 // Upload user-submitted card image with validation and resizing
+const reusePhoto = retryWindow();
+
 export async function uploadUserCardImage(
   fileBuffer: Buffer,
   userId: number,
@@ -124,11 +127,12 @@ export async function uploadUserCardImage(
     // uploads, or an earlier pending/approved photo, during DEV review testing.
     const devReview = process.env.NODE_ENV === "development"
       && !process.env.REPLIT_DEPLOYMENT && process.env.SCAN_VISUAL_RETRIEVAL === "on";
+    const identity = uploadIdentity(fileBuffer, userId, cardId, side);
     const folder = `${devReview ? "dev_scan_review" : "user_uploads"}/${userId}/${cardId}`;
     const uploadOptions: any = {
       folder: folder,
       resource_type: 'image',
-      public_id: `${side}-${(await import("node:crypto")).randomUUID()}`,
+      public_id: identity,
       overwrite: false,
       transformation: [
         { width: 1200, height: 1200, crop: 'limit', quality: 'auto' },
@@ -136,12 +140,15 @@ export async function uploadUserCardImage(
       ]
     };
 
-    const result = await cloudinary.uploader.upload(
-      `data:image/jpeg;base64,${fileBuffer.toString('base64')}`,
-      uploadOptions
-    );
-
-    return result.secure_url;
+    return await reusePhoto(`${folder}/${identity}`, async () => {
+      const result = await cloudinary.uploader.upload(
+        `data:image/jpeg;base64,${fileBuffer.toString('base64')}`, uploadOptions,
+      );
+      if (!result.secure_url || (result.existing && result.public_id !== `${folder}/${identity}`)) {
+        throw new Error('Could not verify the collector upload.');
+      }
+      return result.secure_url;
+    });
   } catch (error) {
     console.error('User card image upload error:', error);
     throw error;

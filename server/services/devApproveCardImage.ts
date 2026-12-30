@@ -131,7 +131,7 @@ export async function approvePhoto(
     }
     return result;
   } catch (error) {
-    if (imported) await deleteImageAdminUpload(imported.publicId);
+    if (imported?.publicId) await deleteImageAdminUpload(imported.publicId);
     throw error;
   }
 }

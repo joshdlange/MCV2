@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState, useRef, useEffect } from "react";
 import { recordDashboardOutcome } from "@/lib/dashboardAnalytics";
 import { DevScanWorkspace, type ScanBrowseHint } from "@/components/scan/dev-scan-workspace";
@@ -41,7 +42,6 @@ import {
   Lightbulb,
   Zap,
 } from "lucide-react";
-import { catalogScanImageUrl } from "@/lib/utils";
 
 // ── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -193,7 +193,7 @@ function CardTile({
     >
       <div className="w-12 h-16 flex-shrink-0 rounded overflow-hidden bg-gray-100 dark:bg-gray-800">
         {card.imageUrl ? (
-          <img src={card.imageUrl} alt={card.name} className="w-full h-full object-contain" />
+          <CardThumbnail size="preview" src={card.imageUrl} alt={card.name} className="w-full h-full object-contain" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ImageOff className="w-4 h-4 text-gray-400" />
@@ -390,6 +390,7 @@ export default function ScanToAdd() {
   const [backSourceFile, setBackSourceFile] = useState<File | null>(null);
   const [frontFile, setFrontFile] = useState<File | null>(null);
   // Recognition always uses the full frame; review crops never replace it.
+  const originalForReview = useRef<File | null>(null);
   const [reviewPhotoFile, setReviewPhotoFile] = useState<File | null>(null);
   const [reviewPhotoCropped, setReviewPhotoCropped] = useState(false);
   const [exactVersionConfirmed, setExactVersionConfirmed] = useState(false);
@@ -784,7 +785,8 @@ export default function ScanToAdd() {
       const blob = await scanCanvasBlob(canvas);
       if (epoch !== scanEpoch.current) return;
       const reduced = new File([blob], "card-full-frame.jpg", { type: "image/jpeg" });
-      // Commit only after encoding succeeds. Release the camera original.
+      // Keep only a local File handle for an optional review crop; recognition still uses reduced.
+      originalForReview.current = file;
       setSourceFile(null);
       setFrontFile(reduced);
       setReviewPhotoFile(reduced);
@@ -954,6 +956,7 @@ export default function ScanToAdd() {
     setSourceFile(null);
     setBackSourceFile(null);
     setFrontFile(null);
+    originalForReview.current = null;
     setReviewPhotoFile(null);
     setReviewPhotoCropped(false);
     setExactVersionConfirmed(false);
@@ -1121,7 +1124,7 @@ export default function ScanToAdd() {
     return <>
       <input data-testid="scan-file-input" ref={fileInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
       <DevScanWorkspace families={scanResult?.families ?? []} margin={scanResult?.margin} browseHint={scanResult?.browseHint}
-        previewUrl={previewUrl} photo={reviewPhotoFile} elapsedMs={browserTiming?.elapsedMs} initialSearch={stage === "search"}
+        previewUrl={previewUrl} photo={reviewPhotoFile} cropSource={originalForReview.current} elapsedMs={browserTiming?.elapsedMs} initialSearch={stage === "search"}
         record={update => scanTelemetry.current?.record(update)} onReset={handleReset} onNext={() => {
           handleReset();
           // Camera opening after an async save may be blocked on iOS. The idle
@@ -1258,7 +1261,7 @@ export default function ScanToAdd() {
                 <div className="flex shrink-0 items-center justify-center gap-4 rounded-xl border bg-white p-2 dark:bg-gray-900">
                   {previewUrl && <div className="text-center"><p className="mb-1 text-[10px] text-gray-500">Your full photo</p><img src={previewUrl} alt="Your scan" className="h-[clamp(56px,12dvh,110px)] w-24 object-contain" /></div>}
                   <div className="text-center"><p className="mb-1 text-[10px] text-gray-500">Catalog image</p>
-                    {!cardMissingImage && selectedCard.imageUrl ? <img src={selectedCard.imageUrl} alt={selectedCard.name} onError={() => setDbImageBroken(true)} className="h-[clamp(56px,12dvh,110px)] w-24 object-contain" /> : <div className="flex h-16 w-24 flex-col items-center justify-center gap-1 text-gray-400"><ImageOff className="h-5 w-5" /><span className="text-[10px]">No image yet</span></div>}
+                    {!cardMissingImage && selectedCard.imageUrl ? <CardThumbnail size="compact" src={selectedCard.imageUrl} alt={selectedCard.name} onError={() => setDbImageBroken(true)} className="h-[clamp(56px,12dvh,110px)] w-24 object-contain" /> : <div className="flex h-16 w-24 flex-col items-center justify-center gap-1 text-gray-400"><ImageOff className="h-5 w-5" /><span className="text-[10px]">No image yet</span></div>}
                   </div>
                 </div>
                 <div className="shrink-0 rounded-xl border bg-white p-3 dark:bg-gray-900" data-testid="scan-exact-card">
@@ -1284,7 +1287,7 @@ export default function ScanToAdd() {
           {stage === "photo-crop" && frontFile && (
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3" data-testid="scan-review-crop-panel">
               <p className="mb-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-800">For card-image review only. Recognition keeps the original full frame.</p>
-              <CardCrop file={frontFile} format="visual-v1" onCancel={() => setStage("confirmed")} onConfirm={(cropped, url) => {
+              <CardCrop file={originalForReview.current ?? frontFile} format="visual-v1" onCancel={() => setStage("confirmed")} onConfirm={(cropped, url) => {
                 URL.revokeObjectURL(url);
                 setReviewPhotoFile(cropped);
                 setReviewPhotoCropped(true);
@@ -1992,7 +1995,7 @@ export default function ScanToAdd() {
                   >
                     <div className="w-10 h-14 flex-shrink-0 rounded overflow-hidden bg-gray-100 dark:bg-gray-800">
                       {card.frontImageUrl ? (
-                        <img src={catalogScanImageUrl(card.frontImageUrl, 60)} alt={card.name} className="w-full h-full object-contain" />
+                        <CardThumbnail size="compact" src={card.frontImageUrl} alt={card.name} className="w-full h-full object-contain" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <ImageOff className="w-3 h-3 text-gray-400" />
@@ -2047,7 +2050,7 @@ export default function ScanToAdd() {
                     <p className="text-xs text-center text-gray-500">In our database</p>
                     <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border-2 border-blue-200">
                       {!cardMissingImage && selectedCard.imageUrl ? (
-                        <img
+                        <CardThumbnail size="grid"
                           src={selectedCard.imageUrl}
                           alt={selectedCard.name}
                           className="w-full h-full object-contain"
@@ -2071,7 +2074,7 @@ export default function ScanToAdd() {
                 {!previewUrl && (
                   <div className="w-20 h-28 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border">
                     {!cardMissingImage && selectedCard.imageUrl ? (
-                      <img
+                      <CardThumbnail size="grid"
                         src={selectedCard.imageUrl}
                         alt={selectedCard.name}
                         className="w-full h-full object-contain"

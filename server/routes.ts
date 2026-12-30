@@ -1,3 +1,4 @@
+import { tileBack, tileFront, visibleCard, visibleSetIds } from "./services/catalogArtwork";
 import { registerUserDetails } from "./adminUserDetails";
 import { registerHeroBilling, deployedBilling } from "./heroBillingRoutes";
 import { ownSchedule, subscriptionInterval } from "./services/heroBilling";
@@ -2225,6 +2226,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           front_image_url as "frontImageUrl"
         FROM cards 
         WHERE set_id = ANY(${sql.raw(`ARRAY[${setIds.join(',')}]::int[]`)}) 
+          AND archived_at IS NULL AND set_id IN (${visibleSetIds})
           AND front_image_url IS NOT NULL 
           AND front_image_url != ''
           AND front_image_url NOT LIKE '%placeholder%'
@@ -2546,7 +2548,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         .select({ frontImageUrl: cards.frontImageUrl })
         .from(cards)
         .where(and(
-          eq(cards.setId, setId),
+          eq(cards.setId, setId), visibleCard,
           sql`${cards.frontImageUrl} IS NOT NULL AND ${cards.frontImageUrl} != ''`
         ))
         .limit(1);
@@ -2587,7 +2589,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         JOIN card_sets cs ON c.set_id = cs.id
         WHERE c.set_id = ${setId}
           AND c.archived_at IS NULL
-          AND cs.is_active = true AND cs.archived_at IS NULL
+          AND cs.id IN (${visibleSetIds})
         ORDER BY
           ${cardNumberNaturalSortKey(sql`c.card_number`)},
           lower(c.card_number), c.id
@@ -2599,7 +2601,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         FROM cards c
         JOIN card_sets cs ON c.set_id = cs.id
         WHERE c.set_id = ${setId} AND c.archived_at IS NULL
-          AND cs.is_active = true AND cs.archived_at IS NULL
+          AND cs.id IN (${visibleSetIds})
       `);
       
       const cards = result.rows.map((row: any) => ({
@@ -3326,7 +3328,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   );
 
   // Dedicated Image Admin workflow. This route can only change image URLs,
-  // uploads every submitted source to Cloudinary before the database commit,
+  // verifies existing internal artwork or imports a new asset before commit,
   // and records one auditable edit operation per successful request.
   app.patch("/api/cards/:id/images", authenticateUser, async (req: any, res) => {
     try {
@@ -3358,7 +3360,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         .map((result) => result.value);
       const failedUpload = uploadResults.find((result): result is PromiseRejectedResult => result.status === 'rejected');
       if (failedUpload) {
-        await Promise.all(successfulUploads.map((upload) => deleteImageAdminUpload(upload.publicId)));
+        await Promise.all(successfulUploads.map((upload) => upload.publicId && deleteImageAdminUpload(upload.publicId)));
         throw failedUpload.reason;
       }
       const imageUpdates = Object.fromEntries(successfulUploads.map((upload) => [upload.key, upload.url]));
@@ -3400,7 +3402,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         });
         res.json(updatedCard);
       } catch (error) {
-        await Promise.all(successfulUploads.map((upload) => deleteImageAdminUpload(upload.publicId)));
+        await Promise.all(successfulUploads.map((upload) => upload.publicId && deleteImageAdminUpload(upload.publicId)));
         throw error;
       }
     } catch (error: any) {
@@ -3690,7 +3692,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         FROM cards
         JOIN card_sets ON cards.set_id = card_sets.id
         WHERE cards.set_id = ${setId}
-        AND cards.archived_at IS NULL
+        AND cards.archived_at IS NULL AND cards.set_id IN (${visibleSetIds})
         AND cards.id NOT IN (
           SELECT card_id FROM user_collections WHERE user_id = ${userId} AND quantity > 0
         )
@@ -3705,7 +3707,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         SELECT COUNT(*)::int as total
         FROM cards
         WHERE cards.set_id = ${setId}
-        AND cards.archived_at IS NULL
+        AND cards.archived_at IS NULL AND cards.set_id IN (${visibleSetIds})
         AND cards.id NOT IN (
           SELECT card_id FROM user_collections WHERE user_id = ${userId} AND quantity > 0
         )
@@ -6754,7 +6756,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           cardNumber: cards.cardNumber,
           setName: cardSets.name,
           rarity: cards.rarity,
-          frontImageUrl: cards.frontImageUrl,
+          frontImageUrl: tileFront,
           estimatedValue: cards.estimatedValue,
         })
         .from(userWishlists)
@@ -6842,6 +6844,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             SELECT c.front_image_url FROM pc_binder_cards pbc
             JOIN cards c ON c.id = pbc.card_id
             WHERE pbc.binder_id = ${pcBinders.id}
+              AND c.archived_at IS NULL AND c.set_id IN (${visibleSetIds})
               AND c.front_image_url IS NOT NULL
               AND c.front_image_url != ''
               AND c.front_image_url != 'https://res.cloudinary.com/dlwfuryyz/image/upload/v1748442577/card-placeholder_ysozlo.png'
@@ -6893,7 +6896,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           id: cards.id,
           name: cards.name,
           cardNumber: cards.cardNumber,
-          frontImageUrl: cards.frontImageUrl,
+          frontImageUrl: tileFront,
           isInsert: cards.isInsert,
           setName: cardSets.name,
           owned: sql<boolean>`(${userCollections.id} IS NOT NULL)`,
@@ -9284,7 +9287,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             FROM cards c
             JOIN card_sets cs ON cs.id = c.set_id
             WHERE c.set_id = ${setId} AND c.archived_at IS NULL
-              AND cs.is_active = true AND cs.archived_at IS NULL
+              AND cs.id IN (${visibleSetIds})
               AND (c.name ILIKE ${'%' + search + '%'} OR c.card_number ILIKE ${'%' + search + '%'})
             ORDER BY ${cardNumberNaturalSortKey(sql`c.card_number`)}, lower(c.card_number), c.id
             LIMIT 100
@@ -9295,7 +9298,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             FROM cards c
             JOIN card_sets cs ON cs.id = c.set_id
             WHERE c.set_id = ${setId} AND c.archived_at IS NULL
-              AND cs.is_active = true AND cs.archived_at IS NULL
+              AND cs.id IN (${visibleSetIds})
             ORDER BY ${cardNumberNaturalSortKey(sql`c.card_number`)}, lower(c.card_number), c.id
             LIMIT 100
           `);
@@ -12431,6 +12434,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
             SELECT c.front_image_url FROM pc_binder_cards pbc
             JOIN cards c ON c.id = pbc.card_id
             WHERE pbc.binder_id = ${pcBinders.id}
+              AND c.archived_at IS NULL AND c.set_id IN (${visibleSetIds})
               AND c.front_image_url IS NOT NULL
               AND c.front_image_url != ''
               AND c.front_image_url != 'https://res.cloudinary.com/dlwfuryyz/image/upload/v1748442577/card-placeholder_ysozlo.png'
@@ -12637,7 +12641,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           id: cards.id,
           name: cards.name,
           cardNumber: cards.cardNumber,
-          frontImageUrl: cards.frontImageUrl,
+          frontImageUrl: tileFront,
           rarity: cards.rarity,
           isInsert: cards.isInsert,
           setId: cards.setId,
@@ -12777,7 +12781,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
               )!
           ),
           eq(cardSets.isActive, true),
-          sql`${cards.archivedAt} IS NULL`,
+          visibleCard,
           sql`NOT EXISTS (SELECT 1 FROM pc_binder_cards pbc WHERE pbc.binder_id = ${binderId} AND pbc.card_id = ${cards.id})`,
         ];
         if (excludeIds.length > 0) {
@@ -12808,7 +12812,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           JOIN card_sets cs ON cs.id = c.set_id
           WHERE ${tokenMatchSql}
             AND cs.is_active = true
-            AND c.archived_at IS NULL
+            AND c.archived_at IS NULL AND c.set_id IN (${visibleSetIds})
             AND NOT EXISTS (
               SELECT 1 FROM pc_binder_cards pbc
               WHERE pbc.binder_id = ${binderId} AND pbc.card_id = c.id
@@ -13127,7 +13131,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           id: cards.id,
           name: cards.name,
           cardNumber: cards.cardNumber,
-          frontImageUrl: cards.frontImageUrl,
+          frontImageUrl: tileFront,
           isInsert: cards.isInsert,
           setName: cardSets.name,
           owned: sql<boolean>`(${userCollections.id} IS NOT NULL)`,
@@ -13335,8 +13339,8 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           id: cards.id,
           name: cards.name,
           cardNumber: cards.cardNumber,
-          frontImageUrl: cards.frontImageUrl,
-          backImageUrl: cards.backImageUrl,
+          frontImageUrl: tileFront,
+          backImageUrl: tileBack,
           variation: cards.variation,
           rarity: cards.rarity,
           description: cards.description,

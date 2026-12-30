@@ -1,3 +1,4 @@
+import { tileBack, tileFront, visibleCard } from "./services/catalogArtwork";
 import { invalidateUserById } from "./user-cache";
 import { getCollectionValueSummary } from "./services/collectionValue";
 import { cardNumberNaturalSortKey } from "./cardNumberSort";
@@ -678,7 +679,7 @@ export class DatabaseStorage implements IStorage {
         .from(cards)
         .innerJoin(cardSets, eq(cards.setId, cardSets.id));
 
-      const conditions: any[] = [sql`${cards.archivedAt} IS NULL`];
+      const conditions: any[] = [visibleCard];
 
       if (filters?.setId) {
         conditions.push(eq(cards.setId, filters.setId));
@@ -825,7 +826,7 @@ export class DatabaseStorage implements IStorage {
         })
         .from(cards)
         .leftJoin(cardSets, eq(cards.setId, cardSets.id))
-        .where(and(eq(cards.setId, setId), sql`${cards.archivedAt} IS NULL`));
+        .where(and(eq(cards.setId, setId), visibleCard));
       
       // Transform the result to match CardWithSet structure
       return result.map(row => ({
@@ -967,8 +968,8 @@ export class DatabaseStorage implements IStorage {
             name: cards.name,
             variation: cards.variation,
             isInsert: cards.isInsert,
-            frontImageUrl: cards.frontImageUrl,
-            backImageUrl: cards.backImageUrl,
+            frontImageUrl: tileFront,
+            backImageUrl: tileBack,
             description: cards.description,
             rarity: cards.rarity,
             estimatedValue: cards.estimatedValue,
@@ -1294,8 +1295,8 @@ export class DatabaseStorage implements IStorage {
             name: cards.name,
             variation: cards.variation,
             isInsert: cards.isInsert,
-            frontImageUrl: cards.frontImageUrl,
-            backImageUrl: cards.backImageUrl,
+            frontImageUrl: tileFront,
+            backImageUrl: tileBack,
             description: cards.description,
             rarity: cards.rarity,
             estimatedValue: cards.estimatedValue,
@@ -1518,7 +1519,7 @@ export class DatabaseStorage implements IStorage {
         .from(userCollections)
         .innerJoin(cards, eq(userCollections.cardId, cards.id))
         .innerJoin(cardSets, eq(cards.setId, cardSets.id))
-        .where(eq(userCollections.userId, userId))
+        .where(and(visibleCard, eq(userCollections.userId, userId)))
         .orderBy(desc(userCollections.acquiredDate))
         .limit(limit);
 
@@ -1573,7 +1574,7 @@ export class DatabaseStorage implements IStorage {
         .innerJoin(userCollections, eq(cards.id, userCollections.cardId))
         .where(
           and(
-            isNotNull(cards.frontImageUrl), // Only cards with images
+            visibleCard, isNotNull(cards.frontImageUrl), // Only cards with images
             gte(userCollections.acquiredDate, sql`NOW() - INTERVAL '30 days'`) // Added in last 30 days
           )
         )

@@ -1,3 +1,4 @@
+import { visibleSetIds } from "./catalogArtwork";
 import { sql, type SQL } from 'drizzle-orm';
 import { db } from '../db';
 import { soldgraphEnabled } from '../pricing/soldgraph-cache';
@@ -68,8 +69,8 @@ function valuedCollection(userId: number) {
   return sql`
     valued AS MATERIALIZED (
       SELECT c.id, uc.id AS collection_item_id, uc.quantity, uc.is_favorite,
-        c.name, c.card_number, c.set_id, c.is_insert, c.front_image_url,
-        c.back_image_url, c.rarity, c.estimated_value,
+        c.name, c.card_number, c.set_id, c.is_insert, case when c.set_id in (${visibleSetIds}) then c.front_image_url end as front_image_url,
+        case when c.set_id in (${visibleSetIds}) then c.back_image_url end as back_image_url, c.rarity, c.estimated_value,
         cs.name AS set_name, cs.year AS set_year, cs.main_set_id,
         CASE WHEN (${effectivePrice}) > 0 AND (${effectivePrice})::text NOT IN ('NaN', 'Infinity', '-Infinity')
           THEN ${effectivePrice} ELSE NULL END AS market_value,

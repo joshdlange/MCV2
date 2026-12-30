@@ -1,4 +1,4 @@
-import { optimizedImageUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState } from "react";
 import { compareCardNumbers } from "@shared/cardNumberSort";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -414,12 +414,10 @@ export function CardGrid({
                   {/* Card Thumbnail */}
                   <div className="w-14 h-20 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                     {card.frontImageUrl ? (
-                      <img
-                        src={optimizedImageUrl(card.frontImageUrl, 56)}
+                      <CardThumbnail size="compact"
+                        src={card.frontImageUrl}
                         alt={card.name}
                         className="w-full h-full object-cover"
-                        loading="lazy"
-                        decoding="async"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center">

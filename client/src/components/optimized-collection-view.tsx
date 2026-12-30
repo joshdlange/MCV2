@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -235,11 +236,10 @@ export function OptimizedCollectionView() {
                       <>
                         <div className="aspect-[3/4] mb-3 bg-gray-100 rounded-lg overflow-hidden">
                           {item.frontImageUrl ? (
-                            <img
+                            <CardThumbnail size="grid"
                               src={item.frontImageUrl}
                               alt={item.cardName}
                               className="w-full h-full object-cover"
-                              loading="lazy"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-400">
@@ -278,11 +278,10 @@ export function OptimizedCollectionView() {
                       <div className="flex gap-4">
                         <div className="w-16 h-20 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                           {item.frontImageUrl ? (
-                            <img
+                            <CardThumbnail size="compact"
                               src={item.frontImageUrl}
                               alt={item.cardName}
                               className="w-full h-full object-cover"
-                              loading="lazy"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">

@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Upload, Camera, Plus } from "lucide-react";
@@ -119,8 +120,8 @@ export function QuickActions() {
                 className="flex items-center justify-between p-3 bg-muted rounded-lg border border-border"
               >
                 <div className="flex items-center space-x-3">
-                  <img 
-                    src={set.image} 
+                  <CardThumbnail size="compact"
+                    src={set.image}
                     alt={set.name}
                     className="w-10 h-10 rounded-lg object-cover"
                   />

@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { FeedBadgeArt } from "@/components/feed-badge-art";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -301,9 +302,9 @@ function EventHero({ event }: { event: FeedEvent }) {
   if (displayImage) {
     return (
       <div className={`relative ${tier === "hero" ? "h-40 sm:h-44" : "h-32 sm:h-36"} rounded-lg overflow-hidden border border-white/10 bg-zinc-950`}>
-        <div className="absolute inset-0 bg-center bg-cover blur-xl opacity-40 scale-110" style={{ backgroundImage: `url(${displayImage})` }} />
+        <CardThumbnail size="preview" src={displayImage} alt="" className="absolute inset-0 h-full w-full object-cover blur-xl opacity-40 scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
-        <img src={displayImage} alt="Card" loading="lazy"
+        <CardThumbnail size="preview" src={displayImage} alt="Card"
           onError={() => setFailedImageUrl(displayImage)}
           className="relative h-full mx-auto py-2 object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]" />
       </div>
@@ -371,11 +372,10 @@ function EventHero({ event }: { event: FeedEvent }) {
         {previews.length > 0 ? (
           <div className="relative flex items-center">
             {previews.map((src, i) => (
-              <img
+              <CardThumbnail size="compact"
                 key={i}
                 src={src}
                 alt="Card in binder"
-                loading="lazy"
                 className={`h-24 sm:h-28 rounded-md object-contain border border-zinc-700 bg-zinc-900 shadow-[0_6px_14px_rgba(0,0,0,0.6)] ${i > 0 ? "-ml-5" : ""}`}
                 style={{ transform: `rotate(${(i - (previews.length - 1) / 2) * 6}deg)`, zIndex: i }}
               />

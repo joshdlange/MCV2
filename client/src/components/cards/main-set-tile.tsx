@@ -1,3 +1,4 @@
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +61,8 @@ export function MainSetTile({ mainSet, assignedSets, isNewRelease = false }: Mai
   }, [assignedSets]);
 
   // Determine thumbnail - use main set thumbnail if available, otherwise use placeholder
-  const hasThumbnail = mainSet.thumbnailImageUrl && !isPlaceholderImage(mainSet.thumbnailImageUrl);
+  const { ref, near } = useNearViewport();
+  const hasThumbnail = !mainSet.archivedAt && mainSet.isActive !== false && mainSet.thumbnailImageUrl && !isPlaceholderImage(mainSet.thumbnailImageUrl);
   const thumbnailUrl = hasThumbnail 
     ? getProxiedUrl(optimizedImageUrl(mainSet.thumbnailImageUrl!, 240))
     : "/uploads/marvel-card-vault-logo.png";
@@ -70,16 +72,16 @@ export function MainSetTile({ mainSet, assignedSets, isNewRelease = false }: Mai
     <Link href={`/browse/${mainSet.slug}`}>
       <Card className="group cursor-pointer hover:shadow-lg hover:scale-[1.02] transition-all bg-white border border-gray-200">
         <CardContent className="p-0">
-          <div className="relative aspect-[3/4] sm:aspect-[2.5/3.5] overflow-hidden rounded-t-lg">
+          <div ref={ref} className="relative aspect-[3/4] sm:aspect-[2.5/3.5] overflow-hidden rounded-t-lg">
             <img
-              src={thumbnailUrl}
+              src={near ? thumbnailUrl : undefined}
               alt={mainSet.name}
               className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-105 ${isUsingPlaceholder ? 'grayscale opacity-60' : ''}`}
               loading="lazy"
               decoding="async"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                target.src = "/uploads/marvel-card-vault-logo.png";
+                if (target.getAttribute("src") !== "/uploads/marvel-card-vault-logo.png") target.src = "/uploads/marvel-card-vault-logo.png";
                 target.classList.add('grayscale', 'opacity-60');
               }}
             />

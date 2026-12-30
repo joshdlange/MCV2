@@ -1,4 +1,4 @@
-import { optimizedImageUrl } from "@/lib/utils";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState, useEffect } from "react";
 import { ExportBinder } from "@/components/collection/export-binder";
 import { SubsetPickerAndAdd } from "@/components/collection/add-subset-to-binder";
@@ -413,12 +413,10 @@ function AddCardsDialog({
                   >
                     <div className="w-9 h-12 rounded bg-gray-100 overflow-hidden shrink-0">
                       {card.frontImageUrl ? (
-                        <img
-                          src={optimizedImageUrl(card.frontImageUrl, 48)}
+                        <CardThumbnail size="compact"
+                          src={card.frontImageUrl}
                           alt={card.name}
                           className="w-full h-full object-cover"
-                          loading="lazy"
-                          decoding="async"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-red-100 to-red-200" />
@@ -997,11 +995,9 @@ export default function PcBinderDetail() {
 
                 <div className="relative aspect-[2.5/3.5] bg-gray-100 overflow-hidden">
                   {card.frontImageUrl ? (
-                    <img
-                      src={optimizedImageUrl(card.frontImageUrl, 300)}
+                    <CardThumbnail size="large"
+                      src={card.frontImageUrl}
                       alt={card.name}
-                      loading="lazy"
-                      decoding="async"
                       className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-105 ${
                         card.owned ? "" : "grayscale opacity-60"
                       }`}

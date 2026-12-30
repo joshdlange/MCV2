@@ -47,9 +47,9 @@ function groupSearch(rows: SearchCard[]): ScanArtworkFamily[] {
   });
 }
 
-export function DevScanWorkspace({ families, margin, browseHint, previewUrl, photo, elapsedMs, initialSearch, record, onNext, onReset }: {
+export function DevScanWorkspace({ families, margin, browseHint, previewUrl, photo, cropSource, elapsedMs, initialSearch, record, onNext, onReset }: {
   families: ScanArtworkFamily[]; margin?: number | null; browseHint?: ScanBrowseHint | null;
-  previewUrl: string | null; photo: File | null; elapsedMs?: number; initialSearch: boolean;
+  previewUrl: string | null; photo: File | null; cropSource?: File | null; elapsedMs?: number; initialSearch: boolean;
   record: (update: ScanEventUpdate) => void; onNext: () => void; onReset: () => void;
 }) {
   const [view, setView] = useState<View>(initialSearch ? "find" : "results");
@@ -231,7 +231,7 @@ export function DevScanWorkspace({ families, margin, browseHint, previewUrl, pho
         <Button data-testid="scan-review-crop" variant="outline" disabled={submitPhoto.isPending} onClick={() => setView("crop")}>Crop review photo (optional)</Button>
         <Button data-testid="scan-offer-skip" variant="ghost" disabled={submitPhoto.isPending} onClick={() => void skipPhoto()}><Camera className="mr-2 h-4 w-4" />Skip & scan next</Button>
       </div>}
-      {view === "crop" && photo && <div className="min-h-0 flex-1 overflow-y-auto"><CardCrop file={photo} format="visual-v1" onCancel={() => setView("offer")} onConfirm={(file, url) => { URL.revokeObjectURL(url); setReviewFile(file); setView("offer"); }} /></div>}
+      {view === "crop" && photo && <div className="min-h-0 flex-1 overflow-y-auto"><CardCrop file={cropSource ?? photo} format="visual-v1" onCancel={() => setView("offer")} onConfirm={(file, url) => { URL.revokeObjectURL(url); setReviewFile(file); setView("offer"); }} /></div>}
     </div>
   </section>;
 }

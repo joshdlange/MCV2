@@ -1,3 +1,4 @@
+import { visibleSetIds } from "./catalogArtwork";
 import { db } from '../db';
 import { feedEvents, feedReactions, xpEvents, users, badges } from '../../shared/schema';
 import { and, eq, sql, desc, lt, inArray } from 'drizzle-orm';
@@ -305,7 +306,7 @@ export async function getFeedPage(opts: {
       ? db.execute(sql`SELECT id, icon_url FROM badges WHERE id IN (${sql.join(badgeIds.map(id => sql`${id}`), sql`, `)})`)
       : Promise.resolve({ rows: [] } as any),
     cardIds.length > 0
-      ? db.execute(sql`SELECT id, front_image_url FROM cards WHERE id IN (${sql.join(cardIds.map(id => sql`${id}`), sql`, `)})`)
+      ? db.execute(sql`SELECT id, front_image_url FROM cards WHERE archived_at IS NULL AND set_id IN (${visibleSetIds}) AND id IN (${sql.join(cardIds.map(id => sql`${id}`), sql`, `)})`)
       : Promise.resolve({ rows: [] } as any),
     legacyFirstCardEventIds.length > 0
       ? db.execute(sql`
@@ -318,7 +319,7 @@ export async function getFeedPage(opts: {
             ORDER BY created_at ASC, id ASC LIMIT 1
           ) xp ON xp.created_at BETWEEN fe.created_at - INTERVAL '30 seconds'
                                       AND fe.created_at
-          JOIN cards c ON c.id = xp.card_id
+          JOIN cards c ON c.id = xp.card_id AND c.archived_at IS NULL AND c.set_id IN (${visibleSetIds})
           WHERE fe.id IN (${sql.join(legacyFirstCardEventIds.map(id => sql`${id}`), sql`, `)})
             AND (u.show_collection = true OR fe.user_id = ${opts.viewerId})
             AND NOT EXISTS (
@@ -367,7 +368,7 @@ export async function getFeedPage(opts: {
           FROM pc_binder_cards pbc
           JOIN pc_binders pb ON pb.id = pbc.binder_id
           JOIN users u ON u.id = pb.user_id
-          JOIN cards c ON c.id = pbc.card_id
+          JOIN cards c ON c.id = pbc.card_id AND c.archived_at IS NULL AND c.set_id IN (${visibleSetIds})
           WHERE pbc.binder_id IN (${sql.join(allBinderIds.map(id => sql`${id}`), sql`, `)})
             AND u.show_collection = true
             AND c.front_image_url IS NOT NULL AND c.front_image_url != ''

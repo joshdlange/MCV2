@@ -48,7 +48,8 @@ export function SetThumbnail({ set, onClick, isFavorite, onFavorite, showAdminCo
     return false;
   };
 
-  const needsFirstCardImage = isPlaceholderImage(set.imageUrl) && !!set.id && set.totalCards > 0;
+  const allowArt = isAdminContext || (!set.archivedAt && set.isActive !== false);
+  const needsFirstCardImage = allowArt && isPlaceholderImage(set.imageUrl) && !!set.id && set.totalCards > 0;
   const { data: firstCardData, isLoading: loading } = useQuery<{ imageUrl: string | null }>({
     queryKey: [`/api/card-sets/${set.id}/first-card-image`],
     enabled: needsFirstCardImage && near,
@@ -118,14 +119,14 @@ export function SetThumbnail({ set, onClick, isFavorite, onFavorite, showAdminCo
         ) : (
           <>
           <img
-            src={optimizedImageUrl(imageUrl, 240)}
+            src={near ? (allowArt ? optimizedImageUrl(imageUrl, 240) : placeholderImage) : undefined}
             alt={set.name}
             className={`w-full h-full object-cover ${isEmpty ? 'grayscale opacity-60' : ''}`}
             loading="lazy"
             decoding="async"
             onError={(e) => {
               const target = e.target as HTMLImageElement;
-              target.src = placeholderImage;
+              if (target.getAttribute("src") !== placeholderImage) target.src = placeholderImage;
             }}
           />
           {isEmpty && (

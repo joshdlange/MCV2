@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
@@ -162,7 +163,7 @@ export default function CollectorBinder() {
                     style={{ aspectRatio: '2.5 / 3.5' }}
                   >
                     {imageUrl ? (
-                      <img src={imageUrl} alt={card.name} loading="lazy" className={`w-full h-full object-cover ${!owned ? 'grayscale opacity-50' : ''}`} />
+                      <CardThumbnail size="grid" src={imageUrl} alt={card.name} className={`w-full h-full object-cover ${!owned ? 'grayscale opacity-50' : ''}`} />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center p-2 text-center">
                         <span className="text-[10px] text-gray-400 leading-tight line-clamp-3">{card.name}</span>

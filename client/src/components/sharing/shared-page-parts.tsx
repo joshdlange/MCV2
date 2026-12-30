@@ -1,3 +1,4 @@
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Copy, Check, Sparkles } from "lucide-react";
@@ -45,11 +46,10 @@ export function SharedPcCardTile({ card, owned, index, wanted = false }: { card:
       }}
     >
       {imageUrl ? (
-        <img
+        <CardThumbnail size="grid"
           src={imageUrl}
           alt={card.name}
           className={`w-full h-full object-cover ${dimmed ? 'grayscale opacity-40' : ''}`}
-          loading="lazy"
         />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
