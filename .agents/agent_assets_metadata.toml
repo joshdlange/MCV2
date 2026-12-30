@@ -2018,3 +2018,17 @@ mtime_ms = 1798643418503
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/73165a04-91ff-4bad-8f3e-7f12e9c167cd/f9f94285-cfb5-490e-a460-fcda0068f0bf"
 storage_version_token = "1798643472909635"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "5bfhaDaFwpOkTGsvsaqge"
+uri = "file://generated-artifacts/MCV-Cloudinary-architecture.html"
+type = "html"
+title = "MCV Cloudinary architecture and photo lifecycle"
+description = "Combined findings: original and derived assets, credit use, cropping, scanner storage, approvals, recovery and cost controls."
+logical_id = "c5d49160-40b4-4cd3-9b53-afee65285c2c"
+content_hash = "sha256:c8b52656410a91312da1d68b8f3df3e4adb9c6bb44ff170737987f48e9b18284"
+size = 20363
+mtime_ms = 1798645492654
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c5d49160-40b4-4cd3-9b53-afee65285c2c/5c1cd10b-0057-43b3-bae5-45c59968c6f3"
+storage_version_token = "1798645507644447"
+content_type = "text/html"
