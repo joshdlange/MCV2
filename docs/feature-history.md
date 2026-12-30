@@ -180,3 +180,9 @@ One earned cover per Collector Level through 30, never subscription-gated. Dec 2
 - The power-up entrance plays once per tab session and is skipped with reduced motion. Stat values show immediately (the count-up and infinite shimmer were removed).
 - Wording: the Trending flip side says "Est. Value (USD)" and "eBay asking price" (matching the asking-price methodology).
 - Development-only preview with sample data is at `/__dev/dashboard` when running Vite dev (`npx vite --port 5173`).
+
+
+## Photo framing and paired review — Dec 30, 2026 (development)
+- Card Details uses a client-side 5:7 / 7:5 guide per side. Uniform-background suggestions are adjustable, not perspective correction. The collector confirms each crop before the normal upload. Scan recognition is unchanged.
+- For paired photos, tap the submitted side to skip, then approve the other. Partial and custom reviews are excluded from Select All. The server accepts `onlySide` for single paired reviews without overrides, records the skipped URL and digest in the admin audit, and keeps only accepted sides in approved photo evidence. Back-only approval leaves the front and its scan reference intact.
+- Local, review-only batch: `node_modules/.bin/tsx scripts/catalog-images/preview-crops.ts <local-folder> [--upscale]`. Use a dedicated folder of local JPEG/PNG/WebP photos. Writes previews plus review.jsonl under generated-artifacts. Enlargement is optional Lanczos interpolation up to 2× and 1600px, not reconstruction. Never point at the live catalog or import outputs automatically. No production batch approved or run.

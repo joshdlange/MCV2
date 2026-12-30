@@ -18,6 +18,7 @@ export async function approvePhoto(
   adminId: number,
   method: "single" | "bulk",
   overrideUrl?: string | null,
+  onlySide?: unknown,
 ) {
   if (isDevScanVisualEnabled()) assertDevScanTelemetryDatabase();
   const [admin] = await db.select({ isAdmin: users.isAdmin }).from(users).where(eq(users.id, adminId));
@@ -26,6 +27,10 @@ export async function approvePhoto(
   if (!pending || pending.status !== "pending")
     throw Object.assign(new Error("Image is not pending"), { statusCode: 409 });
   if (method === "bulk" && pending.source.startsWith("wrong_image:")) throw new Error("Review individually");
+  if (onlySide !== undefined && (
+    (onlySide !== "front" && onlySide !== "back") || method !== "single" || overrideUrl ||
+    pending.source.startsWith("wrong_image:") || !pending.frontImageUrl || !pending.backImageUrl
+  )) throw Object.assign(new Error("Choose a side only for a paired submission without an override."), { statusCode: 400 });
   const [card] = await db.select().from(cards).where(eq(cards.id, pending.cardId));
   if (!card) throw Object.assign(new Error("Card not found"), { statusCode: 404 });
   if (!overrideUrl && !pending.frontImageUrl && !pending.backImageUrl) {
@@ -39,10 +44,11 @@ export async function approvePhoto(
   let imported: Awaited<ReturnType<typeof uploadImageAdminUrl>> | undefined;
   try {
     if (overrideUrl) imported = await uploadImageAdminUrl(overrideUrl, card.id, "front");
-    const front = imported?.url ?? pending.frontImageUrl;
+    const front = onlySide === "back" ? undefined : imported?.url ?? pending.frontImageUrl;
+    const back = onlySide === "front" ? undefined : pending.backImageUrl;
     const updates = {
       ...(front ? { frontImageUrl: front } : {}),
-      ...(pending.backImageUrl ? { backImageUrl: pending.backImageUrl } : {}),
+      ...(back ? { backImageUrl: back } : {}),
     };
     const reference = await prepareDevScanReference(front ?? undefined);
     const reviewMethod = overrideUrl
@@ -87,7 +93,11 @@ export async function approvePhoto(
       await saveDevScanReference(tx, card.id, reference);
       await tx
         .update(pendingCardImages)
-        .set({ status: "approved", reviewMethod, reviewedBy: adminId, reviewedAt: new Date() })
+        .set({ status: "approved", reviewMethod, reviewedBy: adminId, reviewedAt: new Date(),
+          // Only accepted sides count as approved evidence for Picture Perfect.
+          ...(onlySide === "back" && { frontImageUrl: null, frontDigest: null }),
+          ...(onlySide === "front" && { backImageUrl: null, backDigest: null }),
+        })
         .where(eq(pendingCardImages.id, imageId));
       await tx.insert(adminAuditLogs).values({
         adminUserId: adminId,
@@ -100,6 +110,9 @@ export async function approvePhoto(
           reviewMethod,
           pendingImageId: imageId,
           sides: Object.keys(updates),
+          // Preserve provenance without publishing the unused side or deleting its file.
+          ...(onlySide === "back" && { skipped: { side: "front", url: locked.frontImageUrl, digest: locked.frontDigest } }),
+          ...(onlySide === "front" && { skipped: { side: "back", url: locked.backImageUrl, digest: locked.backDigest } }),
         }),
       });
       return updated;

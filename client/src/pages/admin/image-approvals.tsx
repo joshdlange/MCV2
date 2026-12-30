@@ -53,6 +53,7 @@ export default function AdminImageApprovals() {
   // Per-submission override image URLs
   const [overrideUrls, setOverrideUrls] = useState<Record<number, string>>({});
   const [showOverride, setShowOverride] = useState<Record<number, boolean>>({});
+  const [onlySides, setOnlySides] = useState<Record<number, "front" | "back" | undefined>>({});
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
   const queryClient = useQueryClient();
@@ -70,9 +71,9 @@ export default function AdminImageApprovals() {
 
   // Approve mutation
   const approveMutation = useMutation({
-    mutationFn: async ({ submissionId, overrideImageUrl }: { submissionId: number; overrideImageUrl?: string }) => {
+    mutationFn: async ({ submissionId, overrideImageUrl, onlySide }: { submissionId: number; overrideImageUrl?: string; onlySide?: "front" | "back" }) => {
       return apiRequest('POST', `/api/admin/pending-images/${submissionId}/approve`, 
-        overrideImageUrl ? { overrideImageUrl } : undefined
+        overrideImageUrl ? { overrideImageUrl } : onlySide ? { onlySide } : undefined
       );
     },
     onSuccess: (_, vars) => {
@@ -82,8 +83,8 @@ export default function AdminImageApprovals() {
       setOverrideUrls(prev => { const n = { ...prev }; delete n[vars.submissionId]; return n; });
       setShowOverride(prev => { const n = { ...prev }; delete n[vars.submissionId]; return n; });
       toast({ 
-        title: vars.overrideImageUrl ? "Approved with custom image!" : "Image approved!",
-        description: "The image has been added to the card database."
+        title: vars.onlySide ? `Approved ${vars.onlySide} only` : vars.overrideImageUrl ? "Approved with custom image!" : "Image approved!",
+        description: vars.onlySide ? `The ${vars.onlySide === "front" ? "back" : "front"} was left unchanged.` : "The image has been added to the card database."
       });
     },
     onError: (error: any) => {
@@ -150,7 +151,7 @@ export default function AdminImageApprovals() {
       toast({ title: "Replacement image required", description: "Use a valid HTTP or HTTPS replacement URL, or reject to resolve without changing the catalog.", variant: "destructive" });
       return;
     }
-    approveMutation.mutate({ submissionId: submission.id, overrideImageUrl: override || undefined });
+    approveMutation.mutate({ submissionId: submission.id, overrideImageUrl: override || undefined, onlySide: onlySides[submission.id] });
   };
 
   const handleReject = (submission: PendingSubmission) => {
@@ -159,8 +160,9 @@ export default function AdminImageApprovals() {
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending');
   const reviewedSubmissions = submissions.filter(s => s.status !== 'pending');
-  const bulkEligible = pendingSubmissions.filter(s => !isWrongImageReport(s));
-  const batch = imageApprovalBatch(pendingSubmissions, selectedIds);
+  const canBulk = (s: PendingSubmission) => !isWrongImageReport(s) && !onlySides[s.id] && !overrideUrls[s.id]?.trim();
+  const bulkEligible = pendingSubmissions.filter(canBulk);
+  const batch = imageApprovalBatch(bulkEligible, selectedIds);
   const reviewBusy = bulkApproveMutation.isPending || approveMutation.isPending || rejectMutation.isPending;
 
   const toggleSelected = (id: number) => {
@@ -265,14 +267,23 @@ export default function AdminImageApprovals() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {pendingSubmissions.map((submission) => (
+          {pendingSubmissions.map((submission) => {
+            const paired = !!(submission.frontImageUrl && submission.backImageUrl && !isWrongImageReport(submission));
+            const only = onlySides[submission.id];
+            const chooseSide = paired && !overrideUrls[submission.id]?.trim();
+            const toggleSide = (side: "front" | "back") => {
+              if (reviewBusy || !chooseSide) return;
+              setOnlySides(prev => ({ ...prev, [submission.id]: prev[submission.id] ? undefined : side === "front" ? "back" : "front" }));
+              setSelectedIds(prev => { const next = new Set(prev); next.delete(submission.id); return next; });
+            };
+            return (
             <Card key={submission.id} className="border-2 border-orange-200 bg-orange-50/50 dark:bg-orange-950/20" data-testid={`submission-${submission.id}`}>
               <CardHeader>
                 <div className="flex flex-wrap gap-2 items-start justify-between">
                   <div className="flex min-w-0 items-start gap-3">
                     <Checkbox
-                      checked={!isWrongImageReport(submission) && selectedIds.has(submission.id)}
-                      disabled={isWrongImageReport(submission) || reviewBusy}
+                      checked={canBulk(submission) && selectedIds.has(submission.id)}
+                      disabled={!canBulk(submission) || reviewBusy}
                       onCheckedChange={() => toggleSelected(submission.id)}
                       className="mt-1"
                       data-testid={`checkbox-select-${submission.id}`}
@@ -317,6 +328,9 @@ export default function AdminImageApprovals() {
                   </div>
                 </div>
 
+                {chooseSide && <p className="text-sm font-medium" aria-live="polite">
+                  {only ? `Approve ${only} only. The ${only === "front" ? "back" : "front"} will stay unchanged. Tap either submitted photo to restore both.` : "Both sides selected. Tap a submitted photo to leave it out."}
+                </p>}
                 {/* Image Previews */}
                 <div className="grid grid-cols-2 gap-4">
                   {/* Current Images */}
@@ -338,9 +352,11 @@ export default function AdminImageApprovals() {
                   </div>
 
                   {/* Submitted Front */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-medium text-green-600 dark:text-green-400">Submitted Front</Label>
-                    <div className="aspect-[2.5/3.5] rounded border-2 border-green-500 bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                  <label className={`block space-y-2 ${chooseSide ? "cursor-pointer" : ""}`}>
+                    {chooseSide && <input type="checkbox" className="peer sr-only" disabled={reviewBusy}
+                      aria-label="Use submitted front" checked={only !== "back"} onChange={() => toggleSide("front")} />}
+                    <span className="block text-xs font-medium">{only === "back" ? "Skipped" : chooseSide ? "✓ Submitted" : "Submitted"} Front</span>
+                    <div className={`aspect-[2.5/3.5] rounded border-2 bg-gray-100 dark:bg-gray-800 overflow-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 ${only === "back" ? "opacity-50 border-gray-400" : "border-green-500"}`}>
                       {submission.frontImageUrl ? (
                         <img
                           src={submission.frontImageUrl}
@@ -354,7 +370,7 @@ export default function AdminImageApprovals() {
                         </div>
                       )}
                     </div>
-                  </div>
+                  </label>
 
                   {/* Current Back */}
                   {submission.card.backImageUrl && (
@@ -372,9 +388,11 @@ export default function AdminImageApprovals() {
 
                   {/* Submitted Back */}
                   {submission.backImageUrl && (
-                    <div className="space-y-2">
-                      <Label className="text-xs font-medium text-green-600 dark:text-green-400">Submitted Back</Label>
-                      <div className="aspect-[2.5/3.5] rounded border-2 border-green-500 bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                    <label className={`col-start-2 block space-y-2 ${chooseSide ? "cursor-pointer" : ""}`}>
+                    {chooseSide && <input type="checkbox" className="peer sr-only" disabled={reviewBusy}
+                      aria-label="Use submitted back" checked={only !== "front"} onChange={() => toggleSide("back")} />}
+                      <span className="block text-xs font-medium">{only === "front" ? "Skipped" : chooseSide ? "✓ Submitted" : "Submitted"} Back</span>
+                      <div className={`aspect-[2.5/3.5] rounded border-2 bg-gray-100 dark:bg-gray-800 overflow-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 ${only === "front" ? "opacity-50 border-gray-400" : "border-green-500"}`}>
                         <img
                           src={submission.backImageUrl}
                           alt="Submitted back"
@@ -382,7 +400,7 @@ export default function AdminImageApprovals() {
                           data-testid="img-submitted-back"
                         />
                       </div>
-                    </div>
+                    </label>
                   )}
                 </div>
 
@@ -390,6 +408,7 @@ export default function AdminImageApprovals() {
                 <div className="border rounded-lg overflow-hidden">
                   <button
                     type="button"
+                    disabled={!!only || reviewBusy}
                     onClick={() => setShowOverride(prev => ({ ...prev, [submission.id]: !prev[submission.id] }))}
                     className="w-full flex flex-wrap gap-2 items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
@@ -402,6 +421,7 @@ export default function AdminImageApprovals() {
                   {showOverride[submission.id] && (
                     <div className="p-3 space-y-2 bg-white dark:bg-gray-900">
                       <Input
+                        disabled={!!only || reviewBusy}
                         placeholder="Paste image URL here…"
                         value={overrideUrls[submission.id] || ""}
                         onChange={(e) => setOverrideUrls(prev => ({ ...prev, [submission.id]: e.target.value }))}
@@ -439,7 +459,7 @@ export default function AdminImageApprovals() {
                     ) : (
                       <CheckCircle className="w-4 h-4 mr-2" />
                     )}
-                    {overrideUrls[submission.id]?.trim() ? "Approve with Custom Image" : "Approve"}
+                    {only ? `Approve ${only} only` : overrideUrls[submission.id]?.trim() ? "Approve with Custom Image" : paired ? "Approve both" : "Approve"}
                   </Button>
                   <Button
                     onClick={() => handleReject(submission)}
@@ -458,7 +478,8 @@ export default function AdminImageApprovals() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 

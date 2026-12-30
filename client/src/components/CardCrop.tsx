@@ -1,3 +1,4 @@
+import { suggestCardFrame } from "@/lib/suggestCardFrame";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, RotateCw } from "lucide-react";
@@ -15,6 +16,7 @@ export function CardCrop({
   format = "legacy",
   onSearchInstead,
   onDecodeError,
+  uploadGuide = false,
 }: {
   file: File;
   onConfirm: (cropped: File, preview: string) => void;
@@ -23,12 +25,14 @@ export function CardCrop({
   format?: CardCropFormat;
   onSearchInstead?: () => void;
   onDecodeError?: () => void;
+  uploadGuide?: boolean;
 }) {
   const [image, setImage] = useState<OrientedImage | null>(null);
   const [crop, setCrop] = useState<CropRect | null>(null);
   const [rotation, setRotation] = useState(0);
   const [orientation, setOrientation] = useState<CardOrientation>("portrait");
   const [error, setError] = useState("");
+  const [suggested, setSuggested] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [retry, setRetry] = useState(0);
   const displayRef = useRef<HTMLDivElement>(null);
@@ -58,7 +62,13 @@ export function CardCrop({
           if (!active) { prepared.width = prepared.height = 0; return; }
           preview = URL.createObjectURL(blob);
           setImage({ canvas: prepared, url: preview });
-          setCrop(cropForCard(prepared.width, prepared.height, 0.9, orientation, format));
+          const suggestion = uploadGuide ? suggestCardFrame(
+            prepared.getContext("2d")!.getImageData(0, 0, prepared.width, prepared.height).data,
+            prepared.width, prepared.height,
+          ) : null;
+          setSuggested(!!suggestion);
+          if (suggestion) setOrientation(suggestion.orientation);
+          setCrop(suggestion?.crop ?? cropForCard(prepared.width, prepared.height, uploadGuide ? 1 : 0.9, orientation, format));
         } catch (error) {
           if (active) {
             setError(scanFailureMessage(error));
@@ -99,7 +109,7 @@ export function CardCrop({
       ctx.rotate(rotation * Math.PI / 180);
       ctx.drawImage(source, -w / 2, -h / 2, w, h);
       setImage({ canvas, url: canvas.toDataURL("image/jpeg", 0.88) });
-      setCrop(cropForCard(canvas.width, canvas.height, 0.9, orientation, format));
+      setCrop(cropForCard(canvas.width, canvas.height, uploadGuide ? 1 : 0.9, orientation, format));
       setError("");
     };
     source.onerror = () => {
@@ -110,16 +120,18 @@ export function CardCrop({
       active = false;
       URL.revokeObjectURL(sourceUrl);
     };
-  }, [file, rotation, format, retry]);
+  }, [file, rotation, format, retry, uploadGuide]);
 
   function changeOrientation(next: CardOrientation) {
+    setSuggested(false);
     setOrientation(next);
-    if (image) setCrop(cropForCard(image.canvas.width, image.canvas.height, 0.9, next, format));
+    if (image) setCrop(cropForCard(image.canvas.width, image.canvas.height, uploadGuide ? 1 : 0.9, next, format));
   }
 
   function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
     if (!dragRef.current || !image || !displayRef.current) return;
     const bounds = displayRef.current.getBoundingClientRect();
+    setSuggested(false);
     setCrop(moveCrop(dragRef.current.crop,
       (event.clientX - dragRef.current.x) * image.canvas.width / bounds.width,
       (event.clientY - dragRef.current.y) * image.canvas.height / bounds.height,
@@ -180,7 +192,9 @@ export function CardCrop({
     <div className="space-y-4">
       <div>
         <h2 className="font-semibold text-gray-900 dark:text-white">Crop your card {side}</h2>
-        <p className="text-sm text-gray-500">Drag the frame over the {side} of one card. Keep visible background outside the frame. Rotate if needed.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-300">{uploadGuide
+          ? suggested ? "Check the suggested crop. Keep every corner and the full border inside. Drag or resize to adjust." : "Drag and resize the frame to all four corners. Keep the full border and card number inside."
+          : `Drag the frame over the ${side} of one card. Keep visible background outside the frame. Rotate if needed.`}</p>
       </div>
       {error && (
         <div role="alert" className="space-y-2">
@@ -211,7 +225,7 @@ export function CardCrop({
             onPointerUp={(e) => { dragRef.current = null; e.currentTarget.releasePointerCapture(e.pointerId); }}
             onPointerCancel={() => { dragRef.current = null; }}
           >
-            <img src={image.url} alt="Photo to crop" className="block max-w-full max-h-[55vh] w-auto h-auto" draggable={false} />
+            <img src={image.url} alt="Photo to crop" className={`block max-w-full w-auto h-auto ${uploadGuide ? "max-h-[43dvh]" : "max-h-[55vh]"}`} draggable={false} />
             <div
               aria-label="Drag to position card crop"
               role="slider"
@@ -244,6 +258,9 @@ export function CardCrop({
               }}
             >
               <div className="absolute inset-0 border border-dashed border-white/60 pointer-events-none" />
+              {uploadGuide && ['top-0 left-0 border-t-4 border-l-4', 'top-0 right-0 border-t-4 border-r-4',
+                'bottom-0 left-0 border-b-4 border-l-4', 'bottom-0 right-0 border-b-4 border-r-4'].map(edges =>
+                <span key={edges} aria-hidden className={`pointer-events-none absolute w-5 h-5 border-yellow-300 drop-shadow-md ${edges}`} />)}
             </div>
           </div>
           <label className="block text-sm text-gray-600 dark:text-gray-300">
@@ -251,7 +268,7 @@ export function CardCrop({
             <input
               type="range" min="30" max="100" step="1"
               value={Math.round(crop.width / Math.min(image.canvas.width, image.canvas.height * cardCropRatio(orientation, format)) * 100)}
-              onChange={(e) => setCrop(resizeCrop(crop, image.canvas.width, image.canvas.height, Number(e.target.value) / 100, orientation, format))}
+              onChange={(e) => { setSuggested(false); setCrop(resizeCrop(crop, image.canvas.width, image.canvas.height, Number(e.target.value) / 100, orientation, format)); }}
               className="w-full accent-red-600"
             />
           </label>

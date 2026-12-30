@@ -1,3 +1,5 @@
+import { CardCrop } from "@/components/CardCrop";
+import { scanFileError } from "@/lib/scanRecovery";
 import { availableIds, orderedIds, type Step } from "./card-sequence";
 import { useCardNavigation } from "./card-navigation";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
@@ -154,6 +156,16 @@ function CardSession(props: CardDetailModalProps & { card: CardWithSet }) {
   </Dialog>;
 }
 
+function usePhotoPreview(file: File | null) {
+  const [preview, setPreview] = useState<string>();
+  useEffect(() => {
+    const url = file ? URL.createObjectURL(file) : undefined;
+    setPreview(url);
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [file]);
+  return preview;
+}
+
 function CardBody({
   direction, setLocked, setFooterLocked, position, peeks, instruction,
   card,
@@ -175,8 +187,9 @@ function CardBody({
   const [editedImageUrls, setEditedImageUrls] = useState({ frontImageUrl: "", backImageUrl: "" });
   const [frontImageFile, setFrontImageFile] = useState<File | null>(null);
   const [backImageFile, setBackImageFile] = useState<File | null>(null);
-  const [frontPreview, setFrontPreview] = useState<string | null>(null);
-  const [backPreview, setBackPreview] = useState<string | null>(null);
+  const [cropInput, setCropInput] = useState<{file: File; side: "front" | "back"} | null>(null);
+  const frontPreview = usePhotoPreview(frontImageFile);
+  const backPreview = usePhotoPreview(backImageFile);
   const [showUploadSection, setShowUploadSection] = useState(false);
   const [showPricing, setShowPricing] = useState(true);
   const [showMarketplace, setShowMarketplace] = useState(false);
@@ -330,7 +343,7 @@ function CardBody({
       });
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Upload failed');
+        throw new Error(error.message || error.error || 'Upload failed');
       }
       return response.json();
     },
@@ -341,8 +354,7 @@ function CardBody({
       });
       setFrontImageFile(null);
       setBackImageFile(null);
-      setFrontPreview(null);
-      setBackPreview(null);
+
       setShowUploadSection(false);
       queryClient.invalidateQueries({ queryKey: ['/api/cards'] });
     },
@@ -431,51 +443,14 @@ function CardBody({
     }
   };
 
-  const handleFileSelect = (file: File | null, type: 'front' | 'back') => {
+  const handleFileSelect = (file: File | null, side: 'front' | 'back') => {
     if (!file) {
-      if (type === 'front') {
-        setFrontImageFile(null);
-        setFrontPreview(null);
-      } else {
-        setBackImageFile(null);
-        setBackPreview(null);
-      }
+      (side === 'front' ? setFrontImageFile : setBackImageFile)(null);
       return;
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast({
-        title: "File too large",
-        description: "Images must be under 5MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!file.type.startsWith('image/')) {
-      toast({
-        title: "Invalid file type",
-        description: "Please upload an image file",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (type === 'front') {
-      setFrontImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFrontPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setBackImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBackPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+    const error = scanFileError(file);
+    if (error) return toast({ title: "Check your photo", description: error, variant: "destructive" });
+    setCropInput({ file, side });
   };
 
   const handleUploadSubmit = () => {
@@ -500,7 +475,7 @@ function CardBody({
     uploadImageMutation.mutate({ cardId: card.id, formData });
   };
 
-  const busy = isEditing || isImageEditing || !!frontImageFile || !!backImageFile || dirty || isCheckingValue ||
+  const busy = !!cropInput || isEditing || isImageEditing || !!frontImageFile || !!backImageFile || dirty || isCheckingValue ||
     [updateCardMutation, updateCardImagesMutation, deleteCardMutation, updateImageMutation, uploadImageMutation, saveMarketplaceSettingsMutation].some(m => m.isPending);
   useLayoutEffect(() => { setLocked(busy); }, [busy, setLocked]);
   const setIdentity = getCardSetIdentity(
@@ -1006,8 +981,26 @@ function CardBody({
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <div className="p-3 bg-gray-900 border border-t-0 border-gray-700 rounded-b-lg space-y-3">
-                    <p className="text-xs text-gray-400">Help grow the database with high-quality card images</p>
+                    <p className="text-xs text-gray-400">Photograph one card straight on. You can crop each side before submitting.</p>
                     
+                    {cropInput && (
+                      <Dialog open onOpenChange={open => { if (!open) setCropInput(null); }}>
+                        <DialogContent className="dark w-[calc(100vw-1.5rem)] max-w-md max-h-[90dvh] overflow-y-auto bg-zinc-950 border-zinc-800 text-white p-4" aria-describedby={undefined}>
+                          <DialogTitle className="sr-only">Frame the card {cropInput.side}</DialogTitle>
+                          <CardCrop file={cropInput.file} side={cropInput.side} format="visual-v1" uploadGuide
+                            onCancel={() => setCropInput(null)}
+                            onConfirm={(file, url) => {
+                              URL.revokeObjectURL(url);
+                              if (file.size > 5 * 1024 * 1024) {
+                                toast({ title: "Crop exceeds 5 MB", description: "Use a smaller frame or choose another image.", variant: "destructive" });
+                                return;
+                              }
+                              (cropInput.side === 'front' ? setFrontImageFile : setBackImageFile)(file);
+                              setCropInput(null);
+                            }} />
+                        </DialogContent>
+                      </Dialog>
+                    )}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <input
@@ -1015,7 +1008,11 @@ function CardBody({
                           type="file"
                           accept="image/*"
                           capture="environment"
-                          onChange={(e) => handleFileSelect(e.target.files?.[0] || null, 'front')}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) handleFileSelect(file, "front");
+                          }}
                           className="hidden"
                         />
                         <label htmlFor="frontImage" className="flex items-center justify-center gap-1 w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer text-sm">
@@ -1043,7 +1040,11 @@ function CardBody({
                           type="file"
                           accept="image/*"
                           capture="environment"
-                          onChange={(e) => handleFileSelect(e.target.files?.[0] || null, 'back')}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) handleFileSelect(file, "back");
+                          }}
                           className="hidden"
                         />
                         <label htmlFor="backImage" className="flex items-center justify-center gap-1 w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer text-sm">

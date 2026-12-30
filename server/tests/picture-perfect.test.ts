@@ -510,6 +510,29 @@ test(
         assert.ok(exportFeedback(result.suggestions).includes("test"));
       },
     );
+    await t.test("paired photos: select either side, preserve its opposite, and record only the accepted side", async () => {
+      for (const [card, side] of [[197, "back"], [198, "front"]] as const) {
+        const id = await pending(23, card, "manual_upload", true);
+        await q("update cards set front_image_url='original front',back_image_url='original back' where id=$1", [card]);
+        const endpoint = queue + id + "/approve";
+        assert.equal((await call(3, endpoint, {onlySide:side})).status, 403);
+        assert.equal((await call(1, endpoint, {onlySide:"invalid"})).status, 400);
+        assert.equal((await call(1, endpoint, {onlySide:side, overrideImageUrl:"https://fixture.invalid/custom"})).status, 400);
+        assert.equal((await call(1, endpoint, {onlySide:side})).status, 200);
+        const [saved] = await q('select front_image_url,back_image_url from cards where id=$1',[card]);
+        assert.equal(saved.front_image_url, side === 'front' ? `https://fixture.invalid/${card}` : 'original front');
+        assert.equal(saved.back_image_url, side === 'back' ? `https://fixture.invalid/${card}b` : 'original back');
+        const approved = await row(id);
+        assert.equal(approved.status, 'approved');
+        assert.equal(approved[side === 'back' ? 'front_image_url' : 'back_image_url'], null);
+        const [audit] = await q("select notes from admin_audit_logs where entity_id=$1 and action_type='card_image_update'",[card]);
+        assert.deepEqual(JSON.parse(audit.notes).sides,[side+'ImageUrl']);
+        assert.equal((await call(1, endpoint, {onlySide:side})).status, 400);
+      }
+      const single = await pending(23, 199);
+      assert.equal((await call(1, queue + single + '/approve', {onlySide:'back'})).status, 400);
+      assert.equal((await row(single)).status, 'pending');
+    });
     await t.test("30th manual approval adds 10 + 250 only once, independent of trust", async () => {
       const id=24;
       process.env.TRUSTED_PHOTOS_ENABLED="true";

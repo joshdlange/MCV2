@@ -9514,7 +9514,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       }
       
       const overrideImageUrl = (req.body?.overrideImageUrl || "").trim() || null;
-      await approvePhoto(imageId,req.user.id,"single",overrideImageUrl);
+      await approvePhoto(imageId,req.user.id,"single",overrideImageUrl,req.body?.onlySide);
 
       // Check if user has earned Contributor badge (3+ approved images)
       await badgeService.checkContributor(pendingImage.userId).catch(error => console.warn("Post-approval badge check failed", error));

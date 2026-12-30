@@ -1,3 +1,4 @@
+import { FeedBadgeArt } from "@/components/feed-badge-art";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -930,11 +931,11 @@ function GroupedBadgeCard({ group, pending, onReact, followState, onOpenDetail }
         </div>
 
         {/* Compact strip: small badge icon cluster — grouped events stay low-key */}
-        <div className="flex items-center gap-3 mt-3">
+        <div className="flex flex-wrap items-center gap-3 mt-3">
           <div className="flex -space-x-2.5 shrink-0">
             {icons.length > 0 ? icons.map((e) => (
               <div key={e.id} className="w-10 h-10 rounded-full bg-zinc-950/80 border border-zinc-700 flex items-center justify-center ring-2 ring-zinc-900">
-                <img src={e.image!} alt="Badge" className="w-7 h-7 object-contain rounded-full" loading="lazy" />
+                <FeedBadgeArt src={e.image} name={e.title} />
               </div>
             )) : (
               <div className="w-10 h-10 rounded-full bg-zinc-950/80 border border-zinc-700 flex items-center justify-center">
@@ -947,7 +948,7 @@ function GroupedBadgeCard({ group, pending, onReact, followState, onOpenDetail }
               </div>
             )}
           </div>
-          <p className="text-sm text-zinc-200 flex-1 min-w-0">
+          <p className="text-sm text-zinc-200 flex-1 min-w-[7rem] [overflow-wrap:anywhere]">
             <span className="font-semibold">{displayName(first.user)}</span> earned {group.events.length} badges
           </p>
           <button
@@ -967,7 +968,7 @@ function GroupedBadgeCard({ group, pending, onReact, followState, onOpenDetail }
                   className={`w-9 h-9 rounded-full bg-zinc-950 border border-zinc-700 flex items-center justify-center shrink-0 ${onOpenDetail ? "cursor-pointer" : ""}`}
                   onClick={onOpenDetail ? () => onOpenDetail({ kind: "badge", event: e }) : undefined}
                 >
-                  {e.image ? <img src={e.image} alt="Badge" className="w-7 h-7 object-contain" loading="lazy" /> : <Award className="w-4 h-4 text-white/90" />}
+                  <FeedBadgeArt src={e.image} name={e.title} />
                 </div>
                 <span
                   className={`text-sm text-zinc-300 flex-1 min-w-0 ${onOpenDetail ? "cursor-pointer hover:text-zinc-100" : ""}`}

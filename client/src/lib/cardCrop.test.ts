@@ -1,3 +1,4 @@
+import { suggestCardFrame } from "./suggestCardFrame";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cardCropRatio, cropForCard, moveCrop, resizeCrop } from "./cardCrop";
@@ -51,4 +52,26 @@ test("explicit legacy and omitted format preserve the original crop", () => {
     assert.deepEqual(cropForCard(1800, 1200, 0.9, orientation, "legacy"),
       cropForCard(1800, 1200, 0.9, orientation));
   }
+});
+
+test('guided uploads suggest complete portrait and landscape cards without cutting borders', () => {
+  for (const [width,height] of [[100,140],[140,100]]) {
+    const pixels = new Uint8Array(200*200*4).fill(255);
+    for (let y=25;y<25+height;y++) for(let x=30;x<30+width;x++) pixels[4*(y*200+x)] = 0;
+    const result = suggestCardFrame(pixels,200,200);
+    assert.ok(result);
+    assert.equal(result.orientation,width>height?'landscape':'portrait');
+    const {x,y,width:w,height:h}=result.crop;
+    assert.ok(x<=30 && y<=25 && x+w>=30+width && y+h>=25+height);
+    pixels[0] = 0;
+    assert.equal(suggestCardFrame(pixels,200,200),null);
+  }
+});
+test('blank, flush and irregular photos are not automatically cropped', () => {
+  const pixels=new Uint8Array(200*200*4).fill(255);
+  assert.equal(suggestCardFrame(pixels,200,200),null);
+  for(let y=20;y<180;y++) for(let x=20;x<180;x++) pixels[4*(y*200+x)] = 0;
+  assert.equal(suggestCardFrame(pixels,200,200),null);
+  for(let y=10;y<190;y++) for(let x=0;x<128;x++) pixels[4*(y*200+x)] = 0;
+  assert.equal(suggestCardFrame(pixels,200,200),null);
 });
