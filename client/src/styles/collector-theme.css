@@ -90,6 +90,20 @@ html.mcv-collector :is(input, textarea, select):-webkit-autofill {
   caret-color: var(--mcv-text);
 }
 html.mcv-collector input[type="checkbox"], html.mcv-collector input[type="radio"], html.mcv-collector input[type="range"] { accent-color: var(--mcv-red); }
+/* Pair old black-on-white controls with their remapped surface, not brand chips. */
+html.mcv-collector .bg-white.text-black:not(.mcv-keep-light, .mcv-keep-light *) { color: var(--mcv-text); }
+html.mcv-collector button.mcv-preference[role="switch"] {
+  color: var(--mcv-text);
+  background-color: var(--mcv-surface-2);
+  border-color: #868692;
+}
+html.mcv-collector button.mcv-preference[aria-checked="true"] {
+  background-color: #b91c1c;
+  border-color: #ff7373;
+  color: #fff;
+}
+html.mcv-collector button.mcv-preference[role="switch"]:hover:not(:disabled) { border-color: #fff; }
+html.mcv-collector button.mcv-preference[role="switch"]:disabled { opacity: 0.85; }
 /* Radix checkbox: visible unchecked outline on dark. */
 html.mcv-collector button[role="checkbox"][data-state="unchecked"] { border-color: rgba(255, 255, 255, 0.45); background-color: var(--mcv-field); }
 /* Radix switch: light thumb, visible track. */
@@ -134,11 +148,20 @@ html.mcv-collector [role="tab"][data-state="active"]:not(.cc-root *, .mcv-keep-l
 html.mcv-collector :is(.bg-green-600, .bg-green-500.text-white, .bg-green-600\/90):not(.mcv-keep-light) { background-color: #15803d; border-color: #15803d; }
 html.mcv-collector :is(.bg-yellow-600, :is(.bg-yellow-500, .bg-amber-500).text-white):not(.mcv-keep-light) { background-color: #a16207; border-color: #a16207; }
 html.mcv-collector .bg-orange-500.text-white:not(.mcv-keep-light) { background-color: #c2410c; border-color: #c2410c; }
-html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], button.bg-marvel-red).text-white:not(.mcv-keep-light) { background-color: #dc2626; border-color: #dc2626; }
+/* Small avatar initials, status chips, wishlist markers and share icons. */
+html.mcv-collector .bg-gray-400.text-white:not(.mcv-keep-light, .mcv-keep-light *) { background-color: #52525b; }
+html.mcv-collector .bg-pink-500.text-white:not(.mcv-keep-light, .mcv-keep-light *) { background-color: #be185d; }
+html.mcv-collector .bg-blue-500.text-white:not(.mcv-keep-light, .mcv-keep-light *) { background-color: #1d4ed8; }
+html.mcv-collector .bg-purple-500.text-white:not(.mcv-keep-light, .mcv-keep-light *) { background-color: #7e22ce; }
+html.mcv-collector [class~="bg-[#1877F2]"].text-white { background-color: #1565c0; }
+html.mcv-collector [class~="bg-[#FF4500]"].text-white { background-color: #c33500; }
+html.mcv-collector [class~="bg-[#1877F2]"].text-white:hover { background-color: #124f99; }
+html.mcv-collector [class~="bg-[#FF4500]"].text-white:hover { background-color: #a62d00; }
+html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], .bg-marvel-red).text-white:not(.mcv-keep-light) { background-color: #dc2626; border-color: #dc2626; }
 html.mcv-collector :is(.bg-green-600, .bg-green-500.text-white):not(.mcv-keep-light):is(button, a):hover { background-color: #166534; }
 html.mcv-collector :is(.bg-yellow-600, :is(.bg-yellow-500, .bg-amber-500).text-white):not(.mcv-keep-light):is(button, a):hover { background-color: #854d0e; }
 html.mcv-collector .bg-orange-500.text-white:not(.mcv-keep-light):is(button, a):hover { background-color: #9a3412; }
-html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], button.bg-marvel-red).text-white:not(.mcv-keep-light):is(button, a):hover { background-color: #b91c1c; }
+html.mcv-collector :is(.bg-red-500, .bg-\[\#f73f32\], .bg-marvel-red).text-white:not(.mcv-keep-light):is(button, a):hover { background-color: #b91c1c; }
 
 /* ── Navigation: sidebar selected item ─────────────────────────────── */
 html.mcv-collector .mcv-nav-item {

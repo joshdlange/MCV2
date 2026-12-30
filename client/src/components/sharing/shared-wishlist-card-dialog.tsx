@@ -150,7 +150,7 @@ function PublicBody({
                 className="w-full h-full object-contain"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500 text-sm">
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400 text-sm">
                 <img
                   src={marvelCardVaultLogo}
                   alt=""
@@ -187,25 +187,25 @@ function PublicBody({
       <dl className="px-5 py-4 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-sm">
         {id.year != null && (
           <>
-            <dt className="text-zinc-500">Year</dt>
+            <dt className="text-zinc-400">Year</dt>
             <dd className="break-words">{id.year}</dd>
           </>
         )}
-        <dt className="text-zinc-500">Set</dt>
+        <dt className="text-zinc-400">Set</dt>
         <dd className="break-words">{id.masterName}</dd>
-        <dt className="text-zinc-500">Subset</dt>
+        <dt className="text-zinc-400">Subset</dt>
         <dd className="break-words">{id.subsetLabel}</dd>
-        <dt className="text-zinc-500">Number</dt>
+        <dt className="text-zinc-400">Number</dt>
         <dd>#{card.cardNumber}</dd>
         {card.variation && (
           <>
-            <dt className="text-zinc-500">Variation</dt>
+            <dt className="text-zinc-400">Variation</dt>
             <dd className="break-words">{card.variation}</dd>
           </>
         )}
         {rarity && (
           <>
-            <dt className="text-zinc-500">Rarity</dt>
+            <dt className="text-zinc-400">Rarity</dt>
             <dd className="break-words">{rarity}</dd>
           </>
         )}

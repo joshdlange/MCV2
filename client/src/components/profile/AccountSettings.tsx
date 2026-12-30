@@ -262,7 +262,7 @@ function BlockedUsersSection() {
               <Button
                 variant="outline"
                 size="sm"
-                className="bg-white text-black border-gray-300 hover:bg-gray-100"
+                className="bg-white text-gray-900 border-gray-300 hover:bg-gray-100"
                 onClick={() => unblockMutation.mutate(blockedUser.blockedUserId)}
                 disabled={unblockMutation.isPending}
               >
@@ -610,7 +610,7 @@ export default function AccountSettings() {
                     onChange={(e) => setProfileData(prev => ({ ...prev, displayName: e.target.value }))}
                     disabled={!isEditing}
                     placeholder="Your display name"
-                    className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
+                    className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
                   />
                 </div>
                 <div>
@@ -624,7 +624,7 @@ export default function AccountSettings() {
                     onChange={(e) => setProfileData(prev => ({ ...prev, location: e.target.value }))}
                     disabled={!isEditing}
                     placeholder="City, Country"
-                    className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
+                    className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
                   />
                 </div>
               </div>
@@ -640,7 +640,7 @@ export default function AccountSettings() {
                   onChange={(e) => setProfileData(prev => ({ ...prev, website: e.target.value }))}
                   disabled={!isEditing}
                   placeholder="https://yourwebsite.com"
-                  className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
+                  className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
                 />
               </div>
 
@@ -663,7 +663,7 @@ export default function AccountSettings() {
                     }))}
                     disabled={!isEditing}
                     placeholder="123 Main Street"
-                    className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
+                    className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
                   />
                 </div>
 
@@ -679,7 +679,7 @@ export default function AccountSettings() {
                       }))}
                       disabled={!isEditing}
                       placeholder="New York"
-                      className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
+                      className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
                     />
                   </div>
                   <div>
@@ -693,7 +693,7 @@ export default function AccountSettings() {
                       }))}
                       disabled={!isEditing}
                       placeholder="NY"
-                      className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
+                      className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
                     />
                   </div>
                 </div>
@@ -710,7 +710,7 @@ export default function AccountSettings() {
                       }))}
                       disabled={!isEditing}
                       placeholder="10001"
-                      className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
+                      className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
                     />
                   </div>
                   <div>
@@ -724,7 +724,7 @@ export default function AccountSettings() {
                       }))}
                       disabled={!isEditing}
                       placeholder="United States"
-                      className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
+                      className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-100 disabled:text-gray-600"
                     />
                   </div>
                 </div>
@@ -739,7 +739,7 @@ export default function AccountSettings() {
                   disabled={!isEditing}
                   placeholder="Tell us about yourself and your collecting interests..."
                   rows={4}
-                  className="mt-1.5 bg-white text-black border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
+                  className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg disabled:bg-gray-50 disabled:text-gray-600"
                 />
               </div>
 
@@ -894,10 +894,10 @@ export default function AccountSettings() {
                 <div className="space-y-2">
                   <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-start gap-2 pr-3">
-                      <Globe className="w-4 h-4 text-gray-500 mt-0.5" />
+                      <Globe className="w-4 h-4 shrink-0 text-gray-600 mt-0.5" />
                       <div>
                         <span className="text-sm text-gray-700">Show my Collector Profile publicly</span>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-600 mt-0.5">
                           When on, other collectors can view your public profile. When off, only you can see it.
                         </p>
                       </div>
@@ -905,7 +905,10 @@ export default function AccountSettings() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full shrink-0"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Show my Collector Profile publicly"
+                      aria-checked={profileData.privacySettings.profilePublic}
                       onClick={toggleProfilePublic}
                     >
                       {profileData.privacySettings.profilePublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -914,13 +917,16 @@ export default function AccountSettings() {
 
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-gray-500" />
+                      <Eye className="w-4 h-4 shrink-0 text-gray-500" />
                       <span className="text-sm text-gray-700">Show email publicly</span>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Show email publicly"
+                      aria-checked={profileData.privacySettings.showEmail}
                       onClick={() => togglePrivacy('showEmail')}
                     >
                       {profileData.privacySettings.showEmail ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -929,13 +935,16 @@ export default function AccountSettings() {
 
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-gray-500" />
+                      <Trophy className="w-4 h-4 shrink-0 text-gray-500" />
                       <span className="text-sm text-gray-700">Show collection publicly</span>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Show collection publicly"
+                      aria-checked={profileData.privacySettings.showCollection}
                       onClick={() => togglePrivacy('showCollection')}
                     >
                       {profileData.privacySettings.showCollection ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -944,10 +953,10 @@ export default function AccountSettings() {
 
                   <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-start gap-2 pr-3">
-                      <ImageIcon className="w-4 h-4 text-gray-500 mt-0.5" />
+                      <ImageIcon className="w-4 h-4 shrink-0 text-gray-600 mt-0.5" />
                       <div>
                         <span className="text-sm text-gray-700">Show my name on images I contribute</span>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-600 mt-0.5">
                           When on, cards you upload images for credit you as the contributor. Turn off to stay anonymous.
                         </p>
                       </div>
@@ -955,7 +964,10 @@ export default function AccountSettings() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full shrink-0"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Show my name on images I contribute"
+                      aria-checked={profileData.privacySettings.showImageAttribution}
                       onClick={() => togglePrivacy('showImageAttribution')}
                     >
                       {profileData.privacySettings.showImageAttribution ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -971,10 +983,10 @@ export default function AccountSettings() {
                 <div className="space-y-2">
                   <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-start gap-2 pr-3">
-                      <Mail className="w-4 h-4 text-gray-500 mt-0.5" />
+                      <Mail className="w-4 h-4 shrink-0 text-gray-600 mt-0.5" />
                       <div>
                         <span className="text-sm text-gray-700">Email updates &amp; offers</span>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-600 mt-0.5">
                           Card releases, news, reminders and special offers. Receipts, password resets and security notices are separate.
                         </p>
                       </div>
@@ -982,7 +994,7 @@ export default function AccountSettings() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full shrink-0"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
                       role="switch"
                       aria-label="Email updates and offers"
                       aria-checked={emailEnabled}
@@ -995,13 +1007,16 @@ export default function AccountSettings() {
 
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-gray-500" />
+                      <TrendingUp className="w-4 h-4 shrink-0 text-gray-500" />
                       <span className="text-sm text-gray-700">Price alerts</span>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Price alerts"
+                      aria-checked={profileData.notifications.priceAlerts}
                       onClick={() => toggleNotification('priceAlerts')}
                     >
                       {profileData.notifications.priceAlerts ? 'On' : 'Off'}
@@ -1010,10 +1025,10 @@ export default function AccountSettings() {
 
                   <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="flex items-start gap-2 pr-3">
-                      <Smartphone className="w-4 h-4 text-gray-500 mt-0.5" />
+                      <Smartphone className="w-4 h-4 shrink-0 text-gray-600 mt-0.5" />
                       <div>
                         <span className="text-sm text-gray-700">Push Notifications</span>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-600 mt-0.5">
                           Get notified about new cards, updates, and collection milestones
                         </p>
                       </div>
@@ -1021,7 +1036,10 @@ export default function AccountSettings() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="bg-white text-black border-gray-300 hover:bg-gray-100 rounded-full shrink-0"
+                      className="mcv-preference min-w-14 shrink-0 rounded-full font-semibold"
+                      role="switch"
+                      aria-label="Push Notifications"
+                      aria-checked={pushEnabled}
                       onClick={togglePushEnabled}
                       disabled={pushPreferenceMutation.isPending}
                     >

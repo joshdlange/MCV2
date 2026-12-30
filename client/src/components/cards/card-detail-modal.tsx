@@ -1104,7 +1104,7 @@ function CardBody({
                           id="condition"
                           value={condition}
                           onChange={(e) => { setDirty(true); setCondition(e.target.value); }}
-                          className="w-full mt-1 px-2 py-2 text-sm border border-gray-600 rounded-md bg-white text-black"
+                          className="w-full mt-1 px-2 py-2 text-sm border border-gray-600 rounded-md bg-white text-gray-900"
                         >
                           <option value="Mint">Mint</option>
                           <option value="Near Mint">Near Mint</option>
@@ -1124,7 +1124,7 @@ function CardBody({
                           placeholder="0.00"
                           value={salePrice}
                           onChange={(e) => { setDirty(true); setSalePrice(e.target.value); }}
-                          className="mt-1 text-sm h-9 bg-white text-black border-gray-600"
+                          className="mt-1 text-sm h-9 bg-white text-gray-900 border-gray-600"
                         />
                       </div>
                     </div>
@@ -1145,7 +1145,7 @@ function CardBody({
                         placeholder="Personal notes about this card..."
                         value={notes}
                         onChange={(e) => { setDirty(true); setNotes(e.target.value); }}
-                        className="mt-1 text-sm bg-white text-black border-gray-600"
+                        className="mt-1 text-sm bg-white text-gray-900 border-gray-600"
                         rows={2}
                       />
                     </div>

@@ -104,14 +104,14 @@ export function CollectorProfileSection() {
           <Label htmlFor="cp-tagline" className="text-sm font-medium text-gray-700">Collector tagline</Label>
           <Input id="cp-tagline" value={vTagline} maxLength={160} onChange={(e) => setTagline(e.target.value)}
             placeholder='Example: "Wolverine collector chasing 90s inserts."'
-            className="mt-1.5 bg-white text-black border-gray-200 rounded-lg" />
+            className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg" />
         </div>
 
         <div>
           <Label htmlFor="cp-focus" className="text-sm font-medium text-gray-700">Collecting focus</Label>
           <Input id="cp-focus" value={vFocus} maxLength={200} onChange={(e) => setFocus(e.target.value)}
             placeholder='Example: "X-Men, Topps Chrome, sketch cards."'
-            className="mt-1.5 bg-white text-black border-gray-200 rounded-lg" />
+            className="mt-1.5 bg-white text-gray-900 border-gray-200 rounded-lg" />
         </div>
 
         {(dirty || (avatarKey !== null && avatarKey !== profile.collectorAvatarKey)) && (

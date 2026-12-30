@@ -2032,3 +2032,17 @@ mtime_ms = 1798645492654
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c5d49160-40b4-4cd3-9b53-afee65285c2c/5c1cd10b-0057-43b3-bae5-45c59968c6f3"
 storage_version_token = "1798645507644447"
 content_type = "text/html"
+
+[[outputs]]
+id = "CV-i3MbRL46PrHlWZGB3-"
+uri = "file://generated-artifacts/settings-readable.jpg"
+type = "image"
+title = "Privacy & Notifications — updated contrast"
+description = "Desktop preview of the settings controls with example on and off states."
+logical_id = "c74dc52b-fc9c-4714-a3fa-eaefa637f4de"
+content_hash = "sha256:a3a63cfc3a6e6029fe9400b850a19626eccca1c864846daae5dd203a8a47f176"
+size = 59695
+mtime_ms = 1798646252875
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c74dc52b-fc9c-4714-a3fa-eaefa637f4de/39cd0096-fc45-4601-bb74-1d1e71ee9782"
+storage_version_token = "1798646339017606"
+content_type = "image/jpeg"

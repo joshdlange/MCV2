@@ -45,9 +45,9 @@ rule(["bg-gray-100", "bg-slate-100", "bg-zinc-100"], "background-color: var(--mc
 rule(["bg-gray-200", "bg-slate-200", "bg-zinc-200"], "background-color: var(--mcv-surface-3);");
 rule(["bg-gray-300"], "background-color: #33333f;");
 // Neutral text
-rule(["text-gray-900", "text-gray-800", "text-slate-900", "text-slate-800", "text-zinc-900", "text-neutral-900"], "color: var(--mcv-text);");
+rule(["text-gray-900", "text-gray-800", "text-slate-900", "text-slate-800", "text-zinc-900", "text-zinc-800", "text-neutral-900"], "color: var(--mcv-text);");
 rule(["text-gray-700", "text-slate-700"], "color: var(--mcv-text-2);");
-rule(["text-gray-600", "text-slate-600"], "color: var(--mcv-text-3);");
+rule(["text-gray-600", "text-slate-600", "text-stone-600"], "color: var(--mcv-text-3);");
 rule(["text-gray-500", "text-slate-500", "text-zinc-500", "text-neutral-500"], "color: var(--mcv-text-4);");
 // Neutral borders / dividers
 rule(["border-gray-100", "border-gray-200", "border-slate-200", "border-zinc-200"], "border-color: var(--mcv-line);", { hover: false });

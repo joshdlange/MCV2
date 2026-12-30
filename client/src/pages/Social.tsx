@@ -1147,7 +1147,7 @@ export default function Social() {
                   placeholder="Search collectors..."
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  className="pl-9 bg-white text-black border-gray-300"
+                  className="pl-9 bg-white text-gray-900 border-gray-300"
                 />
               </div>
               {isSearching && (

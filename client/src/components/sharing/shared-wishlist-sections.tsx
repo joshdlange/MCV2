@@ -28,7 +28,7 @@ function WishlistCardTile({ card, onSelect }: { card: SharedWishlistCard; onSele
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
             <img src={marvelCardVaultLogo} alt="" className="w-9 h-9 mb-1 grayscale opacity-30" />
-            <span className="text-[10px] text-zinc-500 leading-tight">No image yet</span>
+            <span className="text-[10px] text-zinc-400 leading-tight">No image yet</span>
           </div>
         )}
       </div>
@@ -47,7 +47,7 @@ export function WishlistReleaseSection({ release, onSelect }: { release: Wishlis
         <h2 className="min-w-0 flex-1 font-bebas text-2xl md:text-[1.7rem] tracking-wide leading-none text-white break-words">
           {title}
         </h2>
-        <span className="shrink-0 text-xs text-zinc-500 tabular-nums">
+        <span className="shrink-0 text-xs text-zinc-400 tabular-nums">
           {release.count} {release.count === 1 ? "card" : "cards"}
         </span>
       </header>
@@ -57,7 +57,7 @@ export function WishlistReleaseSection({ release, onSelect }: { release: Wishlis
             <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-red-400">
               <span className="break-words">{subset.label}</span>
               <span className="h-px flex-1 bg-gradient-to-r from-red-500/30 to-transparent" />
-              <span className="text-zinc-600 tracking-normal tabular-nums">{subset.cards.length}</span>
+              <span className="text-zinc-400 tracking-normal tabular-nums">{subset.cards.length}</span>
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-x-2.5 gap-y-3">
               {subset.cards.map((card) => (
