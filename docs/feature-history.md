@@ -242,3 +242,6 @@ One parent with Series 1 (12), Series 2 (12) and Promo Cards (4), each restartin
 
 ### December 31, 2026 — 2015 Marvel Animated Guardians of the Galaxy (development only)
 Added NNO1–NNO6 with spotlight details. Verified the six-back photo as the main and base thumbnail, and the cropped, straightened Rocket Raccoon front on NNO4 only. Checked Browse counts, asset delivery, conflict rollback and repeat safety. Pending publication.
+
+### December 31, 2026 — 2020 Upper Deck Marvel Cyber (development only)
+Verified all 14 base identities against TCDB 239996, including 1011 Black Panther and 1100 Magneto. Preserved binary numbers with decimal equivalents in descriptions. Verified the nine-card thumbnail, Spider-Man #100 front, Browse counts, conflict rollback and repeat safety. Separate promo listing untouched. Pending publication.
