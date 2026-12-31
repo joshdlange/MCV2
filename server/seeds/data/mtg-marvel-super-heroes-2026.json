@@ -1,0 +1,6182 @@
+[
+  {
+    "name": "Marvel Super Heroes Art Series",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "1",
+        "name": "Avengers Assemble! // Avengers Assemble!"
+      },
+      {
+        "number": "1b",
+        "name": "Iron Man, Futurist Paragon // Iron Man, Futurist Paragon"
+      },
+      {
+        "number": "1c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "2",
+        "name": "Captain America, Wings of Freedom // Captain America, Wings of Freedom"
+      },
+      {
+        "number": "2b",
+        "name": "Hulk, Always Angry // Hulk, Always Angry"
+      },
+      {
+        "number": "2c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "3",
+        "name": "The Mind Stone // The Mind Stone"
+      },
+      {
+        "number": "3b",
+        "name": "Thor, Guardian of Midgard // Thor, Guardian of Midgard"
+      },
+      {
+        "number": "3c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "4",
+        "name": "Bruce Banner // Bruce Banner"
+      },
+      {
+        "number": "4b",
+        "name": "Black Widow, Intel Expert // Black Widow, Intel Expert"
+      },
+      {
+        "number": "4c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "5",
+        "name": "Ms. Marvel, Kamala Khan // Ms. Marvel, Kamala Khan"
+      },
+      {
+        "number": "5b",
+        "name": "Captain America, Unbowed // Captain America, Unbowed"
+      },
+      {
+        "number": "5c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "6",
+        "name": "Namor the Sub-Mariner // Namor the Sub-Mariner"
+      },
+      {
+        "number": "6b",
+        "name": "Hawkeye, Trick Shot // Hawkeye, Trick Shot"
+      },
+      {
+        "number": "6c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "7",
+        "name": "We Say Thee Nay! // We Say Thee Nay!"
+      },
+      {
+        "number": "7b",
+        "name": "Ultron, Machine Overlord // Ultron, Machine Overlord"
+      },
+      {
+        "number": "7c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "8",
+        "name": "Pym Particles // Pym Particles"
+      },
+      {
+        "number": "8b",
+        "name": "Thanos, Death's Consort // Thanos, Death's Consort"
+      },
+      {
+        "number": "8c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "9",
+        "name": "M.O.D.O.K. // M.O.D.O.K."
+      },
+      {
+        "number": "9b",
+        "name": "M.O.D.O.K., Evil Intellect // M.O.D.O.K., Evil Intellect"
+      },
+      {
+        "number": "9c",
+        "name": "Thanos, the Mad Titan // Thanos, the Mad Titan"
+      },
+      {
+        "number": "10",
+        "name": "HULK SMASH! // HULK SMASH!"
+      },
+      {
+        "number": "10b",
+        "name": "Absorbing Man and Titania // Absorbing Man and Titania"
+      },
+      {
+        "number": "11",
+        "name": "Lightning Strike // Lightning Strike"
+      },
+      {
+        "number": "11b",
+        "name": "Abomination, Irradiated Brute // Abomination, Irradiated Brute"
+      },
+      {
+        "number": "12",
+        "name": "Team Tactics // Team Tactics"
+      },
+      {
+        "number": "12b",
+        "name": "Loki, God of Lies // Loki, God of Lies"
+      },
+      {
+        "number": "13",
+        "name": "Hercules, Prince of Power // Hercules, Prince of Power"
+      },
+      {
+        "number": "14",
+        "name": "Moon Girl and Devil Dinosaur // Moon Girl and Devil Dinosaur"
+      },
+      {
+        "number": "15",
+        "name": "The Vision // The Vision"
+      },
+      {
+        "number": "16",
+        "name": "Swamp // Swamp"
+      },
+      {
+        "number": "17",
+        "name": "Forest // Forest"
+      },
+      {
+        "number": "18",
+        "name": "Secret Invasion // Secret Invasion"
+      },
+      {
+        "number": "19",
+        "name": "Mjölnir, Hammer of Thor // Mjölnir, Hammer of Thor"
+      },
+      {
+        "number": "20",
+        "name": "The Coming of Galactus // The Coming of Galactus"
+      },
+      {
+        "number": "21",
+        "name": "Captain America, Super-Soldier // Captain America, Super-Soldier"
+      },
+      {
+        "number": "22",
+        "name": "Captain America, Wings of Freedom // Captain America, Wings of Freedom"
+      },
+      {
+        "number": "23",
+        "name": "Ironheart, Clever Champion // Ironheart, Clever Champion"
+      },
+      {
+        "number": "24",
+        "name": "Doctor Doom // Doctor Doom"
+      },
+      {
+        "number": "25",
+        "name": "Elektra, Daughter of the Hand // Elektra, Daughter of the Hand"
+      },
+      {
+        "number": "26",
+        "name": "Thor, God of Thunder // Thor, God of Thunder"
+      },
+      {
+        "number": "27",
+        "name": "Black Panther, Hope Enduring // Black Panther, Hope Enduring"
+      },
+      {
+        "number": "28",
+        "name": "The Incredible Hulk // The Incredible Hulk"
+      },
+      {
+        "number": "29",
+        "name": "The Invincible Iron Man // The Invincible Iron Man"
+      },
+      {
+        "number": "30",
+        "name": "Storm, Windrider // Storm, Windrider"
+      },
+      {
+        "number": "31",
+        "name": "Heroic Sacrifice // Heroic Sacrifice"
+      },
+      {
+        "number": "32",
+        "name": "The Wasp, Winsome Avenger // The Wasp, Winsome Avenger"
+      },
+      {
+        "number": "33",
+        "name": "Lady Loki, Agent of Chaos // Lady Loki, Agent of Chaos"
+      },
+      {
+        "number": "34",
+        "name": "Photon, Mighty Marvel // Photon, Mighty Marvel"
+      },
+      {
+        "number": "35",
+        "name": "Black Bolt, Inhuman King // Black Bolt, Inhuman King"
+      },
+      {
+        "number": "36",
+        "name": "Captain Marvel, Apex Avenger // Captain Marvel, Apex Avenger"
+      },
+      {
+        "number": "37",
+        "name": "Power Pack // Power Pack"
+      },
+      {
+        "number": "38",
+        "name": "Scarlet Witch, Chaotic Avenger // Scarlet Witch, Chaotic Avenger"
+      },
+      {
+        "number": "39",
+        "name": "Martial Coup // Martial Coup"
+      },
+      {
+        "number": "40",
+        "name": "Farseek // Farseek"
+      },
+      {
+        "number": "41",
+        "name": "Captain's Defense // Captain's Defense"
+      },
+      {
+        "number": "42",
+        "name": "Black Widow, Deadly Hunter // Black Widow, Deadly Hunter"
+      },
+      {
+        "number": "43",
+        "name": "Chase Stein, Runaway // Chase Stein, Runaway"
+      },
+      {
+        "number": "44",
+        "name": "Lucky the Pizza Dog // Lucky the Pizza Dog"
+      },
+      {
+        "number": "45",
+        "name": "Iceman and Firestar // Iceman and Firestar"
+      }
+    ]
+  },
+  {
+    "name": "Marvel Super Heroes Commander",
+    "isInsert": false,
+    "cards": [
+      {
+        "number": "1",
+        "name": "Invisible Woman"
+      },
+      {
+        "number": "2",
+        "name": "Mister Fantastic"
+      },
+      {
+        "number": "3",
+        "name": "Human Torch"
+      },
+      {
+        "number": "4",
+        "name": "The Thing"
+      },
+      {
+        "number": "5",
+        "name": "Captain America, Team Leader"
+      },
+      {
+        "number": "6",
+        "name": "Doctor Doom, King of Latveria"
+      },
+      {
+        "number": "7",
+        "name": "T'Challa, the Black Panther"
+      },
+      {
+        "number": "8",
+        "name": "Galactus, Devourer of Worlds"
+      },
+      {
+        "number": "9",
+        "name": "Molecule Man"
+      },
+      {
+        "number": "10",
+        "name": "Silver Surfer, Galactus's Herald"
+      },
+      {
+        "number": "11",
+        "name": "Avenge"
+      },
+      {
+        "number": "12",
+        "name": "Dora Milaje Elite"
+      },
+      {
+        "number": "13",
+        "name": "Everett K. Ross, Hapless Attaché"
+      },
+      {
+        "number": "14",
+        "name": "Falcon and Redwing"
+      },
+      {
+        "number": "15",
+        "name": "Hatut Zeraze Strike Force"
+      },
+      {
+        "number": "16",
+        "name": "Hercules, Olympian Hero"
+      },
+      {
+        "number": "17",
+        "name": "Heroic Return"
+      },
+      {
+        "number": "18",
+        "name": "Heroic Sacrifice"
+      },
+      {
+        "number": "19",
+        "name": "Invisible Force Field"
+      },
+      {
+        "number": "20",
+        "name": "King Solomon's Frogs"
+      },
+      {
+        "number": "21",
+        "name": "Methods of the Mighty"
+      },
+      {
+        "number": "22",
+        "name": "Midnight Angel Armor"
+      },
+      {
+        "number": "23",
+        "name": "Queen Mother Ramonda"
+      },
+      {
+        "number": "24",
+        "name": "Royal Talon Fighter Jet"
+      },
+      {
+        "number": "25",
+        "name": "The Spear of Bashenga"
+      },
+      {
+        "number": "26",
+        "name": "Ultimate Nullification"
+      },
+      {
+        "number": "27",
+        "name": "Winter Soldier, Reborn Avenger"
+      },
+      {
+        "number": "28",
+        "name": "Council of Reeds"
+      },
+      {
+        "number": "29",
+        "name": "Extract Power"
+      },
+      {
+        "number": "30",
+        "name": "Fantastic Elasticity"
+      },
+      {
+        "number": "31",
+        "name": "Glorious Purpose"
+      },
+      {
+        "number": "32",
+        "name": "Helmut Zemo, Mastermind"
+      },
+      {
+        "number": "33",
+        "name": "Iron Man, Armored Avenger"
+      },
+      {
+        "number": "34",
+        "name": "Jarvis, Earth's Mightiest Butler"
+      },
+      {
+        "number": "35",
+        "name": "Kang Dynasty"
+      },
+      {
+        "number": "36",
+        "name": "Lockjaw, Slobbering Teleporter"
+      },
+      {
+        "number": "37",
+        "name": "Professor Hulk"
+      },
+      {
+        "number": "38",
+        "name": "Valeria Richards, Precocious"
+      },
+      {
+        "number": "39",
+        "name": "The Wasp, Winsome Avenger"
+      },
+      {
+        "number": "40",
+        "name": "West Coast Expansion"
+      },
+      {
+        "number": "41",
+        "name": "Age of Ultron"
+      },
+      {
+        "number": "42",
+        "name": "Damocles Base, Sword of Kang"
+      },
+      {
+        "number": "43",
+        "name": "Endless Ranks of HYDRA"
+      },
+      {
+        "number": "44",
+        "name": "The Frightful Four"
+      },
+      {
+        "number": "45",
+        "name": "Iron Monger, Sadistic Tycoon"
+      },
+      {
+        "number": "46",
+        "name": "Klaw, Master of Sound"
+      },
+      {
+        "number": "47",
+        "name": "Abomination, World Ravager"
+      },
+      {
+        "number": "48",
+        "name": "Alicia Masters, Skilled Sculptor"
+      },
+      {
+        "number": "49",
+        "name": "Batroc the Leaper"
+      },
+      {
+        "number": "50",
+        "name": "Firebird, Blazing Ranger"
+      },
+      {
+        "number": "51",
+        "name": "Flame On!"
+      },
+      {
+        "number": "52",
+        "name": "Franklin Richards, Ascendant"
+      },
+      {
+        "number": "53",
+        "name": "Killmonger, Ruthless Usurper"
+      },
+      {
+        "number": "54",
+        "name": "Lady Loki, Agent of Chaos"
+      },
+      {
+        "number": "55",
+        "name": "Living Laser"
+      },
+      {
+        "number": "56",
+        "name": "Loki's Scepter"
+      },
+      {
+        "number": "57",
+        "name": "Nova Flame"
+      },
+      {
+        "number": "58",
+        "name": "Photon, Mighty Marvel"
+      },
+      {
+        "number": "59",
+        "name": "Puppet Master, String Puller"
+      },
+      {
+        "number": "60",
+        "name": "She-Hulk, Wallbreaker"
+      },
+      {
+        "number": "61",
+        "name": "Stilt-Man, Towering Terror"
+      },
+      {
+        "number": "62",
+        "name": "Titania, Proud Pummeler"
+      },
+      {
+        "number": "63",
+        "name": "War Machine, Avenging Arsenal"
+      },
+      {
+        "number": "64",
+        "name": "Ancestral Communion"
+      },
+      {
+        "number": "65",
+        "name": "Fight for the Throne"
+      },
+      {
+        "number": "66",
+        "name": "It's Clobberin' Time!"
+      },
+      {
+        "number": "67",
+        "name": "M'Baku, Jabari Chieftain"
+      },
+      {
+        "number": "68",
+        "name": "Medusa, Inhuman Queen"
+      },
+      {
+        "number": "69",
+        "name": "Nakia, Wakandan Operative"
+      },
+      {
+        "number": "70",
+        "name": "W'Kabi, Shield of the Nation"
+      },
+      {
+        "number": "71",
+        "name": "Wakanda Forever!"
+      },
+      {
+        "number": "72",
+        "name": "Zuri, Warrior of Wakanda"
+      },
+      {
+        "number": "73",
+        "name": "Ant-Man, Elusive Avenger"
+      },
+      {
+        "number": "74",
+        "name": "Archnemesis"
+      },
+      {
+        "number": "75",
+        "name": "Bast, Panther Goddess"
+      },
+      {
+        "number": "76",
+        "name": "Black Bolt, Inhuman King"
+      },
+      {
+        "number": "77",
+        "name": "Black Widow, Agile Avenger"
+      },
+      {
+        "number": "78",
+        "name": "Captain Marvel, Apex Avenger"
+      },
+      {
+        "number": "79",
+        "name": "Cosmic Crucible"
+      },
+      {
+        "number": "80",
+        "name": "Crystal, Inhuman Princess"
+      },
+      {
+        "number": "81",
+        "name": "Director Nick Fury"
+      },
+      {
+        "number": "82",
+        "name": "Dragon Man, Reformed Robot"
+      },
+      {
+        "number": "83",
+        "name": "First Family"
+      },
+      {
+        "number": "84",
+        "name": "Hawkeye, Avenging Archer"
+      },
+      {
+        "number": "85",
+        "name": "Kang Prime"
+      },
+      {
+        "number": "86",
+        "name": "Loki, the Deceiver"
+      },
+      {
+        "number": "87",
+        "name": "Love on the Battlefield"
+      },
+      {
+        "number": "88",
+        "name": "Namor, Atlantean King"
+      },
+      {
+        "number": "89",
+        "name": "Okoye, Mighty and Adored"
+      },
+      {
+        "number": "90",
+        "name": "Power Pack"
+      },
+      {
+        "number": "91",
+        "name": "Quicksilver, Speedster"
+      },
+      {
+        "number": "92",
+        "name": "Red Ghost, Intangible Genius"
+      },
+      {
+        "number": "93",
+        "name": "Scarlet Witch, Chaotic Avenger"
+      },
+      {
+        "number": "94",
+        "name": "Shang-Chi and the Ten Rings"
+      },
+      {
+        "number": "95",
+        "name": "Shuri, the Black Panther"
+      },
+      {
+        "number": "96",
+        "name": "The Squadron Sinister"
+      },
+      {
+        "number": "97",
+        "name": "Storm, Queen of Wakanda"
+      },
+      {
+        "number": "98",
+        "name": "T'Chaka, Venerable King"
+      },
+      {
+        "number": "99",
+        "name": "Typhoid Mary, Fractured"
+      },
+      {
+        "number": "100",
+        "name": "Ultron, Unlimited"
+      },
+      {
+        "number": "101",
+        "name": "Willie Lumpkin, Postman"
+      },
+      {
+        "number": "102",
+        "name": "Avengers Quinjet"
+      },
+      {
+        "number": "103",
+        "name": "Doom's Time Platform"
+      },
+      {
+        "number": "104",
+        "name": "The Fantasticar"
+      },
+      {
+        "number": "105",
+        "name": "Heart-Shaped Herb"
+      },
+      {
+        "number": "106",
+        "name": "H.E.R.B.I.E., Lovable Robot"
+      },
+      {
+        "number": "107",
+        "name": "Hulkbuster Armor"
+      },
+      {
+        "number": "108",
+        "name": "Jocasta, Automaton Avenger"
+      },
+      {
+        "number": "109",
+        "name": "Kimoyo Beads"
+      },
+      {
+        "number": "110",
+        "name": "N'Yami-Class Mother Ship"
+      },
+      {
+        "number": "111",
+        "name": "Negative Zone Portal"
+      },
+      {
+        "number": "112",
+        "name": "Panther Habit"
+      },
+      {
+        "number": "113",
+        "name": "Panther Robot"
+      },
+      {
+        "number": "114",
+        "name": "Shuri's Fabricator"
+      },
+      {
+        "number": "115",
+        "name": "Tri-Sentinel, Act of Vengeance"
+      },
+      {
+        "number": "116",
+        "name": "Unstable Molecule Suit"
+      },
+      {
+        "number": "117",
+        "name": "Vibranium Mining Mech"
+      },
+      {
+        "number": "118",
+        "name": "Vibranium Strike Gauntlets"
+      },
+      {
+        "number": "119",
+        "name": "Vision, Synthezoid Avenger"
+      },
+      {
+        "number": "120",
+        "name": "The Great Mound"
+      },
+      {
+        "number": "121",
+        "name": "Austere Command"
+      },
+      {
+        "number": "122",
+        "name": "Bastion Protector"
+      },
+      {
+        "number": "123",
+        "name": "Bovine Intervention"
+      },
+      {
+        "number": "124",
+        "name": "Cleansing Nova"
+      },
+      {
+        "number": "125",
+        "name": "Clever Concealment"
+      },
+      {
+        "number": "126",
+        "name": "Collective Effort"
+      },
+      {
+        "number": "127",
+        "name": "Cut a Deal"
+      },
+      {
+        "number": "128",
+        "name": "Destroy Evil"
+      },
+      {
+        "number": "129",
+        "name": "Dismantling Wave"
+      },
+      {
+        "number": "130",
+        "name": "Dispatch"
+      },
+      {
+        "number": "131",
+        "name": "Divine Visitation"
+      },
+      {
+        "number": "132",
+        "name": "Folk Hero"
+      },
+      {
+        "number": "133",
+        "name": "Generous Gift"
+      },
+      {
+        "number": "134",
+        "name": "Gift of Immortality"
+      },
+      {
+        "number": "135",
+        "name": "Ingenious Smith"
+      },
+      {
+        "number": "136",
+        "name": "Loyal Retainers"
+      },
+      {
+        "number": "137",
+        "name": "Make Your Move"
+      },
+      {
+        "number": "138",
+        "name": "Martial Coup"
+      },
+      {
+        "number": "139",
+        "name": "Monologue Tax"
+      },
+      {
+        "number": "140",
+        "name": "Palace Jailer"
+      },
+      {
+        "number": "141",
+        "name": "Path to Exile"
+      },
+      {
+        "number": "142",
+        "name": "Promise of Loyalty"
+      },
+      {
+        "number": "143",
+        "name": "Swords to Plowshares"
+      },
+      {
+        "number": "144",
+        "name": "Tragic Arrogance"
+      },
+      {
+        "number": "145",
+        "name": "Valorous Stance"
+      },
+      {
+        "number": "146",
+        "name": "Vanquish the Horde"
+      },
+      {
+        "number": "147",
+        "name": "Arcane Denial"
+      },
+      {
+        "number": "148",
+        "name": "Chameleon, Master of Disguise"
+      },
+      {
+        "number": "149",
+        "name": "Deep Analysis"
+      },
+      {
+        "number": "150",
+        "name": "Kindred Discovery"
+      },
+      {
+        "number": "151",
+        "name": "Propaganda"
+      },
+      {
+        "number": "152",
+        "name": "Quantum Misalignment"
+      },
+      {
+        "number": "153",
+        "name": "Reconnaissance Mission"
+      },
+      {
+        "number": "154",
+        "name": "Recurring Insight"
+      },
+      {
+        "number": "155",
+        "name": "Black Market Connections"
+      },
+      {
+        "number": "156",
+        "name": "Kindred Dominance"
+      },
+      {
+        "number": "157",
+        "name": "Lethal Scheme"
+      },
+      {
+        "number": "158",
+        "name": "Night's Whisper"
+      },
+      {
+        "number": "159",
+        "name": "Syphon Mind"
+      },
+      {
+        "number": "160",
+        "name": "Tombstone, Career Criminal"
+      },
+      {
+        "number": "161",
+        "name": "Toxic Deluge"
+      },
+      {
+        "number": "162",
+        "name": "Withering Torment"
+      },
+      {
+        "number": "163",
+        "name": "Blasphemous Act"
+      },
+      {
+        "number": "164",
+        "name": "Chaos Warp"
+      },
+      {
+        "number": "165",
+        "name": "Into the Time Vortex"
+      },
+      {
+        "number": "166",
+        "name": "Seize the Day"
+      },
+      {
+        "number": "167",
+        "name": "Superior Foes of Spider-Man"
+      },
+      {
+        "number": "168",
+        "name": "Vandalblast"
+      },
+      {
+        "number": "169",
+        "name": "Beast Within"
+      },
+      {
+        "number": "170",
+        "name": "Birds of Paradise"
+      },
+      {
+        "number": "171",
+        "name": "Conduit of Worlds"
+      },
+      {
+        "number": "172",
+        "name": "Cultivate"
+      },
+      {
+        "number": "173",
+        "name": "Farseek"
+      },
+      {
+        "number": "174",
+        "name": "Greater Good"
+      },
+      {
+        "number": "175",
+        "name": "Harmonize"
+      },
+      {
+        "number": "176",
+        "name": "Loyal Guardian"
+      },
+      {
+        "number": "177",
+        "name": "Nature's Lore"
+      },
+      {
+        "number": "178",
+        "name": "Overwhelming Stampede"
+      },
+      {
+        "number": "179",
+        "name": "Path of Discovery"
+      },
+      {
+        "number": "180",
+        "name": "Terramorph"
+      },
+      {
+        "number": "181",
+        "name": "Three Visits"
+      },
+      {
+        "number": "182",
+        "name": "Bedevil"
+      },
+      {
+        "number": "183",
+        "name": "Expressive Iteration"
+      },
+      {
+        "number": "184",
+        "name": "Galvanic Iteration"
+      },
+      {
+        "number": "185",
+        "name": "Hull Breach"
+      },
+      {
+        "number": "186",
+        "name": "Prowler, Clawed Thief"
+      },
+      {
+        "number": "187",
+        "name": "Rip Apart"
+      },
+      {
+        "number": "188",
+        "name": "Taunt from the Rampart"
+      },
+      {
+        "number": "189",
+        "name": "Terminate"
+      },
+      {
+        "number": "190",
+        "name": "Whirlwind of Thought"
+      },
+      {
+        "number": "191",
+        "name": "Arcane Signet"
+      },
+      {
+        "number": "192",
+        "name": "Arcane Signet"
+      },
+      {
+        "number": "193",
+        "name": "Arcane Signet"
+      },
+      {
+        "number": "194",
+        "name": "Arcane Signet"
+      },
+      {
+        "number": "195",
+        "name": "Chromatic Lantern"
+      },
+      {
+        "number": "196",
+        "name": "Coveted Jewel"
+      },
+      {
+        "number": "197",
+        "name": "Currency Converter"
+      },
+      {
+        "number": "198",
+        "name": "Door of Destinies"
+      },
+      {
+        "number": "199",
+        "name": "Gilded Lotus"
+      },
+      {
+        "number": "200",
+        "name": "Helm of the Host"
+      },
+      {
+        "number": "201",
+        "name": "Hero's Blade"
+      },
+      {
+        "number": "202",
+        "name": "Lightning Greaves"
+      },
+      {
+        "number": "203",
+        "name": "Metallic Mimic"
+      },
+      {
+        "number": "204",
+        "name": "Metalwork Colossus"
+      },
+      {
+        "number": "205",
+        "name": "Meteor Golem"
+      },
+      {
+        "number": "206",
+        "name": "Mirage Mirror"
+      },
+      {
+        "number": "207",
+        "name": "Patchwork Banner"
+      },
+      {
+        "number": "208",
+        "name": "Progenitor's Icon"
+      },
+      {
+        "number": "209",
+        "name": "Relic of Legends"
+      },
+      {
+        "number": "210",
+        "name": "Skullclamp"
+      },
+      {
+        "number": "211",
+        "name": "Sol Ring"
+      },
+      {
+        "number": "212",
+        "name": "Sol Ring"
+      },
+      {
+        "number": "213",
+        "name": "Sol Ring"
+      },
+      {
+        "number": "214",
+        "name": "Sol Ring"
+      },
+      {
+        "number": "215",
+        "name": "Solemn Simulacrum"
+      },
+      {
+        "number": "216",
+        "name": "Swiftfoot Boots"
+      },
+      {
+        "number": "217",
+        "name": "Talisman of Conviction"
+      },
+      {
+        "number": "218",
+        "name": "Talisman of Creativity"
+      },
+      {
+        "number": "219",
+        "name": "Talisman of Dominance"
+      },
+      {
+        "number": "220",
+        "name": "Talisman of Indulgence"
+      },
+      {
+        "number": "221",
+        "name": "Talisman of Progress"
+      },
+      {
+        "number": "222",
+        "name": "Thought Vessel"
+      },
+      {
+        "number": "223",
+        "name": "Tome of Legends"
+      },
+      {
+        "number": "224",
+        "name": "Trading Post"
+      },
+      {
+        "number": "225",
+        "name": "Whispersilk Cloak"
+      },
+      {
+        "number": "226",
+        "name": "Bountiful Promenade"
+      },
+      {
+        "number": "227",
+        "name": "Canopy Vista"
+      },
+      {
+        "number": "228",
+        "name": "Canyon Slough"
+      },
+      {
+        "number": "229",
+        "name": "Choked Estuary"
+      },
+      {
+        "number": "230",
+        "name": "Cinder Glade"
+      },
+      {
+        "number": "231",
+        "name": "Clifftop Retreat"
+      },
+      {
+        "number": "232",
+        "name": "Coastal Peak"
+      },
+      {
+        "number": "233",
+        "name": "Command Tower"
+      },
+      {
+        "number": "234",
+        "name": "Command Tower"
+      },
+      {
+        "number": "235",
+        "name": "Command Tower"
+      },
+      {
+        "number": "236",
+        "name": "Command Tower"
+      },
+      {
+        "number": "237",
+        "name": "Crumbling Necropolis"
+      },
+      {
+        "number": "238",
+        "name": "Dragonskull Summit"
+      },
+      {
+        "number": "239",
+        "name": "Drowned Catacomb"
+      },
+      {
+        "number": "240",
+        "name": "Evolving Wilds"
+      },
+      {
+        "number": "241",
+        "name": "Exotic Orchard"
+      },
+      {
+        "number": "242",
+        "name": "Fabled Passage"
+      },
+      {
+        "number": "243",
+        "name": "Fetid Pools"
+      },
+      {
+        "number": "244",
+        "name": "Foreboding Ruins"
+      },
+      {
+        "number": "245",
+        "name": "Fortified Village"
+      },
+      {
+        "number": "246",
+        "name": "Frostboil Snarl"
+      },
+      {
+        "number": "247",
+        "name": "Furycalm Snarl"
+      },
+      {
+        "number": "248",
+        "name": "Glacial Fortress"
+      },
+      {
+        "number": "249",
+        "name": "Glittering Massif"
+      },
+      {
+        "number": "250",
+        "name": "Hinterland Harbor"
+      },
+      {
+        "number": "251",
+        "name": "Irrigated Farmland"
+      },
+      {
+        "number": "252",
+        "name": "Luxury Suite"
+      },
+      {
+        "number": "253",
+        "name": "Mystic Monastery"
+      },
+      {
+        "number": "254",
+        "name": "Path of Ancestry"
+      },
+      {
+        "number": "255",
+        "name": "Plaza of Heroes"
+      },
+      {
+        "number": "256",
+        "name": "Port Town"
+      },
+      {
+        "number": "257",
+        "name": "Prairie Stream"
+      },
+      {
+        "number": "258",
+        "name": "Radiant Summit"
+      },
+      {
+        "number": "259",
+        "name": "Razorverge Thicket"
+      },
+      {
+        "number": "260",
+        "name": "Rejuvenating Springs"
+      },
+      {
+        "number": "261",
+        "name": "Rootbound Crag"
+      },
+      {
+        "number": "262",
+        "name": "Scattered Groves"
+      },
+      {
+        "number": "263",
+        "name": "Scavenger Grounds"
+      },
+      {
+        "number": "264",
+        "name": "Scorched Geyser"
+      },
+      {
+        "number": "265",
+        "name": "Secluded Courtyard"
+      },
+      {
+        "number": "266",
+        "name": "Smoldering Marsh"
+      },
+      {
+        "number": "267",
+        "name": "Sodden Verdure"
+      },
+      {
+        "number": "268",
+        "name": "Spectator Seating"
+      },
+      {
+        "number": "269",
+        "name": "Sulfur Falls"
+      },
+      {
+        "number": "270",
+        "name": "Sungrass Prairie"
+      },
+      {
+        "number": "271",
+        "name": "Sunken Hollow"
+      },
+      {
+        "number": "272",
+        "name": "Sunpetal Grove"
+      },
+      {
+        "number": "273",
+        "name": "Terramorphic Expanse"
+      },
+      {
+        "number": "274",
+        "name": "Throne of the High City"
+      },
+      {
+        "number": "275",
+        "name": "Unclaimed Territory"
+      },
+      {
+        "number": "276",
+        "name": "Scourglass"
+      },
+      {
+        "number": "277",
+        "name": "Mind's Dilation"
+      },
+      {
+        "number": "278",
+        "name": "Raise the Palisade"
+      },
+      {
+        "number": "279",
+        "name": "Spark Double"
+      },
+      {
+        "number": "280",
+        "name": "Titan of Littjara"
+      },
+      {
+        "number": "281",
+        "name": "Annie Joins Up"
+      },
+      {
+        "number": "282",
+        "name": "Fleecemane Lion"
+      },
+      {
+        "number": "283",
+        "name": "Genesis Ultimatum"
+      },
+      {
+        "number": "284",
+        "name": "Containment Construct"
+      },
+      {
+        "number": "285",
+        "name": "Fellwar Stone"
+      },
+      {
+        "number": "286",
+        "name": "Hammer of Nazahn"
+      },
+      {
+        "number": "287",
+        "name": "Herald's Horn"
+      },
+      {
+        "number": "288",
+        "name": "Mind's Eye"
+      },
+      {
+        "number": "289",
+        "name": "Sword of the Animist"
+      },
+      {
+        "number": "290",
+        "name": "Thran Dynamo"
+      },
+      {
+        "number": "291",
+        "name": "Galactus, Devourer of Worlds",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "292",
+        "name": "Molecule Man",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "293",
+        "name": "Silver Surfer, Galactus's Herald",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "294",
+        "name": "Austere Command",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "295",
+        "name": "Avenge",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "296",
+        "name": "Bastion Protector",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "297",
+        "name": "Cleansing Nova",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "298",
+        "name": "Clever Concealment",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "299",
+        "name": "Collective Effort",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "300",
+        "name": "Dismantling Wave",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "301",
+        "name": "Divine Visitation",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "302",
+        "name": "Dora Milaje Elite",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "303",
+        "name": "Everett K. Ross, Hapless Attaché",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "304",
+        "name": "Falcon and Redwing",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "305",
+        "name": "Folk Hero",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "306",
+        "name": "Gift of Immortality",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "307",
+        "name": "Hatut Zeraze Strike Force",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "308",
+        "name": "Hercules, Olympian Hero",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "309",
+        "name": "Heroic Return",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "310",
+        "name": "Heroic Sacrifice",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "311",
+        "name": "Invisible Force Field",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "312",
+        "name": "King Solomon's Frogs",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "313",
+        "name": "Loyal Retainers",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "314",
+        "name": "Martial Coup",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "315",
+        "name": "Methods of the Mighty",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "316",
+        "name": "Midnight Angel Armor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "317",
+        "name": "Monologue Tax",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "318",
+        "name": "Scourglass",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "319",
+        "name": "Promise of Loyalty",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "320",
+        "name": "Queen Mother Ramonda",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "321",
+        "name": "Royal Talon Fighter Jet",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "322",
+        "name": "The Spear of Bashenga",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "323",
+        "name": "Tragic Arrogance",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "324",
+        "name": "Ultimate Nullification",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "325",
+        "name": "Vanquish the Horde",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "326",
+        "name": "Winter Soldier, Reborn Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "327",
+        "name": "Council of Reeds",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "328",
+        "name": "Extract Power",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "329",
+        "name": "Fantastic Elasticity",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "330",
+        "name": "Glorious Purpose",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "331",
+        "name": "Helmut Zemo, Mastermind",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "332",
+        "name": "Iron Man, Armored Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "333",
+        "name": "Jarvis, Earth's Mightiest Butler",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "334",
+        "name": "Kindred Discovery",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "335",
+        "name": "Titan of Littjara",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "336",
+        "name": "Lockjaw, Slobbering Teleporter",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "337",
+        "name": "Spark Double",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "338",
+        "name": "Professor Hulk",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "339",
+        "name": "Quantum Misalignment",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "340",
+        "name": "Raise the Palisade",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "341",
+        "name": "Recurring Insight",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "342",
+        "name": "Valeria Richards, Precocious",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "343",
+        "name": "The Wasp, Winsome Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "344",
+        "name": "Mind's Dilation",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "345",
+        "name": "West Coast Expansion",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "346",
+        "name": "Black Market Connections",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "347",
+        "name": "Damocles Base, Sword of Kang",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "348",
+        "name": "Endless Ranks of HYDRA",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "349",
+        "name": "The Frightful Four",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "350",
+        "name": "Iron Monger, Sadistic Tycoon",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "351",
+        "name": "Kindred Dominance",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "352",
+        "name": "Klaw, Master of Sound",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "353",
+        "name": "Lethal Scheme",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "354",
+        "name": "Toxic Deluge",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "355",
+        "name": "Abomination, World Ravager",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "356",
+        "name": "Alicia Masters, Skilled Sculptor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "357",
+        "name": "Batroc the Leaper",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "358",
+        "name": "Blasphemous Act",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "359",
+        "name": "Chaos Warp",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "360",
+        "name": "Firebird, Blazing Ranger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "361",
+        "name": "Flame On!",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "362",
+        "name": "Franklin Richards, Ascendant",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "363",
+        "name": "Into the Time Vortex",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "364",
+        "name": "Killmonger, Ruthless Usurper",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "365",
+        "name": "Lady Loki, Agent of Chaos",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "366",
+        "name": "Living Laser",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "367",
+        "name": "Loki's Scepter",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "368",
+        "name": "Nova Flame",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "369",
+        "name": "Photon, Mighty Marvel",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "370",
+        "name": "Puppet Master, String Puller",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "371",
+        "name": "Seize the Day",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "372",
+        "name": "She-Hulk, Wallbreaker",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "373",
+        "name": "Stilt-Man, Towering Terror",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "374",
+        "name": "Titania, Proud Pummeler",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "375",
+        "name": "War Machine, Avenging Arsenal",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "376",
+        "name": "Ancestral Communion",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "377",
+        "name": "Birds of Paradise",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "378",
+        "name": "Conduit of Worlds",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "379",
+        "name": "Fight for the Throne",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "380",
+        "name": "Greater Good",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "381",
+        "name": "It's Clobberin' Time!",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "382",
+        "name": "M'Baku, Jabari Chieftain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "383",
+        "name": "Medusa, Inhuman Queen",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "384",
+        "name": "Nakia, Wakandan Operative",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "385",
+        "name": "Overwhelming Stampede",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "386",
+        "name": "Path of Discovery",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "387",
+        "name": "W'Kabi, Shield of the Nation",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "388",
+        "name": "Wakanda Forever!",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "389",
+        "name": "Zuri, Warrior of Wakanda",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "390",
+        "name": "Ant-Man, Elusive Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "391",
+        "name": "Archnemesis",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "392",
+        "name": "Bast, Panther Goddess",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "393",
+        "name": "Bedevil",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "394",
+        "name": "Black Bolt, Inhuman King",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "395",
+        "name": "Black Widow, Agile Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "396",
+        "name": "Captain Marvel, Apex Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "397",
+        "name": "Cosmic Crucible",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "398",
+        "name": "Crystal, Inhuman Princess",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "399",
+        "name": "Director Nick Fury",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "400",
+        "name": "Dragon Man, Reformed Robot",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "401",
+        "name": "First Family",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "402",
+        "name": "Genesis Ultimatum",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "403",
+        "name": "Annie Joins Up",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "404",
+        "name": "Galvanic Iteration",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "405",
+        "name": "Hawkeye, Avenging Archer",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "406",
+        "name": "Kang Prime",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "407",
+        "name": "Loki, the Deceiver",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "408",
+        "name": "Love on the Battlefield",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "409",
+        "name": "Namor, Atlantean King",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "410",
+        "name": "Okoye, Mighty and Adored",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "411",
+        "name": "Power Pack",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "412",
+        "name": "Quicksilver, Speedster",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "413",
+        "name": "Red Ghost, Intangible Genius",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "414",
+        "name": "Scarlet Witch, Chaotic Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "415",
+        "name": "Shang-Chi and the Ten Rings",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "416",
+        "name": "Shuri, the Black Panther",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "417",
+        "name": "The Squadron Sinister",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "418",
+        "name": "Storm, Queen of Wakanda",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "419",
+        "name": "T'Chaka, Venerable King",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "420",
+        "name": "Taunt from the Rampart",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "421",
+        "name": "Typhoid Mary, Fractured",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "422",
+        "name": "Ultron, Unlimited",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "423",
+        "name": "Fleecemane Lion",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "424",
+        "name": "Whirlwind of Thought",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "425",
+        "name": "Willie Lumpkin, Postman",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "426",
+        "name": "Avengers Quinjet",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "427",
+        "name": "Hammer of Nazahn",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "428",
+        "name": "Chromatic Lantern",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "429",
+        "name": "Coveted Jewel",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "430",
+        "name": "Currency Converter",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "431",
+        "name": "Doom's Time Platform",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "432",
+        "name": "Door of Destinies",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "433",
+        "name": "The Fantasticar",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "434",
+        "name": "Gilded Lotus",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "435",
+        "name": "Heart-Shaped Herb",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "436",
+        "name": "H.E.R.B.I.E., Lovable Robot",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "437",
+        "name": "Helm of the Host",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "438",
+        "name": "Hulkbuster Armor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "439",
+        "name": "Jocasta, Automaton Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "440",
+        "name": "Kimoyo Beads",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "441",
+        "name": "Metallic Mimic",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "442",
+        "name": "Metalwork Colossus",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "443",
+        "name": "Mirage Mirror",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "444",
+        "name": "N'Yami-Class Mother Ship",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "445",
+        "name": "Negative Zone Portal",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "446",
+        "name": "Panther Habit",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "447",
+        "name": "Mind's Eye",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "448",
+        "name": "Panther Robot",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "449",
+        "name": "Progenitor's Icon",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "450",
+        "name": "Shuri's Fabricator",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "451",
+        "name": "Skullclamp",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "452",
+        "name": "Sword of the Animist",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "453",
+        "name": "Solemn Simulacrum",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "454",
+        "name": "Tome of Legends",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "455",
+        "name": "Trading Post",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "456",
+        "name": "Tri-Sentinel, Act of Vengeance",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "457",
+        "name": "Unstable Molecule Suit",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "458",
+        "name": "Vibranium Mining Mech",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "459",
+        "name": "Vibranium Strike Gauntlets",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "460",
+        "name": "Vision, Synthezoid Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "461",
+        "name": "Bountiful Promenade",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "462",
+        "name": "Canopy Vista",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "463",
+        "name": "Canyon Slough",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "464",
+        "name": "Choked Estuary",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "465",
+        "name": "Cinder Glade",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "466",
+        "name": "Clifftop Retreat",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "467",
+        "name": "Coastal Peak",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "468",
+        "name": "Dragonskull Summit",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "469",
+        "name": "Drowned Catacomb",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "470",
+        "name": "Exotic Orchard",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "471",
+        "name": "Fabled Passage",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "472",
+        "name": "Fetid Pools",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "473",
+        "name": "Foreboding Ruins",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "474",
+        "name": "Fortified Village",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "475",
+        "name": "Frostboil Snarl",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "476",
+        "name": "Furycalm Snarl",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "477",
+        "name": "Glacial Fortress",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "478",
+        "name": "Glittering Massif",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "479",
+        "name": "The Great Mound",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "480",
+        "name": "Hinterland Harbor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "481",
+        "name": "Irrigated Farmland",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "482",
+        "name": "Luxury Suite",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "483",
+        "name": "Plaza of Heroes",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "484",
+        "name": "Port Town",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "485",
+        "name": "Prairie Stream",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "486",
+        "name": "Radiant Summit",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "487",
+        "name": "Razorverge Thicket",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "488",
+        "name": "Rejuvenating Springs",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "489",
+        "name": "Rootbound Crag",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "490",
+        "name": "Scattered Groves",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "491",
+        "name": "Scavenger Grounds",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "492",
+        "name": "Scorched Geyser",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "493",
+        "name": "Smoldering Marsh",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "494",
+        "name": "Sodden Verdure",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "495",
+        "name": "Spectator Seating",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "496",
+        "name": "Sulfur Falls",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "497",
+        "name": "Sungrass Prairie",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "498",
+        "name": "Sunken Hollow",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "499",
+        "name": "Sunpetal Grove",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "500",
+        "name": "Throne of the High City",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "501",
+        "name": "Iron Man, Futurist Paragon"
+      },
+      {
+        "number": "502",
+        "name": "Hulk, Always Angry"
+      },
+      {
+        "number": "503",
+        "name": "Thor, Guardian of Midgard"
+      },
+      {
+        "number": "504",
+        "name": "Black Widow, Intel Expert"
+      },
+      {
+        "number": "505",
+        "name": "Captain America, Unbowed"
+      },
+      {
+        "number": "506",
+        "name": "Hawkeye, Trick Shot"
+      },
+      {
+        "number": "507",
+        "name": "Ultron, Machine Overlord"
+      },
+      {
+        "number": "508",
+        "name": "Thanos, Death's Consort"
+      },
+      {
+        "number": "509",
+        "name": "M.O.D.O.K., Evil Intellect"
+      },
+      {
+        "number": "510",
+        "name": "Absorbing Man and Titania"
+      },
+      {
+        "number": "511",
+        "name": "Abomination, Irradiated Brute"
+      },
+      {
+        "number": "512",
+        "name": "Loki, God of Lies"
+      },
+      {
+        "number": "517",
+        "name": "Fall to Earth",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "518",
+        "name": "Hawkeye, Clint Barton",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "520",
+        "name": "Iconic Shield",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "522",
+        "name": "Mockingbird, Bobbi Morse",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "523",
+        "name": "Peggy Carter, Secret Agent",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "525",
+        "name": "Valkyrior Skyrider",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "528",
+        "name": "Wondrous Revival",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "529",
+        "name": "A.I.M. Bot",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "530",
+        "name": "Blue Marvel, Adam Brashear",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "531",
+        "name": "Graviton, Fundamental Force",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "532",
+        "name": "Repulsor Bots",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "533",
+        "name": "Stark's Ingenuity",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "534",
+        "name": "Boomerang, Blade Flinger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "535",
+        "name": "Doom's Servo-Guards",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "536",
+        "name": "Glamorous Grapplers",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "537",
+        "name": "Infernal Rebirth",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "538",
+        "name": "Madame Hydra, Reanimated",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "539",
+        "name": "Minotaur, Roxxon CEO",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "540",
+        "name": "Ultimo, Civilization's End",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "543",
+        "name": "Experimental Armor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "544",
+        "name": "Furious Strength",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "545",
+        "name": "Happy Hogan, Dauntless Driver",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "547",
+        "name": "The Immortal Weapons",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "549",
+        "name": "Marvelous Melee",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "551",
+        "name": "Quicksilver, Pietro Maximoff",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "554",
+        "name": "She-Hulk, Jennifer Walters",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "555",
+        "name": "Smashing Spree",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "557",
+        "name": "Wiccan, Young Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "558",
+        "name": "Colossal Collision",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "559",
+        "name": "The Fabulous Frog-Man",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "560",
+        "name": "Feral Ferocity",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "561",
+        "name": "Flora Colossus",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "562",
+        "name": "Gamma Grotesque",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "563",
+        "name": "Moon-Boy, Dino Rider",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "564",
+        "name": "Thing Swing",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "565",
+        "name": "Warriors of Wakanda",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "566",
+        "name": "Atlas, Sizable Stooge",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "567",
+        "name": "Brawn, Amadeus Cho",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "568",
+        "name": "Gert and Old Lace, Runaways",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "569",
+        "name": "Iron Lad, Young Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "570",
+        "name": "Patriot, Young Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "571",
+        "name": "Stature, Young Avenger",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "572",
+        "name": "War Machine, James Rhodes",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "573",
+        "name": "Team Transmitter",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "574",
+        "name": "Victor Mancha, Runaway",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "575",
+        "name": "Pacifism",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "576",
+        "name": "Doom Blade",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "577",
+        "name": "Tombstone, Career Criminal",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "578",
+        "name": "Thriving Bluff",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "579",
+        "name": "Thriving Grove",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "580",
+        "name": "Thriving Heath",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "581",
+        "name": "Thriving Isle",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "582",
+        "name": "Thriving Moor",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "583",
+        "name": "Amazing Spider-Girl"
+      },
+      {
+        "number": "584",
+        "name": "Black Panther, Most Dangerous"
+      },
+      {
+        "number": "585",
+        "name": "Blur of Heroism"
+      },
+      {
+        "number": "586",
+        "name": "Bucky Barnes, Eager Ally"
+      },
+      {
+        "number": "587",
+        "name": "Captain America, Liberator"
+      },
+      {
+        "number": "588",
+        "name": "Captain America, Skybound"
+      },
+      {
+        "number": "589",
+        "name": "Captain Marvel, Shooting Star"
+      },
+      {
+        "number": "590",
+        "name": "Doctor Spectrum"
+      },
+      {
+        "number": "591",
+        "name": "Doctor Strange, Surgeon"
+      },
+      {
+        "number": "592",
+        "name": "Donald Blake, Guise of Thor"
+      },
+      {
+        "number": "593",
+        "name": "Falcon, Joaquin Torres"
+      },
+      {
+        "number": "594",
+        "name": "Foggy Nelson, On Retainer"
+      },
+      {
+        "number": "595",
+        "name": "General Thunderbolt Ross"
+      },
+      {
+        "number": "596",
+        "name": "Hawkeye, Bowslinger"
+      },
+      {
+        "number": "597",
+        "name": "Heroic Teamwork"
+      },
+      {
+        "number": "598",
+        "name": "The Howling Commandos"
+      },
+      {
+        "number": "599",
+        "name": "Hyperion, Supreme Hero"
+      },
+      {
+        "number": "600",
+        "name": "Hyperion's Atomic Vision"
+      },
+      {
+        "number": "601",
+        "name": "Infinity Formula"
+      },
+      {
+        "number": "602",
+        "name": "Matt Murdock, Justice Seeker"
+      },
+      {
+        "number": "603",
+        "name": "Nick Fury, Spymaster"
+      },
+      {
+        "number": "604",
+        "name": "Nighthawk, Dark Defender"
+      },
+      {
+        "number": "605",
+        "name": "Origin of Captain America"
+      },
+      {
+        "number": "606",
+        "name": "Photon, Lady of Light"
+      },
+      {
+        "number": "607",
+        "name": "Quantum Entanglement"
+      },
+      {
+        "number": "608",
+        "name": "Secure Detention"
+      },
+      {
+        "number": "609",
+        "name": "Strategic Intervention"
+      },
+      {
+        "number": "610",
+        "name": "Stunning Shot"
+      },
+      {
+        "number": "611",
+        "name": "Ultimate Alliance"
+      },
+      {
+        "number": "612",
+        "name": "Vault Guardsman"
+      },
+      {
+        "number": "613",
+        "name": "Wakandan Shield Guard"
+      },
+      {
+        "number": "614",
+        "name": "Wall Off"
+      },
+      {
+        "number": "615",
+        "name": "Zarda, the Power Princess"
+      },
+      {
+        "number": "616",
+        "name": "Atlantean Skirmisher"
+      },
+      {
+        "number": "617",
+        "name": "Collector's Case"
+      },
+      {
+        "number": "618",
+        "name": "Daughter of the Deep"
+      },
+      {
+        "number": "619",
+        "name": "Dismissive Denial"
+      },
+      {
+        "number": "620",
+        "name": "Fantastic Bounce"
+      },
+      {
+        "number": "621",
+        "name": "Flying Drone"
+      },
+      {
+        "number": "622",
+        "name": "Happy Hogan, Bodyguard"
+      },
+      {
+        "number": "623",
+        "name": "Immortus, Master of Eternity"
+      },
+      {
+        "number": "624",
+        "name": "Imperial Cosmographer"
+      },
+      {
+        "number": "625",
+        "name": "Impossible Man"
+      },
+      {
+        "number": "626",
+        "name": "Iron Man, Bleeding Edge"
+      },
+      {
+        "number": "627",
+        "name": "Living Lies of Loki"
+      },
+      {
+        "number": "628",
+        "name": "Loki, Lord of Misrule"
+      },
+      {
+        "number": "629",
+        "name": "Multiversal Recruitment"
+      },
+      {
+        "number": "630",
+        "name": "Mysterio's Mirage"
+      },
+      {
+        "number": "631",
+        "name": "Namor, Scourge of the Seas"
+      },
+      {
+        "number": "632",
+        "name": "Namora, the Sea Queen"
+      },
+      {
+        "number": "633",
+        "name": "Origin of Iron Man"
+      },
+      {
+        "number": "634",
+        "name": "Pharaoh Rama-Tut"
+      },
+      {
+        "number": "635",
+        "name": "Quantum Reduction"
+      },
+      {
+        "number": "636",
+        "name": "Reed Richards, Smartest Man"
+      },
+      {
+        "number": "637",
+        "name": "Shi'ar Soldier"
+      },
+      {
+        "number": "638",
+        "name": "Shipwreck Patrol"
+      },
+      {
+        "number": "639",
+        "name": "Silver Surfer, Cosmic Voyager"
+      },
+      {
+        "number": "640",
+        "name": "Spaceshift"
+      },
+      {
+        "number": "641",
+        "name": "Timeline Inquiry"
+      },
+      {
+        "number": "642",
+        "name": "Victor Timely, Wily Tycoon"
+      },
+      {
+        "number": "643",
+        "name": "Virtual Assistant"
+      },
+      {
+        "number": "644",
+        "name": "Vision, Spectral Synthezoid"
+      },
+      {
+        "number": "645",
+        "name": "Vulture, Feathered Fiend"
+      },
+      {
+        "number": "646",
+        "name": "Wasp, Shrinking Savior"
+      },
+      {
+        "number": "647",
+        "name": "Armed Assailant"
+      },
+      {
+        "number": "648",
+        "name": "Black Widow, Deadly Hunter"
+      },
+      {
+        "number": "649",
+        "name": "Bob, Reluctant HYDRA Agent"
+      },
+      {
+        "number": "650",
+        "name": "Citizen V, Helmut Zemo"
+      },
+      {
+        "number": "651",
+        "name": "Count Nefaria"
+      },
+      {
+        "number": "652",
+        "name": "Criminal Enterprise"
+      },
+      {
+        "number": "653",
+        "name": "Crimson Cowl, Master of Evil"
+      },
+      {
+        "number": "654",
+        "name": "Doctor Doom, Unrivaled"
+      },
+      {
+        "number": "655",
+        "name": "Doombot Harbinger"
+      },
+      {
+        "number": "656",
+        "name": "Fixer, Techno Terror"
+      },
+      {
+        "number": "657",
+        "name": "Green Goblin, Back for More"
+      },
+      {
+        "number": "658",
+        "name": "Grim Reaper's Scythe"
+      },
+      {
+        "number": "659",
+        "name": "Hammerhead, Maggia Boss"
+      },
+      {
+        "number": "660",
+        "name": "HYDRA Disintegrator"
+      },
+      {
+        "number": "661",
+        "name": "Kingpin, Wilson Fisk"
+      },
+      {
+        "number": "662",
+        "name": "MACH-1, Swooping Scoundrel"
+      },
+      {
+        "number": "663",
+        "name": "Minion Missile"
+      },
+      {
+        "number": "664",
+        "name": "Origin of Black Widow"
+      },
+      {
+        "number": "665",
+        "name": "Radioactive Man"
+      },
+      {
+        "number": "666",
+        "name": "Sadistic Slash"
+      },
+      {
+        "number": "667",
+        "name": "Titanium Man"
+      },
+      {
+        "number": "668",
+        "name": "Ultron the Annihilator"
+      },
+      {
+        "number": "669",
+        "name": "Ultron's Auxiliary"
+      },
+      {
+        "number": "670",
+        "name": "Undead Hand Ninja"
+      },
+      {
+        "number": "671",
+        "name": "Valentina Allegra de Fontaine"
+      },
+      {
+        "number": "672",
+        "name": "Villainous Syndication"
+      },
+      {
+        "number": "673",
+        "name": "Viper, Cruel Conspirator"
+      },
+      {
+        "number": "674",
+        "name": "Void Helix"
+      },
+      {
+        "number": "675",
+        "name": "Voltaic Whip"
+      },
+      {
+        "number": "676",
+        "name": "White Widow, Yelena Belova"
+      },
+      {
+        "number": "677",
+        "name": "Alex Wilder, Runaway"
+      },
+      {
+        "number": "678",
+        "name": "Asgardian Inspiration"
+      },
+      {
+        "number": "679",
+        "name": "Big Wheel"
+      },
+      {
+        "number": "680",
+        "name": "Bionic Blow"
+      },
+      {
+        "number": "681",
+        "name": "Captain America's Motorcycle"
+      },
+      {
+        "number": "682",
+        "name": "Chase Stein, Runaway"
+      },
+      {
+        "number": "683",
+        "name": "Contract Hero"
+      },
+      {
+        "number": "684",
+        "name": "Crossover Collaboration"
+      },
+      {
+        "number": "685",
+        "name": "Daredevil, Fearless Fighter"
+      },
+      {
+        "number": "686",
+        "name": "Daredevil's Billy Club"
+      },
+      {
+        "number": "687",
+        "name": "Elektra, Femme Fatale"
+      },
+      {
+        "number": "688",
+        "name": "Heroes for Hire"
+      },
+      {
+        "number": "689",
+        "name": "Hulkling, Young Avenger"
+      },
+      {
+        "number": "690",
+        "name": "Inspired Fire"
+      },
+      {
+        "number": "691",
+        "name": "Intrepid Ace"
+      },
+      {
+        "number": "692",
+        "name": "Iron Fist, Hero for Hire"
+      },
+      {
+        "number": "693",
+        "name": "Jack of Hearts, Volatile Hero"
+      },
+      {
+        "number": "694",
+        "name": "Karolina Dean, Runaway"
+      },
+      {
+        "number": "695",
+        "name": "Lady Spider, Maybelle Reilly"
+      },
+      {
+        "number": "696",
+        "name": "Luke Cage, Hero for Hire"
+      },
+      {
+        "number": "697",
+        "name": "Mjölnir's Might"
+      },
+      {
+        "number": "698",
+        "name": "Molly Hayes, Runaway"
+      },
+      {
+        "number": "699",
+        "name": "Molten Lavamancer"
+      },
+      {
+        "number": "700",
+        "name": "Nico Minoru, Runaway"
+      },
+      {
+        "number": "701",
+        "name": "Origin of Thor"
+      },
+      {
+        "number": "702",
+        "name": "Pick Up the Pace"
+      },
+      {
+        "number": "703",
+        "name": "Quinjet Technician"
+      },
+      {
+        "number": "704",
+        "name": "Sky Cycle"
+      },
+      {
+        "number": "705",
+        "name": "Spider-Man, New Champion"
+      },
+      {
+        "number": "706",
+        "name": "Stick, Fearless Mentor"
+      },
+      {
+        "number": "707",
+        "name": "The Vision and Scarlet Witch"
+      },
+      {
+        "number": "708",
+        "name": "Wanda's Vision"
+      },
+      {
+        "number": "709",
+        "name": "Whirlwind, Killer Cyclone"
+      },
+      {
+        "number": "710",
+        "name": "The Whizzer, Classic Speedster"
+      },
+      {
+        "number": "711",
+        "name": "Accelerated Evolution"
+      },
+      {
+        "number": "712",
+        "name": "Advancing the Spirit"
+      },
+      {
+        "number": "713",
+        "name": "Beast Mode"
+      },
+      {
+        "number": "714",
+        "name": "Big Bertha"
+      },
+      {
+        "number": "715",
+        "name": "Black Tom Cassidy"
+      },
+      {
+        "number": "716",
+        "name": "Bushmaster, Coiled Henchman"
+      },
+      {
+        "number": "717",
+        "name": "Colossus, Steel Stalwart"
+      },
+      {
+        "number": "718",
+        "name": "Darwin, Adaptive Mutant"
+      },
+      {
+        "number": "719",
+        "name": "Devil Dinosaur"
+      },
+      {
+        "number": "720",
+        "name": "Doorman"
+      },
+      {
+        "number": "721",
+        "name": "Flatman"
+      },
+      {
+        "number": "722",
+        "name": "Giant-Man, Gargantuan Genius"
+      },
+      {
+        "number": "723",
+        "name": "Hit-Monkey"
+      },
+      {
+        "number": "724",
+        "name": "Hulk, Strongest There Is"
+      },
+      {
+        "number": "725",
+        "name": "Hulk's Thunderclap"
+      },
+      {
+        "number": "726",
+        "name": "Lucky the Pizza Dog"
+      },
+      {
+        "number": "727",
+        "name": "Mister Immortal"
+      },
+      {
+        "number": "728",
+        "name": "Origin of the Hulk"
+      },
+      {
+        "number": "729",
+        "name": "Return of the Mole Man"
+      },
+      {
+        "number": "730",
+        "name": "Rhino, Terrible Trampler"
+      },
+      {
+        "number": "731",
+        "name": "Sauron, Dino Devotee"
+      },
+      {
+        "number": "732",
+        "name": "Shang-Chi, Martial Mentor"
+      },
+      {
+        "number": "733",
+        "name": "Storm, Shaker of Skies"
+      },
+      {
+        "number": "734",
+        "name": "Tippy-Toe, Terrific Partner"
+      },
+      {
+        "number": "735",
+        "name": "Voracious Brood"
+      },
+      {
+        "number": "736",
+        "name": "White Tiger, Amulet Keeper"
+      },
+      {
+        "number": "737",
+        "name": "Wolverine, Claws Out"
+      },
+      {
+        "number": "738",
+        "name": "X-23, Deadly Weapon"
+      },
+      {
+        "number": "739",
+        "name": "Ant-Man, Reformed Rogue"
+      },
+      {
+        "number": "740",
+        "name": "Astonishing Spider-Man"
+      },
+      {
+        "number": "741",
+        "name": "The Fantastic Four"
+      },
+      {
+        "number": "742",
+        "name": "Iceman and Firestar"
+      },
+      {
+        "number": "743",
+        "name": "Marvel Boy, Noh-Varr"
+      },
+      {
+        "number": "744",
+        "name": "Ms. Marvel, Elastic Ally"
+      },
+      {
+        "number": "745",
+        "name": "She-Hulk, Attorney-at-Law"
+      },
+      {
+        "number": "746",
+        "name": "Shuri, Vibranium Technologist"
+      },
+      {
+        "number": "747",
+        "name": "Tiger Shark, Abyssal Hunter"
+      },
+      {
+        "number": "748",
+        "name": "Wakandan Tusker"
+      },
+      {
+        "number": "749",
+        "name": "Daily Bugle Newspaper"
+      },
+      {
+        "number": "750",
+        "name": "Iron Suitcase"
+      },
+      {
+        "number": "751",
+        "name": "Machine Man, Model X-51"
+      },
+      {
+        "number": "752",
+        "name": "Swordsman's Steel"
+      },
+      {
+        "number": "753",
+        "name": "The Thanos-Copter"
+      },
+      {
+        "number": "754",
+        "name": "Fogwell's Gym"
+      },
+      {
+        "number": "755",
+        "name": "Rescue, Pepper Potts"
+      },
+      {
+        "number": "756",
+        "name": "Thor, Asgard's Avenger"
+      },
+      {
+        "number": "757",
+        "name": "Doctor Jane Foster"
+      },
+      {
+        "number": "758",
+        "name": "Virtuous Variant"
+      },
+      {
+        "number": "759",
+        "name": "Ant-Man's Air Force"
+      },
+      {
+        "number": "760",
+        "name": "Mist-Cloaked Herald"
+      },
+      {
+        "number": "761",
+        "name": "TVA Bureaucrat"
+      },
+      {
+        "number": "762",
+        "name": "Songbird, Sonic Screamer"
+      },
+      {
+        "number": "763",
+        "name": "Extremis Elite"
+      },
+      {
+        "number": "764",
+        "name": "Living Lightning, Charged Up"
+      },
+      {
+        "number": "765",
+        "name": "Sif's Spearmaster"
+      },
+      {
+        "number": "766",
+        "name": "Goliath, Mass Manipulator"
+      },
+      {
+        "number": "767",
+        "name": "Wolfsbane, Highland Hero"
+      },
+      {
+        "number": "768",
+        "name": "Aunt May"
+      },
+      {
+        "number": "769",
+        "name": "City Pigeon"
+      },
+      {
+        "number": "770",
+        "name": "Costume Closet"
+      },
+      {
+        "number": "771",
+        "name": "Daily Bugle Reporters"
+      },
+      {
+        "number": "772",
+        "name": "Flash Thompson, Spider-Fan"
+      },
+      {
+        "number": "773",
+        "name": "MJ, Rising Star"
+      },
+      {
+        "number": "774",
+        "name": "Selfless Police Captain"
+      },
+      {
+        "number": "775",
+        "name": "Spectacular Tactics"
+      },
+      {
+        "number": "776",
+        "name": "Spider-Man, Web-Slinger"
+      },
+      {
+        "number": "777",
+        "name": "Spider-UK"
+      },
+      {
+        "number": "778",
+        "name": "Starling, Aerial Ally"
+      },
+      {
+        "number": "779",
+        "name": "Sudden Strike"
+      },
+      {
+        "number": "780",
+        "name": "Thwip!"
+      },
+      {
+        "number": "781",
+        "name": "Wild Pack Squad"
+      },
+      {
+        "number": "782",
+        "name": "The Clone Saga"
+      },
+      {
+        "number": "783",
+        "name": "Doc Ock, Sinister Scientist"
+      },
+      {
+        "number": "784",
+        "name": "Doc Ock's Henchmen"
+      },
+      {
+        "number": "785",
+        "name": "Flying Octobot"
+      },
+      {
+        "number": "786",
+        "name": "Robotics Mastery"
+      },
+      {
+        "number": "787",
+        "name": "Think Twice"
+      },
+      {
+        "number": "788",
+        "name": "Time Warp"
+      },
+      {
+        "number": "789",
+        "name": "Unstable Experiment"
+      },
+      {
+        "number": "790",
+        "name": "Whoosh!"
+      },
+      {
+        "number": "791",
+        "name": "Alien Symbiosis"
+      },
+      {
+        "number": "792",
+        "name": "Common Crook"
+      },
+      {
+        "number": "793",
+        "name": "Dark Ritual"
+      },
+      {
+        "number": "794",
+        "name": "Deadly Dispute"
+      },
+      {
+        "number": "795",
+        "name": "Doomfall"
+      },
+      {
+        "number": "796",
+        "name": "Doomsday"
+      },
+      {
+        "number": "797",
+        "name": "Inner Demons Gangsters"
+      },
+      {
+        "number": "798",
+        "name": "The Spot's Portal"
+      },
+      {
+        "number": "799",
+        "name": "Swarm, Being of Bees"
+      },
+      {
+        "number": "800",
+        "name": "Venom, Evil Unleashed"
+      },
+      {
+        "number": "801",
+        "name": "Venomized Cat"
+      },
+      {
+        "number": "802",
+        "name": "Big Score"
+      },
+      {
+        "number": "803",
+        "name": "Grapeshot"
+      },
+      {
+        "number": "804",
+        "name": "Heroes' Hangout"
+      },
+      {
+        "number": "805",
+        "name": "Hobgoblin, Mantled Marauder"
+      },
+      {
+        "number": "806",
+        "name": "Lightning Bolt"
+      },
+      {
+        "number": "807",
+        "name": "Masked Meower"
+      },
+      {
+        "number": "808",
+        "name": "Romantic Rendezvous"
+      },
+      {
+        "number": "809",
+        "name": "Shock"
+      },
+      {
+        "number": "810",
+        "name": "Stegron the Dinosaur Man"
+      },
+      {
+        "number": "811",
+        "name": "Taxi Driver"
+      },
+      {
+        "number": "812",
+        "name": "Unlucky Witness"
+      },
+      {
+        "number": "813",
+        "name": "Wisecrack"
+      },
+      {
+        "number": "814",
+        "name": "Commune with Dinosaurs"
+      },
+      {
+        "number": "815",
+        "name": "Farseek"
+      },
+      {
+        "number": "816",
+        "name": "Lurking Lizards"
+      },
+      {
+        "number": "817",
+        "name": "Scout the City"
+      },
+      {
+        "number": "818",
+        "name": "Spider-Rex, Daring Dino"
+      },
+      {
+        "number": "819",
+        "name": "Terrific Team-Up"
+      },
+      {
+        "number": "820",
+        "name": "Gallant Citizen"
+      },
+      {
+        "number": "821",
+        "name": "Mob Lookout"
+      },
+      {
+        "number": "822",
+        "name": "Pumpkin Bombardment"
+      },
+      {
+        "number": "823",
+        "name": "Rhino's Rampage"
+      },
+      {
+        "number": "824",
+        "name": "Eerie Gravestone"
+      },
+      {
+        "number": "825",
+        "name": "Rocket-Powered Goblin Glider"
+      },
+      {
+        "number": "826",
+        "name": "Spider-Mobile"
+      },
+      {
+        "number": "827",
+        "name": "Savage Lands"
+      },
+      {
+        "number": "828",
+        "name": "Terramorphic Expanse"
+      },
+      {
+        "number": "829",
+        "name": "Black Panther, Claws of Bast"
+      },
+      {
+        "number": "830",
+        "name": "Iron Man, Modern Marvel"
+      },
+      {
+        "number": "831",
+        "name": "Black Widow, Daring Operative"
+      },
+      {
+        "number": "832",
+        "name": "Spider-Man, Web-Spinner"
+      },
+      {
+        "number": "833",
+        "name": "Hulk, Brutal Brawler"
+      },
+      {
+        "number": "834",
+        "name": "Ant-Man, Scott Lang",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "835",
+        "name": "Captain America, Steve Rogers",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "836",
+        "name": "Captain's Defense",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "837",
+        "name": "The Falcon, Sam Wilson",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "838",
+        "name": "Hawkeye, Clint Barton",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "839",
+        "name": "Hawkeye's Shot",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "840",
+        "name": "Hero in Training",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "841",
+        "name": "Mandroid Squadron",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "842",
+        "name": "Mockingbird, Bobbi Morse",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "843",
+        "name": "Soldier On",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "844",
+        "name": "The Wasp, Janet Van Dyne",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "845",
+        "name": "Winter Soldier, Bucky Barnes",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "846",
+        "name": "Black Widow, Natasha Romanoff",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "847",
+        "name": "Concentrated Fire",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "848",
+        "name": "Crimson Operative",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "849",
+        "name": "Happy Hogan, Dauntless Driver",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "850",
+        "name": "Hulk, Bruce Banner",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "851",
+        "name": "Iron Man, Tony Stark",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "852",
+        "name": "Power Boost",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "853",
+        "name": "Quicksilver, Pietro Maximoff",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "854",
+        "name": "Repulsor Rays",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "855",
+        "name": "Scarlet Witch, Wanda Maximoff",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "856",
+        "name": "Smashing Spree",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "857",
+        "name": "Spider-Man, Hometown Hero",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "858",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "859",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "860",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "861",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "862",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "863",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "864",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "865",
+        "name": "Mountain",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "866",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "867",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "868",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "869",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "870",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "871",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "872",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "873",
+        "name": "Plains",
+        "description": "Nonfoil only"
+      },
+      {
+        "number": "874",
+        "name": "Spider-Gwen, Free Spirit"
+      },
+      {
+        "number": "875",
+        "name": "Invisible Woman",
+        "description": "Foil only"
+      },
+      {
+        "number": "876",
+        "name": "Mister Fantastic",
+        "description": "Foil only"
+      },
+      {
+        "number": "877",
+        "name": "Human Torch",
+        "description": "Foil only"
+      },
+      {
+        "number": "878",
+        "name": "The Thing",
+        "description": "Foil only"
+      },
+      {
+        "number": "879",
+        "name": "Captain America, Team Leader",
+        "description": "Foil only"
+      },
+      {
+        "number": "880",
+        "name": "Doctor Doom, King of Latveria",
+        "description": "Foil only"
+      },
+      {
+        "number": "881",
+        "name": "T'Challa, the Black Panther",
+        "description": "Foil only"
+      },
+      {
+        "number": "882",
+        "name": "Rescue, Pepper Potts",
+        "description": "Foil only"
+      },
+      {
+        "number": "883",
+        "name": "Thor, Asgard's Avenger",
+        "description": "Foil only"
+      }
+    ]
+  },
+  {
+    "name": "Marvel Super Heroes",
+    "isInsert": false,
+    "cards": [
+      {
+        "number": "1",
+        "name": "Agent 13, Sharon Carter"
+      },
+      {
+        "number": "2",
+        "name": "Agent Maria Hill"
+      },
+      {
+        "number": "3",
+        "name": "Agent of Atlas"
+      },
+      {
+        "number": "4",
+        "name": "Agent Phil Coulson"
+      },
+      {
+        "number": "5",
+        "name": "Agents of S.H.I.E.L.D."
+      },
+      {
+        "number": "6",
+        "name": "Avengers Assemble!"
+      },
+      {
+        "number": "7",
+        "name": "Borough Backup"
+      },
+      {
+        "number": "8",
+        "name": "Brave Brawler"
+      },
+      {
+        "number": "9",
+        "name": "Captain America, Super-Soldier"
+      },
+      {
+        "number": "10",
+        "name": "Captain America, Wings of Freedom"
+      },
+      {
+        "number": "11",
+        "name": "Captain Marvel, Earth's Protector"
+      },
+      {
+        "number": "12",
+        "name": "Captain Mar-Vell, Space-Born"
+      },
+      {
+        "number": "13",
+        "name": "Colleen Wing, Street Samurai"
+      },
+      {
+        "number": "14",
+        "name": "Crowd of True Believers"
+      },
+      {
+        "number": "15",
+        "name": "Helicarrier Strike"
+      },
+      {
+        "number": "16",
+        "name": "Hero in Training"
+      },
+      {
+        "number": "17",
+        "name": "Invisible Woman, Sue Storm"
+      },
+      {
+        "number": "18",
+        "name": "Jennifer Walters // The Sensational She-Hulk"
+      },
+      {
+        "number": "19",
+        "name": "Kree Commandos"
+      },
+      {
+        "number": "20",
+        "name": "Luke Cage, Power Man"
+      },
+      {
+        "number": "21",
+        "name": "The Mind Stone"
+      },
+      {
+        "number": "22",
+        "name": "Mockingbird, Ace Agent"
+      },
+      {
+        "number": "23",
+        "name": "Monica Rambeau // Photon, Living Light"
+      },
+      {
+        "number": "24",
+        "name": "Murdock's Crusade"
+      },
+      {
+        "number": "25",
+        "name": "Nick Fury, Agent of S.H.I.E.L.D."
+      },
+      {
+        "number": "26",
+        "name": "Night Nurse, Healer of Heroes"
+      },
+      {
+        "number": "27",
+        "name": "Okoye, Dora Milaje Leader"
+      },
+      {
+        "number": "28",
+        "name": "Origin of the Avengers"
+      },
+      {
+        "number": "29",
+        "name": "Panther Pounce"
+      },
+      {
+        "number": "30",
+        "name": "Patriot, Shield Wielder"
+      },
+      {
+        "number": "31",
+        "name": "Political Triumph"
+      },
+      {
+        "number": "32",
+        "name": "Quake, Agent of S.H.I.E.L.D."
+      },
+      {
+        "number": "33",
+        "name": "Raft Security Officer"
+      },
+      {
+        "number": "34",
+        "name": "Red Guardian, Super-Soldier"
+      },
+      {
+        "number": "35",
+        "name": "The Sentry, Golden Guardian"
+      },
+      {
+        "number": "36",
+        "name": "S.H.I.E.L.D. Spy Kit"
+      },
+      {
+        "number": "37",
+        "name": "Super Villain Lockup"
+      },
+      {
+        "number": "38",
+        "name": "Super-Soldier Serum"
+      },
+      {
+        "number": "39",
+        "name": "Take Up the Shield"
+      },
+      {
+        "number": "40",
+        "name": "Wakandan Drone Flock"
+      },
+      {
+        "number": "41",
+        "name": "Web Up"
+      },
+      {
+        "number": "42",
+        "name": "White Widow, Free Agent"
+      },
+      {
+        "number": "43",
+        "name": "Aerial Doombot"
+      },
+      {
+        "number": "44",
+        "name": "A.I.M. Scientists"
+      },
+      {
+        "number": "45",
+        "name": "Atlantean Cavalry"
+      },
+      {
+        "number": "46",
+        "name": "Atlantis Attacks"
+      },
+      {
+        "number": "47",
+        "name": "Attuma, Atlantean Warlord"
+      },
+      {
+        "number": "48",
+        "name": "Bold Biochemist"
+      },
+      {
+        "number": "49",
+        "name": "Bruce Banner // The Incredible Hulk"
+      },
+      {
+        "number": "50",
+        "name": "Depower"
+      },
+      {
+        "number": "51",
+        "name": "Echo, Perceptive Prodigy"
+      },
+      {
+        "number": "52",
+        "name": "Falcon, Winged Wonder"
+      },
+      {
+        "number": "53",
+        "name": "Falcon's Wing Harness"
+      },
+      {
+        "number": "54",
+        "name": "Frozen in Ice"
+      },
+      {
+        "number": "55",
+        "name": "Futurist Forge"
+      },
+      {
+        "number": "56",
+        "name": "Giant-Sized Flying Ant"
+      },
+      {
+        "number": "57",
+        "name": "Hydraulic Helper"
+      },
+      {
+        "number": "58",
+        "name": "I Am Iron Man"
+      },
+      {
+        "number": "59",
+        "name": "Iron Lad, Diverging Destiny"
+      },
+      {
+        "number": "60",
+        "name": "Ironheart, Clever Champion"
+      },
+      {
+        "number": "61",
+        "name": "Justice, Vance Astrovik"
+      },
+      {
+        "number": "62",
+        "name": "Kang the Conqueror"
+      },
+      {
+        "number": "63",
+        "name": "Kid Loki"
+      },
+      {
+        "number": "64",
+        "name": "Leader, Super-Genius"
+      },
+      {
+        "number": "65",
+        "name": "Loki, God of Mischief"
+      },
+      {
+        "number": "66",
+        "name": "Mister Fantastic, Reed Richards"
+      },
+      {
+        "number": "67",
+        "name": "Ms. Marvel, Kamala Khan"
+      },
+      {
+        "number": "68",
+        "name": "Multiversal Incursion"
+      },
+      {
+        "number": "69",
+        "name": "Namor the Sub-Mariner"
+      },
+      {
+        "number": "70",
+        "name": "Pym Particles"
+      },
+      {
+        "number": "71",
+        "name": "Rewrite History"
+      },
+      {
+        "number": "72",
+        "name": "Secret Invasion"
+      },
+      {
+        "number": "73",
+        "name": "S.H.I.E.L.D. Deployment Drone"
+      },
+      {
+        "number": "74",
+        "name": "S.H.I.E.L.D. Flying Car"
+      },
+      {
+        "number": "75",
+        "name": "Shuri, Wakandan Inventor"
+      },
+      {
+        "number": "76",
+        "name": "Stature, Size Shifter"
+      },
+      {
+        "number": "77",
+        "name": "Super Intelligence"
+      },
+      {
+        "number": "78",
+        "name": "Super Suit"
+      },
+      {
+        "number": "79",
+        "name": "Thirst for Knowledge"
+      },
+      {
+        "number": "80",
+        "name": "Tony Stark // The Invincible Iron Man"
+      },
+      {
+        "number": "81",
+        "name": "Trickster's Stratagem"
+      },
+      {
+        "number": "82",
+        "name": "We Say Thee Nay!"
+      },
+      {
+        "number": "83",
+        "name": "Wiccan, Rising Magician"
+      },
+      {
+        "number": "84",
+        "name": "The Wondrous Wasp"
+      },
+      {
+        "number": "85",
+        "name": "Agents of HYDRA"
+      },
+      {
+        "number": "86",
+        "name": "Arnim Zola, Bio-Fanatic"
+      },
+      {
+        "number": "87",
+        "name": "Baron Helmut Zemo"
+      },
+      {
+        "number": "88",
+        "name": "Baron Strucker, HYDRA Overlord"
+      },
+      {
+        "number": "89",
+        "name": "Black Widow, Super Spy"
+      },
+      {
+        "number": "90",
+        "name": "Construct a Cosmic Cube"
+      },
+      {
+        "number": "91",
+        "name": "Crossbones, Malicious Mercenary"
+      },
+      {
+        "number": "92",
+        "name": "Cruel Alliance"
+      },
+      {
+        "number": "93",
+        "name": "Dark Deed"
+      },
+      {
+        "number": "94",
+        "name": "Decoy Ploy"
+      },
+      {
+        "number": "95",
+        "name": "Doctor Doom"
+      },
+      {
+        "number": "96",
+        "name": "Doom Reigns Supreme"
+      },
+      {
+        "number": "97",
+        "name": "Elektra, Daughter of the Hand"
+      },
+      {
+        "number": "98",
+        "name": "Grim Reaper, Lethal Legionnaire"
+      },
+      {
+        "number": "99",
+        "name": "Hour of Defeat"
+      },
+      {
+        "number": "100",
+        "name": "HYDRA Infiltration"
+      },
+      {
+        "number": "101",
+        "name": "HYDRA Troopers"
+      },
+      {
+        "number": "102",
+        "name": "Kingpin's Enforcers"
+      },
+      {
+        "number": "103",
+        "name": "Klaw, Sonic Subjugator"
+      },
+      {
+        "number": "104",
+        "name": "Madame Masque"
+      },
+      {
+        "number": "105",
+        "name": "The Masters of Evil"
+      },
+      {
+        "number": "106",
+        "name": "M.O.D.O.K."
+      },
+      {
+        "number": "107",
+        "name": "Moonstone, Harsh Mistress"
+      },
+      {
+        "number": "108",
+        "name": "Ninja of the Hand"
+      },
+      {
+        "number": "109",
+        "name": "Project Deathlok Soldier"
+      },
+      {
+        "number": "110",
+        "name": "Red Room Recruit"
+      },
+      {
+        "number": "111",
+        "name": "Robot Domination"
+      },
+      {
+        "number": "112",
+        "name": "Ronin, Shadow Stalker"
+      },
+      {
+        "number": "113",
+        "name": "Roxxon Brutes"
+      },
+      {
+        "number": "114",
+        "name": "Stolen Stark Tech"
+      },
+      {
+        "number": "115",
+        "name": "Super-Skrull"
+      },
+      {
+        "number": "116",
+        "name": "Swordsman, Sharp Scoundrel"
+      },
+      {
+        "number": "117",
+        "name": "Thunderbolts Conspiracy"
+      },
+      {
+        "number": "118",
+        "name": "Too Evil to Stay Dead"
+      },
+      {
+        "number": "119",
+        "name": "Unliving Legionnaire"
+      },
+      {
+        "number": "120",
+        "name": "Visions of Villainy"
+      },
+      {
+        "number": "121",
+        "name": "Whiplash, Vengeful Engineer"
+      },
+      {
+        "number": "122",
+        "name": "Widow's Bite"
+      },
+      {
+        "number": "123",
+        "name": "Yellowjacket, Heartless Marauder"
+      },
+      {
+        "number": "124",
+        "name": "Avengers Disassembled"
+      },
+      {
+        "number": "125",
+        "name": "Blazing Crescendo"
+      },
+      {
+        "number": "126",
+        "name": "Crimson Operative"
+      },
+      {
+        "number": "127",
+        "name": "Death to Our Enemies"
+      },
+      {
+        "number": "128",
+        "name": "Evil's Thrall"
+      },
+      {
+        "number": "129",
+        "name": "Fin Fang Foom"
+      },
+      {
+        "number": "130",
+        "name": "Hawkeye, Master Marksman"
+      },
+      {
+        "number": "131",
+        "name": "Hawkeye, Young Avenger"
+      },
+      {
+        "number": "132",
+        "name": "Hawkeye's Bow"
+      },
+      {
+        "number": "133",
+        "name": "Hex Magic"
+      },
+      {
+        "number": "134",
+        "name": "Hire a Crew"
+      },
+      {
+        "number": "135",
+        "name": "HULK SMASH!"
+      },
+      {
+        "number": "136",
+        "name": "Human Torch, Johnny Storm"
+      },
+      {
+        "number": "137",
+        "name": "HYDRA Assault Robot"
+      },
+      {
+        "number": "138",
+        "name": "Iron Fist, Living Weapon"
+      },
+      {
+        "number": "139",
+        "name": "Jessica Jones, Private Eye"
+      },
+      {
+        "number": "140",
+        "name": "K'un-Lun Warrior"
+      },
+      {
+        "number": "141",
+        "name": "Kree Sentinel"
+      },
+      {
+        "number": "142",
+        "name": "Lightning Strike"
+      },
+      {
+        "number": "143",
+        "name": "Loki Laufeyson"
+      },
+      {
+        "number": "144",
+        "name": "Machinesmith Automaton"
+      },
+      {
+        "number": "145",
+        "name": "Misty Knight, Hero for Hire"
+      },
+      {
+        "number": "146",
+        "name": "Mjölnir, Hammer of Thor"
+      },
+      {
+        "number": "147",
+        "name": "Photon Blast Barrage"
+      },
+      {
+        "number": "148",
+        "name": "Quicksilver, Brash Blur"
+      },
+      {
+        "number": "149",
+        "name": "Red Hulk"
+      },
+      {
+        "number": "150",
+        "name": "Repulsor Blast"
+      },
+      {
+        "number": "151",
+        "name": "The Scarlet Witch"
+      },
+      {
+        "number": "152",
+        "name": "Speed, Young Avenger"
+      },
+      {
+        "number": "153",
+        "name": "Stark Industries Executive"
+      },
+      {
+        "number": "154",
+        "name": "Super Speed"
+      },
+      {
+        "number": "155",
+        "name": "Team Tactics"
+      },
+      {
+        "number": "156",
+        "name": "Thor, God of Thunder"
+      },
+      {
+        "number": "157",
+        "name": "Truck Toss"
+      },
+      {
+        "number": "158",
+        "name": "Vision of Love"
+      },
+      {
+        "number": "159",
+        "name": "Volcanic Villain"
+      },
+      {
+        "number": "160",
+        "name": "Wonder Man, Hollywood Hero"
+      },
+      {
+        "number": "161",
+        "name": "Ant-Man's Army"
+      },
+      {
+        "number": "162",
+        "name": "Call Damage Control"
+      },
+      {
+        "number": "163",
+        "name": "Claim the Kingdom"
+      },
+      {
+        "number": "164",
+        "name": "Doc Samson, Super Psychiatrist"
+      },
+      {
+        "number": "165",
+        "name": "Earth's Mightiest Heroes"
+      },
+      {
+        "number": "166",
+        "name": "Epic Fight"
+      },
+      {
+        "number": "167",
+        "name": "Giant Growth"
+      },
+      {
+        "number": "168",
+        "name": "Go Nuts!"
+      },
+      {
+        "number": "169",
+        "name": "Guerrilla Gorilla"
+      },
+      {
+        "number": "170",
+        "name": "Hellcat, Undying Vigilante"
+      },
+      {
+        "number": "171",
+        "name": "Hercules, Prince of Power"
+      },
+      {
+        "number": "172",
+        "name": "Heroic Feast"
+      },
+      {
+        "number": "173",
+        "name": "Hulkling, Burgeoning Bruiser"
+      },
+      {
+        "number": "174",
+        "name": "Ka-Zar of the Savage Land"
+      },
+      {
+        "number": "175",
+        "name": "Knight of Wundagore"
+      },
+      {
+        "number": "176",
+        "name": "Mister Hyde, Monster Within"
+      },
+      {
+        "number": "177",
+        "name": "Mole Man, Moloid Master"
+      },
+      {
+        "number": "178",
+        "name": "Pet Avengers"
+      },
+      {
+        "number": "179",
+        "name": "Powerful Broker"
+      },
+      {
+        "number": "180",
+        "name": "Punishing Punch"
+      },
+      {
+        "number": "181",
+        "name": "Rapid Rescue"
+      },
+      {
+        "number": "182",
+        "name": "Reptil, Dinomorpher"
+      },
+      {
+        "number": "183",
+        "name": "Restorative Technique"
+      },
+      {
+        "number": "184",
+        "name": "Rick Jones, Destined Sidekick"
+      },
+      {
+        "number": "185",
+        "name": "Savage Land Dinosaur"
+      },
+      {
+        "number": "186",
+        "name": "Serpent Specialist"
+      },
+      {
+        "number": "187",
+        "name": "Shang-Chi, Master of Kung Fu"
+      },
+      {
+        "number": "188",
+        "name": "She-Hulk, Jade Defender"
+      },
+      {
+        "number": "189",
+        "name": "Super Strength"
+      },
+      {
+        "number": "190",
+        "name": "The Thing, Ben Grimm"
+      },
+      {
+        "number": "191",
+        "name": "Tigra, Feline Fury"
+      },
+      {
+        "number": "192",
+        "name": "Training Regimen"
+      },
+      {
+        "number": "193",
+        "name": "The Unbeatable Squirrel Girl"
+      },
+      {
+        "number": "194",
+        "name": "Undercover Skrull"
+      },
+      {
+        "number": "195",
+        "name": "Wakandan Royal Guard"
+      },
+      {
+        "number": "196",
+        "name": "White Tiger, Ava Ayala"
+      },
+      {
+        "number": "197",
+        "name": "World War Hulk"
+      },
+      {
+        "number": "198",
+        "name": "Abomination, Terrifying Titan"
+      },
+      {
+        "number": "199",
+        "name": "Absorbing Man"
+      },
+      {
+        "number": "200",
+        "name": "Alien Invasion"
+      },
+      {
+        "number": "201",
+        "name": "Ant-Man, Colony Commander"
+      },
+      {
+        "number": "202",
+        "name": "Ares, God of War"
+      },
+      {
+        "number": "203",
+        "name": "Armor Wars"
+      },
+      {
+        "number": "204",
+        "name": "The Astonishing Ant-Man"
+      },
+      {
+        "number": "205",
+        "name": "Avengers: Under Siege"
+      },
+      {
+        "number": "206",
+        "name": "Beast, Erudite Aerialist"
+      },
+      {
+        "number": "207",
+        "name": "Black Panther, Vanguard"
+      },
+      {
+        "number": "208",
+        "name": "Black Widow, Double Agent"
+      },
+      {
+        "number": "209",
+        "name": "Bullseye, Death Dealer"
+      },
+      {
+        "number": "210",
+        "name": "Captain America, Living Legend"
+      },
+      {
+        "number": "211",
+        "name": "Cloak and Dagger, Entwined"
+      },
+      {
+        "number": "212",
+        "name": "The Coming of Galactus"
+      },
+      {
+        "number": "213",
+        "name": "Daredevil, Man Without Fear"
+      },
+      {
+        "number": "214",
+        "name": "Ghost, Spectral Saboteur"
+      },
+      {
+        "number": "215",
+        "name": "Hulk, Gamma Goliath"
+      },
+      {
+        "number": "216",
+        "name": "Iron Man, Master of Machines"
+      },
+      {
+        "number": "217",
+        "name": "Kang, Temporal Tyrant"
+      },
+      {
+        "number": "218",
+        "name": "Killmonger, Scourge of Wakanda"
+      },
+      {
+        "number": "219",
+        "name": "King T'Challa // Black Panther, Hope Enduring"
+      },
+      {
+        "number": "220",
+        "name": "The Kingpin of Crime"
+      },
+      {
+        "number": "221",
+        "name": "Madame Hydra"
+      },
+      {
+        "number": "222",
+        "name": "The Mighty Thor, Jane Foster"
+      },
+      {
+        "number": "223",
+        "name": "Moon Girl and Devil Dinosaur"
+      },
+      {
+        "number": "224",
+        "name": "The Ruinous Wrecking Crew"
+      },
+      {
+        "number": "225",
+        "name": "Scientist Supreme of A.I.M."
+      },
+      {
+        "number": "226",
+        "name": "The Serpent Society"
+      },
+      {
+        "number": "227",
+        "name": "Speedball, New Warrior"
+      },
+      {
+        "number": "228",
+        "name": "Spider-Man, To the Rescue"
+      },
+      {
+        "number": "229",
+        "name": "Spider-Woman, Secret Agent"
+      },
+      {
+        "number": "230",
+        "name": "Storm, Windrider"
+      },
+      {
+        "number": "231",
+        "name": "The Super Hero Civil War"
+      },
+      {
+        "number": "232",
+        "name": "Taskmaster, Mercenary Mimic"
+      },
+      {
+        "number": "233",
+        "name": "Thanos, the Mad Titan"
+      },
+      {
+        "number": "234",
+        "name": "Thor Odinson"
+      },
+      {
+        "number": "235",
+        "name": "Titania, Rugged Rumbler"
+      },
+      {
+        "number": "236",
+        "name": "U.S.Agent, John Walker"
+      },
+      {
+        "number": "237",
+        "name": "Vision Quest"
+      },
+      {
+        "number": "238",
+        "name": "War Machine, Legacy of Iron"
+      },
+      {
+        "number": "239",
+        "name": "Winter Soldier, Icy Assassin"
+      },
+      {
+        "number": "240",
+        "name": "Wolverine, Fierce Fighter"
+      },
+      {
+        "number": "241",
+        "name": "Worlds Within Worlds"
+      },
+      {
+        "number": "242",
+        "name": "A.I.M. Synthoids"
+      },
+      {
+        "number": "243",
+        "name": "Arc Reactor"
+      },
+      {
+        "number": "244",
+        "name": "Captain America's Shield"
+      },
+      {
+        "number": "245",
+        "name": "Cosmic Cube"
+      },
+      {
+        "number": "246",
+        "name": "Dependable Quinjet"
+      },
+      {
+        "number": "247",
+        "name": "H.E.R.B.I.E. Scout Unit"
+      },
+      {
+        "number": "248",
+        "name": "Iron Man Armor"
+      },
+      {
+        "number": "249",
+        "name": "S.H.I.E.L.D. Helicarrier"
+      },
+      {
+        "number": "250",
+        "name": "Super-Adaptoid"
+      },
+      {
+        "number": "251",
+        "name": "The Ten Rings"
+      },
+      {
+        "number": "252",
+        "name": "Ultron, Artificial Malevolence"
+      },
+      {
+        "number": "253",
+        "name": "Ultron Drone"
+      },
+      {
+        "number": "254",
+        "name": "Vibranium Energy Daggers"
+      },
+      {
+        "number": "255",
+        "name": "The Vision"
+      },
+      {
+        "number": "256",
+        "name": "Viv Vision, Teen Synthezoid"
+      },
+      {
+        "number": "257",
+        "name": "A.I.M. Labs"
+      },
+      {
+        "number": "258",
+        "name": "Asgardian Citadel"
+      },
+      {
+        "number": "259",
+        "name": "Avengers Hangar"
+      },
+      {
+        "number": "260",
+        "name": "Avengers Tower"
+      },
+      {
+        "number": "261",
+        "name": "Baxter Building"
+      },
+      {
+        "number": "262",
+        "name": "Birnin Zana Plaza"
+      },
+      {
+        "number": "263",
+        "name": "Castle Doom"
+      },
+      {
+        "number": "264",
+        "name": "Dark Fortress"
+      },
+      {
+        "number": "265",
+        "name": "Fisk Tower"
+      },
+      {
+        "number": "266",
+        "name": "Gathering Place"
+      },
+      {
+        "number": "267",
+        "name": "Gleaming Bastion"
+      },
+      {
+        "number": "268",
+        "name": "Hell's Kitchen"
+      },
+      {
+        "number": "269",
+        "name": "Hidden Lair"
+      },
+      {
+        "number": "270",
+        "name": "Los Diablos Missile Base"
+      },
+      {
+        "number": "271",
+        "name": "Pym Technologies"
+      },
+      {
+        "number": "272",
+        "name": "Stark Industries"
+      },
+      {
+        "number": "273",
+        "name": "Subterranean Cavern"
+      },
+      {
+        "number": "274",
+        "name": "Surveillance Room"
+      },
+      {
+        "number": "275",
+        "name": "Training Compound"
+      },
+      {
+        "number": "276",
+        "name": "Villainous Hideout"
+      },
+      {
+        "number": "277",
+        "name": "Plains"
+      },
+      {
+        "number": "278",
+        "name": "Plains"
+      },
+      {
+        "number": "279",
+        "name": "Island"
+      },
+      {
+        "number": "280",
+        "name": "Island"
+      },
+      {
+        "number": "281",
+        "name": "Swamp"
+      },
+      {
+        "number": "282",
+        "name": "Swamp"
+      },
+      {
+        "number": "283",
+        "name": "Mountain"
+      },
+      {
+        "number": "284",
+        "name": "Mountain"
+      },
+      {
+        "number": "285",
+        "name": "Forest"
+      },
+      {
+        "number": "286",
+        "name": "Forest"
+      },
+      {
+        "number": "287",
+        "name": "Plains"
+      },
+      {
+        "number": "288",
+        "name": "Plains"
+      },
+      {
+        "number": "289",
+        "name": "Island"
+      },
+      {
+        "number": "290",
+        "name": "Island"
+      },
+      {
+        "number": "291",
+        "name": "Swamp"
+      },
+      {
+        "number": "292",
+        "name": "Swamp"
+      },
+      {
+        "number": "293",
+        "name": "Mountain"
+      },
+      {
+        "number": "294",
+        "name": "Mountain"
+      },
+      {
+        "number": "295",
+        "name": "Forest"
+      },
+      {
+        "number": "296",
+        "name": "Forest"
+      },
+      {
+        "number": "297",
+        "name": "Avengers Assemble!"
+      },
+      {
+        "number": "298",
+        "name": "Origin of the Avengers"
+      },
+      {
+        "number": "299",
+        "name": "Super-Soldier Serum"
+      },
+      {
+        "number": "300",
+        "name": "Multiversal Incursion"
+      },
+      {
+        "number": "301",
+        "name": "Secret Invasion"
+      },
+      {
+        "number": "302",
+        "name": "Avengers Disassembled"
+      },
+      {
+        "number": "303",
+        "name": "Mjölnir, Hammer of Thor"
+      },
+      {
+        "number": "304",
+        "name": "World War Hulk"
+      },
+      {
+        "number": "305",
+        "name": "Armor Wars"
+      },
+      {
+        "number": "306",
+        "name": "Avengers: Under Siege"
+      },
+      {
+        "number": "307",
+        "name": "The Coming of Galactus"
+      },
+      {
+        "number": "308",
+        "name": "The Super Hero Civil War"
+      },
+      {
+        "number": "309",
+        "name": "Vision Quest"
+      },
+      {
+        "number": "310",
+        "name": "Arc Reactor"
+      },
+      {
+        "number": "311",
+        "name": "Captain America's Shield"
+      },
+      {
+        "number": "312",
+        "name": "Cosmic Cube"
+      },
+      {
+        "number": "313",
+        "name": "The Ten Rings"
+      },
+      {
+        "number": "314",
+        "name": "Nick Fury, Agent of S.H.I.E.L.D."
+      },
+      {
+        "number": "315",
+        "name": "Baron Strucker, HYDRA Overlord"
+      },
+      {
+        "number": "316",
+        "name": "Captain America, Super-Soldier"
+      },
+      {
+        "number": "317",
+        "name": "Captain America's Shield"
+      },
+      {
+        "number": "318",
+        "name": "Madame Hydra"
+      },
+      {
+        "number": "319",
+        "name": "Arnim Zola, Bio-Fanatic"
+      },
+      {
+        "number": "320",
+        "name": "Mister Fantastic, Reed Richards"
+      },
+      {
+        "number": "321",
+        "name": "Human Torch, Johnny Storm"
+      },
+      {
+        "number": "322",
+        "name": "The Thing, Ben Grimm"
+      },
+      {
+        "number": "323",
+        "name": "Invisible Woman, Sue Storm"
+      },
+      {
+        "number": "324",
+        "name": "Daredevil, Man Without Fear"
+      },
+      {
+        "number": "325",
+        "name": "Bullseye, Death Dealer"
+      },
+      {
+        "number": "326",
+        "name": "Elektra, Daughter of the Hand"
+      },
+      {
+        "number": "327",
+        "name": "The Kingpin of Crime"
+      },
+      {
+        "number": "328",
+        "name": "Jennifer Walters // The Sensational She-Hulk"
+      },
+      {
+        "number": "329",
+        "name": "Red Hulk"
+      },
+      {
+        "number": "330",
+        "name": "Leader, Super-Genius"
+      },
+      {
+        "number": "331",
+        "name": "Bruce Banner // The Incredible Hulk"
+      },
+      {
+        "number": "332",
+        "name": "HULK SMASH!"
+      },
+      {
+        "number": "333",
+        "name": "Abomination, Terrifying Titan"
+      },
+      {
+        "number": "334",
+        "name": "Avengers Tower"
+      },
+      {
+        "number": "335",
+        "name": "Spider-Man, To the Rescue"
+      },
+      {
+        "number": "336",
+        "name": "Doctor Doom"
+      },
+      {
+        "number": "337",
+        "name": "Cosmic Cube"
+      },
+      {
+        "number": "338",
+        "name": "Thor, God of Thunder"
+      },
+      {
+        "number": "339",
+        "name": "Mjölnir, Hammer of Thor"
+      },
+      {
+        "number": "340",
+        "name": "Blazing Crescendo"
+      },
+      {
+        "number": "341",
+        "name": "Avengers Assemble!"
+      },
+      {
+        "number": "342",
+        "name": "Captain Marvel, Earth's Protector"
+      },
+      {
+        "number": "343",
+        "name": "Loki, God of Mischief"
+      },
+      {
+        "number": "344",
+        "name": "Ultron, Artificial Malevolence"
+      },
+      {
+        "number": "345",
+        "name": "Monica Rambeau // Photon, Living Light"
+      },
+      {
+        "number": "346",
+        "name": "King T'Challa // Black Panther, Hope Enduring"
+      },
+      {
+        "number": "347",
+        "name": "Black Widow, Super Spy"
+      },
+      {
+        "number": "348",
+        "name": "Take Up the Shield"
+      },
+      {
+        "number": "349",
+        "name": "Earth's Mightiest Heroes"
+      },
+      {
+        "number": "350",
+        "name": "Tony Stark // The Invincible Iron Man"
+      },
+      {
+        "number": "351",
+        "name": "Epic Fight"
+      },
+      {
+        "number": "352",
+        "name": "Captain America, Super-Soldier"
+      },
+      {
+        "number": "353",
+        "name": "Captain America, Wings of Freedom"
+      },
+      {
+        "number": "354",
+        "name": "Captain Marvel, Earth's Protector"
+      },
+      {
+        "number": "355",
+        "name": "Jennifer Walters // The Sensational She-Hulk"
+      },
+      {
+        "number": "356",
+        "name": "Monica Rambeau // Photon, Living Light"
+      },
+      {
+        "number": "357",
+        "name": "Nick Fury, Agent of S.H.I.E.L.D."
+      },
+      {
+        "number": "358",
+        "name": "The Sentry, Golden Guardian"
+      },
+      {
+        "number": "359",
+        "name": "Bruce Banner // The Incredible Hulk"
+      },
+      {
+        "number": "360",
+        "name": "Ironheart, Clever Champion"
+      },
+      {
+        "number": "361",
+        "name": "Ms. Marvel, Kamala Khan"
+      },
+      {
+        "number": "362",
+        "name": "Namor the Sub-Mariner"
+      },
+      {
+        "number": "363",
+        "name": "Tony Stark // The Invincible Iron Man"
+      },
+      {
+        "number": "364",
+        "name": "Black Widow, Super Spy"
+      },
+      {
+        "number": "365",
+        "name": "Doctor Doom"
+      },
+      {
+        "number": "366",
+        "name": "Elektra, Daughter of the Hand"
+      },
+      {
+        "number": "367",
+        "name": "Hawkeye, Master Marksman"
+      },
+      {
+        "number": "368",
+        "name": "The Scarlet Witch"
+      },
+      {
+        "number": "369",
+        "name": "Thor, God of Thunder"
+      },
+      {
+        "number": "370",
+        "name": "Shang-Chi, Master of Kung Fu"
+      },
+      {
+        "number": "371",
+        "name": "The Unbeatable Squirrel Girl"
+      },
+      {
+        "number": "372",
+        "name": "Daredevil, Man Without Fear"
+      },
+      {
+        "number": "373",
+        "name": "King T'Challa // Black Panther, Hope Enduring"
+      },
+      {
+        "number": "374",
+        "name": "The Kingpin of Crime"
+      },
+      {
+        "number": "375",
+        "name": "Storm, Windrider"
+      },
+      {
+        "number": "376",
+        "name": "Thanos, the Mad Titan"
+      },
+      {
+        "number": "377",
+        "name": "Winter Soldier, Icy Assassin"
+      },
+      {
+        "number": "378",
+        "name": "Wolverine, Fierce Fighter"
+      },
+      {
+        "number": "379",
+        "name": "The Vision"
+      },
+      {
+        "number": "380",
+        "name": "Dark Fortress"
+      },
+      {
+        "number": "381",
+        "name": "Gathering Place"
+      },
+      {
+        "number": "382",
+        "name": "Gleaming Bastion"
+      },
+      {
+        "number": "383",
+        "name": "Hidden Lair"
+      },
+      {
+        "number": "384",
+        "name": "Training Compound"
+      },
+      {
+        "number": "385",
+        "name": "The Mind Stone",
+        "description": "Foil only"
+      },
+      {
+        "number": "386",
+        "name": "The Mind Stone",
+        "description": "Foil only"
+      },
+      {
+        "number": "387",
+        "name": "Captain America, Super-Soldier",
+        "description": "Foil only"
+      },
+      {
+        "number": "388",
+        "name": "Jennifer Walters // The Sensational She-Hulk",
+        "description": "Foil only"
+      },
+      {
+        "number": "389",
+        "name": "Nick Fury, Agent of S.H.I.E.L.D.",
+        "description": "Foil only"
+      },
+      {
+        "number": "390",
+        "name": "Bruce Banner // The Incredible Hulk",
+        "description": "Foil only"
+      },
+      {
+        "number": "391",
+        "name": "Namor the Sub-Mariner",
+        "description": "Foil only"
+      },
+      {
+        "number": "392",
+        "name": "Tony Stark // The Invincible Iron Man",
+        "description": "Foil only"
+      },
+      {
+        "number": "393",
+        "name": "Black Widow, Super Spy",
+        "description": "Foil only"
+      },
+      {
+        "number": "394",
+        "name": "Doctor Doom",
+        "description": "Foil only"
+      },
+      {
+        "number": "395",
+        "name": "Elektra, Daughter of the Hand",
+        "description": "Foil only"
+      },
+      {
+        "number": "396",
+        "name": "Shang-Chi, Master of Kung Fu",
+        "description": "Foil only"
+      },
+      {
+        "number": "397",
+        "name": "The Astonishing Ant-Man",
+        "description": "Foil only"
+      },
+      {
+        "number": "398",
+        "name": "Daredevil, Man Without Fear",
+        "description": "Foil only"
+      },
+      {
+        "number": "399",
+        "name": "King T'Challa // Black Panther, Hope Enduring",
+        "description": "Foil only"
+      },
+      {
+        "number": "400",
+        "name": "Thanos, the Mad Titan",
+        "description": "Foil only"
+      },
+      {
+        "number": "401",
+        "name": "Ultron, Artificial Malevolence",
+        "description": "Foil only"
+      },
+      {
+        "number": "402",
+        "name": "Agent Phil Coulson"
+      },
+      {
+        "number": "403",
+        "name": "Kang the Conqueror"
+      },
+      {
+        "number": "404",
+        "name": "S.H.I.E.L.D. Flying Car"
+      },
+      {
+        "number": "405",
+        "name": "Baron Helmut Zemo"
+      },
+      {
+        "number": "406",
+        "name": "Construct a Cosmic Cube"
+      },
+      {
+        "number": "407",
+        "name": "Doom Reigns Supreme"
+      },
+      {
+        "number": "408",
+        "name": "M.O.D.O.K."
+      },
+      {
+        "number": "409",
+        "name": "Super-Skrull"
+      },
+      {
+        "number": "410",
+        "name": "Thunderbolts Conspiracy"
+      },
+      {
+        "number": "411",
+        "name": "Fin Fang Foom"
+      },
+      {
+        "number": "412",
+        "name": "Quicksilver, Brash Blur"
+      },
+      {
+        "number": "413",
+        "name": "Earth's Mightiest Heroes"
+      },
+      {
+        "number": "414",
+        "name": "Heroic Feast"
+      },
+      {
+        "number": "415",
+        "name": "Mole Man, Moloid Master"
+      },
+      {
+        "number": "416",
+        "name": "Absorbing Man"
+      },
+      {
+        "number": "417",
+        "name": "Alien Invasion"
+      },
+      {
+        "number": "418",
+        "name": "Ares, God of War"
+      },
+      {
+        "number": "419",
+        "name": "Cloak and Dagger, Entwined"
+      },
+      {
+        "number": "420",
+        "name": "The Mighty Thor, Jane Foster"
+      },
+      {
+        "number": "421",
+        "name": "Moon Girl and Devil Dinosaur"
+      },
+      {
+        "number": "422",
+        "name": "The Ruinous Wrecking Crew"
+      },
+      {
+        "number": "423",
+        "name": "Scientist Supreme of A.I.M."
+      },
+      {
+        "number": "424",
+        "name": "The Serpent Society"
+      },
+      {
+        "number": "425",
+        "name": "Taskmaster, Mercenary Mimic"
+      },
+      {
+        "number": "426",
+        "name": "Worlds Within Worlds"
+      },
+      {
+        "number": "427",
+        "name": "Iron Man Armor"
+      },
+      {
+        "number": "428",
+        "name": "Super-Adaptoid"
+      },
+      {
+        "number": "429",
+        "name": "Castle Doom"
+      },
+      {
+        "number": "431",
+        "name": "The Scarlet Witch",
+        "description": "Foil only"
+      },
+      {
+        "number": "432",
+        "name": "Daredevil, Man Without Fear",
+        "description": "Foil only"
+      },
+      {
+        "number": "433",
+        "name": "Plains",
+        "description": "Foil only"
+      },
+      {
+        "number": "434",
+        "name": "Plains",
+        "description": "Foil only"
+      },
+      {
+        "number": "435",
+        "name": "Island",
+        "description": "Foil only"
+      },
+      {
+        "number": "436",
+        "name": "Island",
+        "description": "Foil only"
+      },
+      {
+        "number": "437",
+        "name": "Swamp",
+        "description": "Foil only"
+      },
+      {
+        "number": "438",
+        "name": "Swamp",
+        "description": "Foil only"
+      },
+      {
+        "number": "439",
+        "name": "Mountain",
+        "description": "Foil only"
+      },
+      {
+        "number": "440",
+        "name": "Mountain",
+        "description": "Foil only"
+      },
+      {
+        "number": "441",
+        "name": "Forest",
+        "description": "Foil only"
+      },
+      {
+        "number": "442",
+        "name": "Forest",
+        "description": "Foil only"
+      },
+      {
+        "number": "443",
+        "name": "Captain Mar-Vell, Space-Born",
+        "description": "Foil only"
+      },
+      {
+        "number": "444",
+        "name": "Patriot, Shield Wielder",
+        "description": "Foil only"
+      },
+      {
+        "number": "445",
+        "name": "Mister Fantastic, Reed Richards",
+        "description": "Foil only"
+      },
+      {
+        "number": "446",
+        "name": "Baron Strucker, HYDRA Overlord",
+        "description": "Foil only"
+      },
+      {
+        "number": "447",
+        "name": "Moonstone, Harsh Mistress",
+        "description": "Foil only"
+      },
+      {
+        "number": "448",
+        "name": "Speed, Young Avenger",
+        "description": "Foil only"
+      },
+      {
+        "number": "449",
+        "name": "Captain America, Living Legend",
+        "description": "Foil only"
+      },
+      {
+        "number": "450",
+        "name": "Kang, Temporal Tyrant",
+        "description": "Foil only"
+      },
+      {
+        "number": "451",
+        "name": "Madame Hydra",
+        "description": "Foil only"
+      },
+      {
+        "number": "452",
+        "name": "Avengers Tower",
+        "description": "Foil only"
+      },
+      {
+        "number": "453",
+        "name": "Baxter Building",
+        "description": "Foil only"
+      },
+      {
+        "number": "454",
+        "name": "Villainous Hideout",
+        "description": "Foil only"
+      }
+    ]
+  },
+  {
+    "name": "Marvel Super Heroes Commander Tokens",
+    "isInsert": false,
+    "cards": [
+      {
+        "number": "1",
+        "name": "Copy"
+      },
+      {
+        "number": "2",
+        "name": "Shapeshifter"
+      },
+      {
+        "number": "3",
+        "name": "Wall"
+      },
+      {
+        "number": "4",
+        "name": "Angel"
+      },
+      {
+        "number": "5",
+        "name": "Bird"
+      },
+      {
+        "number": "6",
+        "name": "Goat"
+      },
+      {
+        "number": "7",
+        "name": "Ox"
+      },
+      {
+        "number": "8",
+        "name": "Council of Reeds"
+      },
+      {
+        "number": "9",
+        "name": "Rogue"
+      },
+      {
+        "number": "10",
+        "name": "Ape Villain"
+      },
+      {
+        "number": "11",
+        "name": "Beast"
+      },
+      {
+        "number": "12",
+        "name": "Elephant"
+      },
+      {
+        "number": "13",
+        "name": "Rhino"
+      },
+      {
+        "number": "14",
+        "name": "Construct"
+      },
+      {
+        "number": "15",
+        "name": "Vibranium"
+      },
+      {
+        "number": "16",
+        "name": "The Monarch"
+      },
+      {
+        "number": "17",
+        "name": "Copy",
+        "description": "Foil only"
+      },
+      {
+        "number": "18",
+        "name": "Shapeshifter",
+        "description": "Foil only"
+      },
+      {
+        "number": "19",
+        "name": "Wall",
+        "description": "Foil only"
+      },
+      {
+        "number": "20",
+        "name": "Angel",
+        "description": "Foil only"
+      },
+      {
+        "number": "21",
+        "name": "Bird",
+        "description": "Foil only"
+      },
+      {
+        "number": "22",
+        "name": "Goat",
+        "description": "Foil only"
+      },
+      {
+        "number": "23",
+        "name": "Ox",
+        "description": "Foil only"
+      },
+      {
+        "number": "24",
+        "name": "Council of Reeds",
+        "description": "Foil only"
+      },
+      {
+        "number": "25",
+        "name": "Rogue",
+        "description": "Foil only"
+      },
+      {
+        "number": "26",
+        "name": "Ape Villain",
+        "description": "Foil only"
+      },
+      {
+        "number": "27",
+        "name": "Beast",
+        "description": "Foil only"
+      },
+      {
+        "number": "28",
+        "name": "Elephant",
+        "description": "Foil only"
+      },
+      {
+        "number": "29",
+        "name": "Rhino",
+        "description": "Foil only"
+      },
+      {
+        "number": "30",
+        "name": "Construct",
+        "description": "Foil only"
+      },
+      {
+        "number": "31",
+        "name": "Vibranium",
+        "description": "Foil only"
+      },
+      {
+        "number": "32",
+        "name": "Robot Hero",
+        "description": "Nonfoil only"
+      }
+    ]
+  },
+  {
+    "name": "Marvel Super Heroes Tokens",
+    "isInsert": false,
+    "cards": [
+      {
+        "number": "1",
+        "name": "Wall"
+      },
+      {
+        "number": "2",
+        "name": "Hero"
+      },
+      {
+        "number": "3",
+        "name": "Soldier"
+      },
+      {
+        "number": "4",
+        "name": "Soldier"
+      },
+      {
+        "number": "5",
+        "name": "Leviathan"
+      },
+      {
+        "number": "6",
+        "name": "Merfolk"
+      },
+      {
+        "number": "7",
+        "name": "Redwing"
+      },
+      {
+        "number": "8",
+        "name": "Galactus"
+      },
+      {
+        "number": "9",
+        "name": "Villain"
+      },
+      {
+        "number": "10",
+        "name": "The Void"
+      },
+      {
+        "number": "11",
+        "name": "Alien"
+      },
+      {
+        "number": "12",
+        "name": "Insect"
+      },
+      {
+        "number": "13",
+        "name": "Moloid"
+      },
+      {
+        "number": "14",
+        "name": "Squirrel"
+      },
+      {
+        "number": "15",
+        "name": "The Tiger God"
+      },
+      {
+        "number": "16",
+        "name": "Zabu"
+      },
+      {
+        "number": "17",
+        "name": "Clue"
+      },
+      {
+        "number": "18",
+        "name": "Doombot"
+      },
+      {
+        "number": "19",
+        "name": "Food"
+      },
+      {
+        "number": "20",
+        "name": "Robot Villain"
+      },
+      {
+        "number": "21",
+        "name": "Sturdy Shield"
+      },
+      {
+        "number": "22",
+        "name": "Treasure"
+      },
+      {
+        "number": "23",
+        "name": "Soldier",
+        "description": "Foil only"
+      },
+      {
+        "number": "24",
+        "name": "Merfolk",
+        "description": "Foil only"
+      },
+      {
+        "number": "25",
+        "name": "Villain",
+        "description": "Foil only"
+      },
+      {
+        "number": "26",
+        "name": "Robot Villain",
+        "description": "Foil only"
+      },
+      {
+        "number": "27",
+        "name": "Treasure",
+        "description": "Foil only"
+      }
+    ]
+  }
+]

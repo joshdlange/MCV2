@@ -206,3 +206,6 @@ The owner checklist supersedes the 2026 CardFun Marvel Spider Rally preview. Pre
 
 ### December 30, 2026 — 1996 Fleer Marvel OverPower (development; pending publication)
 Owner CSV: 143 non-insert cards in 15 groups. Preserve repeated game codes and use NNO for blank numbers. Kept the existing main set and reused its empty base for Character Cards. Kept the 12 separate Mission Control cards and their artwork, hiding only three unused duplicate tiles. Verified 155 cards in 18 populated groups in the development catalog. No schema changes.
+
+### December 30, 2026 — 2026 Magic: Marvel Super Heroes and badge correction (pending publication)
+Linked the released Magic: The Gathering announcement in development to 1,444 cards in five subsets from the MTG spreadsheet. Art Series alone is an insert. Browse serves a byte-identical local copy of the original Play Booster image. A separate production-only one-time correction grants the two requested return badges quietly to the verified account, matching both ID and username. Neither step requires schema changes. Confirm live catalog and badge rows after publication.

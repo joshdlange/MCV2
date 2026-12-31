@@ -718,6 +718,14 @@ server.listen({
   const runDataFixSeeds = async () => {
     const { seedReturningCollectorBadge } = await import('./services/returningCollectorMilestone');
     await seedReturningCollectorBadge();
+    if (app.get('env') === 'production' && process.env.REPLIT_DEPLOYMENT === '1') {
+      try {
+        const { grantReturnBadges } = await import('./seeds/grantReturnBadges');
+        await grantReturnBadges();
+      } catch {
+        console.error('[Return badges] Grant not confirmed. Review account and badge identities.');
+      }
+    }
     if (!suppressAutomaticCatalogMutations()) {
       const { seedToppsChromeMarvel2026 } = await import('./seeds/seedToppsChromeMarvel2026');
       await seedToppsChromeMarvel2026();
@@ -785,6 +793,8 @@ server.listen({
       await retryCatalogTransaction(async () => { await releaseSpiderManRally(); });
       const { populateOverPower1996 } = await import('./seeds/populateOverPower1996');
       await retryCatalogTransaction(async () => { await populateOverPower1996(); });
+      const { releaseMagicSuperHeroes } = await import('./seeds/releaseMagicSuperHeroes');
+      await retryCatalogTransaction(async () => { await releaseMagicSuperHeroes(); });
       // Owner checklist: 2002 Topps Spider-Man base #81–100 (runs before the
       // Spider-Man checklist repair, which now expects all 100).
       const { addTopps2002SpiderManBase81to100 } = await import('./seeds/addTopps2002SpiderManBase81to100');
