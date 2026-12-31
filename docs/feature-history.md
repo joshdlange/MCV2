@@ -260,3 +260,6 @@ Owner confirmed Fleer independently of Ultra. Filled existing Base and created B
 
 ### December 31, 2026 — Eternal Glory checklist and Fleer Blue Foil (development only)
 Reconciled 1,842 supplied rows in 60 subsets, retaining 40 base IDs and their images, aligning numbers and MR-A-40 Phoenix, reusing 21 listings and adding 39. MR-GC numbers are subset-specific; Art Gallery MR-PS-16 absent from source. Verified row equality (singular copy wording), drift rollback, repeat safety, Browse counts and release bundle. Applied supplied Rose front to Fleer Blue Foil #45 only and verified delivery. Snapshot tests 3/4: unrelated outdated Topps Chrome route import expectation. Pending publication.
+
+### December 31, 2026 — 2018 Upper Deck Marvel Avengers Infinity War (development only)
+Matched 264 of 457 supplied entries, including the existing unnumbered Adam Fields sketch. Added 90 Base, 30 autographs and 73 sketch artists with supplied notes. Retained all 274 prior records unchanged, including four ePack Achievements and six Purple Precious Metal Gems. Verified 467 total, all 27 mapped Browse counts, added rows against source, drift rejection, repeat safety and release bundle inclusion. No printing plates inferred from notes. Pending publication.
