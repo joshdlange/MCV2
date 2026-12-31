@@ -209,3 +209,6 @@ Owner CSV: 143 non-insert cards in 15 groups. Preserve repeated game codes and u
 
 ### December 30, 2026 — 2026 Magic: Marvel Super Heroes and badge correction (pending publication)
 Linked the released Magic: The Gathering announcement in development to 1,444 cards in five subsets from the MTG spreadsheet. Art Series alone is an insert. Browse serves a byte-identical local copy of the original Play Booster image. A separate production-only one-time correction grants the two requested return badges quietly to the verified account, matching both ID and username. Neither step requires schema changes. Confirm live catalog and badge rows after publication.
+
+### December 31, 2026 — locked subsets (development only, pending publication)
+Browse uses live card counts, not stored totals. At review 638 live zero-card subsets belonged to 236 active main sets. Added 50 Topps checklist entries in 32 empty 2025 Topps Chrome Marvel parallels in development. Cross-checked names and codes against the Topps PDF and parallel coverage against TraderCracks. The one-time release transaction refuses changed targets or existing codes. No merges, hidden subsets, moves or removals. Of 606 remaining, 22 possible duplicate listings and 11 unconfirmed Chrome variants need review; 573 need source checklists. Recheck live counts after publication.

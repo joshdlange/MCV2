@@ -2046,3 +2046,17 @@ mtime_ms = 1798646252875
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/c74dc52b-fc9c-4714-a3fa-eaefa637f4de/39cd0096-fc45-4601-bb74-1d1e71ee9782"
 storage_version_token = "1798646339017606"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "5UNfpEbyTiT5op5-N7fXu"
+uri = "file://generated-artifacts/locked-subsets.html"
+type = "html"
+title = "All 638 locked subsets — searchable list"
+description = "Filter by set name, missing checklist, possible duplicate, variant review or verified development additions."
+logical_id = "af180680-d38d-437a-acda-bcc170d7aea8"
+content_hash = "sha256:8cc3e9848f20f49729c8216dc9cc40ef16e4823fe83c5a686e10ea6fb85a7601"
+size = 121140
+mtime_ms = 1798736656384
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/af180680-d38d-437a-acda-bcc170d7aea8/f93ba8c7-b449-404e-bdd3-51f70fe53d6e"
+storage_version_token = "1798736670018262"
+content_type = "text/html"
