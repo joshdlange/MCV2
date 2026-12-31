@@ -13960,6 +13960,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     // Lifecycle emails v1: hourly first-card nudge cron (welcome is event-
     // triggered at onboarding). All other journey emails are draft/disabled.
     startLifecycleEmailCron();
+    if (deployedBilling()) {
+      void import("./jobs/androidUpgradeApology")
+        .then(({ onAndroidFixPublished }) => onAndroidFixPublished(stripe))
+        .catch(() => console.error("[Android checkout apology] Release, offer or delivery check failed. Review email logs."));
+    }
   } else {
     console.log('📧 Scheduled email/reconcile crons SKIPPED (dev workspace — production deployment only)');
   }

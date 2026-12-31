@@ -197,3 +197,6 @@ Isolated QA: 73 passed after limiting duplicate queue suppression to pending rev
 
 ### December 30, 2026 — Android upgrade prompt (development only)
 Android now requests authenticated monthly checkout rather than navigating back to the same native subscription screen. Reopen the same session or check account access without creating a second checkout. No schema, price, provider or native package change. 22 isolated checks passed; simulated six taps issued one request. Installed Android browser handoff and the reporting customer's platform and payment state remain unverified. Activation and rollback by web release.
+
+### December 30, 2026 — Android checkout service apology (unpublished)
+Owner authorized one direct incident-resolution email to the five affected accounts at publication, including the account with marketing off, with the frequency rule waived for this notice alone. No change to marketing consent, regular journeys or unrelated recipients. The job checks the public client bundle and the live three-month WNFREE3 monthly offer before claiming messages. Expires January 8 at 00:00 Central. Verify service-android-upgrade-apology-dec26 claims and provider events after publication; do not reset claims or resend on uncertain delivery. No database migration. Development used simulated Stripe and an isolated inbox only.
