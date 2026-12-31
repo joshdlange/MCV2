@@ -245,3 +245,6 @@ Added NNO1–NNO6 with spotlight details. Verified the six-back photo as the mai
 
 ### December 31, 2026 — 2020 Upper Deck Marvel Cyber (development only)
 Verified all 14 base identities against TCDB 239996, including 1011 Black Panther and 1100 Magneto. Preserved binary numbers with decimal equivalents in descriptions. Verified the nine-card thumbnail, Spider-Man #100 front, Browse counts, conflict rollback and repeat safety. Separate promo listing untouched. Pending publication.
+
+### December 31, 2026 — Panini Versus and empty master cleanup (development only)
+Imported the owner's 175 numbered 2022 Panini Marvel Versus base cards and box thumbnail; retained Limited Edition NNO. Archived the fixed snapshot of 101 other empty masters (including Versus Stickers) and 102 active empty subsets. Quantumania remains active but empty, hence hidden by the populated-only master list. Verified CSV identity, card delta, preview responses, thumbnail delivery, conflict rollback and repeat safety. No hard deletes or schema changes. Pending release approval: one locked transaction rejects scope or card drift. Recovery: restore the snapshot entries by matching slugs and shared archive timestamp, keeping IDs; review any new references before reversing Panini separately.
