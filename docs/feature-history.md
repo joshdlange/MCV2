@@ -224,3 +224,6 @@ Populated existing 1991 and 1992 Marvel Employees records with the owner’s Sta
 
 ### December 31, 2026 — 1990 Marvel Annuals Family Reunion (development only)
 Filled the existing base subset with NNO1–NNO4 in owner order. Front characters are card names; back checklists are descriptions. Original thumbnail shared by main set and subset only. Verified all four records, repeat safety, Browse counts and image delivery. Pending publication.
+
+### December 31, 2026 — 1991 Comic Images Marvel Comics Jim Lee II (development only)
+Reused the empty 1991 base listing. Matched all 46 CSV names; numbers 1–45 plus the final cover card recorded as NNO per the supplied image label. Used the box as the thumbnail and the Doctor Doom pack artwork only for the NNO front. Verified lossless images, Browse counts, repeat safety and conflict rollback. Pending publication.
