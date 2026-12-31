@@ -200,3 +200,6 @@ Android now requests authenticated monthly checkout rather than navigating back 
 
 ### December 30, 2026 — Android checkout service apology (unpublished)
 Owner authorized one direct incident-resolution email to the five affected accounts at publication, including the account with marketing off, with the frequency rule waived for this notice alone. No change to marketing consent, regular journeys or unrelated recipients. The job checks the public client bundle and the live three-month WNFREE3 monthly offer before claiming messages. Expires January 8 at 00:00 Central. Verify service-android-upgrade-apology-dec26 claims and provider events after publication; do not reset claims or resend on uncertain delivery. No database migration. Development used simulated Stripe and an isolated inbox only.
+
+### December 30, 2026 — 2026 CardFun Spider-Man Rally (development; pending publication)
+The owner checklist supersedes the 2026 CardFun Marvel Spider Rally preview. Preserve its box art and retire the announcement atomically with the catalog import. 804 cards in 49 subsets; only Classic Illustration is base. The 12 Iconic Event Golden Foil and 6 each Spider Multi-Signature Black Foil and Spider-Web Foil slots use subset-local TBD labels. Correct their numbers in place when verified, not by adding replacement rows.

@@ -1,0 +1,4242 @@
+[
+  {
+    "name": "Classic Illustration",
+    "isInsert": false,
+    "cards": [
+      {
+        "number": "SPM-A-01",
+        "name": "Ghost-Spider",
+        "description": "Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-A-02",
+        "name": "Agent Venom",
+        "description": "Venom (2011) #27"
+      },
+      {
+        "number": "SPM-A-03",
+        "name": "Agent Anti-Venom",
+        "description": "Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-A-04",
+        "name": "Black Cat",
+        "description": "Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-A-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-A-06",
+        "name": "Carnage",
+        "description": "Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-A-07",
+        "name": "Spider-Man Noir",
+        "description": "Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-A-08",
+        "name": "Doctor Octopus",
+        "description": "Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-A-09",
+        "name": "Green Goblin",
+        "description": "Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-A-10",
+        "name": "Lizard",
+        "description": "Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-A-11",
+        "name": "Agent Venom",
+        "description": "Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-A-12",
+        "name": "Morbius",
+        "description": "Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-A-13",
+        "name": "Mysterio",
+        "description": "Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-A-14",
+        "name": "SP//dr",
+        "description": "Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-A-15",
+        "name": "Prowler",
+        "description": "Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-A-16",
+        "name": "Red Goblin",
+        "description": "The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-A-17",
+        "name": "Rhino",
+        "description": "Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-A-18",
+        "name": "Scarlet Spider",
+        "description": "Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-A-19",
+        "name": "Spider-Man",
+        "description": "Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-A-20",
+        "name": "Scream",
+        "description": "Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-A-21",
+        "name": "Iron Spider Armor",
+        "description": "Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-A-22",
+        "name": "Silk",
+        "description": "Silk (2015) #4"
+      },
+      {
+        "number": "SPM-A-23",
+        "name": "Silver Sable",
+        "description": "The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-A-24",
+        "name": "Spider-Woman",
+        "description": "Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-A-25",
+        "name": "Spider-Girl",
+        "description": "Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-A-26",
+        "name": "Spider-Ham",
+        "description": "Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-A-27",
+        "name": "Spider-Man 2099",
+        "description": "2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-A-28",
+        "name": "Spider-Man India",
+        "description": "Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-A-29",
+        "name": "Superior Octopus",
+        "description": "Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-A-30",
+        "name": "Superior Spider-Man",
+        "description": "Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-A-31",
+        "name": "Venom",
+        "description": "Venom (2016) #161"
+      },
+      {
+        "number": "SPM-A-32",
+        "name": "Venom",
+        "description": "Venom (2016) #3"
+      },
+      {
+        "number": "SPM-A-33",
+        "name": "Venom 2099",
+        "description": "Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-A-34",
+        "name": "Spinneret",
+        "description": "Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-A-35",
+        "name": "Spider-Man",
+        "description": "The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-A-36",
+        "name": "Spider-Man",
+        "description": "Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-A-37",
+        "name": "Spider-Man",
+        "description": "Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-A-38",
+        "name": "Spider-Man",
+        "description": "Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-A-39",
+        "name": "Spider-Man",
+        "description": "Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-A-40",
+        "name": "Spider-Man",
+        "description": "Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-A-41",
+        "name": "Spider-Man",
+        "description": "Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-A-42",
+        "name": "Spider-Man",
+        "description": "Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Blue Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AB-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /70;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AB-02",
+        "name": "Agent Venom",
+        "description": "Print run: /70;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AB-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /70;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AB-04",
+        "name": "Black Cat",
+        "description": "Print run: /70;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AB-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /70;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AB-06",
+        "name": "Carnage",
+        "description": "Print run: /70;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AB-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /70;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AB-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /70;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AB-09",
+        "name": "Green Goblin",
+        "description": "Print run: /70;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AB-10",
+        "name": "Lizard",
+        "description": "Print run: /70;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AB-11",
+        "name": "Agent Venom",
+        "description": "Print run: /70;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AB-12",
+        "name": "Morbius",
+        "description": "Print run: /70;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AB-13",
+        "name": "Mysterio",
+        "description": "Print run: /70;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AB-14",
+        "name": "SP//dr",
+        "description": "Print run: /70;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AB-15",
+        "name": "Prowler",
+        "description": "Print run: /70;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AB-16",
+        "name": "Red Goblin",
+        "description": "Print run: /70;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AB-17",
+        "name": "Rhino",
+        "description": "Print run: /70;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AB-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /70;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AB-19",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AB-20",
+        "name": "Scream",
+        "description": "Print run: /70;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AB-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /70;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AB-22",
+        "name": "Silk",
+        "description": "Print run: /70;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AB-23",
+        "name": "Silver Sable",
+        "description": "Print run: /70;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AB-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /70;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AB-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /70;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AB-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /70;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AB-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /70;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AB-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /70;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AB-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /70;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AB-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /70;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AB-31",
+        "name": "Venom",
+        "description": "Print run: /70;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AB-32",
+        "name": "Venom",
+        "description": "Print run: /70;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AB-33",
+        "name": "Venom 2099",
+        "description": "Print run: /70;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AB-34",
+        "name": "Spinneret",
+        "description": "Print run: /70;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AB-35",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AB-36",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AB-37",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AB-38",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AB-39",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AB-40",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AB-41",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AB-42",
+        "name": "Spider-Man",
+        "description": "Print run: /70;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Orange Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AE-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /30;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AE-02",
+        "name": "Agent Venom",
+        "description": "Print run: /30;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AE-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /30;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AE-04",
+        "name": "Black Cat",
+        "description": "Print run: /30;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AE-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /30;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AE-06",
+        "name": "Carnage",
+        "description": "Print run: /30;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AE-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /30;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AE-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /30;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AE-09",
+        "name": "Green Goblin",
+        "description": "Print run: /30;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AE-10",
+        "name": "Lizard",
+        "description": "Print run: /30;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AE-11",
+        "name": "Agent Venom",
+        "description": "Print run: /30;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AE-12",
+        "name": "Morbius",
+        "description": "Print run: /30;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AE-13",
+        "name": "Mysterio",
+        "description": "Print run: /30;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AE-14",
+        "name": "SP//dr",
+        "description": "Print run: /30;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AE-15",
+        "name": "Prowler",
+        "description": "Print run: /30;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AE-16",
+        "name": "Red Goblin",
+        "description": "Print run: /30;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AE-17",
+        "name": "Rhino",
+        "description": "Print run: /30;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AE-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /30;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AE-19",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AE-20",
+        "name": "Scream",
+        "description": "Print run: /30;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AE-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /30;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AE-22",
+        "name": "Silk",
+        "description": "Print run: /30;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AE-23",
+        "name": "Silver Sable",
+        "description": "Print run: /30;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AE-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /30;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AE-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /30;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AE-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /30;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AE-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /30;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AE-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /30;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AE-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /30;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AE-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /30;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AE-31",
+        "name": "Venom",
+        "description": "Print run: /30;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AE-32",
+        "name": "Venom",
+        "description": "Print run: /30;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AE-33",
+        "name": "Venom 2099",
+        "description": "Print run: /30;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AE-34",
+        "name": "Spinneret",
+        "description": "Print run: /30;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AE-35",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AE-36",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AE-37",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AE-38",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AE-39",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AE-40",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AE-41",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AE-42",
+        "name": "Spider-Man",
+        "description": "Print run: /30;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Golden Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AG-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /10;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AG-02",
+        "name": "Agent Venom",
+        "description": "Print run: /10;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AG-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /10;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AG-04",
+        "name": "Black Cat",
+        "description": "Print run: /10;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AG-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /10;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AG-06",
+        "name": "Carnage",
+        "description": "Print run: /10;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AG-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /10;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AG-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /10;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AG-09",
+        "name": "Green Goblin",
+        "description": "Print run: /10;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AG-10",
+        "name": "Lizard",
+        "description": "Print run: /10;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AG-11",
+        "name": "Agent Venom",
+        "description": "Print run: /10;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AG-12",
+        "name": "Morbius",
+        "description": "Print run: /10;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AG-13",
+        "name": "Mysterio",
+        "description": "Print run: /10;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AG-14",
+        "name": "SP//dr",
+        "description": "Print run: /10;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AG-15",
+        "name": "Prowler",
+        "description": "Print run: /10;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AG-16",
+        "name": "Red Goblin",
+        "description": "Print run: /10;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AG-17",
+        "name": "Rhino",
+        "description": "Print run: /10;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AG-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /10;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AG-19",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AG-20",
+        "name": "Scream",
+        "description": "Print run: /10;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AG-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /10;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AG-22",
+        "name": "Silk",
+        "description": "Print run: /10;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AG-23",
+        "name": "Silver Sable",
+        "description": "Print run: /10;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AG-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /10;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AG-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /10;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AG-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /10;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AG-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /10;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AG-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /10;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AG-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /10;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AG-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /10;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AG-31",
+        "name": "Venom",
+        "description": "Print run: /10;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AG-32",
+        "name": "Venom",
+        "description": "Print run: /10;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AG-33",
+        "name": "Venom 2099",
+        "description": "Print run: /10;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AG-34",
+        "name": "Spinneret",
+        "description": "Print run: /10;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AG-35",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AG-36",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AG-37",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AG-38",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AG-39",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AG-40",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AG-41",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AG-42",
+        "name": "Spider-Man",
+        "description": "Print run: /10;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AR-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /5;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AR-02",
+        "name": "Agent Venom",
+        "description": "Print run: /5;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AR-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /5;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AR-04",
+        "name": "Black Cat",
+        "description": "Print run: /5;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AR-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /5;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AR-06",
+        "name": "Carnage",
+        "description": "Print run: /5;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AR-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /5;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AR-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /5;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AR-09",
+        "name": "Green Goblin",
+        "description": "Print run: /5;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AR-10",
+        "name": "Lizard",
+        "description": "Print run: /5;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AR-11",
+        "name": "Agent Venom",
+        "description": "Print run: /5;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AR-12",
+        "name": "Morbius",
+        "description": "Print run: /5;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AR-13",
+        "name": "Mysterio",
+        "description": "Print run: /5;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AR-14",
+        "name": "SP//dr",
+        "description": "Print run: /5;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AR-15",
+        "name": "Prowler",
+        "description": "Print run: /5;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AR-16",
+        "name": "Red Goblin",
+        "description": "Print run: /5;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AR-17",
+        "name": "Rhino",
+        "description": "Print run: /5;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AR-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /5;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AR-19",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AR-20",
+        "name": "Scream",
+        "description": "Print run: /5;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AR-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /5;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AR-22",
+        "name": "Silk",
+        "description": "Print run: /5;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AR-23",
+        "name": "Silver Sable",
+        "description": "Print run: /5;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AR-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /5;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AR-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /5;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AR-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /5;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AR-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /5;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AR-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /5;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AR-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /5;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AR-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /5;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AR-31",
+        "name": "Venom",
+        "description": "Print run: /5;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AR-32",
+        "name": "Venom",
+        "description": "Print run: /5;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AR-33",
+        "name": "Venom 2099",
+        "description": "Print run: /5;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AR-34",
+        "name": "Spinneret",
+        "description": "Print run: /5;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AR-35",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AR-36",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AR-37",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AR-38",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AR-39",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AR-40",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AR-41",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AR-42",
+        "name": "Spider-Man",
+        "description": "Print run: /5;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AK-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /1;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AK-02",
+        "name": "Agent Venom",
+        "description": "Print run: /1;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AK-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AK-04",
+        "name": "Black Cat",
+        "description": "Print run: /1;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AK-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /1;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AK-06",
+        "name": "Carnage",
+        "description": "Print run: /1;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AK-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /1;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AK-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /1;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AK-09",
+        "name": "Green Goblin",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AK-10",
+        "name": "Lizard",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AK-11",
+        "name": "Agent Venom",
+        "description": "Print run: /1;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AK-12",
+        "name": "Morbius",
+        "description": "Print run: /1;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AK-13",
+        "name": "Mysterio",
+        "description": "Print run: /1;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AK-14",
+        "name": "SP//dr",
+        "description": "Print run: /1;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AK-15",
+        "name": "Prowler",
+        "description": "Print run: /1;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AK-16",
+        "name": "Red Goblin",
+        "description": "Print run: /1;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AK-17",
+        "name": "Rhino",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AK-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /1;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AK-19",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AK-20",
+        "name": "Scream",
+        "description": "Print run: /1;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AK-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /1;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AK-22",
+        "name": "Silk",
+        "description": "Print run: /1;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AK-23",
+        "name": "Silver Sable",
+        "description": "Print run: /1;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AK-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /1;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AK-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /1;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AK-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /1;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AK-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /1;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AK-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /1;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AK-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /1;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AK-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /1;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AK-31",
+        "name": "Venom",
+        "description": "Print run: /1;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AK-32",
+        "name": "Venom",
+        "description": "Print run: /1;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AK-33",
+        "name": "Venom 2099",
+        "description": "Print run: /1;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AK-34",
+        "name": "Spinneret",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AK-35",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AK-36",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AK-37",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AK-38",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AK-39",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AK-40",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AK-41",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AK-42",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Spider-Perception Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AN-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /399;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AN-02",
+        "name": "Agent Venom",
+        "description": "Print run: /399;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AN-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /399;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AN-04",
+        "name": "Black Cat",
+        "description": "Print run: /399;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AN-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /399;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AN-06",
+        "name": "Carnage",
+        "description": "Print run: /399;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AN-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /399;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AN-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /399;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AN-09",
+        "name": "Green Goblin",
+        "description": "Print run: /399;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AN-10",
+        "name": "Lizard",
+        "description": "Print run: /399;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AN-11",
+        "name": "Agent Venom",
+        "description": "Print run: /399;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AN-12",
+        "name": "Morbius",
+        "description": "Print run: /399;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AN-13",
+        "name": "Mysterio",
+        "description": "Print run: /399;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AN-14",
+        "name": "SP//dr",
+        "description": "Print run: /399;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AN-15",
+        "name": "Prowler",
+        "description": "Print run: /399;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AN-16",
+        "name": "Red Goblin",
+        "description": "Print run: /399;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AN-17",
+        "name": "Rhino",
+        "description": "Print run: /399;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AN-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /399;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AN-19",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AN-20",
+        "name": "Scream",
+        "description": "Print run: /399;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AN-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /399;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AN-22",
+        "name": "Silk",
+        "description": "Print run: /399;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AN-23",
+        "name": "Silver Sable",
+        "description": "Print run: /399;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AN-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /399;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AN-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /399;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AN-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /399;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AN-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /399;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AN-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /399;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AN-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /399;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AN-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /399;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AN-31",
+        "name": "Venom",
+        "description": "Print run: /399;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AN-32",
+        "name": "Venom",
+        "description": "Print run: /399;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AN-33",
+        "name": "Venom 2099",
+        "description": "Print run: /399;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AN-34",
+        "name": "Spinneret",
+        "description": "Print run: /399;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AN-35",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AN-36",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AN-37",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AN-38",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AN-39",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AN-40",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AN-41",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AN-42",
+        "name": "Spider-Man",
+        "description": "Print run: /399;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "Classic Illustration - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-AW-01",
+        "name": "Ghost-Spider",
+        "description": "Print run: /1;  Ghost-Spider (2019) #6"
+      },
+      {
+        "number": "SPM-AW-02",
+        "name": "Agent Venom",
+        "description": "Print run: /1;  Venom (2011) #27"
+      },
+      {
+        "number": "SPM-AW-03",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #658"
+      },
+      {
+        "number": "SPM-AW-04",
+        "name": "Black Cat",
+        "description": "Print run: /1;  Ultimate Spider-Man (2009) #152"
+      },
+      {
+        "number": "SPM-AW-05",
+        "name": "Symbiote Spider-Man",
+        "description": "Print run: /1;  Symbiote Spider-Man: Alien Reality (2019) #1"
+      },
+      {
+        "number": "SPM-AW-06",
+        "name": "Carnage",
+        "description": "Print run: /1;  Absolute Carnage (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AW-07",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /1;  Spider-Man Noir (2008) #2"
+      },
+      {
+        "number": "SPM-AW-08",
+        "name": "Doctor Octopus",
+        "description": "Print run: /1;  Spider-Man/Doctor Octopus: Negative Exposure (2003) #4"
+      },
+      {
+        "number": "SPM-AW-09",
+        "name": "Green Goblin",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #573"
+      },
+      {
+        "number": "SPM-AW-10",
+        "name": "Lizard",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #13"
+      },
+      {
+        "number": "SPM-AW-11",
+        "name": "Agent Venom",
+        "description": "Print run: /1;  Miles Morales: Spider-Man (2018) #10"
+      },
+      {
+        "number": "SPM-AW-12",
+        "name": "Morbius",
+        "description": "Print run: /1;  Morbius (2019) #1 (Variant)"
+      },
+      {
+        "number": "SPM-AW-13",
+        "name": "Mysterio",
+        "description": "Print run: /1;  Symbiote Spider-Man (2019) #4"
+      },
+      {
+        "number": "SPM-AW-14",
+        "name": "SP//dr",
+        "description": "Print run: /1;  Edge of Spider-Geddon (2018) #2"
+      },
+      {
+        "number": "SPM-AW-15",
+        "name": "Prowler",
+        "description": "Print run: /1;  Prowler (2016) #3"
+      },
+      {
+        "number": "SPM-AW-16",
+        "name": "Red Goblin",
+        "description": "Print run: /1;  The Amazing Spider-Man (2015) #798"
+      },
+      {
+        "number": "SPM-AW-17",
+        "name": "Rhino",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #11"
+      },
+      {
+        "number": "SPM-AW-18",
+        "name": "Scarlet Spider",
+        "description": "Print run: /1;  Ben Reilly: Scarlet Spider (2017) #2"
+      },
+      {
+        "number": "SPM-AW-19",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-AW-20",
+        "name": "Scream",
+        "description": "Print run: /1;  Scream: Curse of Carnage (2019) #1"
+      },
+      {
+        "number": "SPM-AW-21",
+        "name": "Iron Spider Armor",
+        "description": "Print run: /1;  Deadpool (2018) #14"
+      },
+      {
+        "number": "SPM-AW-22",
+        "name": "Silk",
+        "description": "Print run: /1;  Silk (2015) #4"
+      },
+      {
+        "number": "SPM-AW-23",
+        "name": "Silver Sable",
+        "description": "Print run: /1;  The Amazing Spider-Man (2015) #25"
+      },
+      {
+        "number": "SPM-AW-24",
+        "name": "Spider-Woman",
+        "description": "Print run: /1;  Spider-Woman (2014) #4"
+      },
+      {
+        "number": "SPM-AW-25",
+        "name": "Spider-Girl",
+        "description": "Print run: /1;  Spider-Island: The Amazing Spider-Girl (2011) #3"
+      },
+      {
+        "number": "SPM-AW-26",
+        "name": "Spider-Ham",
+        "description": "Print run: /1;  Spider-Ham (2019) #4 (Variant)"
+      },
+      {
+        "number": "SPM-AW-27",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /1;  2099 Omega #1 (Bradshaw Variant)"
+      },
+      {
+        "number": "SPM-AW-28",
+        "name": "Spider-Man India",
+        "description": "Print run: /1;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-AW-29",
+        "name": "Superior Octopus",
+        "description": "Print run: /1;  Secret Empire (2017) #2"
+      },
+      {
+        "number": "SPM-AW-30",
+        "name": "Superior Spider-Man",
+        "description": "Print run: /1;  Mighty Avengers (2013) #4 (Epting Variant)"
+      },
+      {
+        "number": "SPM-AW-31",
+        "name": "Venom",
+        "description": "Print run: /1;  Venom (2016) #161"
+      },
+      {
+        "number": "SPM-AW-32",
+        "name": "Venom",
+        "description": "Print run: /1;  Venom (2016) #3"
+      },
+      {
+        "number": "SPM-AW-33",
+        "name": "Venom 2099",
+        "description": "Print run: /1;  Venom (2018) #20 (Variant)"
+      },
+      {
+        "number": "SPM-AW-34",
+        "name": "Spinneret",
+        "description": "Print run: /1;  Amazing Spider-Man: Renew Your Vows (2016) #8"
+      },
+      {
+        "number": "SPM-AW-35",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-AW-36",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Avengers (2016) #1.1"
+      },
+      {
+        "number": "SPM-AW-37",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Amazing Spider-Man (1999) #680"
+      },
+      {
+        "number": "SPM-AW-38",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Marvel Adventures Spider-Man (2005) #44"
+      },
+      {
+        "number": "SPM-AW-39",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Marvel Adventures Spider-Man (2005) #40"
+      },
+      {
+        "number": "SPM-AW-40",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Doctor Strange (2018) #16 (Variant)"
+      },
+      {
+        "number": "SPM-AW-41",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Peter Parker: The Spectacular Spider-Man (2017) #301"
+      },
+      {
+        "number": "SPM-AW-42",
+        "name": "Spider-Man",
+        "description": "Print run: /1;  Avengers Vs. X-Men (2012) #9"
+      }
+    ]
+  },
+  {
+    "name": "City Heroes",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-E-01",
+        "name": "Spider-Man as Peter Parker 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-02",
+        "name": "Spider-Man as Peter Parker 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-03",
+        "name": "Spider-Man as Peter Parker 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-04",
+        "name": "Spider-Man as Peter Parker 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-05",
+        "name": "Spider-Man as Miles Morales 1610",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-06",
+        "name": "Spider-Man as Miles Morales 1610",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-07",
+        "name": "Spider-Man as Miles Morales 1610",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-08",
+        "name": "Ghost-Spider as Gwendolyn Maxine Stacy 65",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-09",
+        "name": "Ghost-Spider as Gwendolyn Maxine Stacy 65",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-10",
+        "name": "Ghost-Spider as Gwendolyn Maxine Stacy 65",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-11",
+        "name": "Superior Spider-Man as Otto Gunther Octavius 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-12",
+        "name": "Spider-Man India as Pavitr Prabhakar 5010",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-13",
+        "name": "Spider-Man 2099 as Miguel O'Hara 928",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-14",
+        "name": "Spider-Ham as Peter Porker 831",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-15",
+        "name": "Spider-Girl as Ana Sofia Corazon 315",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-16",
+        "name": "Spider-Woman as Jessica Drew 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-17",
+        "name": "Silk as Cindy Moon 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-18",
+        "name": "Scarlet Spider as Benjamin Reilly 94",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-19",
+        "name": "agent Anti-Venom as Eugene Thompson 616",
+        "description": "Print run: /300"
+      },
+      {
+        "number": "SPM-E-20",
+        "name": "Agent Venom as Eugene Thompson 616",
+        "description": "Print run: /300"
+      }
+    ]
+  },
+  {
+    "name": "Collector's Oil Painting",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-C-01",
+        "name": "Peter Parker",
+        "description": "Print run: /350;  Peter Parker (2009) #3"
+      },
+      {
+        "number": "SPM-C-02",
+        "name": "Spider-Man",
+        "description": "Print run: /350;  The Amazing Spider-Man (2015) #8"
+      },
+      {
+        "number": "SPM-C-03",
+        "name": "The Amazing Spider-Man (2015) #800",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-04",
+        "name": "Spider-Man",
+        "description": "Print run: /350;  Peter Parker: The Spectacular Spider-Man (2017) #300"
+      },
+      {
+        "number": "SPM-C-05",
+        "name": "The Amazing Spider-Man (2015) #800",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-06",
+        "name": "Black Costume Spider-Man",
+        "description": "Print run: /350;  Amazing Spider-Man Annual (2018) #1"
+      },
+      {
+        "number": "SPM-C-07",
+        "name": "Ghost-Spider",
+        "description": "Print run: /350;  Ghost-Spider (2019) #1"
+      },
+      {
+        "number": "SPM-C-08",
+        "name": "Ghost-Spider (2019) #1",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-09",
+        "name": "Miles Morales: The End (2020) #1",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-10",
+        "name": "Spider-Men II (2017) #1",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-11",
+        "name": "Spider-Man India",
+        "description": "Print run: /350;  Spider-Man: India (2005) #1"
+      },
+      {
+        "number": "SPM-C-12",
+        "name": "Spider-Woman (2009) #6",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-13",
+        "name": "Black Cat (2019) #3 (Variant)",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-14",
+        "name": "Absolute Carnage (2019) #1 (Variant)",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-15",
+        "name": "Venom (2018) #14",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-16",
+        "name": "Spider-Man 2099 (2015) #23",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-17",
+        "name": "Jackpot",
+        "description": "Print run: /350;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-C-18",
+        "name": "Amazing Mary Jane (2019) #1 (Variant)",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-19",
+        "name": "The Amazing Spider-Man (2018) #1",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-20",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /350;  Spider-Man 2099 (2014) #3"
+      },
+      {
+        "number": "SPM-C-21",
+        "name": "Thunderbolts (2006) #121",
+        "description": "Print run: /350; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-C-22",
+        "name": "Spider-Man",
+        "description": "Print run: /350;  The Amazing Spider-Man (2018) #1"
+      },
+      {
+        "number": "SPM-C-23",
+        "name": "Spider-Man",
+        "description": "Print run: /350;  Amazing Spider-Man Annual (2018) #42"
+      },
+      {
+        "number": "SPM-C-24",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /350;  Timestorm 2009/2099 (2009) #1"
+      }
+    ]
+  },
+  {
+    "name": "Commemorative Gallery",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-D-01",
+        "name": "The Superior Foes of Spider-Man 2013",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-02",
+        "name": "Ultimate Fallout (2011) #3",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-03",
+        "name": "Amazing Spider-Man (1999) #654",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-04",
+        "name": "Black Cat (2019) #1",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-05",
+        "name": "Miles Morales 2018 #11",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-06",
+        "name": "Symbiote Spider-Man 2019 #5",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-07",
+        "name": "Spider-Man: Reptilian Rage (2019) #1",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-08",
+        "name": "Spider-Gwen: Ghost-Spider (2018) #9",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-09",
+        "name": "Spider-Gwen: Ghost-Spider (2018) #6",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-10",
+        "name": "Spider-Man Geddon 2018 #4",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-11",
+        "name": "Spider-Gwen: Ghost-Spider (2018) #2",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-12",
+        "name": "Ben Reilly: Scarlet Spider (2017) #22",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-13",
+        "name": "The Amazing Spider-Man (2015) #798",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-14",
+        "name": "The Amazing Spider-Man (2015) #798",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-15",
+        "name": "Marvel Adventures Spider-Man (2005) #37",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-16",
+        "name": "Spider-Man 2012 #1",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-17",
+        "name": "Ben Reilly: Scarlet Spider (2017) #5",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-18",
+        "name": "Spider-Gwen 2015 #14",
+        "description": "Print run: /100"
+      },
+      {
+        "number": "SPM-D-19",
+        "name": "Ultimate Comics Spider-Man (2011) #21",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-D-20",
+        "name": "Amazing Spider-Man Family (2008) #6",
+        "description": "Print run: /100; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      }
+    ]
+  },
+  {
+    "name": "Featured Character",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-B-1",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-2",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-3",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-4",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-5",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-6",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-7",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-8",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-9",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-10",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-B-11",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-B-12",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-B-13",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-B-14",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-B-15",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-B-16",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-B-17",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-B-18",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-B-19",
+        "name": "Carnage"
+      },
+      {
+        "number": "SPM-B-20",
+        "name": "Venom"
+      },
+      {
+        "number": "SPM-B-21",
+        "name": "Superior Spider-Man"
+      },
+      {
+        "number": "SPM-B-22",
+        "name": "Spider-Man India"
+      },
+      {
+        "number": "SPM-B-23",
+        "name": "Spider-Man 2099"
+      },
+      {
+        "number": "SPM-B-24",
+        "name": "Spider-Ham"
+      },
+      {
+        "number": "SPM-B-25",
+        "name": "Spider-Girl"
+      },
+      {
+        "number": "SPM-B-26",
+        "name": "Spider-Woman"
+      },
+      {
+        "number": "SPM-B-27",
+        "name": "Silk"
+      },
+      {
+        "number": "SPM-B-28",
+        "name": "Scream"
+      },
+      {
+        "number": "SPM-B-29",
+        "name": "Scorpion"
+      },
+      {
+        "number": "SPM-B-30",
+        "name": "Scarlet Spider"
+      },
+      {
+        "number": "SPM-B-31",
+        "name": "Rhino"
+      },
+      {
+        "number": "SPM-B-32",
+        "name": "Red Goblin"
+      },
+      {
+        "number": "SPM-B-33",
+        "name": "Morbius"
+      },
+      {
+        "number": "SPM-B-34",
+        "name": "Black Cat"
+      },
+      {
+        "number": "SPM-B-35",
+        "name": "Anti-Venom"
+      },
+      {
+        "number": "SPM-B-36",
+        "name": "Agent Venom"
+      }
+    ]
+  },
+  {
+    "name": "First Issue Spotlight",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-G-1",
+        "name": "Spider-Man",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-G-2",
+        "name": "Venom",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Maxwell \"Max\" Dillon"
+      },
+      {
+        "number": "SPM-G-3",
+        "name": "Mysterio",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Quentin Beck"
+      },
+      {
+        "number": "SPM-G-4",
+        "name": "Spider-Man",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gabriel \"Gabe\" Stacy"
+      },
+      {
+        "number": "SPM-G-5",
+        "name": "Electro",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Adrian Toomes"
+      },
+      {
+        "number": "SPM-G-6",
+        "name": "Venom",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Otto Gunther Octavius"
+      },
+      {
+        "number": "SPM-G-7",
+        "name": "Gray Goblin",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Norman Osborn"
+      },
+      {
+        "number": "SPM-G-8",
+        "name": "Vulture",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aleksei Sytsevich"
+      },
+      {
+        "number": "SPM-G-9",
+        "name": "Doctor Octopus",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Eddie Brock"
+      },
+      {
+        "number": "SPM-G-10",
+        "name": "Green Goblin",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Norman Osborn"
+      },
+      {
+        "number": "SPM-G-11",
+        "name": "Spider-Man",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Marketplace listing supports this name; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-G-12",
+        "name": "Spider-Man",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-G-13",
+        "name": "Venom",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Marketplace listing supports this name; Earlier checklist name: Eddie Brock; Enchanted Vault name: Green Goblin"
+      },
+      {
+        "number": "SPM-G-14",
+        "name": "Venom",
+        "description": "Print run: /350; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Eddie Brock"
+      }
+    ]
+  },
+  {
+    "name": "First Issue Spotlight - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-GW-1",
+        "name": "Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-GW-2",
+        "name": "Venom",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Maxwell \"Max\" Dillon"
+      },
+      {
+        "number": "SPM-GW-3",
+        "name": "Venom",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Quentin Beck"
+      },
+      {
+        "number": "SPM-GW-4",
+        "name": "Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gabriel \"Gabe\" Stacy"
+      },
+      {
+        "number": "SPM-GW-5",
+        "name": "Electro",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Adrian Toomes"
+      },
+      {
+        "number": "SPM-GW-6",
+        "name": "Mysterio",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Otto Gunther Octavius"
+      },
+      {
+        "number": "SPM-GW-7",
+        "name": "Gray Goblin",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Norman Osborn"
+      },
+      {
+        "number": "SPM-GW-8",
+        "name": "Vulture",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aleksei Sytsevich"
+      },
+      {
+        "number": "SPM-GW-9",
+        "name": "Doctor Octopus",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Eddie Brock"
+      },
+      {
+        "number": "SPM-GW-10",
+        "name": "Green Goblin",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Norman Osborn"
+      },
+      {
+        "number": "SPM-GW-11",
+        "name": "Rhino",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-GW-12",
+        "name": "Green Goblin",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-GW-13",
+        "name": "Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Eddie Brock"
+      },
+      {
+        "number": "SPM-GW-14",
+        "name": "Venom",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Eddie Brock"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-J-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /350"
+      },
+      {
+        "number": "SPM-J-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /350"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Orange Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-JE-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-JE-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /30"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Golden Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "TBD-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #318; Design reference: SPM-J-01; Tracker-reported number (unverified): SPM-J-01"
+      },
+      {
+        "number": "TBD-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #328; Design reference: SPM-J-02; Tracker-reported number (unverified): SPM-J-02"
+      },
+      {
+        "number": "TBD-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Amazing Fantasy (1962) #15; Design reference: SPM-J-03; Tracker-reported number (unverified): SPM-J-03"
+      },
+      {
+        "number": "TBD-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Amazing Spider-Man Annual (1964) #1; Design reference: SPM-J-04; Tracker-reported number (unverified): SPM-J-04"
+      },
+      {
+        "number": "TBD-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #75; Design reference: SPM-J-05; Tracker-reported number (unverified): SPM-J-05"
+      },
+      {
+        "number": "TBD-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #65; Design reference: SPM-J-06; Tracker-reported number (unverified): SPM-J-06"
+      },
+      {
+        "number": "TBD-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #252; Design reference: SPM-J-07; Tracker-reported number (unverified): SPM-J-07"
+      },
+      {
+        "number": "TBD-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #186; Design reference: SPM-J-08; Tracker-reported number (unverified): SPM-J-08"
+      },
+      {
+        "number": "TBD-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: The Amazing Spider-Man (1963) #404; Design reference: SPM-J-09; Tracker-reported number (unverified): SPM-J-09"
+      },
+      {
+        "number": "TBD-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Spider-Man 2099 (1992) #21; Design reference: SPM-J-10; Tracker-reported number (unverified): SPM-J-10"
+      },
+      {
+        "number": "TBD-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Venom: Carnage Unleashed (1995) #2; Design reference: SPM-J-11; Tracker-reported number (unverified): SPM-J-11"
+      },
+      {
+        "number": "TBD-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /10; Tracker repeats serialized number for gold; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Spider-Woman (1978) #1; Design reference: SPM-J-12; Tracker-reported number (unverified): SPM-J-12"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-JR-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-JR-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /5"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-JK-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JK-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /1"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-JW-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-JW-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /1"
+      }
+    ]
+  },
+  {
+    "name": "Iconic Event - Year-Numbered Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-JAE-01",
+        "name": "The Amazing Spider-Man 1963 #318",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #318"
+      },
+      {
+        "number": "SPM-JAE-02",
+        "name": "The Amazing Spider-man 1963 #328",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #328"
+      },
+      {
+        "number": "SPM-JAE-03",
+        "name": "Amazing Fantasy 1962 #15",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: Amazing Fantasy (1962) #15"
+      },
+      {
+        "number": "SPM-JAE-04",
+        "name": "Amazing Spider-Man 1964 #1",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: Amazing Spider-Man Annual (1964) #1"
+      },
+      {
+        "number": "SPM-JAE-05",
+        "name": "Amazing Spider-Man 1963 #75",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #75"
+      },
+      {
+        "number": "SPM-JAE-06",
+        "name": "Amazing Spider-Man 1963 #65",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #65"
+      },
+      {
+        "number": "SPM-JAE-07",
+        "name": "Amazing Spider-Man 1963 #252",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #252"
+      },
+      {
+        "number": "SPM-JAE-08",
+        "name": "Amazing Spider-Man 1963 #186",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #186"
+      },
+      {
+        "number": "SPM-JAE-09",
+        "name": "The Amazing Spider-Man 1963 #404",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: The Amazing Spider-Man (1963) #404"
+      },
+      {
+        "number": "SPM-JAE-10",
+        "name": "Spider-Man 2099 1992 #21",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: Spider-Man 2099 (1992) #21"
+      },
+      {
+        "number": "SPM-JAE-11",
+        "name": "Venom-Carnage Unleashed 1995 #2",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: Venom: Carnage Unleashed (1995) #2"
+      },
+      {
+        "number": "SPM-JAE-12",
+        "name": "The Spider-Woman",
+        "description": "Print run: /1; Year-numbered print run not independently verified; Earlier checklist name: Spider-Woman (1978) #1"
+      }
+    ]
+  },
+  {
+    "name": "Neon Web",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-H-01",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-H-02",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-H-03",
+        "name": "Spider-Man"
+      },
+      {
+        "number": "SPM-H-04",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-H-05",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-H-06",
+        "name": "Miles Morales"
+      },
+      {
+        "number": "SPM-H-07",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-H-08",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-H-09",
+        "name": "Ghost-Spider"
+      },
+      {
+        "number": "SPM-H-10",
+        "name": "Mysterio"
+      },
+      {
+        "number": "SPM-H-11",
+        "name": "Electro"
+      },
+      {
+        "number": "SPM-H-12",
+        "name": "Venom"
+      },
+      {
+        "number": "SPM-H-13",
+        "name": "Doctor Octopus"
+      },
+      {
+        "number": "SPM-H-14",
+        "name": "Green Goblin"
+      }
+    ]
+  },
+  {
+    "name": "Rising Crisis",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-F-01",
+        "name": "Black Cat"
+      },
+      {
+        "number": "SPM-F-02",
+        "name": "Doctor Octopus"
+      },
+      {
+        "number": "SPM-F-03",
+        "name": "Electro"
+      },
+      {
+        "number": "SPM-F-04",
+        "name": "Green Goblin"
+      },
+      {
+        "number": "SPM-F-05",
+        "name": "Kingpin"
+      },
+      {
+        "number": "SPM-F-06",
+        "name": "Lizard"
+      },
+      {
+        "number": "SPM-F-07",
+        "name": "Mysterio"
+      },
+      {
+        "number": "SPM-F-08",
+        "name": "Rhino"
+      },
+      {
+        "number": "SPM-F-09",
+        "name": "Sandman"
+      },
+      {
+        "number": "SPM-F-10",
+        "name": "Scorpion"
+      },
+      {
+        "number": "SPM-F-11",
+        "name": "Venom"
+      },
+      {
+        "number": "SPM-F-12",
+        "name": "Vulture"
+      }
+    ]
+  },
+  {
+    "name": "Shifting Shadows",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-I-1",
+        "name": "Spider-Man",
+        "description": "Marvel Comics (2019) #1000 (Variant)"
+      },
+      {
+        "number": "SPM-I-2",
+        "name": "Spider-Man",
+        "description": "The Amazing Spider-Man (2018) #25"
+      },
+      {
+        "number": "SPM-I-3",
+        "name": "Spider-Man",
+        "description": "Peter Parker: The Spectacular Spider-Man (2017) #3"
+      },
+      {
+        "number": "SPM-I-4",
+        "name": "Venomized",
+        "description": "Venomverse (2017) #1"
+      },
+      {
+        "number": "SPM-I-5",
+        "name": "Venom",
+        "description": "Venom (2016) #150"
+      },
+      {
+        "number": "SPM-I-6",
+        "name": "Venom",
+        "description": "Venom (2016) #150"
+      },
+      {
+        "number": "SPM-I-7",
+        "name": "Spider-Man",
+        "description": "Peter Parker: The Spectacular Spider-Man (2017) #1"
+      },
+      {
+        "number": "SPM-I-8",
+        "name": "Miles Morales",
+        "description": "Spider-Man (2016) #1"
+      },
+      {
+        "number": "SPM-I-9",
+        "name": "Spider-Woman",
+        "description": "Spider-Women Alpha (2016) #1"
+      },
+      {
+        "number": "SPM-I-10",
+        "name": "Spider-Man all Cast",
+        "description": "Amazing Spider-Man: Renew Your Vows (2016) #1"
+      },
+      {
+        "number": "SPM-I-11",
+        "name": "Spider-Man",
+        "description": "The Amazing Spider-Man (2025) #9 (Variant)"
+      },
+      {
+        "number": "SPM-I-12",
+        "name": "Venom",
+        "description": "Venom (2016) #1"
+      }
+    ]
+  },
+  {
+    "name": "Spider Connections",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-X-1",
+        "name": "Peter Parker",
+        "description": "Print run: /15; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-X-2",
+        "name": "Miles Morales",
+        "description": "Print run: /15; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-X-3",
+        "name": "Gwendolyn Maxine Stacy",
+        "description": "Print run: /15; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      }
+    ]
+  },
+  {
+    "name": "Spider Connections - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-XW-1",
+        "name": "Peter Parker",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-XW-2",
+        "name": "Miles Morales",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-XW-3",
+        "name": "Gwendolyn Maxine Stacy",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      }
+    ]
+  },
+  {
+    "name": "Spider Legacy - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-SR-01",
+        "name": "Silk (Cindy Moon)",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-SR-02",
+        "name": "Spider-Ham",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-SR-03",
+        "name": "Spider-Man India",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-SR-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-SR-05",
+        "name": "Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-SR-06",
+        "name": "Spider-Girl",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-SR-07",
+        "name": "Spider-Woman",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cindy Moon"
+      },
+      {
+        "number": "SPM-SR-08",
+        "name": "Scarlet Spider",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Porker"
+      },
+      {
+        "number": "SPM-SR-09",
+        "name": "Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-SR-10",
+        "name": "Ghost-Spider",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Legacy - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-SK-01",
+        "name": "Silk (Cindy Moon)",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-SK-02",
+        "name": "Spider-Ham",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-SK-03",
+        "name": "Spider-Man India",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-SK-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-SK-05",
+        "name": "Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-SK-06",
+        "name": "Spider-Girl",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-SK-07",
+        "name": "Spider-Woman",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cindy Moon"
+      },
+      {
+        "number": "SPM-SK-08",
+        "name": "Scarlet Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Porker"
+      },
+      {
+        "number": "SPM-SK-09",
+        "name": "Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-SK-10",
+        "name": "Ghost-Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Multi-Signature - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-QD-01",
+        "name": "Peter Parker as Spider-Man, Miles Morales as Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker, Miles Morales"
+      },
+      {
+        "number": "SPM-QD-02",
+        "name": "Peter Parker as Spider-Man, Ben Reilly as Scarlet Spider",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker, Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-QD-03",
+        "name": "Miles Morales as Spider-Man, Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-QQ-01",
+        "name": "Cindy Moon as Silk, Ana Sofia Corazon as Spider-Girl · Gwen Stacy as Ghost-Spider · Jessica Drew as Spider-Woman",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy, Jessica Drew, Aña \"Anya\" Sofia Corazon, Cindy Moon"
+      },
+      {
+        "number": "SPM-QT-01",
+        "name": "Peter Parker as Spider-man, Gwen Stacy as Ghost-Spider · Miles Morales as Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker, Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-QT-02",
+        "name": "Peter Porker as Spider-Ham, Pavitr Prabhakar as Spider-Man India · Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara, Peter Porker, Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Multi-Signature - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "TBD-01",
+        "name": "Peter Parker as Spider-Man, Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Miles Morales; Design reference: SPM-R-01; Tracker-reported number (unverified): SPM-QD-01"
+      },
+      {
+        "number": "TBD-02",
+        "name": "Peter Parker as Spider-Man, Ben Reilly as Scarlet Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Benjamin \"Ben\" Reilly; Design reference: SPM-R-02; Tracker-reported number (unverified): SPM-QD-02"
+      },
+      {
+        "number": "TBD-03",
+        "name": "Miles Morales as Spider-Man, Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy; Design reference: SPM-R-03; Tracker-reported number (unverified): SPM-QD-03"
+      },
+      {
+        "number": "TBD-04",
+        "name": "Peter Parker as Spider-man, Gwen Stacy as Ghost-Spider · Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy; Design reference: SPM-R-04; Tracker-reported number (unverified): SPM-QT-01"
+      },
+      {
+        "number": "TBD-05",
+        "name": "Peter Porker as Spider-Ham, Pavitr Prabhakar as Spider-Man India · Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Miguel O'Hara, Peter Porker, Pavitr Prabhakar; Design reference: SPM-R-05; Tracker-reported number (unverified): SPM-QT-02"
+      },
+      {
+        "number": "TBD-06",
+        "name": "Cindy Moon as Silk, Ana Sofia Corazon as Spider-Girl · Gwen Stacy as Ghost-Spider · Jessica Drew as Spider-Woman",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy, Jessica Drew, Aña \"Anya\" Sofia Corazon, Cindy Moon; Design reference: SPM-R-06; Tracker-reported number (unverified): SPM-QQ-01"
+      }
+    ]
+  },
+  {
+    "name": "Spider Multi-Signature - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "TBD-01",
+        "name": "Peter Parker as Spider-Man, Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Miles Morales; Design reference: SPM-R-01; Tracker-reported number (unverified): SPM-QD-01"
+      },
+      {
+        "number": "TBD-02",
+        "name": "Peter Parker as Spider-Man, Ben Reilly as Scarlet Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Benjamin \"Ben\" Reilly; Design reference: SPM-R-02; Tracker-reported number (unverified): SPM-QD-02"
+      },
+      {
+        "number": "TBD-03",
+        "name": "Miles Morales as Spider-Man, Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy; Design reference: SPM-R-03; Tracker-reported number (unverified): SPM-QD-03"
+      },
+      {
+        "number": "TBD-04",
+        "name": "Peter Parker as Spider-man, Gwen Stacy as Ghost-Spider · Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Peter Parker, Miles Morales, Gwendolyn \"Gwen\" Maxine Stacy; Design reference: SPM-R-04; Tracker-reported number (unverified): SPM-QT-01"
+      },
+      {
+        "number": "TBD-05",
+        "name": "Peter Porker as Spider-Ham, Pavitr Prabhakar as Spider-Man India · Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Miguel O'Hara, Peter Porker, Pavitr Prabhakar; Design reference: SPM-R-05; Tracker-reported number (unverified): SPM-QT-02"
+      },
+      {
+        "number": "TBD-06",
+        "name": "Cindy Moon as Silk, Ana Sofia Corazon as Spider-Girl · Gwen Stacy as Ghost-Spider · Jessica Drew as Spider-Woman",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Tracker repeats red number for other foils; exact prefix unresolved; Printed number unresolved; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy, Jessica Drew, Aña \"Anya\" Sofia Corazon, Cindy Moon; Design reference: SPM-R-06; Tracker-reported number (unverified): SPM-QQ-01"
+      }
+    ]
+  },
+  {
+    "name": "Spider Perception - Blue Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-NB-01",
+        "name": "Spider-Man",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-02",
+        "name": "Ghost-Spider",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-03",
+        "name": "Spider-Man",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-05",
+        "name": "Scarlet Spider",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-06",
+        "name": "Spider-Woman",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-07",
+        "name": "Spider-Ham",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-08",
+        "name": "Spider-Man India",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-09",
+        "name": "Silk",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-10",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-11",
+        "name": "Spider-Girl",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-NB-12",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /70"
+      }
+    ]
+  },
+  {
+    "name": "Spider Perception - Orange Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-NE-01",
+        "name": "Spider-Man",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-02",
+        "name": "Ghost-Spider",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-03",
+        "name": "Spider-Man",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-05",
+        "name": "Scarlet Spider",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-06",
+        "name": "Spider-Woman",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-07",
+        "name": "Spider-Ham",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-08",
+        "name": "Spider-Man India",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-09",
+        "name": "Silk",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-10",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-11",
+        "name": "Spider-Girl",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-NE-12",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /30"
+      }
+    ]
+  },
+  {
+    "name": "Spider Perception - Golden Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-NG-01",
+        "name": "Spider-Man",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-02",
+        "name": "Ghost-Spider",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-03",
+        "name": "Spider-Man",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-05",
+        "name": "Scarlet Spider",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-06",
+        "name": "Spider-Woman",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-07",
+        "name": "Spider-Ham",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-08",
+        "name": "Spider-Man India",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-09",
+        "name": "Silk",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-10",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-11",
+        "name": "Spider-Girl",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-NG-12",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /10"
+      }
+    ]
+  },
+  {
+    "name": "Spider Perception - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-NR-01",
+        "name": "Spider-Man",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-02",
+        "name": "Ghost-Spider",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-03",
+        "name": "Spider-Man",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-05",
+        "name": "Scarlet Spider",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-06",
+        "name": "Spider-Woman",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-07",
+        "name": "Spider-Ham",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-08",
+        "name": "Spider-Man India",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-09",
+        "name": "Silk",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-10",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-11",
+        "name": "Spider-Girl",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-NR-12",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /5"
+      }
+    ]
+  },
+  {
+    "name": "Spider Perception - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-NK-01",
+        "name": "Spider-Man",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-02",
+        "name": "Ghost-Spider",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-03",
+        "name": "Spider-Man",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-04",
+        "name": "Spider-Man 2099",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-05",
+        "name": "Scarlet Spider",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-06",
+        "name": "Spider-Woman",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-07",
+        "name": "Spider-Ham",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-08",
+        "name": "Spider-Man India",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-09",
+        "name": "Silk",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-10",
+        "name": "Agent Anti-Venom",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-11",
+        "name": "Spider-Girl",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-NK-12",
+        "name": "Spider-Man Noir",
+        "description": "Print run: /1"
+      }
+    ]
+  },
+  {
+    "name": "Spider Realms",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-M-01",
+        "name": "Spider-Man 616",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-M-02",
+        "name": "Gwendolyn \"Gwen\" Maxine Stacy",
+        "description": "Print run: /200; Tracker lacks complete number; earlier number retained if available; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-M-03",
+        "name": "Spider-Man Miles Morales 1610",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-M-04",
+        "name": "Benjamin \"Ben\" Reilly",
+        "description": "Print run: /200; Tracker lacks complete number; earlier number retained if available; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-M-05",
+        "name": "Spider-Woman 616",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-M-06",
+        "name": "Eddie Brock",
+        "description": "Print run: /200; Tracker lacks complete number; earlier number retained if available; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-M-07",
+        "name": "Carnage 616",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cletus Kasady"
+      },
+      {
+        "number": "SPM-M-08",
+        "name": "Peni Parker",
+        "description": "Print run: /200; Tracker lacks complete number; earlier number retained if available; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-M-09",
+        "name": "Spider-Man Noir 90214",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter B. Parker"
+      },
+      {
+        "number": "SPM-M-10",
+        "name": "Spider-Man 2099 928",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-M-11",
+        "name": "Peter Porker",
+        "description": "Print run: /200; Tracker lacks complete number; earlier number retained if available; Cross-source identity or numbering discrepancies in subset; inspect physical card"
+      },
+      {
+        "number": "SPM-M-12",
+        "name": "Spider-Man India 50101",
+        "description": "Print run: /200; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Rivalries",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-L-01",
+        "name": "Spider-Man, Venom"
+      },
+      {
+        "number": "SPM-L-02",
+        "name": "Spider-Man, Shocker"
+      },
+      {
+        "number": "SPM-L-03",
+        "name": "Spider-Man, Electro"
+      },
+      {
+        "number": "SPM-L-04",
+        "name": "Sandman, Symbiote Spider-man"
+      },
+      {
+        "number": "SPM-L-05",
+        "name": "Spider-Man, Prowler"
+      },
+      {
+        "number": "SPM-L-06",
+        "name": "Ghost-Spider, Rhino"
+      },
+      {
+        "number": "SPM-L-07",
+        "name": "Iron Spider Armor, Doctor Octopus"
+      },
+      {
+        "number": "SPM-L-08",
+        "name": "Spider-Man, Spot"
+      },
+      {
+        "number": "SPM-L-09",
+        "name": "Spider-Man, Vulture"
+      },
+      {
+        "number": "SPM-L-10",
+        "name": "Spider-Man 2099, Scorpion"
+      },
+      {
+        "number": "SPM-L-11",
+        "name": "Green Goblin , Scarlet Spider"
+      },
+      {
+        "number": "SPM-L-12",
+        "name": "Black Cat, Silk"
+      }
+    ]
+  },
+  {
+    "name": "Spider Solo Signature - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-Q-01",
+        "name": "Peter Parker as Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-Q-02",
+        "name": "Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-Q-03",
+        "name": "Miles Morales as Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-Q-04",
+        "name": "Benjamin Reilly as Spider-Man",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-Q-05",
+        "name": "Jessica Drew as Spider-Woman",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-Q-06",
+        "name": "Pavitr Prabhakar as Spider-Man India",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-Q-07",
+        "name": "Ana Sofia Corazon as Spider-Girl",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cindy Moon"
+      },
+      {
+        "number": "SPM-Q-08",
+        "name": "Cindy Moon as Silk",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Porker"
+      },
+      {
+        "number": "SPM-Q-09",
+        "name": "Peter Porker as Spider-Ham",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-Q-10",
+        "name": "Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /5; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Solo Signature - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-QK-01",
+        "name": "Peter Parker as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-QK-02",
+        "name": "Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-QK-03",
+        "name": "Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-QK-04",
+        "name": "Benjamin Reilly as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-QK-05",
+        "name": "Jessica Drew as Spider-Woman",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-QK-06",
+        "name": "Pavitr Prabhakar as Spider-Man India",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-QK-07",
+        "name": "Ana Sofia Corazon as Spider-Girl",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cindy Moon"
+      },
+      {
+        "number": "SPM-QK-08",
+        "name": "Cindy Moon as Silk",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Porker"
+      },
+      {
+        "number": "SPM-QK-09",
+        "name": "Peter Porker as Spider-Ham",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-QK-10",
+        "name": "Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider Solo Signature - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-QW-01",
+        "name": "Peter Parker as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-QW-02",
+        "name": "Gwen Stacy as Ghost-Spider",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-QW-03",
+        "name": "Miles Morales as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-QW-04",
+        "name": "Benjamin Reilly as Spider-Man",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Benjamin \"Ben\" Reilly"
+      },
+      {
+        "number": "SPM-QW-05",
+        "name": "Jessica Drew as Spider-Woman",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Jessica Drew"
+      },
+      {
+        "number": "SPM-QW-06",
+        "name": "Pavitr Prabhakar as Spider-Man India",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-QW-07",
+        "name": "Ana Sofia Corazon as Spider-Girl",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Cindy Moon"
+      },
+      {
+        "number": "SPM-QW-08",
+        "name": "Cindy Moon as Silk",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Porker"
+      },
+      {
+        "number": "SPM-QW-09",
+        "name": "Peter Porker as Spider-Ham",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miguel O'Hara"
+      },
+      {
+        "number": "SPM-QW-10",
+        "name": "Miguel O'Hara as Spider-Man 2099",
+        "description": "Print run: /1; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Pavitr Prabhakar"
+      }
+    ]
+  },
+  {
+    "name": "Spider United - Blue Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-PB-01",
+        "name": "Spider-Geddon 2018 #1",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-02",
+        "name": "Spider-Verse 2014 #2",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-03",
+        "name": "Spider-Man-2018 #1",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-04",
+        "name": "Spider-Geddon-2018 #3",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-05",
+        "name": "Web Warriors-2015 #11",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-06",
+        "name": "Scarlet Spider-2015 #1",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-07",
+        "name": "Spider-Verse-2015 #2",
+        "description": "Print run: /70"
+      },
+      {
+        "number": "SPM-PB-08",
+        "name": "Spider-Geddon-2018-Poster",
+        "description": "Print run: /70"
+      }
+    ]
+  },
+  {
+    "name": "Spider United - Orange Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-PE-01",
+        "name": "Spider-Geddon 2018 #1",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-02",
+        "name": "Spider-Verse 2014 #2",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-03",
+        "name": "Spider-Man-2018 #1",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-04",
+        "name": "Spider-Geddon-2018 #3",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-05",
+        "name": "Web Warriors-2015 #11",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-06",
+        "name": "Scarlet Spider-2015 #1",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-07",
+        "name": "Spider-Verse-2015 #2",
+        "description": "Print run: /30"
+      },
+      {
+        "number": "SPM-PE-08",
+        "name": "Spider-Geddon-2018-Poster",
+        "description": "Print run: /30"
+      }
+    ]
+  },
+  {
+    "name": "Spider United - Golden Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-PG-01",
+        "name": "Spider-Geddon 2018 #1",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-02",
+        "name": "Spider-Verse 2014 #2",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-03",
+        "name": "Spider-Man-2018 #1",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-04",
+        "name": "Spider-Geddon-2018 #3",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-05",
+        "name": "Web Warriors-2015 #11",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-06",
+        "name": "Scarlet Spider-2015 #1",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-07",
+        "name": "Spider-Verse-2015 #2",
+        "description": "Print run: /10"
+      },
+      {
+        "number": "SPM-PG-08",
+        "name": "Spider-Geddon-2018-Poster",
+        "description": "Print run: /10"
+      }
+    ]
+  },
+  {
+    "name": "Spider United - Red Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-PR-01",
+        "name": "Spider-Geddon 2018 #1",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-02",
+        "name": "Spider-Verse 2014 #2",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-03",
+        "name": "Spider-Man-2018 #1",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-04",
+        "name": "Spider-Geddon-2018 #3",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-05",
+        "name": "Web Warriors-2015 #11",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-06",
+        "name": "Scarlet Spider-2015 #1",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-07",
+        "name": "Spider-Verse-2015 #2",
+        "description": "Print run: /5"
+      },
+      {
+        "number": "SPM-PR-08",
+        "name": "Spider-Geddon-2018-Poster",
+        "description": "Print run: /5"
+      }
+    ]
+  },
+  {
+    "name": "Spider United - Black Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-PK-01",
+        "name": "Spider-Geddon 2018 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-02",
+        "name": "Spider-Verse 2014 #2",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-03",
+        "name": "Spider-Man-2018 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-04",
+        "name": "Spider-Geddon-2018 #3",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-05",
+        "name": "Web Warriors-2015 #11",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-06",
+        "name": "Scarlet Spider-2015 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-07",
+        "name": "Spider-Verse-2015 #2",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-PK-08",
+        "name": "Spider-Geddon-2018-Poster",
+        "description": "Print run: /1"
+      }
+    ]
+  },
+  {
+    "name": "Symbiote Invasion",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-O-01",
+        "name": "Spider-Man",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-O-02",
+        "name": "Spider-Man",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Peter Parker"
+      },
+      {
+        "number": "SPM-O-03",
+        "name": "Spider-Man",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-O-04",
+        "name": "Ghost-Spider",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Gwendolyn \"Gwen\" Maxine Stacy"
+      },
+      {
+        "number": "SPM-O-05",
+        "name": "Ghost-Spider",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-O-06",
+        "name": "Spider-Man",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Miles Morales"
+      },
+      {
+        "number": "SPM-O-07",
+        "name": "Spider-Man",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      },
+      {
+        "number": "SPM-O-08",
+        "name": "Spider-girl",
+        "description": "Print run: /150; Cross-source identity or numbering discrepancies in subset; inspect physical card; Earlier checklist name: Aña \"Anya\" Sofia Corazon"
+      }
+    ]
+  },
+  {
+    "name": "Web of Destiny",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-T-01",
+        "name": "The Amazing Spider-Man (2018) #1",
+        "description": "Print run: /42; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-T-02",
+        "name": "Ultimate Spider-Man Annual 2005 #1",
+        "description": "Print run: /42"
+      },
+      {
+        "number": "SPM-T-03",
+        "name": "Amazing Spider-Man: Parallel Lives (2011) #1",
+        "description": "Print run: /42; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-T-04",
+        "name": "Spider-Man (2019) #1",
+        "description": "Print run: /42; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-T-05",
+        "name": "Amazing Spider-Man: Renew Your Vows #1",
+        "description": "Print run: /42; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-T-06",
+        "name": "The Amazing Spider-Man (2018) #32 (Variant)",
+        "description": "Print run: /42; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      }
+    ]
+  },
+  {
+    "name": "Web of Destiny - Spider-Web Foil",
+    "isInsert": true,
+    "cards": [
+      {
+        "number": "SPM-TW-1",
+        "name": "The Amazing Spider-Man (2018) #1",
+        "description": "Print run: /1; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-TW-2",
+        "name": "Ultimate Spider-Man Annual 2005 #1",
+        "description": "Print run: /1"
+      },
+      {
+        "number": "SPM-TW-3",
+        "name": "Amazing Spider-Man: Parallel Lives (2011) #1",
+        "description": "Print run: /1; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-TW-4",
+        "name": "Spider-Man (2019) #1",
+        "description": "Print run: /1; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-TW-5",
+        "name": "Amazing Spider-Man: Renew Your Vows #1",
+        "description": "Print run: /1; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      },
+      {
+        "number": "SPM-TW-6",
+        "name": "The Amazing Spider-Man (2018) #32 (Variant)",
+        "description": "Print run: /1; Tracker name unknown; earlier checklist name retained; Enchanted Vault name: Unknown"
+      }
+    ]
+  }
+]
