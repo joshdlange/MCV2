@@ -236,3 +236,6 @@ Populated the existing base subset with NNO1–NNO8, including separate Wolverin
 
 ### December 31, 2026 — 1995 Ziploc Marvel Team-Ups (development only)
 Populated the existing base with cards 1–3 and featured duos in descriptions. Packaging is the set thumbnail. The cropped Hulk and Thing front belongs only to #1. Verified the rows, conflict rollback, repeat safety, Browse and both images. Pending publication.
+
+### December 31, 2026 — 2001 Marvel Masterprints (development only)
+One parent with Series 1 (12), Series 2 (12) and Promo Cards (4), each restarting at NNO1. Reused both base subset IDs, archived the redundant parent and preserved old Browse links. The Avengers is the main and Series 1 thumbnail and NNO9 front. Nick Fury is the Series 2 thumbnail and NNO6 front. Verified empty and partially populated imports, conflict rollback, repeat safety, artist and distribution details, Browse and image delivery. Pending publication.

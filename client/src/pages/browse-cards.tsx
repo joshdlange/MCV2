@@ -76,7 +76,9 @@ export default function BrowseCards() {
   // Route determination
   const isMainSetView = params.mainSetSlug !== undefined;
   const isSpecificSetView = params.setSlug !== undefined;
-  const mainSetSlug = params.mainSetSlug;
+  // Preserve links to the former separate Master Prints listings.
+  const mainSetSlug = /^2001-marvel-master-prints-series-[12]$/.test(params.mainSetSlug ?? '')
+    ? '2001-marvel-masterprints' : params.mainSetSlug;
   const setSlug = params.setSlug;
 
   // Reset state when route changes to prevent crashes
