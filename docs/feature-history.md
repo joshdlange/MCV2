@@ -272,3 +272,6 @@ Verified all 103 CSV entries in six subsets: 72 Base, nine additional autographs
 
 ### December 31, 2026 — 2007 Rittenhouse Spider-Man 3 (development only)
 Added 105 cards including Base #1–70 and seven new subsets, with both 2008 expansion groups under the 2007 parent. Preserved all 40 prior records, including differing captions on matching insert numbers and NNO Avi Arad and Jonathan D. Gordon. Verified new rows against CSV, 145 cards across 17 Browse subsets, unique numbers per subset, drift rollback, repeat safety and release bundle inclusion. Pending publication.
+
+### December 31, 2026 — 2016 Upper Deck Captain America Civil War (development only)
+Added 557 rows and 21 subsets. Preserved all seven Team Iron Man Bios and images. Verified the box thumbnail, all 564 checklist entries, 23 Browse totals, conflict rollback, repeat safety and release bundle inclusion. Kept the CSV's single unnumbered printing plate group as one NNO entry. Pending publication.
