@@ -269,3 +269,6 @@ Added Base #1–55, Behind the Scenes #56–75 and sketch artists #2–152 from 
 
 ### December 31, 2026 — 2003 Topps X2: X-Men United (development only)
 Verified all 103 CSV entries in six subsets: 72 Base, nine additional autographs and two additional costume cards. Kept existing NNO entries and continued at NNO2 in each subset. Preserved 20 IDs and changed only the requested fronts (Foil #9, Clear C1, Memorabilia NNO); recorded prior URLs in admin audit logs. Verified image drift rollback, repeat safety, Browse totals, asset delivery and release bundle inclusion. Pending publication.
+
+### December 31, 2026 — 2007 Rittenhouse Spider-Man 3 (development only)
+Added 105 cards including Base #1–70 and seven new subsets, with both 2008 expansion groups under the 2007 parent. Preserved all 40 prior records, including differing captions on matching insert numbers and NNO Avi Arad and Jonathan D. Gordon. Verified new rows against CSV, 145 cards across 17 Browse subsets, unique numbers per subset, drift rollback, repeat safety and release bundle inclusion. Pending publication.

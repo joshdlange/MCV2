@@ -829,6 +829,8 @@ server.listen({
       await retryCatalogTransaction(async () => { await completeIronMan2010(); });
       const { completeX2United2003 } = await import("./seeds/completeX2United2003");
       await retryCatalogTransaction(async () => { await completeX2United2003(); });
+      const { completeSpiderMan3 } = await import("./seeds/completeSpiderMan3");
+      await retryCatalogTransaction(async () => { await completeSpiderMan3(); });
       // Owner checklist: 2002 Topps Spider-Man base #81–100 (runs before the
       // Spider-Man checklist repair, which now expects all 100).
       const { addTopps2002SpiderManBase81to100 } = await import('./seeds/addTopps2002SpiderManBase81to100');

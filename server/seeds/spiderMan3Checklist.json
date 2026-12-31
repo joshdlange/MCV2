@@ -1,0 +1,181 @@
+{
+  "base": {"label": "Base Cards", "rows": [
+    ["1", "How long can any man fight the darkness...…", ""],
+    ["2", "For Peter Parker, life is good. Spider-Man is…", ""],
+    ["3", "Mary Jane stars in an all-new Broadway play…", ""],
+    ["4", "Peter and Gwen Stacy are lab partners in Dr.…", ""],
+    ["5", "Peter attends Mary Jane's new play \"Manhattan…", ""],
+    ["6", "Distraught over not being able to avenge his…", ""],
+    ["7", "Inside his father's secret Goblin lair Harry…", ""],
+    ["8", "Mary Jane and Peter stare up at a meteor…", ""],
+    ["9", "A meteorite strikes the ground, and as it…", ""],
+    ["10", "Having recently escaped prison, Flint Marko…", ""],
+    ["11", "Peter visits his Aunt May and tells her that…", ""],
+    ["12", "Peter's exhilaration over the notion of his…", ""],
+    ["13", "Peter Parker swings over the city streets as…", ""],
+    ["14", "Peter quickly finds himself on the losing end…", ""],
+    ["15", "Peter spins a web and uses it as a trip wire…", ""],
+    ["16", "On the run from police, Flint Marko climbs a…", ""],
+    ["17", "Flint Marko unknowingly stumbles right into…", ""],
+    ["18", "As the particle accelerator gun activates, the…", ""],
+    ["19", "Peter and Mary Jane visit Harry in the…", ""],
+    ["20", "Harry can't remember the accident that put him…", ""],
+    ["21", "In the particle accelerator pit, a human form…", ""],
+    ["22", "Mary Jane pays a visit to Peter's apartment…", ""],
+    ["23", "The review of Mary Janes' new play, \"Manhattan…", ""],
+    ["24", "Before Peter can cheer up Mary Jane about her…", ""],
+    ["25", "Gwen Stacy is at a photo shoot when a large…", ""],
+    ["26", "Police Captain Stacy and photographer Eddie…", ""],
+    ["27", "Spider-Man arrives just in the nick of time to…", ""],
+    ["28", "Eddie Brock and Peter Parker both find…", ""],
+    ["29", "Peter takes Harry home from the hospital, with…", ""],
+    ["30", "Peter walks among the growing crowd taking in…", ""],
+    ["31", "Spider-Man swings in over the crowd towards…", ""],
+    ["32", "Spider-Man lowers himself upside down onto the…", ""],
+    ["33", "After being spotted by the police, Marko hides…", ""],
+    ["34", "The giant sand cloud moves through the city…", ""],
+    ["35", "Inside the armored car, Spider-Man tries to…", ""],
+    ["36", "Although bruised and battered from his fight…", ""],
+    ["37", "Mary Jane arrives at the restaurant, but seems…", ""],
+    ["38", "Mary Jane is angry with Peter for not…", ""],
+    ["39", "Peter and Aunt May meet with Captain Stacy at…", ""],
+    ["40", "Mary Jane goes to Peter to try to console him…", ""],
+    ["41", "Peter tries to clear his head with some…", ""],
+    ["42", "While Peter has nightmares of his uncle's…", ""],
+    ["43", "Now wearing a black version of his Spider-Man…", ""],
+    ["44", "Surprised to find himself dressed in a black…", ""],
+    ["45", "Spider-Man, now wearing the black costume goes…", ""],
+    ["46", "Flint Marko uses his incredible abilities as…", ""],
+    ["47", "Spider-Man finds Flint Marko in the subway…", ""],
+    ["48", "Spider-Man confronts Marko over the killing of…", ""],
+    ["49", "Spider-Man manages to break a water main…", ""],
+    ["50", "Returning to his apartment after battling…", ""],
+    ["51", "Shaken by his new powers and his new…", ""],
+    ["52", "Peter goes to tell Aunt May that Spider-Man…", ""],
+    ["53", "Memory flashes of his past haunt Harry. As he…", ""],
+    ["54", "Mary Jane visits with Harry, and they share…", ""],
+    ["55", "The New Goblin tells Mary Jane he will hurt…", ""],
+    ["56", "Unbeknownst to Peter, Harry watches the…", ""],
+    ["57", "Feeling rejected, Peter puts back on the black…", ""],
+    ["58", "Peter confronts Eddit Brock, who had doctored…", ""],
+    ["59", "Peter turns over the evidence of Eddie Brock's…", ""],
+    ["60", "Peter, now fully under the power of the black…", ""],
+    ["61", "Peter joins the band and plays the piano…", ""],
+    ["62", "The club bouncer moves to toss Peter out but…", ""],
+    ["63", "Spider-Man swings his way to the top of a…", ""],
+    ["64", "Eddie Brock enters a church to pray to God to…", ""],
+    ["65", "As the church bells begin to toll, the black…", ""],
+    ["66", "Mary Jane hails a taxicab, not knowing that…", ""],
+    ["67", "Peter, now free of the alien black costume…", ""],
+    ["68", "Spider-Man arrives on the scene, back in his…", ""],
+    ["69", "Spider-Man comes face to face with Eddie Brock…", ""],
+    ["70", "Spider-Man takes a beating from both Venom and…", ""]
+  ]},
+  "behind-the-scenes": {"label": "Behind-the-Scenes", "rows": [
+    ["BTS1", "Production crew stages the area for the final…", ""],
+    ["BTS2", "Large blue screens are placed behind and…", ""],
+    ["BTS3", "The New Goblin board is raised off the ground…", ""],
+    ["BTS4", "Spider-Man in his black costume sits secured…", ""],
+    ["BTS5", "The outer façade of a church was constructed…", ""],
+    ["BTS6", "Spider-Man, back in his classic red and blue…", ""],
+    ["BTS7", "Cameras, crew and extras prepare to film…", ""],
+    ["BTS8", "A Razor Bat, with extended wings, is suspended…", ""]
+  ]},
+  "checklist": {"label": "Checklist", "rows": [
+    ["C1", "Spider-Man 3 Checklist", ""]
+  ]},
+  "spider-man-red-blue": {"label": "Spider-Man Red/Blue", "rows": [
+    ["R1", "Webslinging, strand to right", "Pack odds: 1:40 (subset)."],
+    ["R2", "Webshooting forward", "Pack odds: 1:40 (subset)."],
+    ["R3", "Stationary on wall", "Pack odds: 1:40 (subset)."],
+    ["R4", "Airborne above street", "Pack odds: 1:40 (subset)."],
+    ["R5", "Airborne in front of buildings", "Pack odds: 1:40 (subset)."],
+    ["R6", "Webslinging with both hands", "Pack odds: 1:40 (subset)."]
+  ]},
+  "spider-man-black-costume": {"label": "Spider-Man (Black Costume)", "rows": [
+    ["B1", "Black Is Back", "Pack odds: 1:40 (subset)."],
+    ["B2", "It's Getting Dark Out", "Pack odds: 1:40 (subset)."],
+    ["B3", "The Rules Have Changed", "Pack odds: 1:40 (subset)."],
+    ["B4", "Time To Tangle!", "Pack odds: 1:40 (subset)."],
+    ["B5", "Spinning on the Dark Side", "Pack odds: 1:40 (subset)."],
+    ["B6", "Back Off!", "Pack odds: 1:40 (subset)."]
+  ]},
+  "the-sandman": {"label": "The Sandman", "rows": [
+    ["S1", "Running with knobby fist", "Pack odds: 1:40 (subset)."],
+    ["S2", "Raising barrel, left", "Pack odds: 1:40 (subset)."],
+    ["S3", "Tossing barrel", "Pack odds: 1:40 (subset)."],
+    ["S4", "Standing with knobby fist", "Pack odds: 1:40 (subset)."],
+    ["S5", "Raising barrel, right", "Pack odds: 1:40 (subset)."]
+  ]},
+  "the-goblin": {"label": "The Goblin", "rows": [
+    ["G1", "Surfing straight, arms up", "Pack odds: 1:40 (subset)."],
+    ["G2", "Angled, right leg up", "Pack odds: 1:40 (subset)."],
+    ["G3", "Angled, left leg up", "Pack odds: 1:40 (subset)."],
+    ["G4", "Surfing past eye-globes", "Pack odds: 1:40 (subset)."],
+    ["G5", "Surfing straight, arms down", "Pack odds: 1:40 (subset)."]
+  ]},
+  "venom": {"label": "Venom", "rows": [
+    ["V1", "Flying, legs bent", "Pack odds: 1:40 (subset)."],
+    ["V2", "Flying straight at you", "Pack odds: 1:40 (subset)."],
+    ["V3", "Standing, facing right", "Pack odds: 1:40 (subset)."],
+    ["V4", "Climbing, right leg bent", "Pack odds: 1:40 (subset)."],
+    ["V5", "Standing, facing forward", "Pack odds: 1:40 (subset)."]
+  ]},
+  "autographs": {"label": "Autograph Cards", "rows": [
+    ["NNO2", "Dylan Baker as Dr. Curt Connors", "Pack odds: 1:20 (subset)."],
+    ["NNO3", "Jayce Bartok as Subway Guitarist", "Pack odds: 1:20 (subset)."],
+    ["NNO4", "Jack Betts as Henry Balkan", "Pack odds: 1:20 (subset)."],
+    ["NNO5", "Brent Briscoe as Garbage Man", "Pack odds: 1:20 (subset)."],
+    ["NNO6", "Elyse Dinh as Violinist", "Pack odds: 1:20 (subset)."],
+    ["NNO7", "Larry Joshua as Wrestling Promoter", "Pack odds: 1:20 (subset)."],
+    ["NNO8", "Stan Lee", "Pack odds: 1:20 (subset)."],
+    ["NNO9", "Aasif Mandvi as Mr. Aziz", "Pack odds: 1:20 (subset)."],
+    ["NNO10", "Joe Manganiello as Flash Thompson", "Pack odds: 1:20 (subset)."],
+    ["NNO11", "Bill Nunn as Joseph \"Robbie\" Robertson", "Pack odds: 1:20 (subset)."],
+    ["NNO12", "J. K. Simmons as J. Jonah Jameson", "Pack odds: 1:20 (subset)."],
+    ["NNO13", "Hal Sparks as Elevator Passenger", "Pack odds: 1:20 (subset)."],
+    ["NNO14", "Mageina Tovah as Ursula", "Pack odds: 1:20 (subset)."],
+    ["NNO15", "Elizabeth Banks as Betty Brant", "Limited: 300–500 signed. Pack odds: 1:20 (subset)."],
+    ["NNO16", "Bruce Campbell as Ring Announcer", "Limited: 300–500 signed. Pack odds: 1:20 (subset)."],
+    ["NNO17", "Willem Dafoe as Norman Osborn", "Limited: 300–500 signed. Pack odds: 1:20 (subset)."],
+    ["NNO18", "James Franco as Harry Osborn", "Limited: 300–500 signed. Pack odds: 1:20 (subset)."],
+    ["NNO", "Avi Arad - Producer", "Very Limited: 200–300 signed. Pack odds: 1:20 (subset)."],
+    ["NNO19", "Lucy Lawless as Punk Rock Girl", "Very Limited: 200–300 signed. Pack odds: 1:20 (subset)."],
+    ["NNO20", "Tobey Maguire as Spider-Man", "Very Limited: 200–300 signed. Pack odds: 1:20 (subset)."]
+  ]},
+  "case-topper-costume-cards": {"label": "Case-Topper Costume Cards", "rows": [
+    ["NNO1", "Shirt worn by J. K. Simmons as J. Jonah Jameson", "Costume from Spider-Man (2002)."],
+    ["NNO2", "Tie worn by J. K. Simmons as J. Jonah Jameson", "Costume from Spider-Man (2002)."]
+  ]},
+  "dealer-incentive-autograph-costume-card": {"label": "Dealer Incentive Autograph Costume Card", "rows": [
+    ["NNO1", "J. K. Simmons as J. Jonah Jameson", "Two-case dealer incentive."]
+  ]},
+  "dealer-incentive-sketches": {"label": "Dealer Incentive Sketch Cards", "rows": [
+    ["NNO", "Jonathan D. Gordon", "Three-case dealer incentive. Reported cards drawn: 49."],
+    ["NNO2", "Brian Kong", "Three-case dealer incentive. Reported cards drawn: 17."],
+    ["NNO3", "Jim Kyle", "Three-case dealer incentive. Reported cards drawn: 51."],
+    ["NNO4", "Steven Miller", "Three-case dealer incentive. Reported cards drawn: 49."],
+    ["NNO5", "Cat Staggs", "Three-case dealer incentive. Reported cards drawn: 48."],
+    ["NNO6", "Sarah Wilkinson", "Three-case dealer incentive. Reported cards drawn: 46."]
+  ]},
+  "promos": {"label": "Promo Cards", "rows": [
+    ["P1", "Spider-Man (Red/Black)", "General distribution; red/black back to back."],
+    ["P2", "Spider-Man 3 Promo", "Album exclusive."],
+    ["SD07", "Spider-Man 3 Promo", "San Diego Comic-Con."]
+  ]},
+  "2008-expansion-set-a-autograph-card": {"label": "2008 Expansion Set A - Autograph Card", "rows": [
+    ["NNO1", "Tobey Maguire as Peter Parker", ""]
+  ]},
+  "2008-expansion-set-a-costume-cards": {"label": "2008 Expansion Set A - Costume Cards", "rows": [
+    ["NNO1", "Pants worn by Tobey Maguire as Peter Parker", "Numbered to 225."],
+    ["NNO2", "Shirt worn by Tobey Maguire as Peter Parker", "Numbered to 225."]
+  ]},
+  "2008-expansion-set-b-lenticular-cards": {"label": "2008 Expansion Set B - Lenticular Cards", "rows": [
+    ["NNO1", "Web-slinging", ""],
+    ["NNO2", "Spidey's head", ""]
+  ]},
+  "2008-expansion-set-b-prop-relic-cards": {"label": "2008 Expansion Set B - Prop Relic Cards", "rows": [
+    ["NNO1", "Authentic money bag", "Numbered to 600."],
+    ["NNO2", "Coin", "Numbered to 600."]
+  ]}
+}
