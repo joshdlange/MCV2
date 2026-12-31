@@ -29,3 +29,9 @@ Exact-match duplicate audits miss legacy twins whose slugs carry a doubled year 
 **Why:** 2016 What If... had five duplicate parallel buckets missed this way, and two of three supplied Black plate photos matched different card numbers than stated (owner then confirmed the art-based mapping).
 
 **How to apply:** Before any duplicate audit, normalize slugs and names; before attaching owner images, do a visual comparison.
+
+Keep signed holograms and small promo runs separate from their regular counterparts unless positively identified as duplicates. The owner wants numbered research items so they can supply individual names and numbers.
+
+**Why:** The owner pointed out that the 1991 Impel signed holograms may repeat the regular hologram checklist and promos may only have a few cards. Neither a shared checklist nor a small count establishes duplication.
+
+**How to apply:** Check the signed issue and numbers independently; never infer which subjects were signed from the regular checklist alone.

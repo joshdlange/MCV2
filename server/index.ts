@@ -892,6 +892,14 @@ server.listen({
         console.error('Startup fix (parallel leaks) failed:', error);
       }
 
+      // Only remove the approved, empty duplicates. Leave every listing intact on drift.
+      try {
+        const { removeEmptySubsetTwins } = await import('./seeds/removeEmptySubsetTwins');
+        await retryCatalogTransaction(async () => { await removeEmptySubsetTwins(); });
+      } catch (error) {
+        console.error('Empty subset cleanup deferred; review the verified pairs:', error);
+      }
+
       // Idempotent startup fix: 2026 Topps Chrome Superfractor — merges the 200
       // junk one-card "Superfractor 1/N" subsets into the single canonical
       // Superfractor subset, repointing owned copies (marker-gated, dev + prod).

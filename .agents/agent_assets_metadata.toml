@@ -2060,3 +2060,17 @@ mtime_ms = 1798736656384
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/af180680-d38d-437a-acda-bcc170d7aea8/f93ba8c7-b449-404e-bdd3-51f70fe53d6e"
 storage_version_token = "1798736670018262"
 content_type = "text/html"
+
+[[outputs]]
+id = "0Y1hKEerSdgAswvPRqp-D"
+uri = "file://generated-artifacts/MCV-checklist-research.html"
+type = "html"
+title = "MCV • Numbered checklist research list"
+description = "Opens with six high-interest vintage subsets. Search all 586 remaining listings or filter for promos, autographs, empty main sets or the two unresolved variants."
+logical_id = "203b9896-fa98-4192-9bd6-c1f57e1bdc23"
+content_hash = "sha256:dd26f584602e09262b9f63d915b547bb1f815704797f159d05c8340f7ff31959"
+size = 74003
+mtime_ms = 1798739823084
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/203b9896-fa98-4192-9bd6-c1f57e1bdc23/5da54fca-e92e-45f4-8f72-c666435d58e9"
+storage_version_token = "1798739849104726"
+content_type = "text/html"
