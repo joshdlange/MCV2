@@ -203,3 +203,6 @@ Owner authorized one direct incident-resolution email to the five affected accou
 
 ### December 30, 2026 — 2026 CardFun Spider-Man Rally (development; pending publication)
 The owner checklist supersedes the 2026 CardFun Marvel Spider Rally preview. Preserve its box art and retire the announcement atomically with the catalog import. 804 cards in 49 subsets; only Classic Illustration is base. The 12 Iconic Event Golden Foil and 6 each Spider Multi-Signature Black Foil and Spider-Web Foil slots use subset-local TBD labels. Correct their numbers in place when verified, not by adding replacement rows.
+
+### December 30, 2026 — 1996 Fleer Marvel OverPower (development; pending publication)
+Owner CSV: 143 non-insert cards in 15 groups. Preserve repeated game codes and use NNO for blank numbers. Kept the existing main set and reused its empty base for Character Cards. Kept the 12 separate Mission Control cards and their artwork, hiding only three unused duplicate tiles. Verified 155 cards in 18 populated groups in the development catalog. No schema changes.

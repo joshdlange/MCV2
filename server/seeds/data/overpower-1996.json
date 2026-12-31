@@ -1,0 +1,747 @@
+{
+  "Character Cards": [
+    [
+      "",
+      "Black Widow",
+      "Energy: 2; Fighting: 7; Strength: 2; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Brood",
+      "Energy: 4; Fighting: 7; Strength: 5; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Doc Samson",
+      "Energy: 1; Fighting: 2; Strength: 7; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Hawkeye",
+      "Energy: 1; Fighting: 7; Strength: 4; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Morbius",
+      "Energy: 1; Fighting: 3; Strength: 7; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Morph",
+      "Energy: 1; Fighting: 6; Strength: 3; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Nightcrawler",
+      "Energy: 5; Fighting: 7; Strength: 3; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Quicksilver",
+      "Energy: 6; Fighting: 6; Strength: 4; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Sentinels",
+      "Energy: 7; Fighting: 5; Strength: 6; Rarity: Uncommon"
+    ],
+    [
+      "",
+      "Vision",
+      "Energy: 5; Fighting: 5; Strength: 6; Rarity: Uncommon"
+    ]
+  ],
+  "Special Character Cards": [
+    [
+      "AA",
+      "Any Hero (Green Goblin) - Death from Above",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AA",
+      "Black Widow - Widow's Bite",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AA",
+      "Hawkeye - Arrow Assault",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AA",
+      "Nightcrawler - Swashbuckler",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AB",
+      "Doc Samson - Gamma Muscle",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AB",
+      "Sentinels - Hunter/Killer",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AD",
+      "Black Widow - Defense Tactics",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AD",
+      "Brood - Bony Exoskeleton",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AD",
+      "Hawkeye - Pinpoint Accuracy",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "AE",
+      "Doc Samson - Power Punch",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AF",
+      "Any Hero (Mephisto) - God of Mischief",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AF",
+      "Black Widow - Espionage",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AG",
+      "Any Hero (Guardian) - Guardian Angel",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AG",
+      "Black Widow - Widow's Line",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AG",
+      "Nightcrawler - Bamf!",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AG",
+      "Quicksilver - Mutant Momentum",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AG",
+      "Vision - Phase Form",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AH",
+      "Vision - Double Density",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AK",
+      "Vision - Analytical Expert",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AL",
+      "Doc Samson - Theoretical Treatment",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AL",
+      "Morbius - Living Vampire",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AL",
+      "Morbius - Supernatural Strength",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AM",
+      "Any Hero (Typhoid Mary) - Unlucky at Love",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AR",
+      "Any Hero (Doc Samson) - Gamma Terror",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AR",
+      "Brood - Overwhelm",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AR",
+      "Morbius - Savage Combat",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AR",
+      "Morph - One Big Fist",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "AS",
+      "Nightcrawler - Vicious Teleport",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "AU",
+      "Quicksilver - Rapid Rip Off",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BA",
+      "Black Widow - Avenging Agent",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BF",
+      "Brood - Pestilent Horde",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BM",
+      "Vision - Intangible Strike",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BP",
+      "Hawkeye - Avenging Archer",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BQ",
+      "Any Hero (Captain Universe Spider-Man) - Web Headed Wizard",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BR",
+      "Nightcrawler - Prehensile Tail",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "BV",
+      "Quicksilver - Fast and Furious",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BW",
+      "Brood - Alien Hunger",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "BZ",
+      "Doc Samson - Psychoanalyze",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "CC",
+      "Nightcrawler - Disappearing Act",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "CL",
+      "Morph - Copy Teammate",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "CN",
+      "Brood - Insectoid Incursion",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "CN",
+      "Quicksilver - Agile Avenger",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "CN",
+      "Sentinels - Reaction Program",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "CN",
+      "Vision - Optic Energy",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "CZ",
+      "Sentinels - Nimrod",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DB",
+      "Any Hero (Rogue) - Confusion",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DF",
+      "Any Hero (Ka-Zar) - Savage Land",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DG",
+      "Morph - Amazing X-Man",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "DH",
+      "Hawkeye - Triple Shot",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "DT",
+      "Sentinels - Learning Circuits",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DU",
+      "Morbius - Dread Champion",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DV",
+      "Doc Samson - Green Haired Hero",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DW",
+      "Morph - Maximum Morph",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DX",
+      "Morph - Changeling",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "DY",
+      "Morph - Power Mimic",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "DZ",
+      "Nightcrawler - Trick Transport",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EA",
+      "Sentinels - Overhaul",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EB",
+      "Brood - Brood Spawn",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EC",
+      "Doc Samson - Analytical Assault",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "ED",
+      "Morbius - Undead Stamina",
+      "Rarity: Common; Card code (not unique)"
+    ],
+    [
+      "EE",
+      "Sentinels - Master Mold",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EF",
+      "Hawkeye - Combat Ready",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "EG",
+      "Morbius - Blood Hunger",
+      "Rarity: Rare; Card code (not unique)"
+    ],
+    [
+      "EH",
+      "Quicksilver - Hit and Run",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EI",
+      "Quicksilver - Superspeed",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EJ",
+      "Hawkeye - Dynamite Delivery",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EK",
+      "Vision - Android Endurance",
+      "Rarity: Uncommon; Card code (not unique)"
+    ],
+    [
+      "EL",
+      "Black Widow - Combat Gymnast",
+      "Rarity: Rare; Card code (not unique)"
+    ]
+  ],
+  "Mission Cards - Dark Phoenix Saga": [
+    [
+      "1 of 7",
+      "Mastermind - Troubling Thoughts",
+      "Rarity: Uncommon"
+    ],
+    [
+      "2 of 7",
+      "Jean Grey - Inner Circles",
+      "Rarity: Uncommon"
+    ],
+    [
+      "3 of 7",
+      "Black Queen - Kings and Queens",
+      "Rarity: Uncommon"
+    ],
+    [
+      "4 of 7",
+      "Nightcrawler - Knowledge Is Power",
+      "Rarity: Uncommon"
+    ],
+    [
+      "5 of 7",
+      "Lilandra - Imperial Abduction",
+      "Rarity: Uncommon"
+    ],
+    [
+      "6 of 7",
+      "Dark Phoenix - Deadly Rebirth",
+      "Rarity: Uncommon"
+    ],
+    [
+      "7 of 7",
+      "Cyclops & Phoenix - The Cost of Life",
+      "Rarity: Uncommon"
+    ]
+  ],
+  "Mission Cards - The Crossing": [
+    [
+      "1 of 7",
+      "Iron Man - Murder Most Foul",
+      "Rarity: Uncommon"
+    ],
+    [
+      "2 of 7",
+      "Vision - Deception and Revelation",
+      "Rarity: Uncommon"
+    ],
+    [
+      "3 of 7",
+      "Giant-Man, Wasp, Hercules - Blood and Friendship",
+      "Rarity: Uncommon"
+    ],
+    [
+      "4 of 7",
+      "Hawkeye & Black Widow - Redeemed",
+      "Rarity: Uncommon"
+    ],
+    [
+      "5 of 7",
+      "Capt. America, Black Widow, Jarvis - Back in the Day",
+      "Rarity: Uncommon"
+    ],
+    [
+      "6 of 7",
+      "Stark and Stark - My Enemy, My Self",
+      "Rarity: Uncommon"
+    ],
+    [
+      "7 of 7",
+      "Kang & Mantis - A Time for Evil",
+      "Rarity: Uncommon"
+    ]
+  ],
+  "Mission Event Cards - Age of Apocalypse": [
+    [
+      "",
+      "Angel - Martyr for the Cause",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Gambit & Jubilee - Rebel Forces Regroup!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Jean Grey & Dark Beast - Mutant Rebels Held Captive!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Morph - Infinite Army Scatters!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Strong Guy - Strategy Destroyed!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Annihilation Affair": [
+    [
+      "",
+      "Bullseye & Elektra - Hostage Crisis!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Doc Samson & Hulk - Heroic Standoff!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Red Skull - Sabotage",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Sidewinder - Special Delivery",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Whirlwind - Chaos at Gamma Base",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Dark Phoenix Saga": [
+    [
+      "",
+      "Cyclops - Battle on the Moon!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Dark Phoenix - Phoenix Rises from Ashes!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Jean Grey as Phoenix - New Lease on Life",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Lilandra & Gladiator - Shi'ar Power Play",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Nightcrawler - Hellfire Club Attacked!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Fatal Attractions": [
+    [
+      "",
+      "Bishop - The Best Laid Plans...",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Exodus - Hospital Becomes War Zone!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Magneto - Shockwave Rocks the World!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Quicksilver - A Call to Arms",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Wolverine - Down But Not Out!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Infestation Incident": [
+    [
+      "",
+      "Colossus & Brood - Monsters Attack!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Gambit & Brood - Second Wind",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Ghost Rider & Brood - Here Comes the Cavalry!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Professor X - Alien Creature Rampages!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Rogue - Caught Off Guard!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Infinity Gauntlet": [
+    [
+      "",
+      "Adam Warlock - Cosmic Sneak Attack!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Galactus - Gods of Stone!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Mephisto & Thanos - Silver Tongued Devil",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Pip & Gammora - Heroes Resurrected!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Thanos & Nebula - Mad God Raises Dead!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Maximum Carnage": [
+    [
+      "",
+      "Carnage - Lambs to the Slaughter",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Dagger & Cloak - Miracle Worker Alive!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Iron Fist - Let The Silence Speak!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Morbius - Friends and Allies",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Venom - Symbiotic Hero Captured!",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Separation Anxiety": [
+    [
+      "",
+      "Spider-Man - Caught by Surprise",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Symbiote - Symbiotic Samples Taken",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "The Jury & Symbiote - Imprisoned for Science",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Venom - Breakout",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Venom - Symbiotic Achilles Heel",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - Sins of the Future": [
+    [
+      "",
+      "Cannonball - Mutants in Hiding!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Dr. Trask - One Step Closer",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Mystique & Destiny - Assassination Attempt!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Sentinels - Rude Awakening!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Storm - Mutants Neutralized",
+      "Rarity: Rare"
+    ]
+  ],
+  "Mission Event Cards - The Crossing": [
+    [
+      "",
+      "Hawkeye, Vision & Scarlet Witch - Avengers Assemble!",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Iron Man - Heroes Avenge Murder",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Kang - Otherworldly Plot",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Mantis - Time Travelers Vanquished",
+      "Rarity: Rare"
+    ],
+    [
+      "",
+      "Thor - Avengers Attack Headquarters",
+      "Rarity: Rare"
+    ]
+  ],
+  "Gameplay Cards": [
+    [
+      "",
+      "How to Play Event Cards",
+      "Rules Card"
+    ]
+  ]
+}
