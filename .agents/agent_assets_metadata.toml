@@ -2074,3 +2074,17 @@ mtime_ms = 1798739823084
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/203b9896-fa98-4192-9bd6-c1f57e1bdc23/5da54fca-e92e-45f4-8f72-c666435d58e9"
 storage_version_token = "1798739849104726"
 content_type = "text/html"
+
+[[outputs]]
+id = "CRcy1wg8RIHv-X_gqJkLK"
+uri = "file://generated-artifacts/android-apology-preview.html"
+type = "html"
+title = "I’m sorry about the Android upgrade error"
+description = "Unsent email preview rendered from the saved template with the original artwork. Links are disabled."
+logical_id = "48381a39-65cb-4aa3-849f-54f4bf99cacd"
+content_hash = "sha256:37d9a866970aebdc9b4abf76c5edd9b6b5f4d3b1056369d90e674e3022fc9073"
+size = 123458
+mtime_ms = 1798752055180
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/48381a39-65cb-4aa3-849f-54f4bf99cacd/3ac7a442-05f7-4952-83f8-a5b6ce5bd56a"
+storage_version_token = "1798752061252995"
+content_type = "text/html"

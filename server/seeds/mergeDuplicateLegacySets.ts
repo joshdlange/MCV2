@@ -64,7 +64,7 @@ import { isProtectedImageUrl, protectedImageSql } from './protectedCardImages';
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type CardRow = typeof cards.$inferSelect;
 type CardSetRow = typeof cardSets.$inferSelect;
-type ImageTransferMode = 'prefer-curated' | 'missing-only';
+type ImageTransferMode = 'prefer-curated' | 'missing-only' | 'reviewed-separately';
 
 const LOG = '[Legacy Set Merge]';
 
@@ -444,6 +444,7 @@ async function applyPairBatch(
   archiveReason: string,
   imageTransferMode: ImageTransferMode,
   preserveCollectionMetadata: boolean,
+  retainArchivedPriceCache: boolean,
 ): Promise<void> {
   // --- user_collections (unique user_id+card_id; quantities merge) ---
   // Only PowerBlast opts in. Never place absorbed private metadata in survivor
@@ -572,7 +573,7 @@ async function applyPairBatch(
     UPDATE feed_events d SET related_id = p.surv_id
     FROM merge_pairs p
     WHERE d.related_type = 'card' AND d.related_id = p.dup_id`);
-  await tx.execute(sql`DELETE FROM card_price_cache d USING merge_pairs p WHERE d.card_id = p.dup_id`);
+  if (!retainArchivedPriceCache) await tx.execute(sql`DELETE FROM card_price_cache d USING merge_pairs p WHERE d.card_id = p.dup_id`);
 
   // Carry over images when the survivor is missing them. Most legacy merges
   // also prefer a curated duplicate image over a non-curated survivor image,
@@ -587,12 +588,12 @@ async function applyPairBatch(
     ? sql`NULLIF(s.back_image_url, '') IS NULL`
     : sql`(s.back_image_url IS NULL
         OR (${curated('d.back_image_url')} AND NOT ${curated('s.back_image_url')}))`;
-  await tx.execute(sql`
+  if (imageTransferMode !== 'reviewed-separately') await tx.execute(sql`
     UPDATE cards s SET front_image_url = d.front_image_url
     FROM merge_pairs p JOIN cards d ON d.id = p.dup_id
     WHERE s.id = p.surv_id AND NULLIF(d.front_image_url, '') IS NOT NULL
       AND ${frontCanReplace}`);
-  await tx.execute(sql`
+  if (imageTransferMode !== 'reviewed-separately') await tx.execute(sql`
     UPDATE cards s SET back_image_url = d.back_image_url
     FROM merge_pairs p JOIN cards d ON d.id = p.dup_id
     WHERE s.id = p.surv_id AND NULLIF(d.back_image_url, '') IS NOT NULL
@@ -609,7 +610,7 @@ export async function applyCardMergePairs(
   tx: Tx,
   pairs: Array<{ dup: number; surv: number }>,
   archiveReason: string,
-  options: { imageTransferMode?: ImageTransferMode; preserveCollectionMetadata?: boolean } = {},
+  options: { imageTransferMode?: ImageTransferMode; preserveCollectionMetadata?: boolean; retainArchivedPriceCache?: boolean } = {},
 ): Promise<void> {
   if (pairs.length === 0) return;
 
@@ -626,7 +627,7 @@ export async function applyCardMergePairs(
       VALUES ${sql.join(chunk.map((pair) => sql`(${pair.dup}, ${pair.surv})`), sql`, `)}`);
   }
   await applyPairBatch(tx, archiveReason, options.imageTransferMode ?? 'prefer-curated',
-    options.preserveCollectionMetadata ?? false);
+    options.preserveCollectionMetadata ?? false, options.retainArchivedPriceCache ?? false);
 }
 
 /**

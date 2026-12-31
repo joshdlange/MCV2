@@ -936,6 +936,13 @@ server.listen({
         console.error('Empty subset cleanup deferred; review the verified pairs:', error);
       }
 
+      try {
+        const { reconcileAura2025 } = await import("./seeds/reconcileAura2025");
+        await retryCatalogTransaction(async () => { await reconcileAura2025(); });
+      } catch (error) {
+        console.error('Aura reconciliation rolled back; review catalog before retry:', error);
+      }
+
       // Idempotent startup fix: 2026 Topps Chrome Superfractor — merges the 200
       // junk one-card "Superfractor 1/N" subsets into the single canonical
       // Superfractor subset, repointing owned copies (marker-gated, dev + prod).

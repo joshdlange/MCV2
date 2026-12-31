@@ -72,7 +72,7 @@ const REFERENCES = [
   ['card_price_cache', 'card_id'],
 ] as const;
 
-async function readReferences(tx: Tx, ids: number[]) {
+export async function readReferences(tx: Tx, ids: number[]) {
   const result: Record<string, Record<string, unknown>[]> = {};
   if (!ids.length) return result;
   const query = sql.join(REFERENCES.map(([table, column]) => sql`
@@ -90,7 +90,7 @@ async function readReferences(tx: Tx, ids: number[]) {
 
 // Normalize only the allowed folds: owned quantities sum; wishlist/binder/XP
 // membership is a set. All other reference rows and their metadata must survive.
-function referenceSignature(
+export function referenceSignature(
   refs: Awaited<ReturnType<typeof readReferences>>, pairs: Pair[],
 ): string {
   const mapping = new Map(pairs.map(p => [p.dup, p.surv]));

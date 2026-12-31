@@ -35,3 +35,7 @@ Keep signed holograms and small promo runs separate from their regular counterpa
 **Why:** The owner pointed out that the 1991 Impel signed holograms may repeat the regular hologram checklist and promos may only have a few cards. Neither a shared checklist nor a small count establishes duplication.
 
 **How to apply:** Check the signed issue and numbers independently; never infer which subjects were signed from the regular checklist alone.
+
+Treat the owner's Aura Sheet9 as authoritative for 2025 Kakawow Aura. The Legend of Iron Man Gold uses AM-IIGI, not AM-IIG. Iron Man Gold IM-1 through IM-10 and their refractors belong to Topps Chrome.
+**Why:** The owner approved this distinction; the GTS Aura workbook independently confirms the codes. Several misplaced Gold Wave photos showed the same cover under different numbers.
+**How to apply:** Keep these product lines separate and never infer Gold Wave image identity from the source row alone.
