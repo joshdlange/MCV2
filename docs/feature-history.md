@@ -233,3 +233,6 @@ Filled the existing base with six NNO1–NNO6 cards in owner order. Saved orient
 
 ### December 31, 2026 — 1995 Marvel Wallet Cards (development only)
 Populated the existing base subset with NNO1–NNO8, including separate Wolverine 1 and Wolverine 2 entries. Verified all eight cards, conflict rollback, repeat safety, Browse totals and the original thumbnail on the set and subset only. Pending publication.
+
+### December 31, 2026 — 1995 Ziploc Marvel Team-Ups (development only)
+Populated the existing base with cards 1–3 and featured duos in descriptions. Packaging is the set thumbnail. The cropped Hulk and Thing front belongs only to #1. Verified the rows, conflict rollback, repeat safety, Browse and both images. Pending publication.
