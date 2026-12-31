@@ -1,3 +1,4 @@
+import { AndroidCheckout } from "./AndroidCheckout";
 import { WebBilling } from "./WebBilling";
 import { useState, useEffect } from "react";
 import { SIDE_KICK_CARD_LIMIT } from "@shared/schema";
@@ -56,9 +57,10 @@ const DEFAULT_UPGRADE_FEATURES: UpgradeFeature[] = [
 ];
 
 export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, description, features }: UpgradeModalProps) {
+  const androidActive = useAppStore(s => s.currentUser?.plan === 'SUPER_HERO') && Capacitor.getPlatform() === 'android';
   useEffect(() => {
-    if (isOpen && currentPlan === 'SUPER_HERO') onClose();
-  }, [isOpen, currentPlan, onClose]);
+    if (isOpen && (currentPlan === 'SUPER_HERO' || androidActive)) onClose();
+  }, [isOpen, currentPlan, androidActive, onClose]);
   const [isLoading, setIsLoading] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [iapReadiness, setIapReadiness] = useState<AppleIAPReadiness>(getAppleIAPReadiness());
@@ -246,13 +248,7 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
       return;
     }
 
-    // ── Android: open web subscribe ─────────────────────────────────────────
-    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
-      window.open('https://app.marvelcardvault.com/subscribe', '_system');
-      return;
-    }
-
-    // Browser checkout is handled by the shared plan selector below.
+    // Browser and Android checkout have separate controls below.
   };
 
   // ── Restore purchases (RevenueCat) ──────────────────────────────────────────
@@ -470,7 +466,9 @@ export function UpgradeModal({ isOpen, onClose, currentPlan, trigger, title, des
             </div>
           </div>
 
-          {!Capacitor.isNativePlatform() ? <WebBilling onClick={()=>trackEvent('upgrade_clicked')}/> : <div className="space-y-2">
+          {!Capacitor.isNativePlatform() ? <WebBilling onClick={()=>trackEvent('upgrade_clicked')}/> : getPlatform() === 'android' ? (
+            <AndroidCheckout key={user?.uid} onStart={() => trackEvent('upgrade_clicked')} />
+          ) : <div className="space-y-2">
             <Button
               onClick={handleUpgrade}
               disabled={iapButtonDisabled}

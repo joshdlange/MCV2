@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Capacitor } from '@capacitor/core';
 
 export interface SubscriptionStatus {
   plan: string;
@@ -18,10 +17,6 @@ export function useSubscription() {
 
   const createCheckoutSession = useMutation({
     mutationFn: async () => {
-      if (Capacitor.isNativePlatform()) {
-        window.open('https://app.marvelcardvault.com/subscribe', '_system');
-        return null;
-      }
       return {url:"/subscribe"};
     },
     onSuccess: (data) => {
