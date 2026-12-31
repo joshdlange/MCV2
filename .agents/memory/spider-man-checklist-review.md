@@ -9,3 +9,7 @@ Questionable legacy entries should be separated into clearly labeled review subs
 **Why:** The owner explicitly chose “Separate for review” after learning that collectors owned entries matching a different year's checklist and a sealed-box entry.
 
 **How to apply:** Keep review entries outside these official checklists. Do not guess a different year's physical parallel from a matching number/name; establish the actual card identity before any later relocation or merge.
+
+1997 Fleer Spider-Man: “fill in the empty base, plus put a subset called Blue foil.”
+**Why:** The owner reiterated Fleer specifically after being told of the similar Ultra listings.
+**How to apply:** Treat Fleer and Ultra as separate; matching titles and numbers do not authorize a merge or moving artwork.
