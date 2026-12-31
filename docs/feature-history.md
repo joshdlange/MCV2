@@ -266,3 +266,6 @@ Matched 264 of 457 supplied entries, including the existing unnumbered Adam Fiel
 
 ### December 31, 2026 — 2010 Upper Deck Iron Man 2 (development only)
 Added Base #1–55, Behind the Scenes #56–75 and sketch artists #2–152 from the supplied CSV. Matched Irma Ahmed to the existing NNO sketch and actor die-cuts to AH1–AH9. Verified all 44 original records unchanged, 226 additions with notes, 270 entries across eight Browse subsets, drift rejection, repeat safety and release bundle inclusion. Pending publication.
+
+### December 31, 2026 — 2003 Topps X2: X-Men United (development only)
+Verified all 103 CSV entries in six subsets: 72 Base, nine additional autographs and two additional costume cards. Kept existing NNO entries and continued at NNO2 in each subset. Preserved 20 IDs and changed only the requested fronts (Foil #9, Clear C1, Memorabilia NNO); recorded prior URLs in admin audit logs. Verified image drift rollback, repeat safety, Browse totals, asset delivery and release bundle inclusion. Pending publication.
