@@ -67,6 +67,10 @@ export const VAULT_COVERS: VaultCover[] = [
   { id: "lunar-vengeance", name: "Lunar Vengeance", description: "A white cloak in the moonlight.", level: 28, active: true, focal: "56% 44%" },
   { id: "microflight", name: "Microflight", description: "Golden wings in flight.", level: 29, active: true, focal: "76% 43%" },
   { id: "x-gene", name: "X-Gene", description: "A glowing red X.", level: 30, active: true, focal: "53% 50%" },
+  { id: "x-jacket", name: "X-Jacket", description: "A gold X stitched onto worn leather.", level: 31, active: true, focal: "61% 64%" },
+  { id: "colossus", name: "Colossus", description: "A steel fist raised against the sparks.", level: 32, active: true, focal: "70% 50%" },
+  { id: "bamf", name: "BAMF!", description: "A blue tail poised in the shadows.", level: 33, active: true, focal: "55% 69%" },
+  { id: "daily-bugle", name: "Daily Bugle", description: "Octavius strikes again on the front page.", level: 34, active: true, focal: "57% 42%" },
 
   // Standalone artwork, in supplied order. Neither group is an XP unlock.
   { id: "magnetic-dominion", name: "Magnetic Dominion", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 101, active: true, focal: "78% 50%" },
@@ -91,6 +95,8 @@ export const VAULT_COVERS: VaultCover[] = [
 
   { id: "see-no-evil", name: "See no Evil", description: "Free for everyone.", level: 1, unlock: "free", order: 120, active: true, focal: "57% 45%" },
   { id: "no-mercy", name: "No Mercy", description: "Exclusive to the SUPER_HERO Cover Pack.", level: 1, unlock: "super_hero", order: 121, active: true, focal: "59% 55%" },
+  { id: "magnetos-last-stand", name: "Magneto’s Last Stand", description: "Free for everyone.", level: 1, unlock: "free", order: 122, active: true, focal: "54% 54%" },
+  { id: "sentinel-down", name: "Sentinel Down", description: "Free for everyone.", level: 1, unlock: "free", order: 123, active: true, focal: "49% 45%" },
 
   // Color covers — free for every collector after their first card.
   { id: "color-gamma-green", name: "Gamma Green", description: "Bold radioactive green.", level: 1, unlock: "first_card", active: true, swatch: color("#052e16", "#16a34a") },

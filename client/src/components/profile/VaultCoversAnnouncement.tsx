@@ -92,10 +92,10 @@ export function VaultCoversAnnouncement() {
           <DialogHeader>
             <DialogTitle className="text-xl font-black text-white flex items-center gap-2">
               <span className="bg-yellow-400 text-yellow-950 text-[10px] font-black px-1.5 py-0.5 rounded">NEW</span>
-              26 new Vault Covers
+              Explore Vault Covers
             </DialogTitle>
             <DialogDescription className="text-zinc-300">
-              Try 8 free designs, earn 5 more at levels 26–30, or preview 13 exclusives in the SUPER_HERO Cover Pack.
+              Try 10 free designs, earn covers through Level 34, or preview 13 exclusives in the SUPER_HERO Cover Pack.
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm text-zinc-300 flex items-start gap-2">

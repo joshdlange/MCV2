@@ -2088,3 +2088,17 @@ mtime_ms = 1798752055180
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/48381a39-65cb-4aa3-849f-54f4bf99cacd/3ac7a442-05f7-4952-83f8-a5b6ce5bd56a"
 storage_version_token = "1798752061252995"
 content_type = "text/html"
+
+[[outputs]]
+id = "M2ImHpdN6mVXSw6XaIQdX"
+uri = "file://generated-artifacts/vault-covers-31-34.jpg"
+type = "image"
+title = "Six new Vault Covers"
+description = "Gallery thumbnails with Free and Level 31–34 assignments."
+logical_id = "0e3f3a76-1bb1-4de7-882e-b6377ca921aa"
+content_hash = "sha256:e4d6ce09f0d9491efadb31e4a836fcbd70874be20081dac8298021462fb23625"
+size = 139185
+mtime_ms = 1798756598669
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de1a3664-4e91-4991-91e8-ce9ebee1f902/0e3f3a76-1bb1-4de7-882e-b6377ca921aa/7c1ebd51-5aa5-4606-ad08-d481fb4d3be3"
+storage_version_token = "1798756606012139"
+content_type = "image/jpeg"

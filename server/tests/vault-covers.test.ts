@@ -206,10 +206,10 @@ test('free art needs no card, the 13-cover pack follows the owner plan, and neit
   const state = await getVaultCoverState(id);
   const free = state.covers.filter(c=>c.unlock==='free');
   const pack = state.covers.filter(c=>c.unlock==='super_hero');
-  assert.equal(free.length,8);
+  assert.equal(free.length,10);
   assert.equal(pack.length,13);
-  assert.equal(state.totalCount,30);
-  assert.equal(coversUnlockedBetween(1,50).length,29);
+  assert.equal(state.totalCount,34);
+  assert.equal(coversUnlockedBetween(1,50).length,33);
   assert.ok(free.every(c=>c.unlocked));
   assert.ok(pack.every(c=>!c.unlocked));
   for (const c of free) assert.equal(await selectVaultCover(id,c.id),c.id);
@@ -230,15 +230,15 @@ test('free art needs no card, the 13-cover pack follows the owner plan, and neit
   assert.equal((await coverNotifications(id)).length,0);
 });
 
-test('levels 26–30 auto-qualify existing collectors without a notification backlog', async () => {
-  const rewards = coversUnlockedBetween(25, 30);
-  assert.deepEqual(rewards.map(c => c.name), ['Hell’s Kitchen', 'King of Atlantis', 'Lunar Vengeance', 'Microflight', 'X-Gene']);
-  for (let level = 25; level <= 30; level++) {
+test('levels 26–34 auto-qualify existing collectors without a notification backlog', async () => {
+  const rewards = coversUnlockedBetween(25, 34);
+  assert.deepEqual(rewards.map(c => c.name), ['Hell’s Kitchen', 'King of Atlantis', 'Lunar Vengeance', 'Microflight', 'X-Gene', 'X-Jacket', 'Colossus', 'BAMF!', 'Daily Bugle']);
+  for (let level = 25; level <= 34; level++) {
     const id = await createUser();
     await giveXp(id, xpForLevel(level));
     const state = await getVaultCoverState(id);
     assert.equal(state.unlockedCount, level);
-    assert.equal(state.nextUnlock?.level, level === 30 ? undefined : level + 1);
+    assert.equal(state.nextUnlock?.level, level === 34 ? undefined : level + 1);
     assert.equal(await selectVaultCover(id, 'see-no-evil'), 'see-no-evil');
     await assert.rejects(selectVaultCover(id, 'no-mercy'), (e: any) => e.status === 403);
     for (const reward of rewards) {
