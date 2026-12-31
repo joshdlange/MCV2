@@ -239,3 +239,6 @@ Populated the existing base with cards 1–3 and featured duos in descriptions. 
 
 ### December 31, 2026 — 2001 Marvel Masterprints (development only)
 One parent with Series 1 (12), Series 2 (12) and Promo Cards (4), each restarting at NNO1. Reused both base subset IDs, archived the redundant parent and preserved old Browse links. The Avengers is the main and Series 1 thumbnail and NNO9 front. Nick Fury is the Series 2 thumbnail and NNO6 front. Verified empty and partially populated imports, conflict rollback, repeat safety, artist and distribution details, Browse and image delivery. Pending publication.
+
+### December 31, 2026 — 2015 Marvel Animated Guardians of the Galaxy (development only)
+Added NNO1–NNO6 with spotlight details. Verified the six-back photo as the main and base thumbnail, and the cropped, straightened Rocket Raccoon front on NNO4 only. Checked Browse counts, asset delivery, conflict rollback and repeat safety. Pending publication.
