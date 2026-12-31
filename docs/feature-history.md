@@ -227,3 +227,6 @@ Filled the existing base subset with NNO1–NNO4 in owner order. Front character
 
 ### December 31, 2026 — 1991 Comic Images Marvel Comics Jim Lee II (development only)
 Reused the empty 1991 base listing. Matched all 46 CSV names; numbers 1–45 plus the final cover card recorded as NNO per the supplied image label. Used the box as the thumbnail and the Doctor Doom pack artwork only for the NNO front. Verified lossless images, Browse counts, repeat safety and conflict rollback. Pending publication.
+
+### December 31, 2026 — 1994 Crunch 'N Munch Marvel Super Heroes (development only)
+Filled the existing base with six NNO1–NNO6 cards in owner order. Saved orientation notes, shared the promo poster across set thumbnails and used the Wolverine front on NNO6 only. Verified both lossless assets in preview, all six entries, repeat safety, rollback on drift and unchanged 1993 cards. Pending publication.
