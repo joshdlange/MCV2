@@ -4,7 +4,7 @@ import { cards, cardSets, mainSets } from '../../shared/schema';
 
 const marker = 'owner_marvel_cyber_base_2020';
 const slug = '2020-upper-deck-marvel-cyber';
-const thumbnail = '/2020-marvel-cyber-cover.webp';
+const thumbnail = '/2020-marvel-cyber-pack.png';
 // Printed card numbers are binary, not decimal. Confirmed against
 // https://www.tcdb.com/Checklist.cfm/sid/239996/2020-Upper-Deck-Marvel-Cyber
 const checklist = [

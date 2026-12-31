@@ -815,8 +815,9 @@ server.listen({
       await retryCatalogTransaction(async () => { await populateAnimatedGuardians2015(); });
       const { populateMarvelCyber2020 } = await import("./seeds/populateMarvelCyber2020");
       await retryCatalogTransaction(async () => { await populateMarvelCyber2020(); });
-      const { finishEmptyListings2026 } = await import("./seeds/finishEmptyListings2026");
+      const { finishEmptyListings2026, archiveQuantumania2024 } = await import("./seeds/finishEmptyListings2026");
       await retryCatalogTransaction(async () => { await finishEmptyListings2026(); });
+      await retryCatalogTransaction(async () => { await archiveQuantumania2024(); });
       // Owner checklist: 2002 Topps Spider-Man base #81–100 (runs before the
       // Spider-Man checklist repair, which now expects all 100).
       const { addTopps2002SpiderManBase81to100 } = await import('./seeds/addTopps2002SpiderManBase81to100');
