@@ -13963,7 +13963,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
     if (deployedBilling()) {
       void import("./jobs/androidUpgradeApology")
         .then(({ onAndroidFixPublished }) => onAndroidFixPublished(stripe))
-        .catch(() => console.error("[Android checkout apology] Release, offer or delivery check failed. Review email logs."));
+        .catch(() => console.error("[Android checkout apology] Startup or public release check failed. Review email logs."));
     }
   } else {
     console.log('📧 Scheduled email/reconcile crons SKIPPED (dev workspace — production deployment only)');

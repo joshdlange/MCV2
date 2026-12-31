@@ -14,3 +14,6 @@ would silently accept an unrestricted offer.
 **How to apply:** When validating a product-limited coupon, retrieve it with
 `expand: ["applies_to"]` and verify the expected product ID is present before
 enabling or emailing its promotion codes.
+Check first-transaction restrictions separately from product and discount validity. WNFREE3 was first-transaction-only in live Stripe; reverify before promising a discount.
+**Why:** A blanket rejection blocked eligible new collectors, while a free plan alone cannot rule out prior Stripe activity.
+**How to apply:** Verify against the checkout customer lookup and linked account, hold ambiguous histories for review, and confirm campaign outcomes against distinct provider delivery events rather than successful startup or send acceptance.

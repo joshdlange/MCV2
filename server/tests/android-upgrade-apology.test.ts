@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { pool } from "../db";
 import {
   apologyJob,
+  runApologyBatch,
+  checkApologyDelivery,
   sendApology,
   verifyApologyOffer,
   onAndroidFixPublished,
@@ -18,7 +20,7 @@ test("verify active full three-month offer, product and sufficient remaining red
     livemode: true,
     active: true,
     code: "WNFREE3",
-    restrictions: {},
+    restrictions: {first_time_transaction:true},
     coupon: { id: "test" },
     max_redemptions: 6,
     times_redeemed: 1,
@@ -63,7 +65,7 @@ test("verify active full three-month offer, product and sufficient remaining red
   c.percent_off = 100;
   assert.equal(await verifyApologyOffer(stripe, 5), false);
 });
-test("isolated incident: five eligible, no expansion, no repeat on overlap or restart", async () => {
+test("isolated incident: four eligible, no expansion, no repeat on overlap or restart", async () => {
   const dbUrl = new URL(pool.options.connectionString!);
   assert.equal(dbUrl.hostname, "127.0.0.1");
   assert.equal(dbUrl.port, "54926");
@@ -74,24 +76,44 @@ test("isolated incident: five eligible, no expansion, no repeat on overlap or re
       insert into analytics_events(user_id,event_type,platform,created_at) values(${id},'upgrade_clicked','android','2026-12-30');
       insert into email_logs(user_id,email,template,subject,job_name) values(${id},'${id}@example.invalid','test','test','campaign-christmas-2026')`);
   }
+  const stripe:any = {customers:{list:async()=>({data:[],has_more:false})}};
+  const attempt = (id:number) => sendApology({id,email:`${id}@example.invalid`},stripe,send);
   const inbox: any[] = [];
   const send = async (msg: any) => {
     inbox.push(msg);
     return "fake-" + inbox.length;
   };
   await q(
-    "insert into email_events(provider_message_id,event_type,email) values('fake','bounced','1972@example.invalid')",
+    "insert into email_events(provider_message_id,event_type,email) values('fake','bounced','3249@example.invalid')",
   );
-  assert.equal(await sendApology(1972, send), "skipped");
+  assert.equal(await attempt(3249), "skipped");
   await q("delete from email_events where provider_message_id='fake'");
-  await q("update users set plan='SUPER_HERO' where id=1972");
-  assert.equal(await sendApology(1972, send), "skipped");
-  await q("update users set plan='SIDE_KICK' where id=1972");
-  await Promise.all([...ids, ...ids].map((id) => sendApology(id, send)));
-  assert.equal(inbox.length, 5);
-  assert.equal(new Set(inbox.map((m) => m.to)).size, 5);
-  assert.ok(!inbox.some((m) => m.to.startsWith("9999")));
-  assert.equal(await sendApology(1972, send), "skipped");
+  await q("update users set plan='SUPER_HERO' where id=3249");
+  assert.equal(await attempt(3249), "skipped");
+  await q("update users set plan='SIDE_KICK' where id=3249");
+  await q("update users set stripe_customer_id='linked' where id=3249");
+  assert.equal(await attempt(3249), "skipped");
+  await q("update users set stripe_customer_id=null where id=3249");
+  stripe.customers.list=async()=>({data:[{}],has_more:false});
+  assert.equal(await attempt(3249), "history-review");
+  stripe.customers.list=async()=>{throw Error("timeout")};
+  await assert.rejects(attempt(3249));
+  stripe.customers.list=async()=>({data:[],has_more:false});
+  assert.equal(await sendApology({id:3249,email:"changed@example.invalid"},stripe,send),"skipped");
+  await Promise.all([...ids, ...ids].map(attempt));
+  assert.equal(inbox.length, 4);
+  assert.equal(new Set(inbox.map((m) => m.to)).size, 4);
+  assert.ok(!inbox.some((m) => /^(9999|1972)@/.test(m.to)));
+  const noWait = async()=>{};
+  assert.equal(await runApologyBatch(stripe,send,noWait),false);
+  assert.equal((await q("select * from startup_migrations")).rowCount,0);
+  await q("insert into email_events(provider_message_id,event_type,email) select provider_message_id,'delivered',email from email_logs where status='sent'");
+  assert.equal(await runApologyBatch(stripe,send,noWait),true);
+  assert.equal((await q("select * from startup_migrations")).rowCount,1);
+  await q("insert into email_events(provider_message_id,event_type) values('fake-1','bounced')");
+  assert.equal((await checkApologyDelivery()).confirmed,false);
+  assert.equal(inbox.length,4);
+  assert.equal(await attempt(3249), "skipped");
   for (const msg of inbox) {
     assert.match(msg.html, /email-hero-upgrade.jpg/);
     assert.match(msg.html, /WNFREE3/);
@@ -108,11 +130,21 @@ test("isolated incident: five eligible, no expansion, no repeat on overlap or re
         [apologyJob],
       )
     ).rowCount,
-    5,
+    4,
   );
   assert.equal(
     (await q("select marketing_opt_in from users where id=3249")).rows[0]
       .marketing_opt_in,
     false,
   );
+});
+
+test("ambiguous provider error keeps the claim and cannot send twice",async()=>{
+  const url=new URL(pool.options.connectionString!);
+  assert.equal(url.hostname,"127.0.0.1");assert.equal(url.port,"54926");
+  await pool.query("delete from email_events;delete from email_logs where user_id=3249");
+  let calls=0;
+  const attempt=()=>sendApology({id:3249,email:"3249@example.invalid"},{customers:{list:async()=>({data:[],has_more:false})}} as any,async()=>{calls++;throw Error("timeout")});
+  assert.equal(await attempt(),"failed");assert.equal(await attempt(),"skipped");assert.equal(calls,1);
+  await pool.end();
 });
