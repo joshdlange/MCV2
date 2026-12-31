@@ -6,6 +6,7 @@ import { db } from "./db";
 import { storage } from "./storage";
 import {
   bypassEnabled,
+  canInvite,
   changeTrust,
   choosePledge,
   conflict,
@@ -30,12 +31,24 @@ export function registerPhotoTrust(app: Express, auth: RequestHandler) {
       }
     };
   const state = async (req: any) => {
+    if (req.method === "GET" && req.query.prompt === "1") {
+      // Avoid the history calculation for accounts that cannot have an invitation.
+      if (!liveEnabled() || !bypassEnabled() || req.user.isAdmin) return { invite: false, paused: true };
+      const candidate = await db.execute(sql`select 1 from pending_card_images p
+        where p.user_id=${req.user.id} and p.status='approved'
+        and not exists(select 1 from photo_controls c where c.user_id=${req.user.id}
+          and (c.restricted or c.pledge='defer' or (c.pledge='accept' and exists
+            (select 1 from users u where u.id=c.user_id and u.trusted_uploader))))
+        limit 1 offset 29`);
+      if (!candidate.rows.length) return { invite: false };
+    }
     const s = await photoState(db, req.user.id);
     return {
       count: Math.min(30, s.n),
       trusted: s.trusted,
       active: s.is_admin || (s.trusted && bypassEnabled()),
-      invite: !!(s.eligible && s.earned_at && s.is_active && liveEnabled() && bypassEnabled()),
+      invite: canInvite(s),
+      earned: !!s.earned_at,
       deferred: s.pledge === "defer",
     };
   };

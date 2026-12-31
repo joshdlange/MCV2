@@ -1280,7 +1280,7 @@ export default function Social() {
                         <BadgeIcon name={badge.name} iconUrl={badge.iconUrl} rarity={(badge.rarity || "bronze").toLowerCase()} size="md" />
                       </span>
                       <span className="cc-locked__name flex items-center gap-1"><Lock className="w-3 h-3 shrink-0" aria-hidden="true" />{badge.name}</span>
-                      {badge.unlockHint && <span className="cc-locked__hint">{badge.unlockHint}</span>}
+                      {badge.unlockHint && <span className="cc-locked__hint">{badge.name === "Picture Perfect" ? "30 approved submissions + trusted uploader pledge" : badge.unlockHint}</span>}
                     </button>
                   ))}
                 </div>
@@ -1809,7 +1809,7 @@ export default function Social() {
                     <span className="font-medium text-sm">How to Unlock</span>
                   </div>
                   <p className="text-amber-700 dark:text-amber-300 text-sm">
-                    {selectedBadge.badge.unlockHint || 'Keep exploring to discover how to unlock this power!'}
+                    {selectedBadge.badge.name === "Picture Perfect" ? "Get 30 distinct card photo submissions manually approved, then accept the trusted uploader pledge." : selectedBadge.badge.unlockHint || 'Keep exploring to discover how to unlock this power!'}
                   </p>
                 </div>
               ) : (

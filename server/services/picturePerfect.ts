@@ -139,7 +139,7 @@ export async function photoState(tx: Executor, id: number) {
     n: Number(row.n),
     review,
     eligible:
-      Number(row.n) >= 30 && !row.trusted && !row.is_admin && !row.restricted && !row.uncertain && !review,
+      Number(row.n) >= 30 && (!row.trusted || !row.earned_at) && !row.is_admin && !row.restricted && !row.uncertain && !review,
   };
 }
 
@@ -148,66 +148,57 @@ async function audit(tx: Executor, id: number, actor: number | null, action: str
     values(${actor},'user',${id},${action},${JSON.stringify(notes)})`);
 }
 
-// Approval has already committed. A crash or reward failure leaves durable evidence
-// for an explicitly authorized quiet reconciliation.
-export async function qualify(id: number, trigger?: number) {
-  const retro = trigger === undefined;
-  if (retro ? process.env.PICTURE_HISTORY_ENABLED !== "true" : !liveEnabled())
-    throw Error("Qualification disabled");
-  const outcome = await db.transaction(async (tx) => {
+type PhotoState = Awaited<ReturnType<typeof photoState>>;
+export function canInvite(s: PhotoState) {
+  return !!(liveEnabled() && bypassEnabled() && s.eligible && s.badge && s.is_active &&
+    s.requirement === picture.requirement && s.points === picture.points && s.rarity === picture.rarity);
+}
+
+async function awardAccepted(tx: Executor, id: number, s: PhotoState, retro: boolean) {
+  if (s.earned_at) return false;
+  if (!s.badge || !s.is_active || s.points !== picture.points ||
+      s.requirement !== picture.requirement || s.rarity !== picture.rarity)
+    throw Error("Missing or mismatched badge");
+  if (!(await badgeService.insertAward(tx, id, Number(s.badge), retro))) return false;
+  await audit(tx, id, null, "picture_perfect", {
+    count: s.n, threshold: s.threshold, retro, points: s.points, source: "pledge",
+  });
+  return true;
+}
+
+// A history run can repair a missing award, never substitute for consent.
+export async function qualify(id: number) {
+  if (process.env.PICTURE_HISTORY_ENABLED !== "true") throw Error("History disabled");
+  return db.transaction(async tx => {
     await lockCollector(tx, id);
     const s = await photoState(tx, id);
-    if (s.n < 30 || s.earned_at) return s.earned_at ? "existing" : "below";
-    // A later approval must not silently activate historical awards. Missed crossings use the quiet recovery command.
-    if (!retro && s.threshold !== trigger) return "historical";
-    if (
-      !s.badge ||
-      !s.is_active ||
-      s.points !== picture.points ||
-      s.requirement !== picture.requirement ||
-      s.rarity !== picture.rarity
-    )
-      throw Error("Missing or mismatched badge");
-    if (!(await badgeService.insertAward(tx, id, Number(s.badge), retro))) return "existing";
-    await audit(tx, id, null, "picture_perfect", {
-      count: s.n,
-      trigger,
-      threshold: s.threshold,
-      retro,
-      points: s.points,
-      restricted: s.restricted,
-      uncertain: s.uncertain,
-    });
-    return "awarded";
+    if (s.earned_at) return "existing" as const;
+    if (s.n < 30 || s.review) return "below" as const;
+    if (s.pledge !== "accept" || !s.pledge_at) return "historical" as const;
+    return await awardAccepted(tx, id, s, true) ? "awarded" as const : "existing" as const;
   });
-  if (!retro && outcome === "awarded") {
-    await notificationService
-      .createBadgeNotification(id, picture.name, picture.rarity)
-      .catch(() => console.warn("[Picture] notification unavailable", id));
-  }
-  return outcome;
 }
 
 export async function choosePledge(id: number, choice: "accept" | "defer") {
   if (!liveEnabled() || !bypassEnabled() || !["accept", "defer"].includes(choice))
     throw conflict("Invitation unavailable");
-  await db.transaction(async (tx) => {
+  const awarded = await db.transaction(async tx => {
     await lockCollector(tx, id);
     const s = await photoState(tx, id);
-    if (!s.eligible || !s.earned_at || !s.is_active || s.requirement !== picture.requirement)
-      throw conflict("Invitation unavailable");
+    if (!canInvite(s)) throw conflict("Invitation unavailable");
     const accept = choice === "accept";
     await tx.execute(sql`insert into photo_controls(user_id,pledge,pledge_at) values(${id},${choice},now())
       on conflict(user_id) do update set pledge=excluded.pledge,pledge_at=now()`);
-    if (accept) {
+    if (accept && !s.trusted) {
       await tx.execute(sql`update users set trusted_uploader=true where id=${id}`);
-      await tx.execute(
-        sql`update photo_controls set grant_source='pledge',granted_at=now() where user_id=${id}`,
-      );
+      await tx.execute(sql`update photo_controls set grant_source='pledge',granted_at=now() where user_id=${id}`);
     }
-    await audit(tx, id, null, "photo_pledge", { choice, version: 1, count: s.n });
+    await audit(tx, id, null, "photo_pledge", { choice, version: 2, count: s.n });
+    return accept && await awardAccepted(tx, id, s, false);
   });
   invalidateUserById(id);
+  if (awarded) await notificationService.createBadgeNotification(id, picture.name, picture.rarity)
+    .catch(() => console.warn("[Picture] notification unavailable", id));
 }
 
 export type TrustAction = "grant" | "revoke" | "restore" | "clear";

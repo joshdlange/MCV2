@@ -1,5 +1,5 @@
 import { isDevScanVisualEnabled } from "./devScanVisual";
-import { liveEnabled, lockCollector, qualify, requireReviewer } from "./picturePerfect";
+import { lockCollector, requireReviewer } from "./picturePerfect";
 import { and, eq, isNull } from "drizzle-orm";
 import { adminAuditLogs, cards, pendingCardImages, users } from "../../shared/schema";
 import { db } from "../db";
@@ -117,18 +117,8 @@ export async function approvePhoto(
       });
       return updated;
     });
-    // After commit, a reward error must never remove an already-published image.
+    // The durable approval makes the pledge available. Only acceptance grants the badge.
     imported = undefined;
-    if (
-      liveEnabled() &&
-      reviewMethod === method &&
-      pending.userId !== adminId &&
-      ["manual_upload", "scan_to_add"].includes(pending.source)
-    ) {
-      await qualify(pending.userId, imageId).catch(() =>
-        console.warn("[Picture] retry required", pending.userId, imageId),
-      );
-    }
     return result;
   } catch (error) {
     if (imported?.publicId) await deleteImageAdminUpload(imported.publicId);

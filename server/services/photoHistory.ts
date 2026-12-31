@@ -21,7 +21,7 @@ export async function historyPage(after = 0, apply = false, size = 25) {
     return states;
   });
   const count = (test: (s: (typeof page)[number]) => unknown) => page.filter(test).length;
-  const awards = count((s) => s.n >= 30 && !s.earned_at);
+  const awards = count((s) => s.n >= 30 && !s.earned_at && !s.review && s.pledge === "accept" && !!s.pledge_at);
   const summary = {
     contributors: count((s) => s.n > 0),
     qualified: count((s) => s.n >= 30),

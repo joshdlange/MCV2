@@ -1,3 +1,4 @@
+import { PicturePerfect } from "@/components/badges/PicturePerfect";
 import { giftEnd } from '@shared/holiday';
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { MarketUpgradeHost } from "@/components/subscription/market-upgrade-host";
@@ -378,6 +379,7 @@ function AuthenticatedApp() {
       <HeardAboutPrompt />
       <VaultCoversAnnouncement />
       <EmailChoicePrompt />
+      <PicturePerfect key={user.uid} account={user.uid} prompt />
       <AppLayout>
         <AppRoutes />
       </AppLayout>

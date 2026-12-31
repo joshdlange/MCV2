@@ -198,9 +198,10 @@ test(
       assert.ok((await row(a)).back_image_url);
       assert.equal((await call(1, queue + a + "/reject", {})).status, 400);
       const xp = await computeUserXp(3);
-      assert.equal(xp.badgeXp, 250);
+      assert.equal(xp.badgeXp, 0);
+      assert.equal((await call(3, pp + "?prompt=1")).data.invite, true);
       assert.equal(xp.imageXp, 345);
-      assert.equal((await q("select 1 from notifications where user_id=3")).length, 1);
+      assert.equal((await q("select 1 from notifications where user_id=3")).length, 0);
       assert.equal((await q("select 1 from xp_events where user_id=3")).length, 0);
     });
     await t.test(
@@ -219,7 +220,8 @@ test(
         assert.equal((await row(report)).status, "pending");
         await approvePhoto(report, 1, "single");
         assert.equal((await state(4)).n, 31);
-        assert.equal((await computeUserXp(4)).badgeXp, 250);
+        assert.equal((await computeUserXp(4)).badgeXp, 0);
+        assert.equal((await call(4, pp + "?prompt=1")).data.invite, true);
       },
     );
     await t.test("defer, reopen and accept; old queue and occupied slots untouched", async () => {
@@ -227,7 +229,14 @@ test(
       assert.equal((await call(3, pp, { choice: "defer" })).data.deferred, true);
       assert.equal((await call(3, pp)).data.invite, true);
       assert.equal((await state(3)).trusted, false);
-      assert.equal((await call(3, pp, { choice: "accept" })).data.active, true);
+      assert.equal((await call(3, pp + "?prompt=1")).data.invite, false);
+      assert.equal((await state(3)).earned_at, null);
+      const race = await Promise.all([call(3, pp, { choice: "accept" }), call(3, pp, { choice: "accept" })]);
+      assert.deepEqual(race.map(r=>r.status).sort(), [200,409]);
+      assert.equal(race.find(r=>r.status===200)?.data.active, true);
+      assert.equal((await call(3, pp + "?prompt=1")).data.invite, false);
+      assert.equal((await computeUserXp(3)).badgeXp, 250);
+      assert.equal((await q("select 1 from notifications where user_id=3")).length, 1);
       assert.equal((await row(p)).status, "pending");
       assert.equal((await upload(3, 38)).skipsQueue, true);
       assert.equal((await upload(3, 38)).skipsQueue, false);
@@ -299,12 +308,12 @@ test(
         assert.equal((await state(11)).n, 30);
         const before = await historyPage();
         console.log("fixture dry run", before.summary);
-        assert.equal(before.summary.awards, 4);
-        assert.equal(before.summary.xp, 1000);
+        assert.equal(before.summary.awards, 0);
+        assert.equal(before.summary.xp, 0);
         assert.equal(before.summary.trustedBelow, 1);
         assert.equal(before.summary.restrictedQualified, 1);
         assert.equal(before.summary.uncertain, 1);
-        assert.equal(before.summary.invitations, 2);
+        assert.equal(before.summary.invitations, 3);
         assert.equal(before.summary.grants, 0);
         await changeTrust(11, 1, "revoke");
         const page = await historyPage(0, true, 5);
@@ -317,7 +326,12 @@ test(
         assert.equal((await state(10)).restricted, true);
         assert.equal((await state(11)).trusted, false);
         assert.equal((await q("select * from notifications where user_id>=7")).length, 0);
-        assert.equal((await q("select * from user_badges where user_id>=7 and retro")).length, 4);
+        assert.equal((await q("select * from user_badges where user_id>=7 and retro")).length, 0);
+        assert.equal((await call(8, pp + "?prompt=1")).data.invite, true);
+        await choosePledge(8, "accept");
+        assert.equal((await state(8)).grant_source, null);
+        assert.equal((await computeUserXp(8)).badgeXp, 250);
+        assert.equal((await call(9, pp + "?prompt=1")).data.invite, false);
         await changeTrust(9, 1, "clear");
         assert.equal((await state(9)).eligible, true);
         process.env.PICTURE_PERFECT_ENABLED = "false";
@@ -337,10 +351,14 @@ test(
           await approvePhoto(p, 1, "single");
           assert.equal((await row(p)).status, "approved");
           assert.equal((await state(12)).earned_at, null);
-          assert.equal((await historyPage(11, true)).results.failed, 1);
+          await assert.rejects(choosePledge(12, "accept"));
+          assert.equal((await state(12)).trusted, false);
+          assert.equal((await state(12)).pledge, null);
+          assert.equal((await state(12)).earned_at, null);
         } finally {
           await q("alter table admin_audit_logs drop constraint fixture_failure");
         }
+        await choosePledge(12,"accept");
         await Promise.all([
           historyPage(11, true),
           qualify(12),
@@ -371,13 +389,13 @@ test(
         const s = await state(14);
         assert.equal(s.n, 30);
         assert.equal(s.ambiguous, 2);
-        assert.equal((await historyPage(13, true)).results.awarded, 1);
+        assert.equal((await historyPage(13, true)).results.awarded, 0);
         assert.equal((await state(14)).trusted, false);
         assert.equal((await historyPage(13, true)).results.awarded, 0);
       },
     );
     await t.test(
-      "30th single approval earns exactly once; invite acceptance cannot undo concurrent revocation",
+      "30th single approval invites without awarding; invite acceptance cannot undo concurrent revocation",
       async () => {
         await seed(15, 29);
         const p = await pending(15, 61);
@@ -387,18 +405,18 @@ test(
         ]);
         assert.equal(r.filter((x) => x.status === 200).length, 1);
         assert.equal((await state(15)).n, 30);
-        assert.equal((await computeUserXp(15)).badgeXp, 250);
+        assert.equal((await computeUserXp(15)).badgeXp, 0);
         await Promise.allSettled([changeTrust(15, 1, "revoke"), choosePledge(15, "accept")]);
         assert.equal((await state(15)).restricted, true);
         assert.equal((await state(15)).trusted, false);
         await approvePhoto(await pending(15, 62), 1, "bulk");
         assert.equal((await state(15)).n, 31);
-        assert.equal((await computeUserXp(15)).badgeXp, 250);
+        assert.equal((await computeUserXp(15)).badgeXp, (await state(15)).pledge === "accept" ? 250 : 0);
         await changeTrust(16, 1, "revoke");
         await seed(16, 29);
         await approvePhoto(await pending(16, 63), 2, "single");
         assert.equal((await state(16)).eligible, false);
-        assert.equal((await computeUserXp(16)).badgeXp, 250);
+        assert.equal((await computeUserXp(16)).badgeXp, 0);
       },
     );
     await t.test("manual grant below threshold, manual-only subsets and same-byte retries", async () => {
@@ -567,12 +585,13 @@ test(
       const before=await computeUserXp(id);
       const trigger=await pending(id,180);
       await approvePhoto(trigger,1,'single');
+      assert.equal((await computeUserXp(id)).badgeXp,before.badgeXp);
+      await choosePledge(id,'defer'); await choosePledge(id,'accept');
       const after=await computeUserXp(id);
       assert.equal(after.imageXp-before.imageXp,10);
       assert.equal(after.badgeXp-before.badgeXp,250);
       assert.equal(after.totalXp-before.totalXp,260);
-      assert.equal(await qualify(id,trigger),'existing');
-      await choosePledge(id,'defer'); await choosePledge(id,'accept');
+
       await changeTrust(id,1,'revoke'); await changeTrust(id,1,'restore');
       assert.equal(await qualify(id),'existing');
       assert.equal((await computeUserXp(id)).totalXp,after.totalXp);
