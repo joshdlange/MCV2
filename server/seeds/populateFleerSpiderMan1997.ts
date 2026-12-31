@@ -50,3 +50,20 @@ export async function populateFleerSpiderMan1997(database: Pick<typeof db, 'tran
     return checklist.length * 2;
   });
 }
+
+// Independently gated because the artwork arrived after the checklist.
+export async function addFleerRose1997(database: Pick<typeof db, 'transaction'> = db) {
+  return database.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${marker}))`);
+    const claim = await tx.execute(sql`insert into startup_migrations(name) values('owner_fleer_1997_blue_rose')
+      on conflict(name) do nothing returning name`);
+    if (!claim.rows.length) return 0;
+    const result = await tx.execute(sql`update cards c set front_image_url='/1997-fleer-blue-foil-45.webp'
+      from card_sets s join main_sets m on m.id=s.main_set_id
+      where c.set_id=s.id and m.slug=${slug} and s.slug=${slug+'-blue-foil'}
+        and s.is_active and m.is_active and s.archived_at is null and m.archived_at is null
+        and c.card_number='45' and c.name='The Rose' and c.archived_at is null and c.front_image_url is null returning c.id`);
+    if (result.rows.length !== 1) throw Error('Review Fleer Blue Foil #45 artwork');
+    return 1;
+  });
+}

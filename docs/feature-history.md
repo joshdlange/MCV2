@@ -257,3 +257,6 @@ Filled the existing base subset with the owner's #1–81 checklist and the trimm
 
 ### December 31, 2026 — 1997 Fleer Spider-Man (development only)
 Owner confirmed Fleer independently of Ultra. Filled existing Base and created Blue Foil with identical #1–81, including #45 The Rose and #69 Original X-Men. Verified both checklists, Browse total 208 including 46 OverPower cards, conflict rollback and repeat safety. Blue Foil #45 image not received. Pending publication.
+
+### December 31, 2026 — Eternal Glory checklist and Fleer Blue Foil (development only)
+Reconciled 1,842 supplied rows in 60 subsets, retaining 40 base IDs and their images, aligning numbers and MR-A-40 Phoenix, reusing 21 listings and adding 39. MR-GC numbers are subset-specific; Art Gallery MR-PS-16 absent from source. Verified row equality (singular copy wording), drift rollback, repeat safety, Browse counts and release bundle. Applied supplied Rose front to Fleer Blue Foil #45 only and verified delivery. Snapshot tests 3/4: unrelated outdated Topps Chrome route import expectation. Pending publication.
