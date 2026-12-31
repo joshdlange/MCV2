@@ -1,0 +1,391 @@
+{
+  "1991": [
+    {
+      "cardNumber": "1",
+      "name": "Terry Stewart",
+      "description": "President"
+    },
+    {
+      "cardNumber": "2",
+      "name": "Tom DeFalco",
+      "description": "Editor-in-Chief"
+    },
+    {
+      "cardNumber": "3",
+      "name": "Mark Gruenwald",
+      "description": "Executive Editor"
+    },
+    {
+      "cardNumber": "4",
+      "name": "Carl Potts",
+      "description": "Executive Editor"
+    },
+    {
+      "cardNumber": "5",
+      "name": "Craig Anderson",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "6",
+      "name": "Bob Budiansky",
+      "description": "Executive Editor"
+    },
+    {
+      "cardNumber": "7",
+      "name": "Bobbie Chase",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "8",
+      "name": "Don Dailey (Daley)",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "9",
+      "name": "Danny Fingeroth",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "10",
+      "name": "Bob Harras",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "11",
+      "name": "Glenn Herdling",
+      "description": "Managing Editor"
+    },
+    {
+      "cardNumber": "12",
+      "name": "Marie Javins",
+      "description": "Managing Editor"
+    },
+    {
+      "cardNumber": "13",
+      "name": "Terry Kavanagh",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "14",
+      "name": "Ralph Macchio",
+      "description": "Senior Editor"
+    },
+    {
+      "cardNumber": "15",
+      "name": "Marc McLaurin",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "16",
+      "name": "Fabian Nicieza",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "17",
+      "name": "Mike Rockwitz",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "18",
+      "name": "Jim Salicrup",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "19",
+      "name": "Rob Tokar",
+      "description": "Managing Editor"
+    },
+    {
+      "cardNumber": "20",
+      "name": "Renee Witterstaetter",
+      "description": "Managing Editor"
+    },
+    {
+      "cardNumber": "21",
+      "name": "Nel Yomtov",
+      "description": "Editor"
+    },
+    {
+      "cardNumber": "22",
+      "name": "Tammy Brown",
+      "description": "Advertising"
+    },
+    {
+      "cardNumber": "23",
+      "name": "Dana Moreshead",
+      "description": "Advertising"
+    },
+    {
+      "cardNumber": "24",
+      "name": "Mariano Nicieza",
+      "description": "Advertising"
+    },
+    {
+      "cardNumber": "25",
+      "name": "Steve Saffel",
+      "description": "Promotions"
+    },
+    {
+      "cardNumber": "26",
+      "name": "Lou Bank",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "27",
+      "name": "Bruce G. Costa",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "28",
+      "name": "Dave Kosinski",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "29",
+      "name": "Sven Larsen",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "30",
+      "name": "Mike Martin",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "31",
+      "name": "Tom Brevoort",
+      "description": "Managing Editor"
+    },
+    {
+      "cardNumber": "32",
+      "name": "Kelly Corvese",
+      "description": "Managing Editor"
+    }
+  ],
+  "1992": [
+    {
+      "cardNumber": "1",
+      "name": "Stan Lee",
+      "description": "Publisher"
+    },
+    {
+      "cardNumber": "2",
+      "name": "Terry Stewart",
+      "description": "President / Executive"
+    },
+    {
+      "cardNumber": "3",
+      "name": "Tom DeFalco",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "4",
+      "name": "Mark Gruenwald",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "5",
+      "name": "Carl Potts",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "6",
+      "name": "Bob Budiansky",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "7",
+      "name": "Ralph Macchio",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "8",
+      "name": "Bob Harras",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "9",
+      "name": "Bobbie Chase",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "10",
+      "name": "Danny Fingeroth",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "11",
+      "name": "Terry Kavanagh",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "12",
+      "name": "Joey Cavalieri",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "13",
+      "name": "Don Daley (Dailey)",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "14",
+      "name": "Craig Anderson",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "15",
+      "name": "Mike Rockwitz",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "16",
+      "name": "Nel Yomtov",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "17",
+      "name": "Hildy Mesnik",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "18",
+      "name": "Fabian Nicieza",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "19",
+      "name": "Marcus (Marc) McLaurin",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "20",
+      "name": "Glenn Herdling",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "21",
+      "name": "Tom Brevoort",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "22",
+      "name": "Rob Toka (Tokar)",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "23",
+      "name": "Renee Witterstaetter",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "24",
+      "name": "Kelly Corvese",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "25",
+      "name": "Evan Skolnick",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "26",
+      "name": "Suzanne Gaffney",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "27",
+      "name": "Marie Javins",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "28",
+      "name": "David Wohl",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "29",
+      "name": "Steve Saffel",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "30",
+      "name": "John Romita",
+      "description": "Editorial"
+    },
+    {
+      "cardNumber": "31",
+      "name": "Lou Bank",
+      "description": "Direct Sales"
+    },
+    {
+      "cardNumber": "32",
+      "name": "Skip Dietz",
+      "description": "Direct Sales"
+    },
+    {
+      "cardNumber": "33",
+      "name": "Bruce Costa",
+      "description": "Direct Sales"
+    },
+    {
+      "cardNumber": "34",
+      "name": "Craig Kunaschk",
+      "description": "Direct Sales"
+    },
+    {
+      "cardNumber": "35",
+      "name": "Dean Rohlfing",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "36",
+      "name": "Michael (Mike) Martin",
+      "description": "Direct Sales"
+    },
+    {
+      "cardNumber": "37",
+      "name": "Ski",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "38",
+      "name": "Bob Kerekes",
+      "description": "Newsstand Sales"
+    },
+    {
+      "cardNumber": "39",
+      "name": "Matt Ragone",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "40",
+      "name": "Mark Erickson",
+      "description": "Sales"
+    },
+    {
+      "cardNumber": "41",
+      "name": "Pam Rutt",
+      "description": "Advertising and Promotion"
+    },
+    {
+      "cardNumber": "42",
+      "name": "Heide Balaban",
+      "description": "Advertising and Promotion"
+    },
+    {
+      "cardNumber": "43",
+      "name": "Tammy Brown",
+      "description": "Advertising and Promotion"
+    },
+    {
+      "cardNumber": "44",
+      "name": "Dana Moreshead",
+      "description": "Advertising and Promotion"
+    },
+    {
+      "cardNumber": "45",
+      "name": "Mariano Nicieza",
+      "description": "Advertising and Promotion"
+    }
+  ]
+}
