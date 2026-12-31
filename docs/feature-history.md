@@ -221,3 +221,6 @@ Removed 20 verified, unreferenced empty listings from six main sets; preserved t
 
 ### December 31, 2026 — Marvel Staff Series (development only)
 Populated existing 1991 and 1992 Marvel Employees records with the owner’s Staff Series titles, retaining the main/base IDs and slugs. Corrected inverted number and name headers during parsing. Base and Autograph Cards have 32 and 45 cards each by year, with job notes. The covers reuse the unsigned 1991 Mike Rockwitz #17 base front and signed 1992 Stan Lee #1 autograph front. Both local lossless images matched the source pixels. Verified 154 rows, conflict rollback, repeat run, Browse counts and artwork delivery. Pending publication.
+
+### December 31, 2026 — 1990 Marvel Annuals Family Reunion (development only)
+Filled the existing base subset with NNO1–NNO4 in owner order. Front characters are card names; back checklists are descriptions. Original thumbnail shared by main set and subset only. Verified all four records, repeat safety, Browse counts and image delivery. Pending publication.
