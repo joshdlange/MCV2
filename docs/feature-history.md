@@ -263,3 +263,6 @@ Reconciled 1,842 supplied rows in 60 subsets, retaining 40 base IDs and their im
 
 ### December 31, 2026 — 2018 Upper Deck Marvel Avengers Infinity War (development only)
 Matched 264 of 457 supplied entries, including the existing unnumbered Adam Fields sketch. Added 90 Base, 30 autographs and 73 sketch artists with supplied notes. Retained all 274 prior records unchanged, including four ePack Achievements and six Purple Precious Metal Gems. Verified 467 total, all 27 mapped Browse counts, added rows against source, drift rejection, repeat safety and release bundle inclusion. No printing plates inferred from notes. Pending publication.
+
+### December 31, 2026 — 2010 Upper Deck Iron Man 2 (development only)
+Added Base #1–55, Behind the Scenes #56–75 and sketch artists #2–152 from the supplied CSV. Matched Irma Ahmed to the existing NNO sketch and actor die-cuts to AH1–AH9. Verified all 44 original records unchanged, 226 additions with notes, 270 entries across eight Browse subsets, drift rejection, repeat safety and release bundle inclusion. Pending publication.
